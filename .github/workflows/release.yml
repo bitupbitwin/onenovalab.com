@@ -1,0 +1,142 @@
+name: Release (build & push to Aliyun ACR)
+
+# ─────────────────────────────────────────────────────────────────────
+# ⚠ 草案 —— 尚未启用真实推送。
+#
+# 阿里云 ACR 实例、命名空间与仓库尚未创建，真实 Registry Host 未知
+# （见 docs/technology-version-matrix.md TBD-5）。
+# 因此：
+#   · 缺少 ACR_REGISTRY 等 Secret 时，push 步骤会被跳过并给出提示；
+#   · 不得猜测完整地址写死在此处；
+#   · 产品负责人提供控制台「访问凭证 / 操作指南」中的真实地址后，
+#     只需配置 Secrets，无需修改本文件。
+#
+# 镜像标签策略（命名词典 §5）：
+#   · 语义化版本  0.1.0
+#   · Git 短 SHA  git-a1b2c3d
+#   · latest 仅测试环境使用，**生产必须固定到明确版本或 Git SHA**
+# ─────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '镜像版本号（如 0.1.0）。留空则使用 git-<short-sha>'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  ACR_REGION: cn-shanghai
+  ACR_NAMESPACE: onenovalab
+  ACR_PORTAL_REPOSITORY: portal-web
+  ACR_API_REPOSITORY: api
+
+jobs:
+  preflight:
+    name: 检查 ACR 配置是否就绪
+    runs-on: ubuntu-latest
+    outputs:
+      acr_ready: ${{ steps.check.outputs.ready }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: check
+        name: 检查 Secrets
+        env:
+          ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          if [ -z "$ACR_REGISTRY" ] || [ -z "$ACR_USERNAME" ] || [ -z "$ACR_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ACR Secrets 未配置，将只构建不推送。"
+            echo "::warning::需要 ACR_REGISTRY / ACR_USERNAME / ACR_PASSWORD。"
+          elif [ "$ACR_REGISTRY" = "TBD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ACR_REGISTRY 仍为 TBD，请填入控制台显示的真实地址。"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: meta
+        name: 计算版本号
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="git-$(git rev-parse --short HEAD)"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "镜像版本：${VERSION}"
+
+  build:
+    name: 构建 ${{ matrix.app }}
+    needs: preflight
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: portal-web
+            dockerfile: apps/portal-web/Dockerfile
+            context: .
+            repository_var: ACR_PORTAL_REPOSITORY
+          - app: api
+            dockerfile: apps/api/src/OneNovaLab.Api/Dockerfile
+            context: apps/api
+            repository_var: ACR_API_REPOSITORY
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: 登录 ACR
+        if: needs.preflight.outputs.acr_ready == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: 计算镜像标签
+        id: tags
+        run: |
+          REPO="${{ matrix.app }}"
+          VERSION="${{ needs.preflight.outputs.version }}"
+          SHA="git-$(git rev-parse --short HEAD)"
+          if [ "${{ needs.preflight.outputs.acr_ready }}" = "true" ]; then
+            PREFIX="${{ secrets.ACR_REGISTRY }}/${ACR_NAMESPACE}/${REPO}"
+            echo "tags=${PREFIX}:${VERSION},${PREFIX}:${SHA}" >> "$GITHUB_OUTPUT"
+          else
+            # 未配置 ACR 时使用本地占位标签，仅构建不推送
+            echo "tags=local/${REPO}:${VERSION}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 构建（并在 ACR 就绪时推送）
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: ${{ needs.preflight.outputs.acr_ready == 'true' }}
+          tags: ${{ steps.tags.outputs.tags }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://onenovalab.com
+            NEXT_PUBLIC_SITE_ENV=production
+            NEXT_PUBLIC_API_BASE_URL=/api
+
+      - name: 未推送提示
+        if: needs.preflight.outputs.acr_ready != 'true'
+        run: |
+          echo "::notice::镜像已构建但未推送 —— ACR 尚未配置。"
+          echo "::notice::请先在阿里云控制台创建实例/命名空间/仓库，再配置 Secrets。"

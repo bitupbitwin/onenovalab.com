@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: portal-web (lint / typecheck / build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 版本真源是 .node-version，与开发机和 Dockerfile 保持一致。
+      # 不写死版本号，避免三处漂移（docs/runbook/version-pinning-policy.md）。
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Enable corepack (pins pnpm from packageManager)
+        run: corepack enable
+
+      # --frozen-lockfile：lockfile 与 package.json 不一致时直接失败，
+      # 禁止 CI 静默漂移依赖版本。
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify lockfile is unchanged
+        run: git diff --exit-code -- pnpm-lock.yaml
+
+      - name: Lint
+        run: pnpm --filter portal-web lint
+
+      - name: Typecheck
+        run: pnpm --filter portal-web typecheck
+
+      - name: Build
+        env:
+          # 构建期注入；NEXT_PUBLIC_* 会被静态替换进包体，绝不放密钥
+          NEXT_PUBLIC_SITE_URL: https://onenovalab.com
+          NEXT_PUBLIC_SITE_ENV: production
+          NEXT_PUBLIC_API_BASE_URL: /api
+        run: pnpm --filter portal-web build
+
+  backend:
+    name: api (build / test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # SDK 版本由 global.json 决定（rollForward: latestPatch）
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore apps/api/OneNovaLab.slnx
+
+      # TreatWarningsAsErrors=true：含已知漏洞的包（NU1903）会让构建失败。
+      # 这是特性不是障碍，不得用 NoWarn 绕过。
+      - name: Build
+        run: dotnet build apps/api/OneNovaLab.slnx --no-restore -c Release
+
+      - name: Test
+        run: dotnet test apps/api/OneNovaLab.slnx --no-build -c Release --logger "console;verbosity=normal"
+
+  guardrails:
+    name: 仓库护栏检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 绝对 URL 必须经 NEXT_PUBLIC_SITE_URL 注入（ADR-0008）
+      - name: 禁止硬编码生产域名
+        run: |
+          if grep -rn --include='*.ts' --include='*.tsx' \
+               -E 'https?://(www\.)?onenovalab\.com' apps/portal-web/src; then
+            echo "::error::检测到硬编码域名，请改用 clientEnv.NEXT_PUBLIC_SITE_URL"
+            exit 1
+          fi
+
+      # /api 属于 ASP.NET Core，Next.js 建 app/api/ 会被 Nginx 抢先路由而静默失效（ADR-0006）
+      - name: 禁止 Next.js 占用 /api 路由
+        run: |
+          if [ -d apps/portal-web/src/app/api ]; then
+            echo "::error::apps/portal-web/src/app/api 与后端 /api 前缀冲突，请改用 /internal/"
+            exit 1
+          fi
+
+      - name: 禁止提交敏感文件
+        run: |
+          if git ls-files | grep -E '\.(env|pem|key|pfx|p12)$|/ssl/|\.(exe|msi|apk)$'; then
+            echo "::error::检测到疑似敏感文件或安装包被跟踪"
+            exit 1
+          fi
+
+      # 备案前后状态描述必须统一（ADR-0008）
+      - name: 禁止过期的备案状态表述
+        run: |
+          if grep -rn --include='*.md' --include='*.ts' --include='*.tsx' --include='*.cs' \
+               -E '尚未备案|备案尚未开始|尚未提交备案' . \
+               --exclude-dir=node_modules --exclude-dir=archive --exclude-dir=audit; then
+            echo "::error::备案状态唯一表述为「备案审核中，处于阿里云初审阶段」"
+            exit 1
+          fi

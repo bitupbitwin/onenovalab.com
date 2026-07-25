@@ -36,11 +36,15 @@ services:
       # 安装包目录，供 X-Accel-Redirect 直接传输（只读）
       - ./shared/downloads:/srv/downloads:ro
       - ./shared/uploads:/srv/uploads:ro
+    # ⚠ 必须是 service_started 而非 service_healthy。
+    # 用 healthy 会导致：应用容器起不来 → Nginx 也不启动 → 整站完全无法连接，
+    # 且 Nginx 的 502 降级到静态维护页的设计彻底失效。
+    # Nginx 必须能在应用挂掉时独立提供维护页。
     depends_on:
       portal-web:
-        condition: service_healthy
+        condition: service_started
       api:
-        condition: service_healthy
+        condition: service_started
     deploy:
       resources:
         limits:

@@ -21,4 +21,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- 让单元测试能验证签名串与 Object Key 规范化等内部逻辑，
+         这些逻辑不应成为公共 API，但必须可测。 -->
+    <InternalsVisibleTo Include="OneNovaLab.UnitTests" />
+  </ItemGroup>
+
 </Project>

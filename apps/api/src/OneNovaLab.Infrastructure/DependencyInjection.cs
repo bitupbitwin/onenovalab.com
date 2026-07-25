@@ -32,6 +32,33 @@ public static class DependencyInjection
         });
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
+        // 对象存储与下载票据（ADR-0010）。
+        // 生产用 OSS 签名 URL，安装包字节不经过 3 Mbps 的 ECS 带宽；
+        // local 仅供开发与小文件验证。
+        var storageProvider = configuration["OBJECT_STORAGE_PROVIDER"] ?? ObjectStorageOptions.ProviderLocal;
+        services.Configure<ObjectStorageOptions>(o =>
+        {
+            o.Provider = storageProvider;
+            o.Endpoint = configuration["OSS_ENDPOINT"] ?? string.Empty;
+            o.Bucket = configuration["OSS_BUCKET"] ?? string.Empty;
+            o.Region = configuration["OSS_REGION"] ?? "cn-shanghai";
+            o.AccessKeyId = configuration["OSS_ACCESS_KEY_ID"] ?? string.Empty;
+            o.AccessKeySecret = configuration["OSS_ACCESS_KEY_SECRET"] ?? string.Empty;
+            if (int.TryParse(configuration["OSS_SIGNED_URL_LIFETIME_SECONDS"], out var lifetime) && lifetime > 0)
+            {
+                o.SignedUrlLifetimeSeconds = lifetime;
+            }
+        });
+
+        if (string.Equals(storageProvider, ObjectStorageOptions.ProviderAliyunOss, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IDownloadTicketProvider, AliyunOssDownloadTicketProvider>();
+        }
+        else
+        {
+            services.AddSingleton<IDownloadTicketProvider, LocalAccelDownloadTicketProvider>();
+        }
+
         // MVP 固定为 Null 实现（D-06）。接入服务商时按 EMAIL_SENDER_KIND 分派。
         services.AddSingleton<IEmailSender, NullEmailSender>();
 

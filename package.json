@@ -4,9 +4,10 @@
   "private": true,
   "description": "OneNova Lab Platform — 品牌主站、产品中心、下载中心、Learn、Labs 与统一后端",
   "packageManager": "pnpm@9.15.0",
+  "//engines": "开发机 / CI / Dockerfile 必须使用同一 Node 版本；真源是 .node-version，见 docs/runbook/version-pinning-policy.md",
   "engines": {
-    "node": ">=22.11.0",
-    "pnpm": ">=9.15.0"
+    "node": "22.22.3",
+    "pnpm": "9.15.0"
   },
   "scripts": {
     "dev": "pnpm --filter portal-web dev",
@@ -20,11 +21,10 @@
     "api:build": "dotnet build apps/api/OneNovaLab.slnx",
     "api:test": "dotnet test apps/api/OneNovaLab.slnx",
     "api:run": "dotnet run --project apps/api/src/OneNovaLab.Api",
-    "types:generate": "node scripts/generate-api-types.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.6",
-    "prettier": "^3.4.0"
+    "@eslint/eslintrc": "3.3.6",
+    "prettier": "3.9.6"
   }
 }

@@ -8,7 +8,7 @@
 # 构建上下文为仓库根目录（需要 pnpm workspace 文件）：
 #   docker build -f apps/portal-web/Dockerfile -t onenovalab-portal-web:0.1.0 --platform linux/amd64 .
 
-ARG NODE_VERSION=22.14-alpine
+ARG NODE_VERSION=22.22.3-alpine
 
 # ─── 依赖阶段 ────────────────────────────────────────────────────────
 FROM node:${NODE_VERSION} AS deps

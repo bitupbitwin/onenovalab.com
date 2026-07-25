@@ -11,21 +11,22 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "//": "全部使用精确版本，禁止 caret/tilde。版本必须与 pnpm-lock.yaml 一致；升级依赖须单独提交并重跑 lint/typecheck/build/Docker build（docs/runbook/version-pinning-policy.md）。",
   "dependencies": {
     "next": "15.5.4",
     "react": "19.1.1",
     "react-dom": "19.1.1",
-    "zod": "^3.24.1"
+    "zod": "3.25.76"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "eslint": "^9.17.0",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "22.20.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "eslint": "9.39.5",
     "eslint-config-next": "15.5.4",
-    "tailwindcss": "^4.0.0",
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vitest": "2.1.9"
   }
 }

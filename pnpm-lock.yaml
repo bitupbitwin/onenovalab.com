@@ -9,10 +9,10 @@ importers:
   .:
     devDependencies:
       '@eslint/eslintrc':
-        specifier: ^3.3.6
+        specifier: 3.3.6
         version: 3.3.6
       prettier:
-        specifier: ^3.4.0
+        specifier: 3.9.6
         version: 3.9.6
 
   apps/portal-web:
@@ -27,35 +27,35 @@ importers:
         specifier: 19.1.1
         version: 19.1.1(react@19.1.1)
       zod:
-        specifier: ^3.24.1
+        specifier: 3.25.76
         version: 3.25.76
     devDependencies:
       '@tailwindcss/postcss':
-        specifier: ^4.0.0
+        specifier: 4.3.3
         version: 4.3.3
       '@types/node':
-        specifier: ^22.10.0
+        specifier: 22.20.1
         version: 22.20.1
       '@types/react':
-        specifier: ^19.0.0
+        specifier: 19.2.17
         version: 19.2.17
       '@types/react-dom':
-        specifier: ^19.0.0
+        specifier: 19.2.3
         version: 19.2.3(@types/react@19.2.17)
       eslint:
-        specifier: ^9.17.0
+        specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)
       eslint-config-next:
         specifier: 15.5.4
         version: 15.5.4(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
       tailwindcss:
-        specifier: ^4.0.0
+        specifier: 4.3.3
         version: 4.3.3
       typescript:
-        specifier: ^5.7.2
+        specifier: 5.9.3
         version: 5.9.3
       vitest:
-        specifier: ^2.1.8
+        specifier: 2.1.9
         version: 2.1.9(@types/node@22.20.1)(lightningcss@1.32.0)
 
 packages:
