@@ -988,10 +988,10 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 | T0.2 | [命名词典](./naming-dictionary.md) + [产品注册表](./product-registry.md) | — | ✅ 完成 |
 | T0.3 | ADR-0001 ~ 0008 | — | ✅ 完成 |
 | T0.4 | `.env.example` 环境变量登记 | T0.1 | ✅ 完成 |
-| T0.5 | 后端解决方案骨架（4 项目）+ `/health` | T0.1 | ⏭ 下一步 |
-| T0.6 | 前端骨架 + Tailwind + 设计令牌 + `middleware.ts` | T0.1 | ⏭ 下一步 |
-| T0.7 | 两个多阶段 Dockerfile（standalone / aspnet-alpine，非 root） | T0.5/T0.6 | 待办 |
-| T0.8 | GitHub Actions：lint → test → build → push ACR | T0.7 | 待办 |
+| T0.5 | 后端骨架：Api/Application/Domain/Infrastructure + 测试 + `/api/health` + EF 迁移 | T0.1 | ✅ 完成 |
+| T0.6 | 前端骨架：App Router + Tailwind 4 + 设计令牌 + `middleware.ts` + 环境变量校验 | T0.1 | ✅ 完成 |
+| T0.7 | 两个多阶段 Dockerfile（standalone / aspnet-alpine，非 root） | T0.5/T0.6 | ⚠ 已编写，**未验证**（开发机无 Docker Desktop） |
+| T0.8 | GitHub Actions：lint → test → build → push ACR | T0.7 | ⏭ 下一步 |
 | T0.9 | `bootstrap-server.sh` 并在 ECS 执行 | — | 待办 |
 | T0.10 | Compose 四件套 + Nginx `internal.conf`（仅回环监听）+ 域名配置模板(`.disabled`) | T0.9 | 待办 |
 | T0.11 | `deploy.sh` 跑通首次部署，IP:8080 可访问 | T0.8/T0.10 | 待办 |
