@@ -19,16 +19,20 @@ MVP 阶段 API 挂载在主域名路径下。
 
 ### 路由划分（Nginx）
 
+> **生产环境不使用 `api.onenovalab.com`。** 本文其余位置对该子域名的引用均为「已放弃方案」或「未来可选迁移路径」的说明，不是生产配置。
+
 ```nginx
-location /api/     { proxy_pass http://onenova-api:8080; }   # 无尾斜杠：保留 /api 前缀
+location /api/      { proxy_pass http://api:8080; }          # 无尾斜杠：保留 /api 前缀
 location /internal/ { deny all; return 404; }                # 前端内部端点，禁止外部访问
-location /          { proxy_pass http://onenova-web:3000; }  # 其余全部给 Next.js
+location /          { proxy_pass http://portal-web:3000; }   # 其余全部给 Next.js
 ```
 
 | 通道 | 地址 |
 |---|---|
 | 浏览器 → API | `https://onenovalab.com/api/**` |
-| SSR → API | `http://onenova-api:8080/api/**`（容器内网直连） |
+| SSR → API | `http://api:8080/api/**`（容器内网直连） |
+
+> 服务名 `api` / `portal-web` 与生产 `docker-compose.yml` 中的服务名一致，容器通过 Compose 默认网络按服务名互相解析。
 
 ### API 使用 PathBase 原生承载 `/api`
 
@@ -50,9 +54,11 @@ Next.js 只允许在保留前缀 `/internal/` 下存在基础设施端点，当�
 | 路径 | 用途 | 访问者 |
 |---|---|---|
 | `/internal/health` | 容器健康探针 | Docker healthcheck（容器内 localhost） |
-| `/internal/revalidate` | ISR 失效回调 | api 容器（走 `onenova-net` 内网） |
+| `/internal/revalidate` | ISR 失效回调 | api 容器（走 Compose 内网） |
 
 二者都只经容器网络访问，Nginx 对 `/internal/` 一律 `deny`。
+
+`/internal/` 是 Next.js Route Handler 的**唯一**保留前缀，与业务 API 的 `/api/` 完全隔离，不存在冲突可能。新增基础设施端点必须放在该前缀下并在此登记。
 
 > 不使用 `_internal` 作为前缀：Next.js App Router 中下划线开头的目录是私有目录，不参与路由。
 

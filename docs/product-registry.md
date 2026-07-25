@@ -20,34 +20,63 @@
 
 ---
 
-## 1. 正式产品注册表
+## 0.1 状态分类（唯一权威定义）
 
-图例：`◎` MVP 需录入内容 · `○` MVP 可占位 · `—` MVP 不上线 · `✕` 待确认，不进入公开产品目录
+每条产品记录必须且只能属于以下五类之一：
 
-| # | 产品线 | **正式名称（不可改）** | URL slug | 中文定位 | 当前形态 | 命名状态 | 规划阶段 | MVP |
+| 分类 | 含义 | 允许进入公开产品目录 | 允许写入种子数据 |
+|---|---|---|---|
+| `confirmed` | 产品负责人已确认名称、定位与归属 | ✅ | ✅ |
+| `pending-confirmation` | 名称已知，来源或定位待确认 | ❌ | ❌ |
+| `possible-alias` | 疑似为其他产品的别名或重复条目 | ❌ | ❌（**不得创建独立记录**） |
+| `archived` | 已停止维护 | 仅保留说明页 | ❌ |
+| `lab-reserved` | Labs 模块占位，当前无实验产品 | ❌ | ❌ |
+
+**硬性规则**：
+- **只有 `confirmed` 允许进入公开产品目录与官网种子数据。**
+- 不得根据文件夹名称自动新增正式产品。
+- 完整产品清单**尚未最终冻结** —— 本表不是完整清单，是当前已确认部分。
+
+---
+
+## 1. 产品注册表
+
+图例：`◎` MVP 需录入内容 · `○` MVP 可占位 · `✕` 不进入公开目录
+
+### 1.0 品牌官网（confirmed）
+
+| 英文名 | 中文名 | slug | 类型 | 状态 | 分类 |
+|---|---|---|---|---|---|
+| `OneNova Lab` | `一新实验室` | `onenova-lab` | 品牌 / 官网 | **开发中** | `confirmed` |
+
+> 这是平台自身的品牌官网记录，也是 ICP 备案的网站名称来源。它不是一个"可下载的产品"，在产品中心中不作为普通产品卡片展示。
+
+### 1.1 软件产品
+
+| # | 产品线 | **正式名称（不可改）** | URL slug | 中文定位 | 当前形态 | **分类** | 规划阶段 | MVP |
 |---|---|---|---|---|---|---|---|---|
-| 01 | Mobile | `BumpGuide` | `bump-guide` | 孕期阶段指导与家庭任务助手 | Android App | 已确定 | V2 网站化 | ○ |
-| 02 | Mobile | `FreshParents` | `fresh-parents` | 新手父母知识、题库与考试平台 | Android App | 已确定 | V2 网站化 | ○ |
-| 03 | Mobile | `HotPotTimer` | `hot-pot-timer` | 火锅食材分类计时与提醒工具 | Android App | 已确定 | V2 / PWA | ○ |
-| 04 | Mobile | `MortgagePlanner` | `mortgage-planner` | 房贷、提前还款与购房成本规划 | Android App | 已确定 | **V1 首个在线产品** | ◎ |
-| 05 | Mobile | `RoadListen` | `road-listen` | 驾车或通勤场景的听学/内容播放工具 | Android App | 已确定 | 待补 PRD | ○ |
-| 06 | Mobile | `SubView` | `sub-view` | 字幕查看、管理或辅助学习工具 | Android App | 已确定 | 待明确与字幕线关系 | ○ |
-| 07 | Desktop | `AIUsage` | `ai-usage` | AI 平台使用量监控 | Windows | 已确定 | 正式产品 | ◎ |
-| 08 | Desktop | `XComPlus` | `xcom-plus` | 开发者串口工具（定制升级版） | Windows EXE | 已确定 | 正式产品 | ◎ |
-| 09 | Desktop | `XComPlusNative` | `xcom-plus-native` | 原生版串口工具 | Windows 原生 | 已确定 | 待定版本关系 | ○ |
-| 10 | Extension | `ImageHarvester` | `image-harvester` | 浏览器图片批量抓取 | Chrome 插件 | 已确定 | 正式产品 | ◎ |
-| 11 | AI/Desktop | `Idea2Video` | `idea-2-video` | 从想法生成脚本、画面、配音与标题 | 桌面 / 本地 Web | 已确定 | V2 creator 子域名 | ○ |
-| 12 | AI/Desktop | `DeepQuestion` | `deep-question` | 问题与思考生成 | 桌面 / 本地 Web | 已确定 | Web 优先 | ○ |
-| 13 | Desktop | `BatchVisionStudio` | `batch-vision-studio` | 批量视觉处理 | 桌面 / 本地 Web | **pending-confirmation** | 见 §1.1 | ✕ |
-| 14 | AI | `AIModelHub` | `ai-model-hub` | AI 模型信息与能力中心 | 桌面 / 本地 Web | 已确定 | Web 优先 | ○ |
-| 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | 桌面 / Web | 已确定 | 需合规说明 | ○ |
-| 16 | Pet | `PetForgeWeb` | `pet-forge-web` | 桌面宠物生成/定制 | 本地 Web | 已确定 | 待明确与客户端关系 | ○ |
-| 17 | AI/Desktop | `GPTSubtitleStudio` | `gpt-subtitle-studio` | 字幕识别与翻译 | Windows / 在线轻量版 | 已确定 | V2 subtitle 子域名 | ◎ |
-| 18 | Pet | `CodeMatePet` | `code-mate-pet` | 编程主题桌面宠物 | Windows | **pending-confirmation** | 见 §1.1 | ✕ |
-| 19 | Content | `DailyPulse` | `daily-pulse` | 每日资讯与信息摘要 | 桌面 / 本地 Web | 已确定 | 待补 PRD | ○ |
-| 20 | Social | `DatingWithMe` | `dating-with-me` | 互动陪伴或关系体验产品 | 桌面 / 本地 Web | 已确定 | **需定位与合规评估后决定是否公开** | — |
+| 01 | Mobile | `BumpGuide` | `bump-guide` | 孕期阶段指导与家庭任务助手 | Android App | `confirmed` | V2 网站化 | ○ |
+| 02 | Mobile | `FreshParents` | `fresh-parents` | 新手父母知识、题库与考试平台 | Android App | `confirmed` | V2 网站化 | ○ |
+| 03 | Mobile | `HotPotTimer` | `hot-pot-timer` | 火锅食材分类计时与提醒工具 | Android App | `confirmed` | V2 / PWA | ○ |
+| 04 | Mobile | `MortgagePlanner` | `mortgage-planner` | 房贷、提前还款与购房成本规划 | Android App | `confirmed` | **V1 首个在线产品** | ◎ |
+| 05 | Mobile | `RoadListen` | `road-listen` | 驾车或通勤场景的听学/内容播放工具 | Android App | `confirmed` | 待补 PRD | ○ |
+| 06 | Mobile | `SubView` | `sub-view` | 字幕查看、管理或辅助学习工具 | Android App | `confirmed` | 待明确与字幕线关系 | ○ |
+| 07 | Desktop | `AIUsage` | `ai-usage` | AI 平台使用量监控 | Windows | `confirmed` | 正式产品 | ◎ |
+| 08 | Desktop | `XComPlus` | `xcom-plus` | 开发者串口工具（定制升级版） | Windows EXE | `confirmed` | 正式产品 | ◎ |
+| 09 | Desktop | `XComPlusNative` | `xcom-plus-native` | 原生版串口工具 | Windows 原生 | `confirmed` | 待定版本关系 | ○ |
+| 10 | Extension | `ImageHarvester` | `image-harvester` | 浏览器图片批量抓取 | Chrome 插件 | `confirmed` | 正式产品 | ◎ |
+| 11 | AI/Desktop | `Idea2Video` | `idea-2-video` | 从想法生成脚本、画面、配音与标题 | 桌面 / 本地 Web | `confirmed` | V2 creator 子域名 | ○ |
+| 12 | AI/Desktop | `DeepQuestion` | `deep-question` | 问题与思考生成 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
+| 13 | Desktop | `BatchVisionStudio` | `batch-vision-studio` | 批量视觉处理 | 桌面 / 本地 Web | `pending-confirmation` | 见 §1.2 | ✕ |
+| 14 | AI | `AIModelHub` | `ai-model-hub` | AI 模型信息与能力中心 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
+| 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | 桌面 / Web | `confirmed` | 需合规说明 | ○ |
+| 16 | Pet | `PetForgeWeb` | `pet-forge-web` | 桌面宠物生成/定制 | 本地 Web | `confirmed` | 待明确与客户端关系 | ○ |
+| 17 | AI/Desktop | `GPTSubtitleStudio` | `gpt-subtitle-studio` | 字幕识别与翻译 | Windows / 在线轻量版 | `confirmed` | V2 subtitle 子域名 | ◎ |
+| 18 | Pet | `CodeMatePet` | `code-mate-pet` | 编程主题桌面宠物 | Windows | `pending-confirmation` | 见 §1.2 | ✕ |
+| 19 | Content | `DailyPulse` | `daily-pulse` | 每日资讯与信息摘要 | 桌面 / 本地 Web | `confirmed` | 待补 PRD | ○ |
+| 20 | Social | `DatingWithMe` | `dating-with-me` | 互动陪伴或关系体验产品 | 桌面 / 本地 Web | `confirmed` | **需定位与合规评估后决定是否公开** | — |
 
-### 1.1 待确认产品（不计入正式公开产品数量）
+### 1.2 待确认产品（不计入正式公开产品数量）
 
 以下产品**保留名称与 slug 占位，但不进入公开产品目录**，待产品负责人确认来源与定位：
 
@@ -63,7 +92,10 @@
 | 注册表登记总数 | 20 |
 | 待确认（`pending-confirmation`） | 2（BatchVisionStudio、CodeMatePet） |
 | 需合规评估后决定是否公开（DatingWithMe） | 1 |
-| **正式公开产品** | **17** |
+| **正式公开产品（`confirmed` 且允许公开）** | **17** |
+
+> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 21 条。
+> `OneNovaSubtitleStudio` 为 `possible-alias`，**不计入任何数量口径**，也不建记录。
 
 > slug 占位由已确认规则机械推导（PascalCase → kebab-case，数字与单词间加连字符），确认时可调整，尚未落库，改动成本为零。
 
@@ -91,6 +123,7 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 
 | 状态 | 内容 |
 |---|---|
+| 分类 | `lab-reserved` |
 | 当前实验产品数量 | **0** |
 | MVP 处理方式 | 仅 `/labs` 预留入口页，说明准入标准与 6 级状态标签 |
 
@@ -137,10 +170,10 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 ```
 GPTSubtitleStudio        已登记，slug: gpt-subtitle-studio
 SubView                  已登记，slug: sub-view
-OneNovaSubtitleStudio    possible-alias-or-duplicate，未登记
+OneNovaSubtitleStudio    possible-alias，未登记
 ```
 
-`OneNovaSubtitleStudio` 当前标记为 **`possible-alias-or-duplicate`**（可能是别名或重复条目）。
+`OneNovaSubtitleStudio` 当前分类为 **`possible-alias`**（疑似别名或重复条目），按 §0.1 规则**不得创建独立记录**。
 
 **定案前的处理（硬性）**：
 
@@ -171,10 +204,14 @@ OneNovaSubtitleStudio    possible-alias-or-duplicate，未登记
 
 已确认：**安装包不进 Git 仓库、不进 Docker 镜像。**
 
+⚠ **带宽约束改变了存储策略。** 生产服务器公网带宽为 **3 Mbps（约 375 KB/s）**，本机直接提供安装包下载会占满全站带宽（50 MB 约需 2.3 分钟，期间网站基本不可用）。
+
 | 阶段 | 文件位置 | 元数据位置 |
 |---|---|---|
-| MVP | 服务器 `/opt/onenovalab/shared/downloads/<slug>/<version>/<file>` | `catalog.product_assets` |
-| 后续 | 阿里云 OSS 或火山引擎 TOS | 同上，`storage_kind` 切换为 `oss` / `tos` |
+| 开发/验证 | 服务器 `/opt/onenovalab/shared/downloads/<slug>/<version>/<file>` | `catalog.product_assets` |
+| **下载中心上线** | **阿里云 OSS 或火山引擎 TOS（前置条件，非后续优化）** | 同上，`storage_kind` = `oss` / `tos` |
+
+**结论**：`storage_kind = local` 只用于开发与验证，不作为下载中心对外上线的方案。
 
 **上传方式**：单个 ≤50 MB 可经后台上传；超过则 `scp` 至服务器目录后，在后台"登记本地文件"，由服务端计算 SHA256 并落库。
 

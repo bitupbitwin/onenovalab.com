@@ -3,7 +3,7 @@ import { getServerEnv } from '@/lib/env';
 
 /**
  * ISR 失效回调。由 API 在后台保存内容后调用，走容器网络
- * （http://onenova-web:3000/internal/revalidate），Nginx 对外 deny。
+ * （http://portal-web:3000/internal/revalidate），Nginx 对外 deny。
  *
  * 这是低配服务器能扛住公开流量的关键：90% 的页面走静态产物，
  * 只在内容真正变更时失效，而不是靠短 TTL 反复回源。

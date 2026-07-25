@@ -31,8 +31,8 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/portal-web ./apps/portal-web
 
 # NEXT_PUBLIC_* 在构建期被静态替换进包体，因此必须在构建时提供。
-# 备案完成后 SITE_URL / SITE_ENV 变化需要重新构建镜像（ADR-0008）。
-ARG NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8080
+# SITE_URL / SITE_ENV 变化需要重新构建镜像。生产为 https://onenovalab.com（ADR-0008）。
+ARG NEXT_PUBLIC_SITE_URL=https://onenovalab.com
 ARG NEXT_PUBLIC_SITE_ENV=production
 ARG NEXT_PUBLIC_API_BASE_URL=/api
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
@@ -40,7 +40,7 @@ ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
     NEXT_TELEMETRY_DISABLED=1
 
-# 构建峰值内存远高于运行时，这也是不在 1.6 GB 服务器上构建的原因
+# 构建峰值内存远高于运行时，这也是不在 2 GiB 服务器上构建的原因
 RUN cd apps/portal-web && NODE_OPTIONS=--max-old-space-size=2048 pnpm build
 
 # ─── 运行阶段 ────────────────────────────────────────────────────────

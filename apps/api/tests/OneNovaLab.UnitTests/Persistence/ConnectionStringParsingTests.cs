@@ -8,9 +8,9 @@ public class ConnectionStringParsingTests
     public void FromUrlOrRaw_ParsesPostgresUrl()
     {
         var result = NpgsqlConnectionStringBuilderExtensions.FromUrlOrRaw(
-            "postgres://onenova:secret@onenova-postgres:5432/onenovalab");
+            "postgres://onenova:secret@postgres:5432/onenovalab");
 
-        Assert.Contains("Host=onenova-postgres", result, StringComparison.Ordinal);
+        Assert.Contains("Host=postgres", result, StringComparison.Ordinal);
         Assert.Contains("Port=5432", result, StringComparison.Ordinal);
         Assert.Contains("Database=onenovalab", result, StringComparison.Ordinal);
         Assert.Contains("Username=onenova", result, StringComparison.Ordinal);

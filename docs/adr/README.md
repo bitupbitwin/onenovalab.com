@@ -39,4 +39,5 @@
 | [0005](./0005-users-identities-separation.md) | 用户与登录凭据分表（users / identities） | 已接受 |
 | [0006](./0006-api-mounted-under-main-domain.md) | API 挂载于主域名 /api 路径下 | 已接受 |
 | [0007](./0007-pbkdf2-over-argon2.md) | 密码哈希选用 PBKDF2 而非 Argon2id | 已接受 |
-| [0008](./0008-icp-filing-phased-rollout.md) | 备案未完成期间的分阶段上线策略 | 已接受 |
+| [0008](./0008-icp-filing-phased-rollout.md) | 域名、HTTPS 与 ICP 备案的分阶段状态 | 已接受（2 次修订） |
+| [0009](./0009-forwarded-headers-behind-nginx.md) | 启用 Forwarded Headers 以正确识别 HTTPS 与客户端 IP | 已接受 |

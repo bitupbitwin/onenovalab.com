@@ -2,9 +2,22 @@
 
 > 把想法，做成真正有用的工具。 · *Turn ideas into useful tools.*
 
-OneNova Lab 的统一 Web 平台：品牌主站、产品中心、下载中心、OneNova Learn、OneNova Labs 与统一后端 API。
+**OneNova Lab**（中文名：**一新实验室**）的统一 Web 平台：品牌主站、产品中心、下载中心、OneNova Learn、OneNova Labs 与统一后端 API。
 
-**当前状态**：M0 骨架搭建中（技术实施方案 V1.0-Final 已冻结，尚未开始功能编码）
+正式地址：<https://onenovalab.com> · <https://www.onenovalab.com>
+
+## 当前状态
+
+| 项 | 状态 |
+|---|---|
+| 域名解析 | ✅ 已完成 |
+| Nginx | ✅ 已运行 |
+| HTTPS | ✅ 已完成 |
+| Let's Encrypt 证书 | ✅ 已签发（到期 2026-10-23） |
+| 证书自动续期 | ❌ **未完成 —— P0 运维任务** |
+| 静态首页 | ✅ 已完成（后续降级为维护页） |
+| **ICP 备案** | 🕓 **审核中，处于阿里云初审阶段** |
+| 正式应用部署 | 🚧 开发中（M0） |
 
 ---
 
@@ -103,28 +116,31 @@ pnpm check
 
 ## 部署
 
-镜像在开发机或 CI 构建，推送至阿里云 ACR，服务器只负责拉取运行（[ADR-0003](./docs/adr/0003-build-off-server-with-aliyun-acr.md)）。
+镜像在开发机或 CI 构建，推送至阿里云 ACR（地域 `cn-shanghai`，命名空间 `onenovalab`），服务器只负责拉取运行（[ADR-0003](./docs/adr/0003-build-off-server-with-aliyun-acr.md)）。
 
-**不要在生产服务器执行前端构建** —— 1.6 GB 内存会 OOM。
+**不要在生产服务器执行前端构建** —— 2 GiB 内存会 OOM。
 
-### 备案完成前的验证方式
+### 生产环境
 
-在中国大陆境内提供互联网信息服务需依法完成 ICP 备案。**更换端口不改变备案义务，通过公网 IP 提供网站访问同样不免除备案义务。** 备案完成前不对公众提供网站访问（[ADR-0008](./docs/adr/0008-icp-filing-phased-rollout.md)）。
+阿里云 ECS · Ubuntu 22.04 · 2 核 / 2 GiB / 40 GB / **3 Mbps** · 项目目录 `/opt/onenovalab`
 
-验收方式按优先级：
+Nginx 运行在 Docker 容器中，配置目录为 `/opt/onenovalab/nginx`，**宿主机不使用 `/etc/nginx`**。
 
-1. **Windows 本地 Docker Compose 完整运行**（首选）
-2. **服务器内部验证**：`curl http://127.0.0.1:8080`、容器 healthcheck、日志
-3. **SSH 本地端口转发**，仅供开发者本人访问
+应用上线后的路由（在现有 80/443 配置上**增量扩展**，不替换）：
 
-```bash
-ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
+```
+https://onenovalab.com/        -> portal-web:3000
+https://onenovalab.com/api/    -> api:8080
+https://onenovalab.com/admin/  -> portal-web:3000
 ```
 
-隧道建立后本地浏览器访问 `http://127.0.0.1:8080`。
+生产环境**不使用** `api.onenovalab.com`。
 
-服务器上 Nginx 只监听 `127.0.0.1:8080`，端口映射必须写 `127.0.0.1:8080:8080` 而非 `8080:8080`；安全组不开放 8080。
+> **带宽 3 Mbps 约等于 375 KB/s。** 安装包由本机直接提供下载会占满全站带宽（50 MB 约需 2.3 分钟）。因此**安装包走对象存储 / CDN 是下载中心上线的前置条件**，详见技术实施方案 §5.5。
 
+### 本地开发验证
+
+Windows 本地 `docker compose up` 后经 `http://127.0.0.1:8080` 访问 —— 这是**本地调试方案**，与生产无关（[ADR-0008](./docs/adr/0008-icp-filing-phased-rollout.md)）。
 ---
 
 ## 开发约定

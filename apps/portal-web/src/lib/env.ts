@@ -25,7 +25,7 @@ const clientSchema = z.object({
 
   /**
    * 站点绝对地址，用于 canonical / OG / sitemap。
-   * 备案完成前为 http://127.0.0.1:8080，通过后改为 https://onenovalab.com。
+   * 生产为 https://onenovalab.com（已上线）；本地开发为 http://127.0.0.1:8080。
    * 代码中禁止硬编码域名，一律读取本变量（ADR-0008）。
    */
   NEXT_PUBLIC_SITE_URL: z.string().url().default('http://127.0.0.1:8080'),

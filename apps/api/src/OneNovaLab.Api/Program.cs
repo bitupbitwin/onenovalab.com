@@ -31,6 +31,10 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
         shared: true));
 
 // ─── 服务 ────────────────────────────────────────────────────────────
+// 反向代理头。生产链路 浏览器─HTTPS─►Nginx─HTTP─►api，
+// 不配置会导致限流按 Nginx IP 计数、审计日志 IP 全部错误（ADR-0009）。
+builder.Services.AddForwardedHeaders(builder.Configuration);
+
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddProblemDetails();
@@ -47,6 +51,10 @@ builder.Services.AddOpenApi("v1");
 var app = builder.Build();
 
 // ─── 管道 ────────────────────────────────────────────────────────────
+// 必须是第一个中间件：后续所有中间件（PathBase 守卫、限流、日志）
+// 都依赖已修正的 Scheme / Host / RemoteIpAddress。
+app.UseForwardedHeaders();
+
 // PathBase 让容器内外路径完全一致（ADR-0006）：
 // 容器内 curl http://localhost:8080/api/health 与浏览器访问 /api/health 是同一路径。
 if (!string.IsNullOrEmpty(apiOptions.PathBase))

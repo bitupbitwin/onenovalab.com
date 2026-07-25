@@ -49,7 +49,7 @@ public sealed class AuthOptions
     public int RefreshTokenDays { get; init; } = 30;
 
     /// <summary>
-    /// 备案完成前无 HTTPS，必须为 false；启用 HTTPS 后改 true（ADR-0008）。
+    /// 生产已启用 HTTPS，应为 true；本地开发（http://127.0.0.1:8080）为 false（ADR-0008）。
     /// 不写死，由环境变量控制。
     /// </summary>
     public bool CookieSecure { get; init; }

@@ -1,10 +1,28 @@
 # OneNova Lab Platform
 ## Technical Implementation Plan V1.0-Final
 
+## 环境状态速查（2026-07-26 核实）
+
+| 项 | 状态 |
+|---|---|
+| 品牌 | **OneNova Lab** · 中文 **一新实验室** |
+| 正式地址 | `https://onenovalab.com` · `https://www.onenovalab.com` |
+| 域名解析 | ✅ **已完成**（火山引擎 TrafficRoute） |
+| Nginx | ✅ **已运行**（Docker 容器，80:80 / 443:443） |
+| HTTPS | ✅ **已完成** |
+| 证书 | ✅ 已签发（ECDSA，到期 2026-10-23 16:25:29 UTC） |
+| 证书自动续期 | ❌ **未完成 —— P0** |
+| 静态首页 | ✅ 已完成（后续降级为维护页） |
+| **ICP 备案** | 🕓 **审核中，处于阿里云初审阶段** |
+| 正式应用部署 | 🚧 **开发中** |
+| 服务器 | 阿里云 ECS · Ubuntu 22.04 · 2 核 / 2 GiB / 40 GB（可用 34 GB）/ **3 Mbps** |
+
+---
+
 | 项目 | 内容 |
 |---|---|
 | 文档名称 | OneNova Lab Platform 技术实施方案 |
-| 版本 | **V1.0-Final（已冻结）** |
+| 版本 | **V1.0-Final（已冻结，rev.2）** |
 | 冻结日期 | 2026-07-26 |
 | 上游文档 | 《OneNova_Lab_Product_Ecosystem_Blueprint_v1.0.docx》（下称"蓝图"） |
 | 前版 | [V1.0-Draft](./archive/OneNova_Lab_Platform_技术实施方案_V1.0-Draft.md)（待确认稿，仅作历史留档） |
@@ -34,10 +52,10 @@
 | # | 议题 | 结论 | 落地位置 |
 |---|---|---|---|
 | **D-01** | 公众注册登录 | **MVP 不开放**，只保留管理员登录；完整保留 `users` / `identities` / `roles` / `user_roles`；前台预留入口显示"即将开放"；不依赖邮件；后续开放**不重构数据库** | ADR-0004、§6.3 |
-| **D-02** | 服务器与备案 | 阿里云大陆 ECS；域名在火山引擎注册；**备案未完成**。备案前用公网 IP + 非标准端口开发验收，正式域名/HTTPS 配置写成模板挂起 | ADR-0008、§7.6 |
+| **D-02** | 服务器与备案 | 阿里云大陆 ECS（2 核 / 2 GiB / 40 GB / **3 Mbps**）；DNS 在火山引擎 TrafficRoute。**域名解析、Nginx、HTTPS、Let's Encrypt 证书、静态首页均已上线**；**ICP 备案审核中，处于阿里云初审阶段** | ADR-0008、§7.5、§7.6 |
 | **D-03** | 前端应用数量 | **接受单个 Next.js 应用**，名为 `portal-web`；后台走 `/admin` 路由组；**MVP 用路径而非子域名**；产品成熟后再拆子域名 | ADR-0001、§5.3 |
 | **D-04** | 构建方式 | 本地/CI 构建镜像 → **阿里云 ACR** → 服务器只拉取运行；构建与运行时不得混在同一生产容器；过渡期允许服务器一次性构建 | ADR-0003、§7.2 |
-| **D-05** | HTTPS 证书 | Let's Encrypt + Certbot 自动续期；Nginx 统一处理并强制 HTTP→HTTPS；**阶段一范围仅 `onenovalab.com` + `www`**；备案完成前只备模板不签发；不申请未使用子域名证书 | ADR-0008、§7.5 |
+| **D-05** | HTTPS 证书 | Let's Encrypt **ECDSA 已签发**（`onenovalab.com` + `www`，到期 2026-10-23）；Nginx 统一处理并强制 HTTP→HTTPS；**当前为手动 DNS-01，自动续期未配置 —— P0 运维任务**；不申请未使用子域名证书 | ADR-0008、§7.5 |
 | **D-06** | 邮件服务商 | **MVP 不接入**。定义 `IEmailSender` 抽象，默认 `NullEmailSender`（开发环境写日志）；服务商不得写死在业务逻辑中 | §5.4、§9-T2.2 |
 | **D-07** | Slug 规则 | 全小写 kebab-case；不用下划线、不用 PascalCase；数字与单词间加连字符；上线后不改，必须改则保留 301。**`sub-view`、`idea-2-video` 正式确定** | 命名词典 §4、产品注册表 |
 
@@ -103,7 +121,7 @@
 |---|---|---|
 | 注册登录归属阶段 | §17 说 MVP 只做品牌上线；§18.1 首版页面又列了登录/注册/个人中心 | **D-01**：MVP 只做管理员登录 |
 | 账号入口位置 | §7 列在主站栏目；§8 又规划 `account.onenovalab.com` | **D-03/D-13**：MVP 用主站路径 `/account`，子域名后置 |
-| 前端应用拆分 | §13.1 五个独立应用 vs 1.6 GB 内存 | **D-03**：MVP 合并为一个 `portal-web` |
+| 前端应用拆分 | §13.1 五个独立应用 vs 2 GiB 内存 | **D-03**：MVP 合并为一个 `portal-web` |
 
 ### 2.3 待确认需求（不阻塞 MVP 骨架，产品内容录入前需定案）
 
@@ -161,7 +179,7 @@ Catalog · Downloads · Content · Feedback · Site · Auth（仅登录/刷新/�
 
 #### 基础设施
 
-Docker Compose 分层 · Nginx（阶段 A 的 IP:8080 配置 + 阶段 C 的域名 HTTPS 模板）· PostgreSQL 17 · 每日备份 + **上线前实跑一次恢复演练** · 2 GB Swap · 内存限额 · 日志轮转 · 镜像清理 · 外部 Uptime 监控 · 5 个运维脚本
+生产 Compose 扩展为 nginx + portal-web + api + postgres · Nginx 在**现有 80/443 + HTTPS 配置上增量**加入 `/api/` 与 `/` 反代 · PostgreSQL 17 · 每日备份 + **上线前实跑一次恢复演练** · 2 GB Swap · 内存限额 · 日志轮转 · 镜像清理 · 外部 Uptime 监控 · 运维脚本（部署/回滚/备份/恢复/健康检查）
 
 ### 3.3 MVP 明确不做
 
@@ -362,10 +380,10 @@ onenovalab-platform/
 | Learn / Labs 预留页 | 静态 | — |
 | 登录 / 后台 | `force-dynamic` | — |
 
-后台保存 → API `POST http://onenova-web:3000/internal/revalidate`（走容器网络，`X-Revalidate-Secret` 校验）→ `revalidateTag()`。**90% 的公开流量因此走静态产物**，这是 1.6 GB 机器能扛住的前提。ISR 缓存挂 `onenova-next-cache` 卷持久化。
+后台保存 → API `POST http://portal-web:3000/internal/revalidate`（走容器网络，`X-Revalidate-Secret` 校验）→ `revalidateTag()`。**90% 的公开流量因此走静态产物**，这是 2 GiB 机器能扛住的前提。ISR 缓存挂 `onenova-next-cache` 卷持久化。
 
 **数据获取双通道**：
-- 服务端组件 → `http://onenova-api:8080`（内网直连，无 TLS、无 Nginx 跳转）
+- 服务端组件 → `http://api:8080`（内网直连，无 TLS、无 Nginx 跳转）
 - 浏览器 → `/api/**`（同源，Nginx 剥前缀转发；无 CORS）
 
 **类型安全**：CI 由 `openapi.yaml` 生成 `packages/shared-types`，前端不手写接口类型，契约漂移在 CI 阶段报错。
@@ -408,23 +426,45 @@ Modules/
 
 **Migration**：**不在应用启动时自动迁移**。构建时 `dotnet ef migrations bundle` 生成自包含可执行文件打进镜像，`deploy.sh` 在启动新容器前单独执行。避免竞争与启动期内存尖峰。
 
-### 5.5 内存预算（1.6 GB 硬约束）
+### 5.5 资源预算（真实规格：2 核 / 2 GiB / 40 GB / 3 Mbps）
+
+#### 内存
 
 | 组件 | 限额 | 关键调优 |
 |---|---|---|
 | OS + Docker daemon | ~350 MB | 关闭 snapd 等无用服务 |
-| `onenova-postgres` | **192 MB** | `shared_buffers=96MB`、`work_mem=4MB`、`effective_cache_size=384MB`、`max_connections=40` |
-| `onenova-api` | **300 MB** | `DOTNET_gcServer=0`、`GCHeapHardLimit=192MB`、`TieredPGO=1` |
-| `onenova-web` | **300 MB** | `--max-old-space-size=256`、`output:'standalone'` |
-| `onenova-nginx` | **32 MB** | `worker_processes 2`、`worker_connections 1024` |
-| **容器合计** | **824 MB** | |
-| **总计** | **~1.17 GB** | 余量 ~430 MB |
+| `postgres` | **256 MB** | `shared_buffers=128MB`、`work_mem=4MB`、`effective_cache_size=512MB`、`max_connections=40` |
+| `api` | **320 MB** | `DOTNET_gcServer=0`、`GCHeapHardLimit=192MB`、`TieredPGO=1` |
+| `portal-web` | **320 MB** | `--max-old-space-size=256`、`output:'standalone'` |
+| `nginx` | **32 MB** | `worker_processes 2`、`worker_connections 1024` |
+| **容器合计** | **928 MB** | |
+| **总计** | **~1.28 GB** | 余量 ~770 MB 供页面缓存 |
 
 **必配**：2 GB Swap（`vm.swappiness=10`），仅作突发缓冲。
 
-**磁盘（40 GB）**：系统 8 / Docker 镜像 10（保留 2 个历史版本）/ PostgreSQL 3 / downloads **上限 12（告警线 10）** / uploads 2 / backups 3 / 日志 2。
+#### 磁盘（40 GB 总 / 已用 3.7 GB / 可用 34 GB）
 
-> **升级建议**：进入 V1.5（支付 + Redis + 更多在线产品）前，内存升到 **4 GB**。这不是可选项。
+系统 8 / Docker 镜像 10（保留 2 个历史版本）/ PostgreSQL 3 / uploads 2 / backups 3 / 日志 2 / 安装包见下。
+
+#### ⚠ 带宽 3 Mbps —— 下载中心的决定性约束
+
+```
+3 Mbps ÷ 8 = 375 KB/s 理论峰值（实际更低）
+```
+
+| 场景 | 耗时 | 影响 |
+|---|---|---|
+| 50 MB 安装包，单用户 | ≈ 2.3 分钟 | 期间**全站带宽被占满** |
+| 100 MB 安装包，单用户 | ≈ 4.5 分钟 | 用户大概率放弃 |
+| 3 用户同时下载 50 MB | 每人 ≈ 7 分钟 | 网站基本不可用 |
+
+**原判断「安装包超过 10 GB 再迁对象存储」在 3 Mbps 下不成立** —— 瓶颈不是容量而是带宽，且从第一个下载用户就开始。
+
+**修订结论**：安装包走对象存储 / CDN 是**下载中心上线的前置条件**，不是后续优化项。在此之前，下载中心页面可以展示元数据与 SHA-256，但下载链接应指向外部存储（`product_assets.storage_kind = oss/tos/external`），而非本机 `local`。
+
+页面本身不受影响：首屏 JS 102 kB ≈ 0.3 秒传输完，ISR 静态化在低带宽下收益反而更大。
+
+> **升级建议**：进入 V1.5（支付 + Redis + 更多在线产品）前，内存升到 **4 GB**；下载量起来后优先升**带宽**而非内存。
 
 ---
 
@@ -684,20 +724,30 @@ Windows 开发机 / GitHub Actions
 
 ### 7.4 Nginx
 
-**阶段 A（当前，`conf.d/internal.conf`）—— 仅回环监听，不对公网提供服务**
-- `listen 127.0.0.1:8080`，`server_name _`；Docker 端口映射写 `127.0.0.1:8080:8080`，**不得写 `8080:8080`**
-- `location /api/ { proxy_pass http://onenova-api:8080; }`（**无尾斜杠**，保留 `/api` 前缀，由后端 PathBase 承载）
-- `location /internal/ { deny all; return 404; }`
-- `location /internal-downloads/ { internal; alias /srv/downloads/; }`
-- `location / { proxy_pass http://onenova-web:3000; }`
-- 无 HTTPS、无 HSTS
-- 远程验收经 SSH 端口转发访问，见 §7.6
+**当前生产（已运行）** —— `/opt/onenovalab/nginx/conf.d/default.conf`，容器映射 `80:80` / `443:443`
 
-**阶段 C（挂起，`conf.d/onenovalab.com.conf.disabled`）**
-- `onenovalab.com` :443 + `www` 301 → 裸域名
-- :80 → 301 :443（保留 `/.well-known/acme-challenge`）
-- `snippets/security-headers.conf`：HSTS、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、Permissions-Policy、CSP
-- `snippets/ssl.conf`：TLS 1.2/1.3、OCSP stapling
+```
+:80   onenovalab.com、www.onenovalab.com  → 301 https
+:443  证书 /etc/letsencrypt/live/onenovalab.com/{fullchain,privkey}.pem（只读卷挂载）
+      TLS 1.2 / 1.3
+      root /usr/share/nginx/html  →  静态首页
+```
+
+**应用上线后（在现有配置上增量扩展，不替换）**
+
+```nginx
+location /api/      { proxy_pass http://api:8080; }         # 无尾斜杠，保留 /api 前缀（PathBase 承载）
+location /internal/ { deny all; return 404; }               # 前端基础设施端点，禁止外部访问
+location /          { proxy_pass http://portal-web:3000; }  # 含 /admin
+```
+
+必须成对设置代理头（ADR-0009）：`Host` / `X-Real-IP` / `X-Forwarded-For` / `X-Forwarded-Proto` / `X-Forwarded-Host`。
+
+静态 `index.html` 保留为维护页 / 故障降级页，不再作为正式首页。
+
+**待补充**：`snippets/security-headers.conf`（HSTS、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、Permissions-Policy、CSP）与 `snippets/ssl.conf`（OCSP stapling），在应用上线时一并加入。
+
+**本地调试**：开发机 Compose 可用 `127.0.0.1:8080`，这**只是本地方案**，与生产无关（ADR-0008）。
 
 **限流区**（两阶段共用）
 ```nginx
@@ -714,65 +764,48 @@ limit_conn_zone $binary_remote_addr zone=conn:10m;
 
 **上传体积**：全局 `client_max_body_size 2m`，仅 `/api/v1/admin/uploads/` 放宽到 `64m`。
 
-### 7.5 HTTPS（ADR-0008 / D-05）
+### 7.5 HTTPS 与证书（真实状态）
 
-- Certbot 容器 webroot 模式，每 12 小时尝试续期
-- **阶段一证书范围**：`onenovalab.com` + `www.onenovalab.com`，仅此两个
-- 后续按需追加 `api.` / `mortgage.` / `learn.`，**不预先申请未使用的子域名证书**
-- 备案完成前不签发（HTTP-01 需域名 80 端口可达）
-- 证书方案与业务代码解耦：Nginx 统一处理 TLS，应用层不感知
+| 项 | 状态 |
+|---|---|
+| HTTPS | ✅ **已生效** |
+| 证书 | ✅ **已签发** —— Let's Encrypt **ECDSA**，覆盖 `onenovalab.com` + `www.onenovalab.com` |
+| 路径 | `/etc/letsencrypt/live/onenovalab.com/fullchain.pem` · `privkey.pem`（只读卷挂载进 Nginx 容器） |
+| 到期 | **2026-10-23 16:25:29 UTC** |
+| 签发方式 | `certbot certonly --manual --preferred-challenges dns`（**手动 DNS-01**） |
+| 自动续期 | ❌ **未配置** —— **P0 运维任务** |
 
-### 7.6 备案完成前的受控验证（ADR-0008）
+**P0：自动续期方案**。目标为通过火山引擎 TrafficRoute DNS API 实现自动 DNS-01 验证与续期。凭据只能通过环境变量或 Secret 注入，**不得提交到 Git**，文档中只写变量名不写值。
 
-> **合规前提**：在中国大陆境内提供互联网信息服务需依法完成 ICP 备案。**更换端口不改变备案义务，通过公网 IP 提供网站访问同样不免除备案义务。** 因此备案完成前**不存在**任何"可以对公众提供网站访问"的技术方案。
+**本阶段禁止**：删除或覆盖现有证书、删除 ACME TXT 记录、修改 DNS 记录、提交 DNS API Secret。
+
+**待确认**：旧手动验证 TXT 记录（`_acme-challenge.onenovalab.com`、`_acme-challenge.www.onenovalab.com`）是否清理 —— 需在自动续期方案确定后决定，**不得假设可删除**。
+
+**证书范围策略不变**：仅 `onenovalab.com` + `www`，不预先申请未使用的子域名证书。证书与业务代码解耦，Nginx 统一处理 TLS，应用层通过 Forwarded Headers 感知真实 scheme（ADR-0009）。
+
+### 7.6 ICP 备案状态（ADR-0008）
+
+> **唯一正确表述：备案审核中，处于阿里云初审阶段。**
 >
-> 开发进度不绑定备案 —— 开发与验收可以在不对公众提供服务的前提下完成。
+> ICP 备案申请已提交，当前处于阿里云初审阶段，尚未提交至通信管理局审核。
 
-**验收方式（按优先级）**
+| 环节 | 状态 |
+|---|---|
+| 提交审核 | 已完成 |
+| 阿里云初审 | **审核中** |
+| 提交管局 | 未进行 |
+| 工信部短信核验 | 未进行 |
+| 管局审核 | 未进行 |
 
-| 优先级 | 方式 | 说明 |
-|---|---|---|
-| 1 | **Windows 本地 Docker Compose 完整运行** | 首选，覆盖绝大多数验收场景 |
-| 2 | **服务器内部验证** | `curl http://127.0.0.1:8080`、容器 healthcheck、`docker compose logs` |
-| 3 | **SSH 本地端口转发** | 仅供开发者本人访问，不暴露任何端口 |
-| 4 | 临时受控测试 | 确有必要时严格限制来源 IP，仅用于短时技术测试，用后立即关闭 |
-| 5 | 正式公网访问 | **等待备案通过后启用** |
+备案信息：个人备案 · 域名 `onenovalab.com` · 网站名称 **一新实验室** · 内容分类 博客/个人空间 · 语言 中文简体 + 英语。
 
-**SSH 端口转发（方式 3）**
+**禁止表述**：「尚未备案」「尚未提交备案」「备案尚未开始」「备案已完成」。备案通过前不得在产品文案或文档中标记为备案完成。
 
-服务器上 Nginx 只监听回环地址 `127.0.0.1:8080`，**不得监听 `0.0.0.0:8080`**：
+**合规事实**（保留为长期认知，不因当前状态改变）：更换端口不改变备案义务；通过公网 IP 提供网站访问同样不免除备案义务。
 
-```yaml
-ports:
-  - "127.0.0.1:8080:8080"    # 正确
-# - "8080:8080"              # 错误：等于 0.0.0.0，对公网暴露
-```
+**代码约束**：绝对 URL（canonical、OG、sitemap）一律由 `NEXT_PUBLIC_SITE_URL` 注入，**禁止硬编码域名**。
 
-```bash
-ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
-```
-
-隧道建立后本地浏览器访问 `http://127.0.0.1:8080`。
-
-**安全组**：22 仅放行开发者出口 IP；80/443 关闭；**8080 及其他应用端口不在安全组开放**。
-
-**阶段对照**
-
-| 项 | 备案前 | 备案通过后 |
-|---|---|---|
-| 访问方式 | 本地 Compose / SSH 隧道 | `https://onenovalab.com` |
-| Nginx 监听 | `127.0.0.1:8080` | `80` / `443` |
-| 站点配置 | `conf.d/internal.conf` | `conf.d/onenovalab.com.conf` |
-| 域名配置 | `onenovalab.com.conf.disabled`（不加载） | 去掉 `.disabled` |
-| HTTPS / 证书 | 不启用、不签发 | 启用，Certbot 签发 |
-| `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:8080` | `https://onenovalab.com` |
-| `NEXT_PUBLIC_SITE_ENV` | `development` / `staging` | `production` |
-| `COOKIE_SECURE` | `false` | `true` |
-| `robots.txt` | 全站 Disallow | 放开并提交 sitemap |
-
-**代码约束**：绝对 URL（canonical、OG、sitemap）一律由 `NEXT_PUBLIC_SITE_URL` 注入，**禁止硬编码域名**，否则阶段切换会散落一地遗漏。
-
-**产品负责人待办**：火山引擎完成域名实名认证 → 阿里云提交备案（接入商 = 阿里云；需备案服务号，对 ECS 计费方式与剩余时长有要求，以阿里云备案系统实际校验为准）。
+**本地调试方案**（与生产无关）：开发机 `docker compose up` 后经 `127.0.0.1:8080` 访问。服务器远程调试如需要，用 SSH 端口转发而非开放端口。
 
 ### 7.7 运维脚本
 
@@ -793,7 +826,7 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 | 项 | 约定 |
 |---|---|
 | 浏览器 Base URL | `/api`（同源，ADR-0006） |
-| SSR Base URL | `http://onenova-api:8080/api` |
+| SSR Base URL | `http://api:8080/api` |
 | PathBase | 后端 `UsePathBase(API_PATH_BASE)`，默认 `/api`；Nginx **不剥前缀**，容器内外路径完全一致 |
 | 版本 | 业务端点走 `/api/v1/`，破坏性变更才升 `/v2/`；`/api/health` 不带版本 |
 | 内容类型 | `application/json; charset=utf-8`，错误用 `application/problem+json` |
@@ -966,14 +999,14 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 
 | 里程碑 | 名称 | 交付判据 | 预估（单人） |
 |---|---|---|---|
-| **M0** | 地基 | 仓库、CI、服务器、镜像链路、`Hello OneNova` 可经 IP:8080 访问 | 4–6 天 |
+| **M0** | 地基 | 仓库、CI、镜像链路、Compose 扩展、应用经 `https://onenovalab.com` 可访问 | 4–6 天 |
 | **M1** | 后端产品域 | Catalog + Downloads + Content API 通过集成测试 | 5–7 天 |
 | **M2** | 管理员认证与后台 API | Auth + Admin API 完成，审计日志生效 | 4–6 天 |
 | **M3** | 主站前端 | 全部公开页面 + 设计系统 + SEO + 无障碍验收 | 8–12 天 |
 | **M4** | 管理后台前端 | 产品/版本/文件/内容/反馈全流程可操作 | 6–9 天 |
 | **M5** | 上线加固 | 备份恢复实跑、监控、压测、安全自查、真实数据录入 | 3–5 天 |
 | — | **🚀 MVP 上线（阶段 A 可验收）** | | **约 30–45 天** |
-| **C** | 备案切换 | 域名 + HTTPS 正式对外 | 0.5 天（依赖备案） |
+| ~~C~~ | ~~备案切换~~ | 域名解析与 HTTPS **已完成**，此里程碑取消 | — |
 | **V1-A** | MortgagePlanner Web | 首个在线产品 | 8–12 天 |
 | **V1-B** | OneNova Learn（PID + FRA 移植） | 三阶段移植 | 10–16 天 |
 | **V1.5** | 商业化 + 公众注册 | 订单/支付/会员/授权/额度 + 注册链路 | 待支付方案定后评估 |
@@ -992,12 +1025,12 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 | T0.6 | 前端骨架：App Router + Tailwind 4 + 设计令牌 + `middleware.ts` + 环境变量校验 | T0.1 | ✅ 完成 |
 | T0.7 | 两个多阶段 Dockerfile（standalone / aspnet-alpine，非 root） | T0.5/T0.6 | ⚠ 已编写，**未验证**（开发机无 Docker Desktop） |
 | T0.8 | GitHub Actions：lint → test → build → push ACR | T0.7 | ⏭ 下一步 |
-| T0.9 | `bootstrap-server.sh` 并在 ECS 执行 | — | 待办 |
-| T0.10 | Compose 四件套 + Nginx `internal.conf`（仅回环监听）+ 域名配置模板(`.disabled`) | T0.9 | 待办 |
-| T0.11 | `deploy.sh` 跑通首次部署，IP:8080 可访问 | T0.8/T0.10 | 待办 |
+| T0.9 | `bootstrap-server.sh`（幂等，兼容现有 /opt/onenovalab，不破坏 nginx/证书/静态页） | — | 待办 |
+| T0.10 | 生产 Compose 扩展为 nginx + portal-web + api + postgres；Nginx 增量加入 `/api/` 与 `/` 反代 | T0.9 | 待办 |
+| T0.11 | 备份现有部署 → `deploy.sh` 跑通首次部署 → `https://onenovalab.com` 返回 Next.js 首页 | T0.8/T0.10 | 待办 |
 | T0.12 | `backup.sh` + `restore.sh` + cron | T0.11 | 待办 |
 
-**M0 完成标志**：`http://<ECS IP>:8080` 返回品牌化占位页；`http://<ECS IP>:8080/api/health` 返回 200；ACR 中有可回滚的镜像 tag；备份任务已运行至少一次。
+**M0 完成标志**：`https://onenovalab.com` 返回 Next.js 首页；`https://onenovalab.com/api/health` 返回 `{"status":"healthy"}`；ACR 中有可回滚的镜像 tag；备份与回滚脚本各实跑一次。
 
 ### 9.3 M1–M5 任务
 
@@ -1043,7 +1076,7 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 
 | 风险 | 影响 | 缓解 |
 |---|---|---|
-| **1.6 GB 内存不足** | OOM、服务中断 | 内存限额 + 2 GB Swap + 单前端进程 + 无 Redis + ISR 静态化；**V1.5 前升 4 GB** |
+| **2 GiB 内存不足** | OOM、服务中断 | 内存限额 + 2 GB Swap + 单前端进程 + 无 Redis + ISR 静态化；**V1.5 前升 4 GB** |
 | **备案周期不可控** | 域名无法对外 | ADR-0008 分阶段；开发验收不依赖备案 |
 | **40 GB 磁盘被安装包吃满** | 数据库写失败 | downloads 上限 12 GB + 80% 告警 + 日志轮转 + 镜像清理；超限迁 OSS |
 | 服务器构建导致宕机 | 线上不可用 | ADR-0003；应急流程有明确前置步骤 |
@@ -1061,7 +1094,7 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 
 | # | 蓝图原文 | 本方案 | 理由 | ADR | 回退路径 |
 |---|---|---|---|---|---|
-| X-01 | §13.1 五个独立 Next.js 应用 | 合并为一个 `portal-web` | 1.6 GB 内存 | 0001 | 目录按可拆分组织，内存升级后逐个拆出 |
+| X-01 | §13.1 五个独立 Next.js 应用 | 合并为一个 `portal-web` | 2 GiB 内存 | 0001 | 目录按可拆分组织，内存升级后逐个拆出 |
 | X-02 | §8 子域名分发 | MVP 用路径路由 | 内存 + 备案 + 证书策略 | 0001 | 拆分时加 server 块 + 301 |
 | X-03 | §8 `api.onenovalab.com` | API 挂主域名 `/api` | 消除 CORS，证书最小化 | 0006 | 加 server 块，前端改 base URL，后端零改动 |
 | X-04 | §11 缓存/队列 Redis | MVP 不部署 | 无刚需，省 64 MB | 0002 | 目录与 compose 条目已预留 |
@@ -1079,6 +1112,7 @@ ssh -L 8080:127.0.0.1:8080 root@<ECS公网IP>
 |---|---|---|
 | V1.0-Draft | 2026-07-26 | 初稿，含 20 个待确认问题 |
 | **V1.0-Final** | 2026-07-26 | 产品负责人确认 D-01 ~ D-12；据此推导 D-13 ~ D-16；新增 ADR-0001 ~ 0008；架构改为单域名路径路由 + API 挂主域名；身份模型改为 users/identities 分表；移除公众注册与邮件依赖；镜像仓库改为阿里云 ACR；slug 规则最终确定。**本版冻结。** |
+| **V1.0-Final rev.2** | 2026-07-26 | **全仓库校准**（[审计报告](./audit/2026-07-26-calibration-audit.md)）。产品负责人提供真实生产状态：域名解析/Nginx/HTTPS/证书/静态首页**均已上线**，ICP 备案**审核中（阿里云初审阶段）**。<br>据此修订：§7.5 证书改为「已签发 + 自动续期未配置（P0）」；§7.6 从「备案前受控验证」改为「备案状态」，`127.0.0.1:8080` 降级为本地调试；§7.4 Nginx 改为「现有 80/443 基础上增量扩展」；里程碑 C（备案切换）取消；T0.9–T0.11 目标改为扩展现有生产部署。<br>硬件校准：内存 1.6 GB → **2 GiB**，新增磁盘可用量与**带宽 3 Mbps** —— 后者使「安装包走对象存储」从后续优化升级为下载中心**上线前置条件**。<br>服务名统一为 `nginx` / `portal-web` / `api` / `postgres`。新增 **ADR-0009 Forwarded Headers**（修复限流与审计 IP 失效的 P0 缺陷）。新增品牌中文名「一新实验室」与官网自身产品记录 `onenova-lab`。 |
 | **V1.0-Final rev.1** | 2026-07-26 | 产品负责人纠正备案表述。**§7.6 全面重写**：删除"非标准端口/公网 IP 规避备案"的错误表述，明确端口与 IP 均不改变备案义务；改为五级受控验证阶梯（本地 Compose → 服务器内部 curl → SSH 端口转发 → 临时受控测试 → 备案后公网）；Nginx 改为仅监听 `127.0.0.1:8080`。同步修订 ADR-0008。<br>另据反馈调整：后端项目改为 Api/Application/Domain/Infrastructure 四层；API 改用 `UsePathBase` 原生承载 `/api`，Nginx 不再剥前缀，健康检查统一为 `GET /api/health`；明确禁止 Next.js Route Handlers 承载业务 API，保留前缀收敛为 `/internal/`；`identities.provider` 改 varchar 且不预留第三方专属字段，`provider_key` 更名 `provider_subject`；前端新增 `src/features/*` 领域边界；BatchVisionStudio / CodeMatePet 标记为 `pending-confirmation` 且不计入公开产品。 |
 
 > 后续变更必须新增 ADR 并在此表登记；不得直接修改已冻结章节而不留痕。

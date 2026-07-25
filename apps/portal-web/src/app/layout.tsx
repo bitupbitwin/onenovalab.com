@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: messages.brand.name,
     locale: 'zh_CN',
   },
-  // 备案完成前全站 Disallow，防止被搜索引擎收录（ADR-0008）
+  // 非生产环境全站 Disallow，防止预发布内容被搜索引擎收录
   robots:
     clientEnv.NEXT_PUBLIC_SITE_ENV === 'production'
       ? { index: true, follow: true }

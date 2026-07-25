@@ -19,9 +19,11 @@
 
 | 对象 | 标准写法 | 使用场景 | 反例 |
 |---|---|---|---|
-| 品牌名 | `OneNova Lab` | Logo、页面标题、对外介绍、版权声明 | ~~OneNovaLab~~、~~Onenova Lab~~、~~ONENOVA LAB~~ |
+| 品牌名（英文） | `OneNova Lab` | Logo、页面标题、对外介绍、版权声明 | ~~OneNovaLab~~、~~Onenova Lab~~、~~ONENOVA LAB~~、~~OneNovala Lab~~ |
+| 品牌名（中文） | `一新实验室` | ICP 备案网站名称、中文语境对外介绍 | ~~一新实验室Lab~~、~~壹新实验室~~ |
 | 平台名 | `OneNova Lab Platform` | 技术架构文档、仓库描述、内部沟通 | ~~OneNova Platform~~ |
-| 主域名 | `onenovalab.com` | 全小写，任何场景不大写 | ~~OneNovaLab.com~~ |
+| 主域名 | `onenovalab.com` | 全小写，任何场景不大写 | ~~OneNovaLab.com~~、~~onenovala.com~~ |
+| 正式地址 | `https://onenovalab.com` | 已上线；`www` 301 跳转 | ~~http://~~、~~公网 IP~~ |
 | 学习产品线 | `OneNova Learn` | 页面标题与对外称呼 | ~~Onenova Learn~~ |
 | 实验产品线 | `OneNova Labs` | 注意是复数 `Labs` | ~~OneNova Lab~~（与品牌名冲突） |
 | 账号体系 | `OneNova Account` | 用户中心、登录页 | — |
@@ -159,9 +161,11 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 
 ### 4.3 未来子域名（拆分后启用，MVP 不创建）
 
-| 子域名 | 用途 | 启用条件 |
+> **生产环境不使用 `api.onenovalab.com`。** 下表全部为未来可选迁移路径，当前均未启用。
+
+| 子域名 | 用途 | 状态 |
 |---|---|---|
-| `www.onenovalab.com` | 301 → 裸域名 | 备案完成 |
+| `www.onenovalab.com` | 301 → 裸域名 | ✅ **已上线** |
 | `mortgage.onenovalab.com` | MortgagePlanner Web | V1 拆分 |
 | `learn.onenovalab.com` | OneNova Learn | V1 拆分 |
 | `api.onenovalab.com` | 独立 API 域名 | 拆分或开放 API 时 |
@@ -181,15 +185,15 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | 提交信息 | Conventional Commits | `feat(catalog): add product version endpoint` |
 | 提交 scope | 模块名小写 | `catalog`、`identity`、`downloads`、`ops`、`deploy` |
 | Tag | `v<semver>` | `v1.0.0` |
-| Docker 服务名 | 小写短横线 | `api`、`web`、`postgres`、`nginx` |
-| 容器名 | `onenova-<服务>` | `onenova-api`、`onenova-postgres` |
+| Docker 服务名 | 小写短横线，与生产 compose 一致 | `nginx`、`portal-web`、`api`、`postgres` |
+| 容器名 | 与服务名同名 | `nginx`、`portal-web`、`api`、`postgres` |
 | Docker 网络 | `onenova-net` | — |
 | Docker 卷 | `onenova-<用途>` | `onenova-next-cache` |
-| 镜像仓库 | 阿里云 ACR | `registry.cn-<region>.aliyuncs.com/onenovalab/<app>` |
-| 镜像名 | `onenovalab-<app>` | `onenovalab-portal-web`、`onenovalab-api` |
-| 镜像标签 | semver + `latest` + git sha | `1.0.0`、`1.0.0-a1b2c3d` |
+| 镜像仓库 | 阿里云 ACR，地域 `cn-shanghai`，命名空间 `onenovalab` | Registry Host **TBD**，以控制台"访问凭证"显示为准 |
+| 镜像仓库名 | `<namespace>/<repository>` | `onenovalab/portal-web`、`onenovalab/api` |
+| 镜像标签 | semver + `git-<short-sha>`；`latest` **仅测试环境** | `0.1.0`、`git-a1b2c3d`。**生产必须固定到明确版本或 Git SHA** |
 | Compose 项目名 | `onenova-<层>` | `onenova-infra`、`onenova-gateway` |
-| Nginx 站点配置 | `<域名或用途>.conf` | `onenovalab.com.conf`、`internal.conf` |
+| Nginx 站点配置 | `<域名>.conf`；片段用 `.inc` | `onenovalab.com.conf`、`proxy-headers.inc` |
 | 未启用配置 | 加 `.disabled` 后缀 | `onenovalab.com.conf.disabled` |
 | 部署脚本 | kebab-case `.sh` | `deploy.sh`、`health-check.sh` |
 | 日志文件 | `<服务>-<日期>.log` | `api-20260801.log` |
@@ -206,7 +210,7 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | `ASPNETCORE_ENVIRONMENT` | .NET 环境 | `Production` |
 | `ASPNETCORE_URLS` | 监听地址 | `http://+:8080` |
 | `API_PATH_BASE` | 后端 PathBase | `/api`；迁至独立子域名时置空（ADR-0006） |
-| `DATABASE_URL` | PostgreSQL 连接串 | `postgres://user:pass@onenova-postgres:5432/onenovalab` |
+| `DATABASE_URL` | PostgreSQL 连接串 | `postgres://user:pass@postgres:5432/onenovalab` |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | 数据库初始化 | — |
 | `JWT_SIGNING_KEY` | JWT 签名密钥（≥64 字节随机） | 绝不提交 Git |
 | `JWT_ISSUER` / `JWT_AUDIENCE` | JWT 声明 | `onenovalab` |
@@ -217,7 +221,8 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | `STORAGE_LOCAL_ROOT` | 本地存储根 | `/srv/downloads` |
 | `EMAIL_SENDER_KIND` | 邮件实现（MVP 为 `null`） | `null` \| `smtp` \| `aliyun` |
 | `REVALIDATE_SECRET` | API → Web ISR 失效回调密钥 | — |
-| `INTERNAL_API_BASE_URL` | SSR 内网调用 | `http://onenova-api:8080` |
+| `INTERNAL_API_BASE_URL` | SSR 内网调用（含 PathBase） | `http://api:8080/api` |
+| `TRUSTED_PROXY_NETWORKS` | Forwarded Headers 可信网段（CIDR，逗号分隔） | `172.16.0.0/12`（ADR-0009） |
 | `NEXT_PUBLIC_API_BASE_URL` | 浏览器调用（同源） | `/api` |
 | `NEXT_PUBLIC_SITE_URL` | 站点绝对地址（SEO/OG） | `https://onenovalab.com` |
 | `NEXT_PUBLIC_SITE_ENV` | 环境标识 | `production` \| `staging` \| `development` |

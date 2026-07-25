@@ -3,7 +3,7 @@ import { getServerEnv } from '@/lib/env';
 /**
  * 服务端 API 客户端。
  *
- * SSR / RSC 走 Docker 内网直连（http://onenova-api:8080/api），
+ * SSR / RSC 走 Docker 内网直连（http://api:8080/api），
  * 不经 Nginx、无 TLS 握手、无 CORS（技术实施方案 §5.3）。
  *
  * 浏览器端请求走 src/lib/api/browser.ts，指向同源 /api。
