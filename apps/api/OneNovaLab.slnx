@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OneNovaLab.Api/OneNovaLab.Api.csproj" />
+    <Project Path="src/OneNovaLab.Application/OneNovaLab.Application.csproj" />
+    <Project Path="src/OneNovaLab.Domain/OneNovaLab.Domain.csproj" />
+    <Project Path="src/OneNovaLab.Infrastructure/OneNovaLab.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OneNovaLab.IntegrationTests/OneNovaLab.IntegrationTests.csproj" />
+    <Project Path="tests/OneNovaLab.UnitTests/OneNovaLab.UnitTests.csproj" />
+  </Folder>
+</Solution>

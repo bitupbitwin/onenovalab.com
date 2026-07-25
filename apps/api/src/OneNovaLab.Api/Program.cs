@@ -1,0 +1,75 @@
+using OneNovaLab.Api.Configuration;
+using OneNovaLab.Api.Endpoints.Health;
+using OneNovaLab.Api.Middleware;
+using OneNovaLab.Infrastructure;
+using Scalar.AspNetCore;
+using Serilog;
+using Serilog.Events;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ─── 配置 ────────────────────────────────────────────────────────────
+// 运维用干净的 UPPER_SNAKE_CASE 环境变量（命名词典 §6），
+// 在这里映射为强类型 Options，业务代码不直接读环境变量。
+var apiOptions = ApiOptions.FromConfiguration(builder.Configuration);
+var authOptions = AuthOptions.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton(apiOptions);
+builder.Services.AddSingleton(authOptions);
+
+// ─── 日志 ────────────────────────────────────────────────────────────
+// stdout 供 docker logs 与后续日志采集；滚动文件供服务器本地留存。
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .WriteTo.Console()
+    .WriteTo.File(
+        Path.Combine(context.Configuration["LOG_FILE_ROOT"] ?? "logs", "api-.log"),
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 14,
+        shared: true));
+
+// ─── 服务 ────────────────────────────────────────────────────────────
+builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString: DependencyInjection.ResolveConnectionString(builder.Configuration),
+        name: "postgres",
+        tags: ["ready"]);
+
+builder.Services.AddOpenApi("v1");
+
+var app = builder.Build();
+
+// ─── 管道 ────────────────────────────────────────────────────────────
+// PathBase 让容器内外路径完全一致（ADR-0006）：
+// 容器内 curl http://localhost:8080/api/health 与浏览器访问 /api/health 是同一路径。
+if (!string.IsNullOrEmpty(apiOptions.PathBase))
+{
+    // 守卫必须在 UsePathBase 之前：此时 Request.Path 仍带完整前缀
+    app.UsePathBaseGuard(apiOptions.PathBase);
+    app.UsePathBase(apiOptions.PathBase);
+}
+
+app.UseExceptionHandler();
+app.UseSerilogRequestLogging();
+
+app.MapHealthEndpoints();
+
+// API 文档仅在非生产环境暴露
+if (!app.Environment.IsProduction())
+{
+    app.MapOpenApi("/openapi/{documentName}.json");
+    app.MapScalarApiReference("/docs", options => options
+        .WithTitle("OneNova Lab Platform API"));
+}
+
+app.Run();
+
+/// <summary>供集成测试通过 WebApplicationFactory 引用。</summary>
+public partial class Program;

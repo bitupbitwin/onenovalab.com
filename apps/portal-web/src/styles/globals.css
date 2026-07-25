@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--on-color-bg);
+    color: var(--on-color-text);
+    font-family: var(--font-sans);
+    /* 正文对比度 ≥ 4.5:1 由令牌保证（蓝图 §15 可访问性） */
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 焦点必须始终可见 —— 键盘用户要能看清自己在哪 */
+  :focus-visible {
+    outline: 2px solid var(--on-color-brand);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* 尊重系统的减少动效偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* 跳转到主内容：屏幕阅读器与键盘用户的第一个可聚焦元素 */
+  .on-skip-link {
+    position: absolute;
+    left: -9999px;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--on-color-brand);
+    color: var(--on-color-brand-contrast);
+    border-radius: var(--radius-md);
+  }
+
+  .on-skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+  }
+}

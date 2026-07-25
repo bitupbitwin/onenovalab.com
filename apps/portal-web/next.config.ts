@@ -1,0 +1,25 @@
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  // standalone 产出只含运行时所需文件，运行镜像不含 node_modules 全量与构建工具。
+  // 这是 300 MB 容器限额下能跑起来的前提（技术实施方案 §5.5、ADR-0003）。
+  output: 'standalone',
+
+  reactStrictMode: true,
+  poweredByHeader: false,
+
+  // 构建期不跳过校验：类型或 lint 错误必须让构建失败，而不是带病上线
+  typescript: { ignoreBuildErrors: false },
+  eslint: { ignoreDuringBuilds: false },
+
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+
+  experimental: {
+    // 服务端 Action 体积上限，防止意外的大 payload 打爆内存
+    serverActions: { bodySizeLimit: '2mb' },
+  },
+};
+
+export default nextConfig;

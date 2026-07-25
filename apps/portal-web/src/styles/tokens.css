@@ -1,0 +1,95 @@
+/*
+ * OneNova Lab 设计令牌
+ *
+ * 命名规范：--on-<类别>-<名称>-<级别>（命名词典 §2.3）
+ *
+ * 品牌主色当前为占位（D-08：MVP 用文字标识，配色与正式 Logo 后续替换）。
+ * 替换时只改本文件的色阶值，组件层不需要任何改动。
+ *
+ * 风格约束（蓝图 §15）：简洁、现代、科技感、克制、轻量；
+ * 不做复杂动态特效；不做传统软件下载站视觉。
+ */
+
+@theme {
+  /* ── 品牌色（占位，待替换）────────────────────────────── */
+  --color-brand-50: oklch(0.97 0.014 254);
+  --color-brand-100: oklch(0.94 0.031 254);
+  --color-brand-200: oklch(0.88 0.061 254);
+  --color-brand-300: oklch(0.81 0.099 254);
+  --color-brand-400: oklch(0.71 0.143 254);
+  --color-brand-500: oklch(0.62 0.178 254);
+  --color-brand-600: oklch(0.54 0.186 254);
+  --color-brand-700: oklch(0.46 0.166 254);
+  --color-brand-800: oklch(0.39 0.136 254);
+  --color-brand-900: oklch(0.33 0.108 254);
+  --color-brand-950: oklch(0.23 0.077 254);
+
+  /* ── 字体（自托管，不引外部 CDN）──────────────────────── */
+  --font-sans: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  /* ── 圆角：蓝图 §15「圆角方形」──────────────────────── */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+}
+
+:root {
+  /* 语义色令牌。深浅主题各自覆写，组件只引用语义名，不引用色阶。 */
+  --on-color-bg: oklch(1 0 0);
+  --on-color-bg-subtle: oklch(0.98 0.002 254);
+  --on-color-surface: oklch(1 0 0);
+  --on-color-border: oklch(0.92 0.004 254);
+  --on-color-text: oklch(0.22 0.008 254);
+  --on-color-text-muted: oklch(0.52 0.012 254);
+  --on-color-brand: var(--color-brand-600);
+  --on-color-brand-contrast: oklch(1 0 0);
+
+  --on-color-success: oklch(0.62 0.15 150);
+  --on-color-warning: oklch(0.72 0.15 75);
+  --on-color-danger: oklch(0.58 0.2 25);
+  --on-color-info: var(--color-brand-500);
+
+  /* 阴影：克制，最多 3 级 */
+  --on-shadow-sm: 0 1px 2px 0 oklch(0.22 0.008 254 / 0.05);
+  --on-shadow-md: 0 4px 12px -2px oklch(0.22 0.008 254 / 0.08);
+  --on-shadow-lg: 0 12px 32px -8px oklch(0.22 0.008 254 / 0.12);
+}
+
+/* 系统偏好为暗色时的默认值 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --on-color-bg: oklch(0.16 0.008 254);
+    --on-color-bg-subtle: oklch(0.19 0.009 254);
+    --on-color-surface: oklch(0.21 0.01 254);
+    --on-color-border: oklch(0.3 0.012 254);
+    --on-color-text: oklch(0.95 0.004 254);
+    --on-color-text-muted: oklch(0.68 0.011 254);
+    --on-color-brand: var(--color-brand-400);
+    --on-color-brand-contrast: oklch(0.16 0.008 254);
+  }
+}
+
+/* 手动切换主题时，data-theme 必须能覆盖系统偏好（两个方向都要生效） */
+:root[data-theme='light'] {
+  --on-color-bg: oklch(1 0 0);
+  --on-color-bg-subtle: oklch(0.98 0.002 254);
+  --on-color-surface: oklch(1 0 0);
+  --on-color-border: oklch(0.92 0.004 254);
+  --on-color-text: oklch(0.22 0.008 254);
+  --on-color-text-muted: oklch(0.52 0.012 254);
+  --on-color-brand: var(--color-brand-600);
+  --on-color-brand-contrast: oklch(1 0 0);
+}
+
+:root[data-theme='dark'] {
+  --on-color-bg: oklch(0.16 0.008 254);
+  --on-color-bg-subtle: oklch(0.19 0.009 254);
+  --on-color-surface: oklch(0.21 0.01 254);
+  --on-color-border: oklch(0.3 0.012 254);
+  --on-color-text: oklch(0.95 0.004 254);
+  --on-color-text-muted: oklch(0.68 0.011 254);
+  --on-color-brand: var(--color-brand-400);
+  --on-color-brand-contrast: oklch(0.16 0.008 254);
+}

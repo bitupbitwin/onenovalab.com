@@ -26,6 +26,13 @@ dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 dotnet_naming_rule.types_pascal_case.severity = warning
 dotnet_naming_rule.private_fields_underscore.severity = warning
 
+# EF Core 生成的迁移文件不参与代码风格检查。
+# 它们由工具生成（块级 namespace、无文档注释），手改会在下次生成时丢失。
+[**/Persistence/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+dotnet_diagnostic.IDE0161.severity = none
+
 [*.{csproj,props,targets,config}]
 indent_size = 2
 
