@@ -1,0 +1,43 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+[*.{ts,tsx,js,jsx,json,jsonc,css,scss,yml,yaml,md}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+indent_size = 4
+# C# 命名与风格（对齐 docs/naming-dictionary.md）
+csharp_new_line_before_open_brace = all
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = false:suggestion
+dotnet_sort_system_directives_first = true
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_naming_rule.types_pascal_case.severity = warning
+dotnet_naming_rule.private_fields_underscore.severity = warning
+
+[*.{csproj,props,targets,config}]
+indent_size = 2
+
+[*.sql]
+indent_size = 2
+
+[*.{sh,bash}]
+indent_size = 2
+
+[*.{ps1,bat,cmd}]
+end_of_line = crlf
+indent_size = 4
+
+[Makefile]
+indent_style = tab

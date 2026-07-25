@@ -1,0 +1,42 @@
+# 架构决策记录（ADR）
+
+每条 ADR 记录一个**不容易从代码反推出来**的决策：为什么这么选、放弃了什么、什么条件下应该推翻它。
+
+单人开发项目里，ADR 的作用是防止三个月后的自己（或接手的 AI）把一个有意的取舍误当成技术债去"修复"。
+
+## 格式
+
+```
+# ADR-NNNN: <决策标题>
+
+- 状态：提议中 | 已接受 | 已废弃 | 被 ADR-XXXX 取代
+- 日期：YYYY-MM-DD
+- 决策者：<姓名>
+
+## 背景
+## 决策
+## 理由
+## 放弃的方案
+## 后果
+## 推翻条件
+```
+
+## 规则
+
+- 编号连续，不复用，不删除。废弃的 ADR 改状态并注明被谁取代。
+- 任何**偏离蓝图**的决策必须有 ADR。
+- 任何**命名规则变更**必须有 ADR。
+- 代码中实现了某条 ADR 的关键位置，用注释引用编号：`// ADR-0006`。
+
+## 索引
+
+| 编号 | 标题 | 状态 |
+|---|---|---|
+| [0001](./0001-single-nextjs-app-with-path-routing.md) | MVP 使用单个 Next.js 应用与路径路由 | 已接受 |
+| [0002](./0002-no-redis-in-mvp.md) | MVP 不部署 Redis | 已接受 |
+| [0003](./0003-build-off-server-with-aliyun-acr.md) | 镜像在开发机/CI 构建，经阿里云 ACR 分发 | 已接受 |
+| [0004](./0004-admin-only-auth-in-mvp.md) | MVP 只开放管理员登录，保留完整身份模型 | 已接受 |
+| [0005](./0005-users-identities-separation.md) | 用户与登录凭据分表（users / identities） | 已接受 |
+| [0006](./0006-api-mounted-under-main-domain.md) | API 挂载于主域名 /api 路径下 | 已接受 |
+| [0007](./0007-pbkdf2-over-argon2.md) | 密码哈希选用 PBKDF2 而非 Argon2id | 已接受 |
+| [0008](./0008-icp-filing-phased-rollout.md) | 备案未完成期间的分阶段上线策略 | 已接受 |

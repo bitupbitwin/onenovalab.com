@@ -1,0 +1,52 @@
+# OneNova Lab Platform — 行尾与二进制处理
+# 开发在 Windows、运行在 Ubuntu，CRLF 会让 shell 脚本与容器 entrypoint 直接失败。
+# 这里强制关键文件为 LF，是部署可靠性的前提，不要修改。
+
+* text=auto eol=lf
+
+# 必须 LF —— 会被 Linux/容器执行或解析
+*.sh        text eol=lf
+*.bash      text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.conf      text eol=lf
+*.env       text eol=lf
+Dockerfile  text eol=lf
+*.dockerfile text eol=lf
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+
+# 源码
+*.cs        text eol=lf diff=csharp
+*.csproj    text eol=lf
+*.sln       text eol=crlf
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.js        text eol=lf
+*.jsx       text eol=lf
+*.json      text eol=lf
+*.css       text eol=lf
+*.md        text eol=lf
+*.sql       text eol=lf
+
+# Windows 专用脚本保留 CRLF
+*.ps1       text eol=crlf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+
+# 二进制
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.webp      binary
+*.ico       binary
+*.pdf       binary
+*.docx      binary
+*.xlsx      binary
+*.woff      binary
+*.woff2     binary
+*.zip       binary
+*.exe       binary
+*.msi       binary
+*.apk       binary

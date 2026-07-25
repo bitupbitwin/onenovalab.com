@@ -1,0 +1,76 @@
+# ── 依赖与构建产物 ────────────────────────────────
+node_modules/
+.pnpm-store/
+dist/
+build/
+out/
+.next/
+.turbo/
+*.tsbuildinfo
+
+# .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+artifacts/
+
+# ── 密钥与环境变量（蓝图 §16：敏感配置不提交 Git）────
+.env
+.env.*
+!.env.example
+!deployment/env/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+deployment/nginx/ssl/
+**/appsettings.Production.json
+**/appsettings.Local.json
+
+# ── 安装包与用户上传：绝不进 Git，也绝不进镜像 ──────
+# 决策 Q-黄-2：安装包只存服务器下载目录 / 后续对象存储，数据库仅存元数据。
+*.exe
+*.msi
+*.apk
+*.aab
+*.dmg
+*.deb
+*.appimage
+*.crx
+*.zip
+*.7z
+*.tar.gz
+!docs/**/*.zip
+/shared/
+/uploads/
+/downloads/
+
+# ── 数据库数据目录（本地 Compose 绑定挂载可能落到仓库内）──
+**/postgres/data/
+**/redis/data/
+**/pgdata/
+*.db
+*.sqlite
+*.sqlite3
+
+# ── 日志与临时 ────────────────────────────────────
+*.log
+logs/
+*.tmp
+.cache/
+coverage/
+playwright-report/
+test-results/
+
+# ── 编辑器与系统 ──────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

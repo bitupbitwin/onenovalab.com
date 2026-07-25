@@ -1,0 +1,29 @@
+{
+  "name": "onenovalab-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OneNova Lab Platform — 品牌主站、产品中心、下载中心、Learn、Labs 与统一后端",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.11.0",
+    "pnpm": ">=9.15.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter portal-web dev",
+    "build": "pnpm --filter portal-web build",
+    "start": "pnpm --filter portal-web start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,css,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,css,md,yml,yaml}\"",
+    "api:build": "dotnet build apps/api/OneNovaLab.sln",
+    "api:test": "dotnet test apps/api/OneNovaLab.sln",
+    "api:run": "dotnet run --project apps/api/src/OneNovaLab.Api",
+    "types:generate": "node scripts/generate-api-types.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.0"
+  }
+}
