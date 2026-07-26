@@ -1,0 +1,8 @@
+# Next.js 静态资源目录占位。
+#
+# 此文件的唯一作用是让 Git 跟踪 public/ 目录本身 —— Git 不跟踪空目录，
+# 而 Dockerfile 的 runtime 阶段有 COPY --from=builder .../public，
+# 目录在远端不存在会导致构建失败：
+#   ERROR: failed to compute cache key: "/repo/apps/portal-web/public": not found
+#
+# 待 favicon、OG 图等真实资源落地后可删除本文件。

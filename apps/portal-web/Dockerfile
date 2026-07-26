@@ -45,6 +45,13 @@ ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
     NEXT_TELEMETRY_DISABLED=1
 
+# public/ 可能为空。Git 不跟踪空目录，仓库里没有它时下面 runtime 阶段的
+# COPY --from=builder .../public 会直接失败：
+#   ERROR: failed to compute cache key: "/repo/apps/portal-web/public": not found
+# 这类失败只在干净检出的 CI 上出现，本地因目录已存在而看不到，
+# 因此这里显式兜底，不依赖仓库状态。
+RUN mkdir -p apps/portal-web/public
+
 # 构建峰值内存远高于运行时，这也是不在 2 GiB 服务器上构建的原因
 RUN cd apps/portal-web && NODE_OPTIONS=--max-old-space-size=2048 pnpm build
 
