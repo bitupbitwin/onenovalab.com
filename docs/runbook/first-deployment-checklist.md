@@ -21,6 +21,7 @@
 | api digest | **`sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2`** |
 | Swap | **创建 2 GiB，`swappiness=10`**（已决定） |
 | `0.1.0-ci-test` | **不作为生产版本**，仅为发布链路验证产物 |
+| 基础镜像 | **nginx 1.31.3 / postgres 17.10-alpine，经 ACR 分发**（ADR-0011），digest 见服务器 `.env` |
 
 **为什么优先用 `git-<sha>` 或 digest 而非 `0.1.1`**：语义版本是给人读的，而 `git-<sha>` 直接对应唯一提交，digest 直接对应唯一镜像内容。三者指向同一产物，但排障与审计时后两者不会有歧义。`0.1.1` 已受纯语义版本防覆盖保护，任何情况下都无法被覆盖。
 
@@ -318,7 +319,7 @@ Copy-Item deployment\compose\docker-compose.prod.yml "$S\deployment\compose\"; C
 **4) 生成 MANIFEST.txt（记录两个来源提交，不含任何 Secret）**
 
 ```powershell
-$m = @("# OneNova Lab deployment package","PACKAGED_AT_UTC=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))","APP_VERSION=0.1.1","APP_IMAGE_SOURCE_COMMIT=03db375","DEPLOYMENT_SOURCE_COMMIT=$DEP","WEB_IMAGE_DIGEST=sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929","API_IMAGE_DIGEST=sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2","NGINX_IMAGE=nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942","POSTGRES_IMAGE=postgres:17.10-alpine@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193"); [IO.File]::WriteAllText("$S\MANIFEST.txt", ($m -join "`n") + "`n"); Get-Content "$S\MANIFEST.txt"
+$m = @("# OneNova Lab deployment package","PACKAGED_AT_UTC=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))","APP_VERSION=0.1.1","APP_IMAGE_SOURCE_COMMIT=03db375","DEPLOYMENT_SOURCE_COMMIT=$DEP","WEB_IMAGE_DIGEST=sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929","API_IMAGE_DIGEST=sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2","NGINX_VERSION=1.31.3","POSTGRES_VERSION=17.10-alpine","# 基础镜像经 ACR 分发（ADR-0011），digest 见服务器 /opt/onenovalab/.env"); [IO.File]::WriteAllText("$S\MANIFEST.txt", ($m -join "`n") + "`n"); Get-Content "$S\MANIFEST.txt"
 ```
 
 **5) 敏感文件自检（三项必须均为「OK」）**
@@ -467,12 +468,18 @@ sudo cp /opt/onenovalab/docker-compose.yml /opt/onenovalab/docker-compose.yml.pr
 **只读验证解析结果**：
 
 ```bash
-cd /opt/onenovalab && docker compose config --quiet && docker compose config | grep -E '^\s+image:'
+cd /opt/onenovalab && docker compose config --quiet && echo "语法有效 OK" && docker compose config | grep -E '^\s+image:'
 ```
 
-**预期**：四行 image，**全部带 `@sha256:`**，与本文「确定参数」表及 nginx/postgres 钉死值逐字符一致；无 `${...}` 未替换。
+```bash
+cd /opt/onenovalab && echo "带 digest 数量（应为 4）: $(docker compose config | grep -cE 'image:.*@sha256:[0-9a-f]{64}')" && docker compose config | grep -nE '(^|[^$])\$\{' && echo "!! 存在未展开变量" || echo "无未展开变量 OK"
+```
 
-**失败停止条件**：`config` 报错、digest 不符、变量未替换。
+**预期**：四行 image **全部来自 ACR 且带 `@sha256:`**；带 digest 数量为 `4`；无未展开变量。
+
+> ⚠ 检查未展开变量的正则必须排除 `$${`。postgres 的 healthcheck 写的是 `pg_isready -U $${POSTGRES_USER}` —— `$$` 是**有意转义**，让变量在容器内由 shell 展开，而不是被 Compose 提前替换。`docker compose config` 为往返安全会原样回显 `$${...}`，用 `grep '\${'` 会把它误判为未展开变量。
+
+**失败停止条件**：`config` 报错、digest 数不足 4、存在真正未展开的变量、任一镜像不是 ACR 地址。
 
 **回滚**：`sudo cp /opt/onenovalab/docker-compose.yml.pre-deploy /opt/onenovalab/docker-compose.yml`
 
@@ -482,7 +489,37 @@ cd /opt/onenovalab && docker compose config --quiet && docker compose config | g
 
 ---
 
+## 阶段 6.9 · 基础镜像镜像化到 ACR 🔒 👤
+
+> **2026-07-26 新增。** 阶段 7 首次执行时连续失败 4 次：
+> ```
+> failed to resolve reference "docker.io/library/postgres@sha256:742f40ea…"
+> HEAD https://…mirror.aliyuncs.com/… : 500 Internal Server Error
+> ```
+> 根因：服务器 Docker 的阿里云 Docker Hub 加速器**无法解析 digest 引用**。
+> 这不是配置错误，是加速器的固有限制（它是拉取代理，对按 digest 寻址的 manifest 支持不完整）。
+
+**完整步骤见 [mirror-base-images-to-acr.md](./mirror-base-images-to-acr.md)。** 概要：
+
+1. ACR 控制台创建两个私有仓库：`onenovalab/postgres`、`onenovalab/nginx`
+2. 开发机 `docker tag` + `docker push`（**只搬运既有层，不重建**）
+3. 采集 ACR 返回的实际 digest —— **与 Docker Hub 的不同**（多架构索引 → 单平台 manifest）
+4. 写入服务器 `/opt/onenovalab/.env` 的 `NGINX_DIGEST` / `POSTGRES_DIGEST`
+5. 服务器验证 `docker pull` 成功
+
+**为什么 nginx 也要一并处理**：阶段 13 同样需要拉 `nginx:1.31.3`，会撞上完全相同的问题 —— 而那时正处在流量切换窗口，失败代价远高于现在。
+
+**失败停止条件**：ACR 推送失败；拉取的镜像非 `amd64/linux`；服务器 `docker pull` 仍报 500。
+
+**回滚**：删除 ACR 中的两个仓库；`.env` 恢复。**未改动任何 Docker daemon 配置，未重启 daemon。**
+
+**影响公网**：**否**
+
+---
+
 ## 阶段 7 · 启动 PostgreSQL 🔒
+
+> **前置：阶段 6.9 必须完成**，否则 `docker pull` 会因加速器无法解析 digest 而失败。
 
 先放置新的 `docker-compose.yml`（**此时 Nginx 配置尚未改动，线上不受影响**）：
 
@@ -584,7 +621,17 @@ docker compose exec -T portal-web wget -qO- http://api:8080/api/health && docker
 
 **不停止、不修改、不覆盖任何线上内容。**
 
-### 前置：确认 Compose 网络名
+### 前置：确认 Compose 网络名与镜像引用
+
+新 nginx 镜像来自 ACR（阶段 6.9），digest 以 `.env` 实际值为准。先取出完整引用：
+
+```bash
+export NGINX_IMAGE=$(cd /opt/onenovalab && docker compose config | grep -E 'image:.*onenovalab/nginx' | awk '{print $2}') && echo "$NGINX_IMAGE"
+```
+
+**预期**：形如 `crpi-….cn-shanghai.personal.cr.aliyuncs.com/onenovalab/nginx:1.31.3@sha256:…`，且 digest **不是** Docker Hub 的 `5a88c9c4…`。
+
+### 确认 Compose 网络名
 
 ```bash
 docker network ls | grep -E 'onenovalab|NETWORK' && docker inspect nginx --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{"\n"}}{{end}}'
@@ -595,7 +642,7 @@ docker network ls | grep -E 'onenovalab|NETWORK' && docker inspect nginx --forma
 ### 1) 配置语法预检（真实 1.31.3 镜像 + 真实证书）
 
 ```bash
-docker run --rm --network <NET> -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 nginx -t
+docker run --rm --network <NET> -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro "$NGINX_IMAGE" nginx -t
 ```
 
 **预期**：`syntax is ok` + `test is successful`。
@@ -607,7 +654,7 @@ docker run --rm --network <NET> -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf
 `nginx -t` **不检查** `alias` 目标、`error_page` 页面是否存在，必须单独查：
 
 ```bash
-docker run --rm -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 sh -c 'echo "--- include ---"; ls -l /etc/nginx/conf.d/proxy-headers.inc; echo "--- 证书 ---"; ls -l /etc/letsencrypt/live/onenovalab.com/fullchain.pem /etc/letsencrypt/live/onenovalab.com/privkey.pem; echo "--- 维护页 ---"; ls -l /usr/share/nginx/html/maintenance.html; echo "--- 下载目录 ---"; ls -ld /srv/downloads'
+docker run --rm -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro "$NGINX_IMAGE" sh -c 'echo "--- include ---"; ls -l /etc/nginx/conf.d/proxy-headers.inc; echo "--- 证书 ---"; ls -l /etc/letsencrypt/live/onenovalab.com/fullchain.pem /etc/letsencrypt/live/onenovalab.com/privkey.pem; echo "--- 维护页 ---"; ls -l /usr/share/nginx/html/maintenance.html; echo "--- 下载目录 ---"; ls -ld /srv/downloads'
 ```
 
 **预期**：五项全部存在。缺任何一项都会在运行时表现为 500 或 404，而 `nginx -t` 是看不出来的。
@@ -617,7 +664,7 @@ docker run --rm -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/
 我的配置用 `set $upstream_api api;` + 变量形式的 `proxy_pass`，因此 **`nginx -t` 刻意不解析上游**（这是有意设计，避免应用未启动时 nginx 起不来）。所以名称解析必须单独验证：
 
 ```bash
-docker run --rm --network <NET> nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 sh -c 'getent hosts api; getent hosts portal-web; echo "--- api ---"; wget -qO- http://api:8080/api/health; echo ""; echo "--- portal-web ---"; wget -qS -O /dev/null http://portal-web:3000/internal/health 2>&1 | grep HTTP/'
+docker run --rm --network <NET> "$NGINX_IMAGE" sh -c 'getent hosts api; getent hosts portal-web; echo "--- api ---"; wget -qO- http://api:8080/api/health; echo ""; echo "--- portal-web ---"; wget -qS -O /dev/null http://portal-web:3000/internal/health 2>&1 | grep HTTP/'
 ```
 
 **预期**：两个名称都解析到容器 IP；api 返回 `{"status":"healthy"}`；portal-web 返回 200。
@@ -629,7 +676,7 @@ docker run --rm --network <NET> nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b
 用新配置真实起一个 nginx，绑到**回环的非冲突端口**，经它访问真实后端。线上 nginx 完全不受影响。
 
 ```bash
-docker run -d --rm --name nginx-preflight --network <NET> -p 127.0.0.1:18443:443 -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 && sleep 3 && docker ps --filter name=nginx-preflight --format '{{.Names}} {{.Status}}'
+docker run -d --rm --name nginx-preflight --network <NET> -p 127.0.0.1:18443:443 -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro "$NGINX_IMAGE" && sleep 3 && docker ps --filter name=nginx-preflight --format '{{.Names}} {{.Status}}'
 ```
 
 经它验证全部路由（`--resolve` 让 SNI 与证书匹配）：

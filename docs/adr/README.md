@@ -42,3 +42,4 @@
 | [0008](./0008-icp-filing-phased-rollout.md) | 域名、HTTPS 与 ICP 备案的分阶段状态 | 已接受（2 次修订） |
 | [0009](./0009-forwarded-headers-behind-nginx.md) | 启用 Forwarded Headers 以正确识别 HTTPS 与客户端 IP | 已接受 |
 | [0010](./0010-object-storage-for-installers.md) | 安装包走阿里云 OSS，下载改为签名 URL 重定向 | 已接受 |
+| [0011](./0011-mirror-base-images-to-acr.md) | 基础镜像镜像化到 ACR，不从 Docker Hub 拉取 | 已接受 |
