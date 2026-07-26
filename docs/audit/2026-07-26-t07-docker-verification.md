@@ -4,7 +4,8 @@
 |---|---|
 | 日期 | 2026-07-26 |
 | 环境 | Windows + WSL 2 (2.7.11.0) + Docker Desktop 4.83.0 + Docker Engine 29.6.2 + Compose v5.3.1 |
-| 结论 | **portal-web 链路端到端验证通过；api 链路被网络阻断，未验证** |
+| 结论 | **T0.7 全部通过** —— 四容器完整链路端到端验证成功 |
+| 补充 | 2026-07-26 二次执行：代理修正后 api 链路验证完成，见 §6 |
 
 ---
 
@@ -177,3 +178,89 @@ pg_restore (PostgreSQL) 17.10
 | OSS 签名 URL 对真实 Bucket 有效性 | 需 RAM AccessKey |
 | 生产部署 / 回滚 | 未执行 |
 | 证书自动续期 | 未配置 |
+
+---
+
+# 6. 二次执行：api 链路验证（代理修正后）
+
+产品负责人为 Docker Desktop 配置代理后继续执行，**全部剩余项通过**。
+
+## 6.1 新发现并修复的缺陷（2 个）
+
+### D-4 构建容器内代理地址错误导致 NuGet 不可达
+
+配置的代理是 `http://127.0.0.1:6789`。`docker pull` 正常（daemon 自己处理代理），但**构建容器内 `127.0.0.1` 指向容器自身**，NuGet 还原全部失败：
+
+```
+error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+error NU1301:   The SSL connection could not be established
+```
+
+实测确认：容器内 `-x http://127.0.0.1:6789` → `000`；`-x http://host.docker.internal:6789` → `200`。
+
+**修复**：构建时用 build-arg 覆盖为 `host.docker.internal`。已验证代理变量**未泄漏进镜像 ENV**。
+另 `mcr.microsoft.com` manifest 请求间歇性 EOF，改为 daemon 预拉 + `--pull=false`。
+
+### D-5 Alpine 缺 libgssapi_krb5.so.2，每次数据库连接打一条 Error
+
+```
+Cannot load library libgssapi_krb5.so.2
+Error: Error loading shared library libgssapi_krb5.so.2: No such file or directory
+```
+
+Npgsql 建连时尝试 GSSAPI 协商。功能不受影响（migration 成功），但这条 `Error` 会出现在每次连接的日志里，**淹没真实错误**，运维时极易误判。
+
+**修复**：运行镜像安装 `krb5-libs`（约 2 MB）。重跑 migration 确认告警消失。
+
+### 附带修正：本地 Nginx 拦截 503 掩盖真实原因
+
+postgres 重启窗口内查询 `/api/health/ready`，本地 Nginx 的 `error_page 502 503 504` 把 API 合法返回的 503（就绪失败）替换成了通用的「api container is not reachable」。**生产配置的 `/api/` 不做拦截，不受影响**；本地配置已改为只拦截连接层失败的 502/504。
+
+## 6.2 验证结果
+
+| # | 项 | 结果 |
+|---|---|---|
+| 1 | api 镜像构建 | ✅ 78s，**343 MB** |
+| 2 | api 非 root | ✅ `Config.User = onenova`（uid 10001） |
+| 3 | 运行镜像无 SDK / 无源码 | ✅ `dotnet --list-sdks` 为空 |
+| 4 | 代理变量未泄漏进镜像 | ✅ 无 |
+| 5 | 四容器 Compose | ✅ api / portal-web / postgres healthy，nginx 运行 |
+| 6 | EF Core migration | ✅ 应用 `20260725180440_InitialSchema`；重跑幂等 |
+| 7 | `GET /api/health` | ✅ 200 `{"status":"healthy"}` |
+| 8 | `GET /api/health/ready` | ✅ 200 `{"status":"healthy","checks":{"postgres":"healthy"}}` |
+| 9 | `GET /health` | ✅ **404**（直连 api 容器验证，非经 Nginx 兜底） |
+| 10 | `GET /v1/...`（无 PathBase） | ✅ 404 |
+| 11 | portal-web → api | ✅ `wget http://api:8080/api/health` → healthy |
+| 12 | api → postgres | ✅ ready 探针 `"postgres":"healthy"`，耗时 1 ms |
+| 13 | 全栈重启 | ✅ 四容器全部恢复 healthy |
+| 14 | 数据持久化 | ✅ 写入 → restart → 数据仍在 |
+| 15 | postgres 重启后 api 自愈 | ✅ `RestartCount=0`，5 秒内恢复 200 |
+
+## 6.3 迁移产出
+
+`InitialSchema` 创建 `ops.__ef_migrations_history` 与 `ops.site_settings`。
+
+`site_settings` 结构符合命名词典：snake_case 列名、`pk_site_settings` / `ix_site_settings_is_public`、`timestamptz`、`jsonb`。
+
+完整 identity / catalog schema 属 M1 范围，当前骨架阶段符合预期。
+
+## 6.4 实测资源占用（四容器）
+
+| 容器 | 实测内存 | Compose 限额 |
+|---|---|---|
+| nginx | 8.8 MB | 64 MB |
+| portal-web | 42.4 MB | 320 MB |
+| api | **29.4 MB** | 320 MB |
+| postgres | 21.8 MB | 256 MB |
+| **合计** | **102.4 MB** | 960 MB |
+
+空载实测远低于限额。2 GiB 服务器余量充裕 —— 但**有真实流量后必须复测**，ISR 缓存与连接池会显著抬高占用。
+
+## 6.5 镜像清单
+
+| 镜像 | 大小 | 用户 |
+|---|---|---|
+| `onenovalab-api:0.1.0` | 343 MB | onenova (10001) |
+| `onenovalab-portal-web:0.1.0` | 337 MB | onenova (10001) |
+| `nginx:1.31.3` | 241 MB | — |
+| `postgres:17.10-alpine` | 424 MB | — |

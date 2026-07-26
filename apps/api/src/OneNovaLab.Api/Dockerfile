@@ -44,8 +44,14 @@ RUN dotnet tool install --global dotnet-ef --version 10.* \
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
 
+# krb5-libs：Npgsql 建立连接时会尝试 GSSAPI 协商，Alpine/musl 基础镜像
+# 缺 libgssapi_krb5.so.2，导致每次连接都往日志里打一条
+#   Error: Error loading shared library libgssapi_krb5.so.2
+# 功能不受影响，但这条 "Error" 会淹没真实错误，运维时极易误判。约 2 MB，值得装。
+#
 # 非 root 运行。10001 是随意选的高位 UID，避免与宿主既有用户冲突。
-RUN addgroup -g 10001 -S onenova \
+RUN apk add --no-cache krb5-libs \
+    && addgroup -g 10001 -S onenova \
     && adduser -u 10001 -S onenova -G onenova \
     && mkdir -p /app/logs /srv/downloads /srv/uploads \
     && chown -R onenova:onenova /app /srv/downloads /srv/uploads
