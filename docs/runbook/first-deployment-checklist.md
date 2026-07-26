@@ -14,7 +14,8 @@
 | 项 | 值 |
 |---|---|
 | **正式版本** | **`0.1.1`** |
-| 源提交 | **`03db37584c7edc2081bef8db8f0b0083d4d13839`**（短 `03db375`） |
+| **应用镜像**源提交 | **`03db37584c7edc2081bef8db8f0b0083d4d13839`**（短 `03db375`） |
+| **部署文件**源提交 | 打包时的 HEAD（**与镜像提交不同**，见阶段 5.5） |
 | 不可变依据 | **优先用 `git-03db375` 或下方 digest**，而非语义版本标签 |
 | portal-web digest | **`sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929`** |
 | api digest | **`sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2`** |
@@ -23,7 +24,7 @@
 
 **为什么优先用 `git-<sha>` 或 digest 而非 `0.1.1`**：语义版本是给人读的，而 `git-<sha>` 直接对应唯一提交，digest 直接对应唯一镜像内容。三者指向同一产物，但排障与审计时后两者不会有歧义。`0.1.1` 已受纯语义版本防覆盖保护，任何情况下都无法被覆盖。
 
-> ⚠ `workflow_dispatch` 只能选**分支**，会使用该分支当前 HEAD。因此 `git-<sha>` 取决于**运行 release 那一刻**的 HEAD，任何文档提交都会使其改变。本文刻意不写死 SHA，发布后回填实际值。
+> ⚠ **镜像提交与部署文件提交是两回事。** 镜像在 `03db375` 构建后即冻结；compose / nginx / scripts 在后续提交中持续被修改。打包时必须分别记录 —— 见阶段 5.5 的 `MANIFEST.txt`。
 
 ---
 
@@ -56,7 +57,7 @@ cd /opt/onenovalab && sudo bash scripts/rollback-deployment.sh /opt/onenovalab/b
 
 ---
 
-## ⚠ 阶段 6–12 全程适用的一条硬约束
+## ⚠ 阶段 6–12 全程适用的一条硬约束（含 6.5 / 11.5）
 
 替换 `/opt/onenovalab/docker-compose.yml` 后，nginx 服务的**定义**就变了（镜像由 `nginx:latest` 改为钉死 digest，新增 `shared/` 只读挂载、内存限额、`depends_on`）。
 
@@ -276,73 +277,106 @@ cd /opt/onenovalab/backups/deployment/$(ls -1 /opt/onenovalab/backups/deployment
 
 服务器上**没有**仓库副本、`deployment/` 或 `scripts/`。用 `scp` 只传所需文件，**不在服务器 clone 私有仓库**，也不引入 GitHub Token。
 
-上传目标：`/tmp/onenovalab-release-03db375`（带版本号，避免与后续发布混淆）。
+### ⚠ 两个来源提交不同，必须分别记录
+
+| 内容 | 来源提交 |
+|---|---|
+| **应用镜像**（portal-web / api 0.1.1） | **`03db375`** |
+| **部署文件**（compose / nginx / scripts） | **打包时的 HEAD**，当前为 `a16722c` 或更新 |
+
+镜像在 `03db375` 构建后就冻结了；而 compose、nginx 配置、部署脚本在后续提交中**持续被修改**。因此：
+
+- 目录名用 **部署提交** 而非镜像提交：`/tmp/onenovalab-deployment-<部署短SHA>`
+- 校验对象是**本地当前 HEAD** 的部署文件，不是 `03db375` 的
+- 两个提交都写进 `MANIFEST.txt`，避免日后无法溯源
+
+> **目录名与 manifest 由脚本从当前 HEAD 动态推导，不写死。** 任何一次文档提交都会让 HEAD 前移，写死的 SHA 会立刻失效——这个坑已经踩过一次。
 
 ### 本地（Windows PowerShell，仓库 `I:\onenovalab.com`）
 
-**1) 准备发布目录**
+**1) 确认工作区 clean 并锁定部署提交**
 
 ```powershell
-cd I:\onenovalab.com; $S="$env:TEMP\onenovalab-release-03db375"; Remove-Item $S -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force -Path "$S\deployment\compose","$S\deployment\nginx\conf.d","$S\deployment\nginx\html","$S\deployment\scripts","$S\scripts\ci" | Out-Null
+cd I:\onenovalab.com; if (git status --porcelain) { "!! 工作区有未提交变更，先提交或还原后再打包"; } else { $DEP = (git rev-parse --short HEAD); $S = "$env:TEMP\onenovalab-deployment-$DEP"; "部署提交: $DEP"; "打包目录: $S" }
 ```
 
-**2) 只复制所需文件**
+**2) 准备目录**
 
 ```powershell
-Copy-Item deployment\compose\docker-compose.prod.yml "$S\deployment\compose\"; Copy-Item deployment\nginx\conf.d\onenovalab.com.conf,deployment\nginx\conf.d\proxy-headers.inc "$S\deployment\nginx\conf.d\"; Copy-Item deployment\nginx\html\maintenance.html "$S\deployment\nginx\html\"; Copy-Item deployment\scripts\*.sh "$S\deployment\scripts\"; Copy-Item scripts\ci\lib.sh "$S\scripts\ci\"
+Remove-Item $S -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force -Path "$S\deployment\compose","$S\deployment\nginx\conf.d","$S\deployment\nginx\html","$S\deployment\scripts","$S\scripts\ci" | Out-Null; "已创建 $S"
 ```
 
-> `scripts/ci/lib.sh` 是必需的：`deploy.sh` 依赖它做网络重试，缺失时会拒绝运行。
-
-**3) 敏感文件自检（两项必须均为「OK」）**
+**3) 只复制所需文件**
 
 ```powershell
-cd $S; $bad = Get-ChildItem -Recurse -File | Where-Object { $_.Name -match '\.(env|pem|key|pfx|p12)$' -or $_.Name -in '.npmrc','.netrc' }; if ($bad) { "!! 敏感文件:"; $bad.FullName } else { "无敏感文件 OK" }; $sec = Get-ChildItem -Recurse -File | Select-String -Pattern 'BEGIN .*PRIVATE KEY|ghp_[A-Za-z0-9]{20}|LTAI[A-Za-z0-9]{12}|ACR_PASSWORD='; if ($sec) { "!! 疑似凭据:"; $sec } else { "无凭据内容 OK" }
+Copy-Item deployment\compose\docker-compose.prod.yml "$S\deployment\compose\"; Copy-Item deployment\nginx\conf.d\onenovalab.com.conf,deployment\nginx\conf.d\proxy-headers.inc "$S\deployment\nginx\conf.d\"; Copy-Item deployment\nginx\html\maintenance.html "$S\deployment\nginx\html\"; Copy-Item deployment\scripts\*.sh "$S\deployment\scripts\"; Copy-Item scripts\ci\lib.sh "$S\scripts\ci\"; Get-ChildItem $S -Recurse -File | Select-Object -ExpandProperty FullName
 ```
 
-**4) 生成 SHA256SUMS（LF 换行，Linux 可直接校验）**
+> `scripts/ci/lib.sh` 必需：`deploy.sh` 依赖它做网络重试，缺失时会拒绝运行。
+
+**4) 生成 MANIFEST.txt（记录两个来源提交，不含任何 Secret）**
+
+```powershell
+$m = @("# OneNova Lab deployment package","PACKAGED_AT_UTC=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))","APP_VERSION=0.1.1","APP_IMAGE_SOURCE_COMMIT=03db375","DEPLOYMENT_SOURCE_COMMIT=$DEP","WEB_IMAGE_DIGEST=sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929","API_IMAGE_DIGEST=sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2","NGINX_IMAGE=nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942","POSTGRES_IMAGE=postgres:17.10-alpine@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193"); [IO.File]::WriteAllText("$S\MANIFEST.txt", ($m -join "`n") + "`n"); Get-Content "$S\MANIFEST.txt"
+```
+
+**5) 敏感文件自检（三项必须均为「OK」）**
+
+```powershell
+cd $S; $bad = Get-ChildItem -Recurse -File | Where-Object { $_.Name -match '\.(env|pem|key|pfx|p12)$' -or $_.Name -in '.npmrc','.netrc' }; if ($bad) { "!! 敏感文件:"; $bad.FullName } else { "无敏感文件 OK" }; $sec = Get-ChildItem -Recurse -File | Select-String -Pattern 'BEGIN .*PRIVATE KEY|ghp_[A-Za-z0-9]{20}|LTAI[A-Za-z0-9]{12}|ACR_PASSWORD=|POSTGRES_PASSWORD=[^C]'; if ($sec) { "!! 疑似凭据:"; $sec } else { "无凭据内容 OK" }; if (Select-String -Path "$S\MANIFEST.txt" -Pattern 'PASSWORD|SECRET|ACCESS_KEY' -Quiet) { "!! MANIFEST 含敏感字段" } else { "MANIFEST 无 Secret OK" }
+```
+
+**6) 生成 SHA256SUMS（含 MANIFEST.txt；LF 换行，Linux 可直接校验）**
 
 ```powershell
 cd $S; $lines = Get-ChildItem -Recurse -File | Where-Object { $_.Name -ne 'SHA256SUMS' } | ForEach-Object { $rel = $_.FullName.Substring($S.Length+1) -replace '\\','/'; "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  ./$rel" } | Sort-Object; [IO.File]::WriteAllText("$S\SHA256SUMS", ($lines -join "`n") + "`n"); Get-Content "$S\SHA256SUMS"
 ```
 
-**5) 上传**（`<SERVER>` 换成服务器地址，用 SSH 密钥认证）
+**7) 上传**（`<SERVER>` 换成服务器地址，SSH 密钥认证）
 
 ```powershell
-scp -r "$env:TEMP\onenovalab-release-03db375" root@<SERVER>:/tmp/
+scp -r $S root@<SERVER>:/tmp/
+```
+
+**8) 记下目录名供服务器端使用**
+
+```powershell
+"服务器端目录: /tmp/onenovalab-deployment-$DEP"
 ```
 
 ### 服务器端验证
 
-**6) 完整性校验**
+> 以下命令中的 `<DEP>` 替换为上一步输出的部署短 SHA。可先执行 `export PKG=/tmp/onenovalab-deployment-<DEP>` 简化。
+
+**9) 完整性校验与来源确认**
 
 ```bash
-cd /tmp/onenovalab-release-03db375 && sha256sum -c SHA256SUMS && echo "--- 清单 ---" && find . -type f | sort
+export PKG=/tmp/onenovalab-deployment-<DEP> && cd "$PKG" && cat MANIFEST.txt && echo "--- 校验 ---" && sha256sum -c SHA256SUMS && echo "--- 清单 ---" && find . -type f | sort
 ```
 
-**7) 敏感文件复检**
+**10) 敏感文件复检**
 
 ```bash
-cd /tmp/onenovalab-release-03db375 && { find . -type f \( -name '*.env' -o -name '*.pem' -o -name '*.key' -o -name '*.pfx' \) | grep . && echo "!! 敏感文件"; } || echo "无敏感文件 OK"; grep -rl -- "BEGIN .*PRIVATE KEY" . 2>/dev/null && echo "!! 私钥" || echo "无私钥 OK"
+cd "$PKG" && { find . -type f \( -name '*.env' -o -name '*.pem' -o -name '*.key' -o -name '*.pfx' \) | grep . && echo "!! 敏感文件"; } || echo "无敏感文件 OK"; grep -rl -- "BEGIN .*PRIVATE KEY" . 2>/dev/null && echo "!! 私钥" || echo "无私钥 OK"
 ```
 
-**8) 与发布对应的仓库状态比对**（把输出贴回核对）
+**11) 与本地仓库比对**（把输出贴回，用**本地当前 HEAD** 而非 `03db375` 核对）
 
 ```bash
-cd /tmp/onenovalab-release-03db375 && sha256sum deployment/compose/docker-compose.prod.yml deployment/nginx/conf.d/onenovalab.com.conf
+cd "$PKG" && sha256sum deployment/compose/docker-compose.prod.yml deployment/nginx/conf.d/onenovalab.com.conf deployment/nginx/conf.d/proxy-headers.inc
 ```
 
-**9) 确认未触碰生产目录**
+**12) 确认未触碰生产目录**
 
 ```bash
 ls -la /opt/onenovalab/ && ls -la /opt/onenovalab/nginx/conf.d/ && curl -sI https://onenovalab.com | head -1
 ```
 
-**预期**：SHA256 全部通过；无敏感文件；`/opt/onenovalab` 与阶段 0 完全一致；网站仍 200。
+**预期**：MANIFEST 两个来源提交清晰可读；SHA256 全部通过；无敏感文件；`/opt/onenovalab` 与阶段 0 完全一致；网站仍 200。
 
 **停止条件**：校验失败、发现敏感文件、`/opt/onenovalab` 有任何变化。
 
-**回滚**：`rm -rf /tmp/onenovalab-release-03db375`
+**回滚**：`rm -rf "$PKG"`
 
 **改服务器**：仅 `/tmp` · **需人工**：**是**（scp 与 SSH 凭据） · **影响公网**：**否**
 
@@ -422,7 +456,7 @@ grep '^DATABASE_URL=' /opt/onenovalab/env/api.env | grep -qE '^DATABASE_URL=post
 ## 阶段 6.5 · 放置新 Compose（不启动任何服务）🔒
 
 ```bash
-sudo cp /opt/onenovalab/docker-compose.yml /opt/onenovalab/docker-compose.yml.pre-deploy && sudo cp /tmp/onenovalab-release-03db375/deployment/compose/docker-compose.prod.yml /opt/onenovalab/docker-compose.yml
+sudo cp /opt/onenovalab/docker-compose.yml /opt/onenovalab/docker-compose.yml.pre-deploy && sudo cp "$PKG/deployment/compose/docker-compose.prod.yml" /opt/onenovalab/docker-compose.yml
 ```
 
 **只读验证解析结果**：
@@ -539,6 +573,100 @@ docker compose exec -T portal-web wget -qO- http://api:8080/api/health && docker
 
 ---
 
+## 阶段 11.5 · 新 Nginx 一次性预检（不碰线上）👁
+
+旧容器的 `nginx -t` 因 `http2 on;` 必然失败，但**不能因此跳过在服务器真实环境验证新配置**。这里用**一次性容器**在真实证书、真实网络、真实上游下完整预检，全程不动线上 nginx。
+
+**不停止、不修改、不覆盖任何线上内容。**
+
+### 前置：确认 Compose 网络名
+
+```bash
+docker network ls | grep -E 'onenovalab|NETWORK' && docker inspect nginx --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{"\n"}}{{end}}'
+```
+
+**预期**：能看到线上 nginx 所在网络，通常是 `onenovalab_default`。下面命令中的 `<NET>` 用它替换。
+
+### 1) 配置语法预检（真实 1.31.3 镜像 + 真实证书）
+
+```bash
+docker run --rm --network <NET> -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 nginx -t
+```
+
+**预期**：`syntax is ok` + `test is successful`。
+
+**这一步失败就必须停止** —— 说明新配置本身有问题，而不是旧容器太老。
+
+### 2) 校验配置引用的文件与目录确实存在
+
+`nginx -t` **不检查** `alias` 目标、`error_page` 页面是否存在，必须单独查：
+
+```bash
+docker run --rm -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 sh -c 'echo "--- include ---"; ls -l /etc/nginx/conf.d/proxy-headers.inc; echo "--- 证书 ---"; ls -l /etc/letsencrypt/live/onenovalab.com/fullchain.pem /etc/letsencrypt/live/onenovalab.com/privkey.pem; echo "--- 维护页 ---"; ls -l /usr/share/nginx/html/maintenance.html; echo "--- 下载目录 ---"; ls -ld /srv/downloads'
+```
+
+**预期**：五项全部存在。缺任何一项都会在运行时表现为 500 或 404，而 `nginx -t` 是看不出来的。
+
+### 3) 上游名称解析与 HTTP 连通性
+
+我的配置用 `set $upstream_api api;` + 变量形式的 `proxy_pass`，因此 **`nginx -t` 刻意不解析上游**（这是有意设计，避免应用未启动时 nginx 起不来）。所以名称解析必须单独验证：
+
+```bash
+docker run --rm --network <NET> nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 sh -c 'getent hosts api; getent hosts portal-web; echo "--- api ---"; wget -qO- http://api:8080/api/health; echo ""; echo "--- portal-web ---"; wget -qS -O /dev/null http://portal-web:3000/internal/health 2>&1 | grep HTTP/'
+```
+
+**预期**：两个名称都解析到容器 IP；api 返回 `{"status":"healthy"}`；portal-web 返回 200。
+
+**失败说明**：解析不到 → 一次性容器没接入正确网络，或应用未启动（回阶段 9/10）。
+
+### 4) 端到端代理验证（**最有价值的一步**）
+
+用新配置真实起一个 nginx，绑到**回环的非冲突端口**，经它访问真实后端。线上 nginx 完全不受影响。
+
+```bash
+docker run -d --rm --name nginx-preflight --network <NET> -p 127.0.0.1:18443:443 -v "$PKG/deployment/nginx/conf.d:/etc/nginx/conf.d:ro" -v "$PKG/deployment/nginx/html:/usr/share/nginx/html:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v /opt/onenovalab/shared/downloads:/srv/downloads:ro nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942 && sleep 3 && docker ps --filter name=nginx-preflight --format '{{.Names}} {{.Status}}'
+```
+
+经它验证全部路由（`--resolve` 让 SNI 与证书匹配）：
+
+```bash
+for p in / /products /downloads /learn /labs; do printf '%-14s ' "$p"; curl -s -o /dev/null -w '%{http_code}\n' --resolve onenovalab.com:18443:127.0.0.1 "https://onenovalab.com:18443$p"; done; printf '%-14s ' '/api/health'; curl -s --resolve onenovalab.com:18443:127.0.0.1 https://onenovalab.com:18443/api/health; echo ""; printf '%-14s ' '/api/health/ready'; curl -s --resolve onenovalab.com:18443:127.0.0.1 https://onenovalab.com:18443/api/health/ready; echo ""; printf '%-14s ' '/internal/health'; curl -s -o /dev/null -w '%{http_code}\n' --resolve onenovalab.com:18443:127.0.0.1 https://onenovalab.com:18443/internal/health; printf '%-14s ' '/admin'; curl -s -o /dev/null -w '%{http_code}\n' --resolve onenovalab.com:18443:127.0.0.1 https://onenovalab.com:18443/admin
+```
+
+**预期**
+
+| 路径 | 期望 |
+|---|---|
+| `/` `/products` `/downloads` `/learn` `/labs` | 200 |
+| `/api/health` | `{"status":"healthy"}` |
+| `/api/health/ready` | 含 `"postgres":"healthy"` |
+| **`/internal/health`** | **404**（对外不可达） |
+| `/admin` 未登录 | 307 |
+
+**清理（务必执行）**
+
+```bash
+docker rm -f nginx-preflight 2>/dev/null; docker ps --filter name=nginx-preflight --format '{{.Names}}' | grep . && echo "!! 未清理干净" || echo "预检容器已清理 OK"
+```
+
+**确认线上未受影响**
+
+```bash
+curl -sI https://onenovalab.com | head -1 && docker inspect nginx --format 'running={{.State.Running}} started={{.State.StartedAt}}' && ls -l /opt/onenovalab/nginx/conf.d/
+```
+
+**预期**：网站仍 200；线上 nginx 的 `StartedAt` **未变**；`conf.d/` 内容与阶段 0 一致（仍只有 `default.conf`）。
+
+---
+
+**总体停止条件**：第 1 步语法失败、第 2 步缺文件、第 3 步解析不通、第 4 步任一路由不符预期 → **全部停止**，不进入阶段 12，不覆盖线上配置，不重建 nginx。
+
+**只有本阶段全绿，阶段 12 才允许把新配置复制进生产目录。**
+
+**改服务器**：否（仅临时容器，用后即删） · **需人工**：否 · **影响公网**：**否**
+
+---
+
 ## 阶段 12 · 校验 Nginx 配置（**尚未生效**）🔒
 
 **1) 就近备份现有配置**（阶段 5 已备份，这里再存一份便于快速回退）
@@ -550,10 +678,12 @@ sudo cp /opt/onenovalab/nginx/conf.d/default.conf /opt/onenovalab/nginx/conf.d/d
 **2) 放置新配置与依赖文件**
 
 ```bash
-sudo cp /tmp/onenovalab-release-03db375/deployment/nginx/conf.d/onenovalab.com.conf /opt/onenovalab/nginx/conf.d/default.conf && sudo cp /tmp/onenovalab-release-03db375/deployment/nginx/conf.d/proxy-headers.inc /opt/onenovalab/nginx/conf.d/ && sudo cp /tmp/onenovalab-release-03db375/deployment/nginx/html/maintenance.html /opt/onenovalab/nginx/html/
+sudo cp "$PKG/deployment/nginx/conf.d/onenovalab.com.conf" /opt/onenovalab/nginx/conf.d/default.conf && sudo cp "$PKG/deployment/nginx/conf.d/proxy-headers.inc" /opt/onenovalab/nginx/conf.d/ && sudo cp "$PKG/deployment/nginx/html/maintenance.html" /opt/onenovalab/nginx/html/
 ```
 
-**3) 在**旧**容器里做语法校验**
+> **前置：阶段 11.5 必须已全绿。** 新配置的正确性由那一阶段在真实 1.31.3 环境下证明；本阶段只是把已验证的文件放进生产目录，旧容器的 `nginx -t` 仅作参考。
+
+**3) 在**旧**容器里做语法校验（参考性）**
 
 ```bash
 cd /opt/onenovalab && docker compose exec -T nginx nginx -v && docker compose exec -T nginx nginx -t
@@ -611,6 +741,10 @@ sudo cp /opt/onenovalab/nginx/conf.d/default.conf.pre-deploy /opt/onenovalab/ngi
 | 安全性 | 继续运行 4 年未更新的 nginx（**CVE 累积**） | 当前版本 |
 
 **A 不作为正式方案。** 即便改配置绕开 `http2 on;` 也只是权宜——把一个 4 年未更新的 nginx 继续放在公网入口，风险远大于 2–5 秒中断。
+
+### 前置：阶段 11.5 预检必须已全绿
+
+新配置在真实 1.31.3 镜像、真实证书、真实上游下已完整验证过（含端到端代理）。**未做预检不得执行本阶段。**
 
 ### 执行前确认（旧镜像必须仍在本地，否则无法快速回滚）
 
