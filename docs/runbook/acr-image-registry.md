@@ -93,6 +93,6 @@ docker buildx imagetools inspect crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.a
 ## 5. 待办
 
 - [ ] 服务器 `docker login` 并验证可 `docker pull`（首次部署前置条件）
-- [ ] GitHub Secrets 配置 `ACR_REGISTRY` / `ACR_USERNAME` / `ACR_PASSWORD`，使 `release.yml` 可自动推送
+- [ ] GitHub 配置（见 [release-workflow.md §6](./release-workflow.md)）：ACR_REGISTRY 配为 **Repository Variable**（非 Secret，避免日志掩码妨碍排障）；ACR_USERNAME / ACR_PASSWORD 配为 **Secret**
 - [ ] 确认仓库自动清理策略
 - [ ] 评估是否使用 ACR 同地域**内网端点**供 ECS 拉取（省公网流量，且不占用那 3 Mbps）

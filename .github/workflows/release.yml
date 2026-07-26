@@ -1,20 +1,16 @@
 name: Release (build & push to Aliyun ACR)
 
 # ─────────────────────────────────────────────────────────────────────
-# ⚠ 草案 —— 尚未启用真实推送。
+# 发布流程：verify → build → publish
 #
-# 阿里云 ACR 实例、命名空间与仓库尚未创建，真实 Registry Host 未知
-# （见 docs/technology-version-matrix.md TBD-5）。
-# 因此：
-#   · 缺少 ACR_REGISTRY 等 Secret 时，push 步骤会被跳过并给出提示；
-#   · 不得猜测完整地址写死在此处；
-#   · 产品负责人提供控制台「访问凭证 / 操作指南」中的真实地址后，
-#     只需配置 Secrets，无需修改本文件。
+#   verify   全部质量门禁（lint / typecheck / build / dotnet test / 护栏），
+#            并校验版本输入、计算标签集合。任一失败即终止，绝不登录 ACR。
+#   build    矩阵并行构建两个镜像，push: false。只证明「都能构建」。
+#   publish  单 Job：登录 → 防覆盖检查 → 从缓存载入两个镜像 → 全部推送。
 #
-# 镜像标签策略（命名词典 §5）：
-#   · 语义化版本  0.1.0
-#   · Git 短 SHA  git-a1b2c3d
-#   · latest 仅测试环境使用，**生产必须固定到明确版本或 Git SHA**
+# 原子性边界见 docs/runbook/release-workflow.md。
+#
+# 第三方 Action 一律锁定到 commit SHA（供应链），升级方法同见该文档。
 # ─────────────────────────────────────────────────────────────────────
 
 on:
@@ -23,111 +19,116 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '镜像版本号（如 0.1.0）。留空则使用 git-<short-sha>'
+        description: '镜像版本号（如 0.2.0）。留空则只产出 git-<short-sha> 单个标签'
         required: false
         type: string
+      allow_overwrite:
+        description: '允许覆盖已存在的非语义版本标签（纯语义版本永不允许覆盖）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 env:
-  ACR_REGION: cn-shanghai
   ACR_NAMESPACE: onenovalab
-  ACR_PORTAL_REPOSITORY: portal-web
-  ACR_API_REPOSITORY: api
+  ACR_REPOSITORIES: 'portal-web api'
 
 jobs:
-  preflight:
-    name: 检查 ACR 配置是否就绪
+  # ── 阶段 1：质量门禁 + 标签解析 ──────────────────────────────────
+  verify:
+    name: 门禁与标签解析
     runs-on: ubuntu-latest
     outputs:
-      acr_ready: ${{ steps.check.outputs.ready }}
-      version: ${{ steps.meta.outputs.version }}
+      version: ${{ steps.tags.outputs.version }}
+      sha_tag: ${{ steps.tags.outputs.sha_tag }}
+      tags: ${{ steps.tags.outputs.tags }}
+      is_semver: ${{ steps.tags.outputs.is_semver }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - id: check
-        name: 检查 Secrets
+      # 输入绝不插值进 shell：经 env 传入，脚本内始终带引号引用。
+      # 脚本对 version 做白名单校验（仅数字/字母/点/横线）。
+      - name: 校验 version 并计算标签
+        id: tags
         env:
-          ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
-          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
-          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
-        run: |
-          if [ -z "$ACR_REGISTRY" ] || [ -z "$ACR_USERNAME" ] || [ -z "$ACR_PASSWORD" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::ACR Secrets 未配置，将只构建不推送。"
-            echo "::warning::需要 ACR_REGISTRY / ACR_USERNAME / ACR_PASSWORD。"
-          elif [ "$ACR_REGISTRY" = "TBD" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::ACR_REGISTRY 仍为 TBD，请填入控制台显示的真实地址。"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
+          VERSION_INPUT: ${{ inputs.version }}
+        run: bash scripts/ci/resolve-tags.sh | tee -a "$GITHUB_OUTPUT"
 
-      - id: meta
-        name: 计算版本号
-        run: |
-          if [ -n "${{ inputs.version }}" ]; then
-            VERSION="${{ inputs.version }}"
-          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF#refs/tags/v}"
-          else
-            VERSION="git-$(git rev-parse --short HEAD)"
-          fi
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "镜像版本：${VERSION}"
+      - name: 仓库护栏检查
+        run: bash scripts/ci/guardrails.sh
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+
+      - run: corepack enable
+
+      - name: 安装依赖（frozen lockfile）
+        run: pnpm install --frozen-lockfile
+
+      - name: 校验 lockfile 未变更
+        run: git diff --exit-code -- pnpm-lock.yaml
+
+      - name: portal-web lint
+        run: pnpm --filter portal-web lint
+
+      - name: portal-web typecheck
+        run: pnpm --filter portal-web typecheck
+
+      - name: portal-web build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://onenovalab.com
+          NEXT_PUBLIC_SITE_ENV: production
+          NEXT_PUBLIC_API_BASE_URL: /api
+        run: pnpm --filter portal-web build
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+
+      - name: dotnet build
+        run: dotnet build apps/api/OneNovaLab.slnx -c Release
+
+      - name: dotnet test
+        run: dotnet test apps/api/OneNovaLab.slnx --no-build -c Release
+
+      - name: 发布计划
+        run: |
+          echo "::notice::将发布标签：${{ steps.tags.outputs.tags }}"
+          echo "::notice::纯语义版本：${{ steps.tags.outputs.is_semver }}"
+
+  # ── 阶段 2：两个镜像都必须构建成功（不推送）──────────────────────
   build:
     name: 构建 ${{ matrix.app }}
-    needs: preflight
+    needs: verify
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      # 不设 fail-fast: false —— 任一镜像构建失败即整体终止，
+      # 避免只有一个镜像可用却继续走到 publish。
       matrix:
         include:
           - app: portal-web
             dockerfile: apps/portal-web/Dockerfile
             context: .
-            repository_var: ACR_PORTAL_REPOSITORY
           - app: api
             dockerfile: apps/api/src/OneNovaLab.Api/Dockerfile
             context: apps/api
-            repository_var: ACR_API_REPOSITORY
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - name: 登录 ACR
-        if: needs.preflight.outputs.acr_ready == 'true'
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ secrets.ACR_REGISTRY }}
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
-
-      - name: 计算镜像标签
-        id: tags
-        run: |
-          REPO="${{ matrix.app }}"
-          VERSION="${{ needs.preflight.outputs.version }}"
-          SHA="git-$(git rev-parse --short HEAD)"
-          if [ "${{ needs.preflight.outputs.acr_ready }}" = "true" ]; then
-            PREFIX="${{ secrets.ACR_REGISTRY }}/${ACR_NAMESPACE}/${REPO}"
-            echo "tags=${PREFIX}:${VERSION},${PREFIX}:${SHA}" >> "$GITHUB_OUTPUT"
-          else
-            # 未配置 ACR 时使用本地占位标签，仅构建不推送
-            echo "tags=local/${REPO}:${VERSION}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: 构建（并在 ACR 就绪时推送）
-        uses: docker/build-push-action@v6
+      # push: false —— 本阶段不接触 ACR 凭据，只把产物写进 GHA 缓存，
+      # 供 publish 阶段复用。
+      - name: 构建（不推送）
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           platforms: linux/amd64
-          push: ${{ needs.preflight.outputs.acr_ready == 'true' }}
-          tags: ${{ steps.tags.outputs.tags }}
+          push: false
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
           build-args: |
@@ -135,8 +136,103 @@ jobs:
             NEXT_PUBLIC_SITE_ENV=production
             NEXT_PUBLIC_API_BASE_URL=/api
 
-      - name: 未推送提示
-        if: needs.preflight.outputs.acr_ready != 'true'
+  # ── 阶段 3：统一发布（两个镜像都构建成功后才进入）────────────────
+  publish:
+    name: 发布到 ACR
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: ${{ vars.ACR_REGISTRY }}
+      NAMESPACE: onenovalab
+      REPOSITORIES: 'portal-web api'
+      TAGS: ${{ needs.verify.outputs.tags }}
+      IS_SEMVER: ${{ needs.verify.outputs.is_semver }}
+      ALLOW_OVERWRITE: ${{ inputs.allow_overwrite }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: 检查 Registry 配置
         run: |
-          echo "::notice::镜像已构建但未推送 —— ACR 尚未配置。"
-          echo "::notice::请先在阿里云控制台创建实例/命名空间/仓库，再配置 Secrets。"
+          if [ -z "${REGISTRY}" ]; then
+            echo "::error::vars.ACR_REGISTRY 未配置。Registry Host 不是敏感信息，"
+            echo "::error::应配置为 Repository Variable 而非 Secret（Secret 会被日志掩码，妨碍排障）。"
+            exit 1
+          fi
+          echo "::notice::目标 Registry：${REGISTRY}"
+
+      # 凭据只在本 Job 出现。仅 username/password 用 Secret；
+      # registry 用 Variable，使日志中的镜像地址可读。
+      - name: 登录 ACR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      # 防覆盖闸门：任一目标标签已存在即失败；查询失败按冲突处理（fail-closed）。
+      - name: 防覆盖检查
+        run: bash scripts/ci/check-tag-conflicts.sh
+
+      - name: 计算完整标签列表
+        id: reftags
+        run: |
+          REFS=""
+          for repo in ${REPOSITORIES}; do
+            IFS=',' read -ra list <<< "${TAGS}"
+            for t in "${list[@]}"; do
+              REFS="${REFS}${REFS:+,}${REGISTRY}/${NAMESPACE}/${repo}:${t}"
+            done
+          done
+          echo "portal_web=$(echo "$REFS" | tr ',' '\n' | grep '/portal-web:' | paste -sd, -)" >> "$GITHUB_OUTPUT"
+          echo "api=$(echo "$REFS" | tr ',' '\n' | grep '/api:' | paste -sd, -)" >> "$GITHUB_OUTPUT"
+
+      # load: true 把镜像载入本地 daemon 而非直接推送 ——
+      # 这样「两个镜像都构建成功」在任何 push 发生前已是既成事实。
+      # provenance/sbom 关闭：buildx 的 load 不支持 attestation 清单。
+      - name: 载入 portal-web
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: apps/portal-web/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.reftags.outputs.portal_web }}
+          cache-from: type=gha,scope=portal-web
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://onenovalab.com
+            NEXT_PUBLIC_SITE_ENV=production
+            NEXT_PUBLIC_API_BASE_URL=/api
+
+      - name: 载入 api
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: apps/api
+          file: apps/api/src/OneNovaLab.Api/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.reftags.outputs.api }}
+          cache-from: type=gha,scope=api
+
+      # 到这一步两个镜像都已在本地 daemon 中，才开始推送。
+      - name: 推送全部标签
+        run: bash scripts/ci/push-images.sh
+
+      - name: 发布摘要
+        run: |
+          {
+            echo "### 发布完成"
+            echo ""
+            echo "| 项 | 值 |"
+            echo "|---|---|"
+            echo "| 版本 | \`${{ needs.verify.outputs.version }}\` |"
+            echo "| 标签 | \`${TAGS}\` |"
+            echo "| 提交 | \`${GITHUB_SHA}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
