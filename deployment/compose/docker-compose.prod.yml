@@ -59,7 +59,9 @@ services:
 
   # ── 前端 ─────────────────────────────────────────────────────────
   portal-web:
-    image: ${ACR_REGISTRY}/${ACR_NAMESPACE}/${ACR_PORTAL_REPOSITORY}:${WEB_VERSION}
+    # tag + digest 同时给出：tag 供人阅读，digest 保证不可变。
+    # Docker 会按 digest 拉取并校验，tag 与 digest 不符时直接失败。
+    image: ${ACR_REGISTRY}/${ACR_NAMESPACE}/${ACR_PORTAL_REPOSITORY}:${WEB_VERSION}@${WEB_DIGEST}
     container_name: portal-web
     restart: unless-stopped
     env_file:
@@ -93,7 +95,7 @@ services:
 
   # ── 后端 ─────────────────────────────────────────────────────────
   api:
-    image: ${ACR_REGISTRY}/${ACR_NAMESPACE}/${ACR_API_REPOSITORY}:${API_VERSION}
+    image: ${ACR_REGISTRY}/${ACR_NAMESPACE}/${ACR_API_REPOSITORY}:${API_VERSION}@${API_DIGEST}
     container_name: api
     restart: unless-stopped
     env_file:

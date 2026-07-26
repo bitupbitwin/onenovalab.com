@@ -27,6 +27,51 @@
 
 ---
 
+## 第一批执行结果（阶段 0–5，2026-07-26 已完成）
+
+| 阶段 | 结果 |
+|---|---|
+| 0 基线采集 | 目录、容器、端口、内存、磁盘均与预期一致；Swap=0 |
+| 1 Swap | `/swapfile` 2 GiB，`swappiness=10`，已写入 fstab；`findmnt --verify` 0 errors（1 条 swapfile 常规 warning）；nginx 未受影响 |
+| 2 ACR 登录 | 成功 |
+| 3 镜像拉取 | `portal-web:0.1.1`、`api:0.1.1` 均成功；nginx 未受影响 |
+| 4 镜像核对 | 两个 digest 与 ACR 发布验收值**逐字符一致**；`amd64/linux`；`user=onenova` |
+| 5 备份 | `backups/deployment/20260726T044304Z`，SHA256 全部通过，**无私钥内容** |
+
+全程 `https://onenovalab.com` 保持 `HTTP/1.1 200 OK`。
+
+### 🔖 本次部署的回滚基点
+
+```
+/opt/onenovalab/backups/deployment/20260726T044304Z
+```
+
+**该目录经 SHA256 校验通过，是阶段 13 之后唯一可信的回滚依据。** 在部署完成并稳定观察结束前，**不得删除、移动或修改**。
+
+回滚命令：
+
+```bash
+cd /opt/onenovalab && sudo bash scripts/rollback-deployment.sh /opt/onenovalab/backups/deployment/20260726T044304Z
+```
+
+---
+
+## ⚠ 阶段 6–12 全程适用的一条硬约束
+
+替换 `/opt/onenovalab/docker-compose.yml` 后，nginx 服务的**定义**就变了（镜像由 `nginx:latest` 改为钉死 digest，新增 `shared/` 只读挂载、内存限额、`depends_on`）。
+
+因此在阶段 6–12 期间：
+
+```bash
+docker compose up -d              # ❌ 绝对禁止：会连同 nginx 一起重建，提前影响公网
+docker compose up -d postgres     # ✅ 只动指定服务
+```
+
+**必须始终显式指定服务名。** 一次误敲 bare `up -d` 就会把流量切换提前到毫无准备的时刻。
+
+> 项目名 `onenovalab` 与服务器目录名一致，Compose 能认出现有的 nginx 容器 —— 这既是好事（阶段 13 可正常接管），也是风险（bare `up -d` 会重建它）。
+
+---
 ## 图例
 
 | 标记 | 含义 |
