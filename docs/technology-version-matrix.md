@@ -73,8 +73,8 @@
 
 | 组件 | 当前值 | 已锁定 | 固定前需验证 |
 |---|---|---|---|
-| Nginx（生产实际） | **`nginx:latest`** | ❌ **浮动** | 拉取记录真实版本 + digest → `nginx -t` → 本地 Compose 验证 → 固定并纳入回滚流程（**TBD-2**） |
-| PostgreSQL | `postgres:17-alpine` | ⚠ 浮动小版本 | 数据目录兼容 / healthcheck / EF migration / 初始化脚本 / pg_dump / pg_restore / 时区编码 / 重启持久化（**TBD-1**） |
+| Nginx（生产 compose） | **`nginx:1.31.3@sha256:5a88c9c4…`** | ✅ **已钉死** | digest 与本地实测通过的 `nginx:latest` 为同一 manifest |
+| PostgreSQL | **`postgres:17.10-alpine@sha256:742f40ea…`** | ✅ **已钉死** | digest 与本地实测通过的 `postgres:17-alpine` 为同一 manifest；migration / pg_dump / pg_restore / 重启持久化均已验证 |
 | Docker Engine（服务器） | **TBD** | ❌ | 采集记录（**TBD-3**） |
 | Docker Compose（服务器） | V2，具体版本 **TBD** | ❌ | 同上 |
 | Docker Desktop（开发机） | 已安装；**Engine 未启动**（WSL 2 待重启初始化） | — | Pending verification after Windows restart |
@@ -89,9 +89,10 @@
 | 云服务商 / 类型 | 阿里云 ECS |
 | 地域 | 中国大陆（ACR / OSS 对应 `cn-shanghai`） |
 | 操作系统 | Ubuntu 22.04 |
-| CPU / 内存 | 2 核 / **2 GiB** |
+| CPU | 2 核 |
+| 内存 | **1.6 GiB total / 1.1 GiB available / Swap=0**（ree 实测；2 GiB 是实例规格） |
 | 公网带宽 | **3 Mbps**（决定安装包必须走 OSS，ADR-0010） |
-| 磁盘 | 40 GB（已用 3.7 GB / 可用 34 GB / 10%） |
+| 磁盘 | 40 GB（已用 3.8 GB / 可用 34 GB / 11%） |
 | 项目目录 | `/opt/onenovalab` |
 | DNS | 火山引擎 TrafficRoute |
 | 证书 | Let's Encrypt ECDSA，到期 **2026-10-23 16:25:29 UTC**，**无自动续期（P0）** |
@@ -102,8 +103,8 @@
 
 | # | 项 | 阻塞什么 | 解除条件 |
 |---|---|---|---|
-| TBD-1 | PostgreSQL 具体版本 / digest | 生产部署 | Docker 可用后本地验证 |
-| TBD-2 | Nginx 固定版本 / digest | 生产部署 | 同上 |
+| ~~TBD-1~~ | ~~PostgreSQL digest~~ | — | ✅ 已钉死 |
+| ~~TBD-2~~ | ~~Nginx digest~~ | — | ✅ 已钉死 |
 | TBD-3 | 服务器 Docker Engine / Compose 版本 | 无（记录用） | 登录服务器采集 |
 | TBD-4 | .NET 基础镜像小版本 | 无（建议项） | Docker 可用后记录 digest |
 | TBD-5 | **OSS Endpoint / Bucket** | 下载中心 | 产品负责人创建后提供 |

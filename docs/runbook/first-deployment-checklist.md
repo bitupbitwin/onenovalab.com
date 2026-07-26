@@ -1,153 +1,410 @@
-# 生产首次部署前检查清单
+# 首次服务器部署流程（15 阶段）
 
-> **前提**：`https://onenovalab.com` 已在提供服务（Nginx + HTTPS + 静态首页）。
-> 本次部署是**在现有基础上增加应用容器**，不是新建，因此**任何一步都必须可回滚**。
+> **前提**：`https://onenovalab.com` **已在正常服务**（Nginx + HTTPS + 静态首页）。
+> 本次是**在运行中的系统上增加应用容器**，不是新建。因此每一阶段都必须可停可回滚。
+>
+> 服务器真实基线：`/opt/onenovalab` · 40 GB（可用 34 GB）· **内存 1.6 GiB，可用 1.1 GiB，Swap=0** · 当前仅 `nginx` 容器占用 80/443。
 
----
-
-## 阶段 0 · 前置条件（全部满足才能开始）
-
-- [ ] Windows 已重启，WSL 2 初始化完成，`docker version` 的 **Client 与 Server 都有输出**
-- [ ] `deployment/scripts/verify-local-docker.ps1` 全部通过
-- [ ] 两个镜像已在**本地**构建成功（不在生产服务器构建）
-- [ ] 本地完整 Compose 已跑通：4 个容器健康，`/`、`/api/health` 均可访问
-- [ ] 阿里云 ACR 实例 / 命名空间 / 仓库已创建，**真实 Registry Host 已提供**
-- [ ] 镜像已推送到 ACR，且能从服务器 `docker pull` 成功
-- [ ] 阿里云 OSS Bucket 已创建（私有），RAM 子账号最小权限策略已配置
-- [ ] `nginx` / `postgres` 已按版本固定策略固定到明确版本或 digest
-- [ ] 已阅读 [回滚步骤](#阶段-5--回滚)
-
-> 任一项未满足，**不要开始**。这条线上站点目前是正常服务状态，冒进的代价是真实的。
+**总原则：Nginx 最后动。** 它是唯一对外的服务，在它切换之前，任何一步失败都不影响线上。
 
 ---
 
-## 阶段 1 · 备份（不可跳过）
+## 图例
+
+| 标记 | 含义 |
+|---|---|
+| 🔒 | **改动服务器** |
+| 👤 | **需要你亲自操作**（凭据、授权、判断） |
+| 👁 | 只读，不改任何东西 |
+
+---
+
+## 阶段 0 · 只读基线采集 👁
+
+**命令**
 
 ```bash
-cd /opt/onenovalab && ./scripts/backup-deployment.sh
+cd /opt/onenovalab && ls -R && cat docker-compose.yml && free -m && df -h / && docker ps -a && docker images --digests && ss -tulpn && docker compose ps
 ```
 
-确认备份包含：
+**预期**：目录结构与 `docker-compose.yml`/`nginx/conf.d/default.conf`/`nginx/html/index.html` 一致；仅 1 个 nginx 容器；80/443 在监听；Swap 为 0。
 
-- [ ] `docker-compose.yml`
-- [ ] `nginx/conf.d/`（当前正在生效的配置）
-- [ ] `nginx/html/index.html`（当前静态首页）
-- [ ] `runtime-snapshot.txt`（当时运行的镜像与状态）
-- [ ] `certificate-info.txt`（证书到期时间，**不含私钥**）
-- [ ] `backups/deployment/LATEST` 已指向本次备份
+**失败停止条件**：目录结构与预期不符 → 停下核对，不要继续。
 
-额外确认：
-
-- [ ] 证书文件 `/etc/letsencrypt/` **未被脚本修改**（脚本只读取元信息）
-- [ ] 备份目录不在 Git 仓库内
+**改服务器**：否 · **需人工**：否 · **回滚**：无需
 
 ---
 
-## 阶段 2 · 准备（尚未影响线上）
+## 阶段 1 · 可选 Swap 配置 🔒 👤
 
-- [ ] 创建 `/opt/onenovalab/env/` 并写入 `api.env` / `portal-web.env` / `postgres.env`
-- [ ] 权限收紧：`chmod 600 /opt/onenovalab/env/*.env`
-- [ ] 检查 `.env` 中**没有** `TBD` / `CHANGE_ME` 残留
-- [ ] 确认 `COOKIE_SECURE=true`（生产已启用 HTTPS）
-- [ ] 确认 `NEXT_PUBLIC_SITE_URL=https://onenovalab.com`
-- [ ] 确认 `TRUSTED_PROXY_NETWORKS` 与实际 Docker 网段一致（ADR-0009）
-- [ ] 创建目录：`shared/{downloads,uploads,logs}`、`data/postgres`
-- [ ] 服务器 `docker login` 到 ACR 成功
-- [ ] 新 `docker-compose.yml` 已就位，但**先不执行 `up`**
+**决策见** [server-memory-and-swap.md](./server-memory-and-swap.md)。**建议创建 2 GiB。**
 
----
-
-## 阶段 3 · 分步启动（先起后端，最后动 Nginx）
-
-**关键顺序**：Nginx 是唯一对外的服务，必须最后动。
-
-### 3.1 先起数据库与应用（此时线上仍是旧配置，不受影响）
+**命令**
 
 ```bash
-cd /opt/onenovalab && docker compose up -d postgres api portal-web
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 ```
 
-- [ ] `docker compose ps` 三个容器均 `healthy`
-- [ ] `docker compose logs api --tail 50` 无异常
-- [ ] `docker compose exec api wget -qO- http://127.0.0.1:8080/api/health` 返回 `{"status":"healthy"}`
-- [ ] `docker compose exec portal-web wget -qO- http://127.0.0.1:3000/internal/health` 返回健康
-- [ ] `docker compose exec postgres pg_isready` 通过
-- [ ] **此时 `https://onenovalab.com` 仍应显示原静态首页**（确认未误伤）
+```bash
+sudo cp /etc/fstab /etc/fstab.bak.$(date -u +%Y%m%dT%H%M%SZ) && grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
 
-### 3.2 数据库迁移
+```bash
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-onenovalab-swap.conf && sudo sysctl --system && sudo swapon --show && free -h
+```
+
+**预期**：`swapon --show` 显示 `/swapfile 2G`；`free -h` Swap total = 2.0Gi。
+
+**失败停止条件**：`mkswap` 或 `swapon` 报错 → 执行回滚，评估后再定。
+
+**改服务器**：**是**（新增文件 + 内核参数 + fstab） · **需人工**：**是**（sudo，且需你决定是否创建）
+
+**回滚**
+
+```bash
+sudo swapoff /swapfile && sudo sed -i '\|^/swapfile|d' /etc/fstab && sudo rm -f /swapfile /etc/sysctl.d/99-onenovalab-swap.conf && sudo sysctl --system
+```
+
+> 对运行中的 nginx **无影响**，可在业务运行期间执行。
+
+---
+
+## 阶段 2 · 服务器登录 ACR 🔒 👤
+
+**命令**
+
+```bash
+docker login crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com
+```
+
+**预期**：`Login Succeeded`。凭据写入 `~/.docker/config.json`。
+
+**失败停止条件**：认证失败 → 核对用户名与地址（**末位是小写 `l` 不是数字 `1`**），不要反复重试以免触发风控。
+
+**改服务器**：是（仅 `~/.docker/config.json`） · **需人工**：**是（密码只能你输入）**
+
+**回滚**
+
+```bash
+docker logout crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com
+```
+
+---
+
+## 阶段 3 · 只拉取镜像，不启动 🔒
+
+**命令**
+
+```bash
+docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/portal-web:0.1.0-ci-test && docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.0-ci-test
+```
+
+**预期**：两个镜像拉取成功。这是**首次验证服务器 → ACR 链路可达**。
+
+**失败停止条件**：认证失败 → 回阶段 2；网络超时 → 重试至多 3 次仍失败则停下排查（ACR 与 ECS 同在 cn-shanghai，正常应很快）。
+
+**改服务器**：是（仅新增本地镜像，不影响运行中容器） · **需人工**：否
+
+**回滚**
+
+```bash
+docker rmi crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/portal-web:0.1.0-ci-test crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.0-ci-test
+```
+
+---
+
+## 阶段 4 · 验证 digest 与架构 👁
+
+**命令**
+
+```bash
+docker images --digests | grep onenovalab && docker image inspect --format '{{.Architecture}}/{{.Os}} {{.Config.User}}' crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.0-ci-test
+```
+
+**预期**
+
+| 项 | 期望值 |
+|---|---|
+| portal-web digest | `sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929` |
+| api digest | `sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2` |
+| 架构 | `amd64/linux` |
+| 运行用户 | `onenova`（非 root） |
+
+**失败停止条件**：**digest 不匹配立即停止** —— 说明拉到的不是 CI 验证过的那个镜像。架构非 amd64 同样停止。
+
+**改服务器**：否 · **需人工**：否
+
+---
+
+## 阶段 5 · 备份当前线上状态 🔒
+
+**这是整个流程的回滚基点，不可跳过。**
+
+先把脚本放上服务器（`scp` 或 `git clone` 到非部署目录），然后：
+
+```bash
+cd /opt/onenovalab && bash scripts/backup-deployment.sh
+```
+
+**预期**：`backups/deployment/<UTC时间戳>/` 生成，包含 `docker-compose.yml`、`nginx/conf.d/default.conf`、`nginx/html/index.html`、`runtime-snapshot.txt`、`certificate-info.txt`、`SHA256SUMS`；私钥泄漏自检通过。
+
+**验证**
+
+```bash
+cd /opt/onenovalab/backups/deployment/$(ls -1 /opt/onenovalab/backups/deployment | tail -1) && sha256sum -c SHA256SUMS
+```
+
+**失败停止条件**：磁盘不足、缺 compose、私钥自检命中 → **一律停止**，没有备份就不允许继续。
+
+**改服务器**：是（仅新增 backups/ 目录） · **需人工**：否 · **回滚**：删除备份目录即可
+
+---
+
+## 阶段 6 · 生成生产 env 文件 🔒 👤
+
+变量清单见 [production-env-vars.md](./production-env-vars.md)。
+
+```bash
+sudo mkdir -p /opt/onenovalab/env && sudo chmod 700 /opt/onenovalab/env
+```
+
+按清单创建 `api.env`、`portal-web.env`、`postgres.env`、`.env`，然后：
+
+```bash
+sudo chmod 600 /opt/onenovalab/env/*.env && grep -rn 'CHANGE_ME\|TBD' /opt/onenovalab/env/ && echo "存在占位符，必须替换" || echo "无占位符"
+```
+
+**预期**：四个文件权限 600；**无任何 `CHANGE_ME` / `TBD` 残留**。
+
+**失败停止条件**：残留占位符 → 停止。特别注意 `COOKIE_SECURE=true`（生产已启用 HTTPS）与 `TRUSTED_PROXY_NETWORKS` 需与实际 Docker 网段一致。
+
+**改服务器**：是 · **需人工**：**是（全部密钥由你生成并注入，我不接触真实值）**
+
+**回滚**：`rm -rf /opt/onenovalab/env`
+
+---
+
+## 阶段 7 · 启动 PostgreSQL 🔒
+
+先放置新的 `docker-compose.yml`（**此时 Nginx 配置尚未改动，线上不受影响**）：
+
+```bash
+cd /opt/onenovalab && docker compose up -d postgres && sleep 20 && docker compose ps postgres
+```
+
+**预期**：`postgres` 状态 `Up (healthy)`；`https://onenovalab.com` **仍显示原静态首页**。
+
+**验证**
+
+```bash
+docker compose exec -T postgres pg_isready -U onenova -d onenovalab && curl -sI https://onenovalab.com | head -1
+```
+
+**失败停止条件**：healthcheck 不过 → 看 `docker compose logs postgres`；线上首页有任何变化 → 立即停止排查。
+
+**改服务器**：**是（新增运行容器）** · **需人工**：否
+
+**回滚**：`docker compose stop postgres && docker compose rm -f postgres`
+
+---
+
+## 阶段 8 · 执行数据库迁移 🔒
 
 ```bash
 cd /opt/onenovalab && docker compose run --rm --no-deps --entrypoint /app/migrate api
 ```
 
-- [ ] 迁移成功
-- [ ] 迁移前已用 `backup-database.sh` 做过数据库备份（首次部署库为空，风险低，但流程不省）
+**预期**：输出 `Applying migration ...` 与 `Done.`；重跑显示 `No migrations were applied.`（幂等）。
 
-### 3.3 校验 Nginx 配置（**仍未生效**）
+**失败停止条件**：迁移报错 → 停止。首次部署库为空风险低，但**迁移可能已部分应用**，需检查数据库状态后再决定。
 
-```bash
-cd /opt/onenovalab && docker compose exec nginx nginx -t
-```
+**改服务器**：**是（写入数据库）** · **需人工**：否
 
-- [ ] 语法校验通过
-- [ ] 确认配置中证书路径未被改动
-- [ ] 确认 `proxy-headers.inc` 已就位
-
-### 3.4 应用 Nginx 配置
-
-```bash
-cd /opt/onenovalab && docker compose exec nginx nginx -s reload
-```
-
-用 `reload` 而非 `restart`：reload 不断开现有连接，配置有问题时旧 worker 仍在服务。
+**回滚**：首次部署可直接 `docker compose down postgres && sudo rm -rf /opt/onenovalab/data/postgres`（**仅限首次、库中无真实数据时**）
 
 ---
 
-## 阶段 4 · 验收
-
-- [ ] `https://onenovalab.com/` 返回 **Next.js 首页**（不再是静态页）
-- [ ] `https://onenovalab.com/api/health` 返回 `{"status":"healthy"}`
-- [ ] `https://onenovalab.com/products`、`/downloads`、`/learn`、`/labs` 均可访问
-- [ ] `https://onenovalab.com/admin` 未登录时跳转到 `/account/login`
-- [ ] `https://onenovalab.com/internal/health` 返回 **404**（内部端点必须对外不可达）
-- [ ] `https://www.onenovalab.com` 正常 301
-- [ ] `http://onenovalab.com` 正常 301 到 https
-- [ ] 证书仍然有效，浏览器无警告
-- [ ] **Forwarded Headers 生效**：`docker compose logs api` 中的客户端 IP 是真实公网 IP，不是 `172.x` 内网地址（ADR-0009）
-- [ ] `free -m` 内存余量 > 300 MB
-- [ ] `df -h /` 磁盘使用率 < 80%
-- [ ] `docker stats --no-stream` 各容器未逼近内存限额
-
----
-
-## 阶段 5 · 回滚
-
-任一验收项失败且无法在 10 分钟内定位，**立即回滚，不要在线上调试**。
+## 阶段 9 · 启动 API 🔒
 
 ```bash
-cd /opt/onenovalab && ./scripts/rollback-deployment.sh
+cd /opt/onenovalab && docker compose up -d api && sleep 30 && docker compose ps api
 ```
 
-回滚脚本会：先把当前状态备份到 `pre-rollback/`（回滚本身可逆）→ 恢复 compose 与 nginx 配置 → 强制 `nginx -t`（不通过则中止）→ `docker compose up -d`。
+**验证**
 
-回滚后确认：
+```bash
+docker compose exec -T api wget -qO- http://127.0.0.1:8080/api/health && docker compose exec -T api wget -qO- http://127.0.0.1:8080/api/health/ready
+```
 
-- [ ] `https://onenovalab.com` 恢复原静态首页
-- [ ] 证书仍有效
-- [ ] 记录失败原因，本地复现后再重试
+**预期**：`{"status":"healthy"}`；ready 含 `"postgres":"healthy"`。
 
-> `deploy.sh` 另有自动回滚：健康检查 120 秒超时会自动恢复上一版本号并重启。
+**失败停止条件**：ready 不过 → 查连接串与 `TRUSTED_PROXY_NETWORKS`。**线上仍未受影响。**
+
+**改服务器**：是 · **需人工**：否 · **回滚**：`docker compose stop api && docker compose rm -f api`
 
 ---
 
-## 阶段 6 · 部署后立即处理
+## 阶段 10 · 启动 portal-web 🔒
 
-- [ ] 记录本次部署的镜像版本与 Git SHA
-- [ ] 配置 `health-check.sh` 定时任务
-- [ ] 配置外部 Uptime 监控
-- [ ] 配置数据库每日备份并**实跑一次恢复演练**
-- [ ] **开始配置证书自动续期**（P0，最迟 2026-09-15 前完成并 dry-run；证书 2026-10-23 到期）
-- [ ] 更新 `docs/technology-version-matrix.md` 中的实际版本与 digest
+```bash
+cd /opt/onenovalab && docker compose up -d portal-web && sleep 30 && docker compose ps portal-web
+```
+
+**验证**
+
+```bash
+docker compose exec -T portal-web wget -qO- http://127.0.0.1:3000/internal/health
+```
+
+**失败停止条件**：容器反复重启 → 查内存（`docker stats`），可能触发 OOM，回到阶段 1 评估 Swap。
+
+**改服务器**：是 · **需人工**：否 · **回滚**：`docker compose stop portal-web && docker compose rm -f portal-web`
+
+---
+
+## 阶段 11 · 容器内与回环健康检查 👁
+
+```bash
+cd /opt/onenovalab && docker compose ps && docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}' && free -m
+```
+
+```bash
+docker compose exec -T portal-web wget -qO- http://api:8080/api/health && docker compose exec -T api wget -qO- http://127.0.0.1:8080/api/health/ready
+```
+
+**预期**：四容器（含 nginx）健康；容器间链路通；**内存余量 > 200 MiB**；无容器 `MemPerc` > 80%。
+
+**失败停止条件**：内存吃紧或有容器接近限额 → 停止，先解决内存再切 Nginx。
+
+**改服务器**：否 · **需人工**：否
+
+---
+
+## 阶段 12 · 校验 Nginx 配置（**尚未生效**）🔒
+
+放置新的 `nginx/conf.d/default.conf` 与 `proxy-headers.inc`，**先只做语法校验**：
+
+```bash
+cd /opt/onenovalab && docker compose exec -T nginx nginx -t
+```
+
+**预期**：`syntax is ok` + `test is successful`。
+
+**失败停止条件**：**校验不过绝不 reload。** 此时旧配置仍在服务，恢复方式：从阶段 5 备份还原 `nginx/` 后重新校验。
+
+**改服务器**：是（写入配置文件，但**未生效**） · **需人工**：否
+
+**回滚**
+
+```bash
+cp -a /opt/onenovalab/backups/deployment/<时间戳>/nginx/conf.d/default.conf /opt/onenovalab/nginx/conf.d/default.conf
+```
+
+---
+
+## 阶段 13 · 切换 Nginx（**唯一影响线上的一步**）🔒 👤
+
+```bash
+cd /opt/onenovalab && docker compose exec -T nginx nginx -s reload
+```
+
+**用 `reload` 而非 `restart`**：不断开现有连接；配置有问题时旧 worker 继续服务。
+
+**预期**：无输出即成功；`https://onenovalab.com` 从静态页切为 Next.js 首页。
+
+**失败停止条件**：reload 报错或首页异常 → **立即执行阶段 15 的回滚**，不要在线上调试。
+
+**改服务器**：**是，且这是第一次真正影响外部访问** · **需人工**：**是（需要你明确授权）**
+
+---
+
+## 阶段 14 · 外网 HTTPS 验收 👁 👤
+
+```bash
+curl -sI https://onenovalab.com | head -3 && curl -s https://onenovalab.com/api/health && curl -sI https://onenovalab.com/internal/health | head -1 && curl -sI https://www.onenovalab.com | head -1 && curl -sI http://onenovalab.com | head -1
+```
+
+**逐项预期**
+
+| 检查 | 期望 |
+|---|---|
+| `/` | 200，Next.js 首页 |
+| `/api/health` | `{"status":"healthy"}` |
+| `/api/health/ready` | 含 `"postgres":"healthy"` |
+| **`/internal/health`** | **404**（内部端点对外不可达） |
+| `/admin` 未登录 | 307 → `/account/login` |
+| `www.` | 301 |
+| `http://` | 301 → https |
+| 证书 | 浏览器无警告，到期 2026-10-23 |
+| **`docker compose logs api` 中的客户端 IP** | **真实公网 IP，不是 `172.x`**（Forwarded Headers 生效，ADR-0009） |
+
+**失败停止条件**：任一项不符且 10 分钟内无法定位 → 回滚。
+
+**改服务器**：否 · **需人工**：**是（最终验收由你确认）**
+
+---
+
+## 阶段 15 · 观察与回滚窗口 👁 👤
+
+**观察 30 分钟**，期间每 5 分钟：
+
+```bash
+cd /opt/onenovalab && docker compose ps && docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}' && free -m && docker compose logs --tail 30 api portal-web | grep -iE 'error|exception|fatal' || echo "无错误日志"
+```
+
+**回滚触发条件**（任一即回滚）：容器反复重启；内存余量 < 100 MiB 或出现 OOM；首页/API 间歇 5xx；证书异常。
+
+**回滚（演练）**
+
+```bash
+cd /opt/onenovalab && bash scripts/rollback-deployment.sh --dry-run
+```
+
+**回滚（执行）** 👤
+
+```bash
+cd /opt/onenovalab && bash scripts/rollback-deployment.sh
+```
+
+回滚会先把当前状态备份到 `pre-rollback/`（回滚本身可逆），校验备份 SHA256，恢复 compose 与 nginx，`nginx -t` 不过则中止，最后 reload。
+
+**回滚后确认**：`https://onenovalab.com` 恢复原静态首页，证书仍有效。
+
+---
+
+## 回滚点总览
+
+| 阶段 | 回滚方式 | 影响线上？ |
+|---|---|---|
+| 0 | 无需 | 否 |
+| 1 | `swapoff` + 清 fstab | 否 |
+| 2 | `docker logout` | 否 |
+| 3 | `docker rmi` | 否 |
+| 4 | 无需 | 否 |
+| 5 | 删备份目录 | 否 |
+| 6 | `rm -rf env/` | 否 |
+| 7–10 | `docker compose stop/rm <服务>` | 否 |
+| 11 | 无需 | 否 |
+| 12 | 从备份还原 nginx 配置（**未 reload 故未生效**） | 否 |
+| **13** | **`rollback-deployment.sh`** | **是** |
+| 14–15 | 同上 | 是 |
+
+**阶段 0–12 全部不影响外部访问。** 真正的不可逆点是阶段 13 的 `nginx -s reload`，而它也有完整回滚路径。
+
+---
+
+## 需要你亲自完成的操作
+
+| # | 操作 | 阶段 | 原因 |
+|---|---|---|---|
+| 1 | **输入 ACR 密码** | 2 | 凭据只能由你输入，我不接触 |
+| 2 | **决定是否创建 Swap 并执行** | 1 | 需 sudo，且是你的资源决策 |
+| 3 | **生成并注入全部生产 Secret** | 6 | 数据库口令、JWT 密钥、OSS AccessKey —— 我只给变量名与生成方法，不接触真实值 |
+| 4 | **授权 Nginx 切换** | 13 | 唯一影响线上的动作 |
+| 5 | **最终外网验收** | 14 | 需要人工判断页面与证书 |
+| 6 | **回滚授权** | 15 | 回滚是重大操作，需你决定 |
+
+其余阶段可在你监督下按脚本执行。
 
 ---
 
@@ -155,10 +412,12 @@ cd /opt/onenovalab && ./scripts/rollback-deployment.sh
 
 | 禁止 | 原因 |
 |---|---|
-| 在生产服务器执行 `docker build` | 2 GiB 内存会 OOM 并拖垮线上（ADR-0003） |
-| 直接覆盖 `nginx/conf.d/` 而不备份 | 无回滚路径 |
-| 删除或替换 `/etc/letsencrypt/` 下的证书 | 当前证书是唯一有效证书，无自动续期兜底 |
-| 删除 ACME TXT 记录 | 自动续期方案验证前保持 `pending-cleanup`（Q-09） |
+| 在生产服务器 `docker build` | 1.6 GiB 内存必然 OOM 并拖垮线上（ADR-0003） |
+| 跳过阶段 5 备份 | 无回滚基点 |
+| `nginx -t` 未过就 reload | 直接打挂线上 |
+| 用 `restart` 代替 `reload` 切换 Nginx | 断开现有连接 |
+| 删除或覆盖 `/etc/letsencrypt` 下的证书 | 当前证书无自动续期兜底 |
+| 删除 ACME TXT 记录 | 自动续期方案验证前保持 `pending-cleanup` |
 | 给 PostgreSQL 映射宿主端口 | 数据库不得对公网开放 |
 | 用 `latest` 作为生产版本 | `deploy.sh` 会拒绝 |
 | 验收未过就离开 | 线上是真实服务状态 |

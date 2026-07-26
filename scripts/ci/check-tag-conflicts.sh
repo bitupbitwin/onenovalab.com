@@ -65,7 +65,7 @@ $(printf '  - %s\n' "${undetermined[@]}")
 fi
 
 if [ "${#conflicts[@]}" -eq 0 ]; then
-    note "防覆盖检查通过：${#REPOSITORIES} 个仓库的目标标签均不存在。"
+    note "防覆盖检查通过：$(count_words "$REPOSITORIES") 个仓库 × $(count_words "${TAGS//,/ }") 个标签均不存在。"
     exit 0
 fi
 

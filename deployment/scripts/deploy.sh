@@ -61,8 +61,31 @@ case "${SERVICE}" in
               TARGETS=(api portal-web) ;;
 esac
 
-log "拉取镜像 ..."
-docker compose pull "${TARGETS[@]}" || { restore_versions; die "镜像拉取失败"; }
+# 镜像拉取带有限重试。ACR 与 MCR 均实测存在间歇性 TLS/EOF，
+# 一次抖动不应导致部署失败并触发回滚。
+# 但认证失败、manifest unknown 属确定性错误，立即失败不重试。
+#
+# ⚠ 重试耗尽后必须中止整个部署 —— 此时容器未替换、Nginx 未切换，
+#   线上仍是旧版本，这是安全状态。
+RETRY_LIB="$(dirname "$0")/../ci/lib.sh"
+[ -f "$RETRY_LIB" ] || RETRY_LIB="${ONENOVA_ROOT}/scripts/ci/lib.sh"
+if [ -f "$RETRY_LIB" ]; then
+    # shellcheck source=/dev/null
+    source "$RETRY_LIB"
+else
+    die "找不到重试库 lib.sh。部署脚本依赖它做网络重试，缺失时拒绝继续。"
+fi
+
+log "拉取镜像（最多 ${RETRY_MAX_ATTEMPTS} 次，退避 5s/15s/30s）..."
+if ! retry_transient "拉取 ${TARGETS[*]}" docker compose pull "${TARGETS[@]}"; then
+    printf '%s\n' "${RETRY_STDOUT:-}" >&2
+    case "${RETRY_KIND:-unknown}" in
+        auth)     die "镜像拉取认证失败。请在服务器执行 docker login 后重试。**未改动任何运行中的服务。**" ;;
+        notfound) die "镜像标签不存在：${TARGETS[*]} @ ${VERSION}。请确认该版本已推送到 ACR。**未改动任何运行中的服务。**" ;;
+        *)        die "镜像拉取失败（${RETRY_KIND:-unknown}），已重试 ${RETRY_MAX_ATTEMPTS} 次。
+**部署已中止：容器未替换、Nginx 未切换，线上仍是旧版本。** 请排查网络后重跑。" ;;
+    esac
+fi
 
 # 数据库迁移单独执行，不放在应用启动时（避免竞争与启动期内存尖峰）
 if [[ " ${TARGETS[*]} " == *" api "* ]]; then

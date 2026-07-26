@@ -14,6 +14,15 @@ set -Eeuo pipefail
 readonly RETRY_MAX_ATTEMPTS="${RETRY_MAX_ATTEMPTS:-3}"
 readonly RETRY_BACKOFF=(5 15 30)
 
+# 统计空格分隔字符串的元素个数。
+# 直接写 ${#VAR} 拿到的是**字符串长度**而非元素数 ——
+# "portal-web api" 会得出 14 而不是 2，曾在防覆盖检查的提示里报错。
+count_words() {
+    local -a arr
+    read -ra arr <<< "${1:-}"
+    printf '%s' "${#arr[@]}"
+}
+
 log()  { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 die()  { printf '::error::%s\n' "$*" >&2; exit 1; }
 note() { printf '::notice::%s\n' "$*"; }

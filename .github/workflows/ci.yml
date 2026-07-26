@@ -83,3 +83,7 @@ jobs:
       # 与 release.yml 及本地共用同一实现，避免「本地过了 CI 挂」
       - name: 仓库护栏检查
         run: bash scripts/ci/guardrails.sh
+
+      # CI 辅助脚本回归：计数、错误分类、重试、版本白名单、标签矩阵
+      - name: CI 脚本自测
+        run: bash scripts/ci/self-test.sh
