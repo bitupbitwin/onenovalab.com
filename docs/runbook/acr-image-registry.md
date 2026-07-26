@@ -31,6 +31,21 @@
 
 ---
 
+## 1.1 首次自动发布记录（2026-07-26，GitHub Actions）
+
+| 标签 | 远端 Digest |
+|---|---|
+| `onenovalab/portal-web:0.1.0-ci-test` | `sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929` |
+| `onenovalab/portal-web:git-a575dbe` | 同上 |
+| `onenovalab/api:0.1.0-ci-test` | `sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2` |
+| `onenovalab/api:git-a575dbe` | 同上 |
+
+Commit `a575dbe`，约 7 分钟，**零网络重试**。详见 [release-workflow.md §7.1](./release-workflow.md)。
+
+**旧标签未受影响**：§1 记录的 4 个标签 digest 复查后逐字符一致。
+
+---
+
 ## 2. 标签策略
 
 | 标签形式 | 用途 | 生产可用 |

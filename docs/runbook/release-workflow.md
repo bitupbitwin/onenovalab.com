@@ -168,6 +168,42 @@ gh api repos/docker/login-action/tags --jq '.[] | "\(.name) \(.commit.sha)"' | h
 
 ---
 
+## 7.1 首次自动发布验证记录（2026-07-26）
+
+**GitHub Actions → ACR 自动发布链路已真实验证通过。**
+
+| 项 | 值 |
+|---|---|
+| Commit | `a575dbe` |
+| version | `0.1.0-ci-test` |
+| allow_overwrite | `false` |
+| 结果 | 4 个 Job 全部成功，约 7 分钟 |
+
+产出 digest（与远端复查逐字符一致）：
+
+| 标签 | Digest |
+|---|---|
+| `portal-web:0.1.0-ci-test` | `sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929` |
+| `portal-web:git-a575dbe` | 同上 |
+| `api:0.1.0-ci-test` | `sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2` |
+| `api:git-a575dbe` | 同上 |
+
+**旧标签保护经验证有效**：`portal-web:0.1.0` / `git-99c8439`、`api:0.1.0` / `git-99c8439` 四个标签的 digest 与首次手动推送记录**逐字符一致，未被覆盖**。
+
+> digest 比对是比推送时间更强的证据 —— digest 不变即内容不变，无法伪造。
+
+**运行期观察**：
+
+- `vars.ACR_REGISTRY` 生效，日志中 Registry 地址可读，未被掩码
+- 凭据仅出现在 `发布到 ACR` Job；`门禁与标签解析` 与两个 `构建` Job 完全不接触
+- build-args 只有三个 `NEXT_PUBLIC_*`，无凭据
+- **零网络重试**：4 次防覆盖查询全部一次命中 `notfound`。GitHub Runner → ACR 的链路明显比开发机稳定（本地曾多次遭遇 TLS 抖动）
+- 恰好推送 4 个标签，无意外产出
+
+**已知缺陷（不影响功能）**：`check-tag-conflicts.sh` 结尾的 notice 打印「14 个仓库」，实为 `${#REPOSITORIES}` 取了字符串长度（`portal-web api` = 14 字符）而非仓库数量。仅日志文案错误，检查逻辑本身正确。已列入待办。
+
+---
+
 ## 8. 首次安全手动验证
 
 ### 标签方案
@@ -207,7 +243,24 @@ api:0.1.0-ci-test           api:git-<sha>
 
 ---
 
-## 9. 已知历史问题
+## 9. 后续非阻塞加固项
+
+均**不阻塞**首次服务器部署，按优先级排列：
+
+| # | 项 | 说明 | 触发条件 |
+|---|---|---|---|
+| 1 | `check-tag-conflicts.sh` 计数文案 | `${#REPOSITORIES}` 取的是字符串长度而非仓库数，notice 打印「14 个仓库」。仅文案错误 | 随手修 |
+| 2 | **actionlint** | 开发机与 CI 均未安装，workflow 静态检查缺位。当前只做了 YAML 语法与 bash `-n` | 加入 CI 或本地装 |
+| 3 | **shellcheck** | 5 个 CI 脚本未经静态分析。引用、分词、退出码等问题只能靠人工审 | 同上 |
+| 4 | **Node 24 版本的 Action** | 六个官方 Action 在锁定版本下**均声明 `using: node20`**，Runner 已自动用 Node 24 运行并给出弃用提示。**换更新 SHA 也解决不了 —— 上游尚未发布 node24 版本**。当前全部 Job 成功 | 等 `checkout@v5` / `login-action@v4` 等发布后按 §7 升级 |
+| 5 | push 非原子的补偿 | 部分推送成功时目前只报出已推列表供人工处置 | 若实际出现过 |
+| 6 | ACR 自动清理策略 | 个人版配额有限，测试标签会累积 | 配额告警时 |
+
+> 第 4 项**不得**为消除警告而解除 commit SHA 锁定或替换为未知第三方 Action —— 供应链安全优先于消除一条提示。
+
+---
+
+## 10. 已知历史问题
 
 **Registry Host 末位是小写字母 `l`**（`...fd21073l`），不是数字 `1`。写错时只在推送阶段报认证失败，看不出是地址问题。配置 Variable 时复制粘贴，不要手敲。
 

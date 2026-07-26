@@ -109,6 +109,13 @@
 | TBD-5 | **OSS Endpoint / Bucket** | 下载中心 | 产品负责人创建后提供 |
 | TBD-6 | **ACR Registry Host** | CI 推送、生产部署 | 产品负责人创建后提供 |
 
+## 6.1 已知技术债（非阻塞）
+
+| 项 | 现状 | 解除条件 |
+|---|---|---|
+| GitHub Actions 运行时 | 六个官方 Action 锁定版本均声明 `using: node20`；Runner 已自动用 **Node 24** 运行并给出弃用提示。全部 Job 成功 | 等上游发布 node24 版本后按 [release-workflow §7](./runbook/release-workflow.md) 换 SHA。**不得为消除警告解除 SHA 锁定** |
+| actionlint / shellcheck | 开发机与 CI 均未安装 | 加入 CI 或本地安装 |
+
 ## 7. 升级总则
 
 1. **不擅自升级。** 需产品负责人确认，记录在本文件与提交信息中。
