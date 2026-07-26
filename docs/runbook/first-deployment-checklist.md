@@ -14,8 +14,10 @@
 | 项 | 值 |
 |---|---|
 | **正式版本** | **`0.1.1`** |
-| 源提交 | 发布时 `main` 的 HEAD（**发布后回填实际值**） |
-| 不可变依据 | **优先用 `git-<发布时短 SHA>` 或 digest**，而非语义版本标签 |
+| 源提交 | **`03db37584c7edc2081bef8db8f0b0083d4d13839`**（短 `03db375`） |
+| 不可变依据 | **优先用 `git-03db375` 或下方 digest**，而非语义版本标签 |
+| portal-web digest | **`sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929`** |
+| api digest | **`sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2`** |
 | Swap | **创建 2 GiB，`swappiness=10`**（已决定） |
 | `0.1.0-ci-test` | **不作为生产版本**，仅为发布链路验证产物 |
 
@@ -141,16 +143,21 @@ docker images --digests | grep onenovalab && docker image inspect --format '{{.A
 
 | 项 | 期望值 |
 |---|---|
-| portal-web digest | **待 0.1.1 发布后填入**（以 release 日志与远端查询为准） |
-| api digest | **待 0.1.1 发布后填入** |
+| **portal-web digest** | **`sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929`** |
+| **api digest** | **`sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2`** |
 | 架构 | `amd64/linux` |
 | 运行用户 | `onenova`（非 root） |
-| `0.1.1` 与 `git-<sha>` 的 digest | **必须相同**（同一构建产物的两个标签） |
+| `0.1.1` 与 `git-03db375` 的 digest | **必须相同**（同一构建产物的两个标签，已验证） |
 
-> 参考：`0.1.0-ci-test` 的 digest 为 portal-web `sha256:fd032a1e…` / api `sha256:ab599e2f…`。
-> **0.1.1 的 digest 必然与之不同** —— Docker 默认非比特可复现，不同 run 产出不同 digest 属正常。
+> **`0.1.1` 与 `0.1.0-ci-test` 的 digest 相同，这是正确的，不是异常。**
+>
+> 两次构建之间 `apps/` 与依赖清单**零变更**（改动全在 `scripts/`、`deployment/`、`docs/`、`.github/`，均不在两个 Dockerfile 的 COPY 范围内），BuildKit 全量命中 GHA 缓存，因而产出同一镜像。
+>
+> 这反而是构建可复现性的有力证据：**输入不变则输出不变**。
+>
+> 早先本文曾断言「0.1.1 的 digest 必然与之不同」，理由是「Docker 默认非比特可复现」—— 该断言**已被实测推翻**并更正。不可复现只在输入变化或缓存未命中时才体现。
 
-**失败停止条件**：**digest 与 release 记录不匹配立即停止** —— 说明拉到的不是本次发布验证过的那个镜像。架构非 amd64 同样停止。
+**失败停止条件**：**digest 与上表不匹配立即停止** —— 说明拉到的不是本次发布验证过的那个镜像。架构非 amd64 同样停止。
 
 **改服务器**：否 · **需人工**：否
 

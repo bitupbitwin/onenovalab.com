@@ -46,6 +46,25 @@ Commit `a575dbe`，约 7 分钟，**零网络重试**。详见 [release-workflow
 
 ---
 
+## 1.2 正式版本 0.1.1 发布记录（2026-07-26）
+
+Commit `03db375`，GitHub Actions run #3，约 4 分 43 秒，**零网络重试**，恰好 4 个标签。
+
+| 标签 | 远端 Digest |
+|---|---|
+| `onenovalab/portal-web:0.1.1` | `sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929` |
+| `onenovalab/portal-web:git-03db375` | 同上 |
+| `onenovalab/api:0.1.1` | `sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2` |
+| `onenovalab/api:git-03db375` | 同上 |
+
+**这是首次服务器部署使用的正式版本。**
+
+⚠ **0.1.1 与 0.1.0-ci-test 的 digest 相同，属正确行为**：两次构建之间 `apps/` 与依赖清单零变更，改动全在 `scripts/`、`deployment/`、`docs/`、`.github/`（均不在 Dockerfile 的 COPY 范围内），BuildKit 全量命中缓存。这是构建可复现性的证据，不是缺陷。
+
+**既有 8 个标签复查后 digest 全部未变**，未被本次发布覆盖。
+
+---
+
 ## 2. 标签策略
 
 | 标签形式 | 用途 | 生产可用 |
