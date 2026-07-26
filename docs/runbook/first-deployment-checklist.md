@@ -72,6 +72,46 @@ docker compose up -d postgres     # ✅ 只动指定服务
 > 项目名 `onenovalab` 与服务器目录名一致，Compose 能认出现有的 nginx 容器 —— 这既是好事（阶段 13 可正常接管），也是风险（bare `up -d` 会重建它）。
 
 ---
+
+## ⚠ 旧 / 新 Nginx 镜像是两个完全不同的镜像
+
+| | 服务器运行中 | 计划部署 |
+|---|---|---|
+| 引用 | `nginx:latest` | `nginx:1.31.3` |
+| digest | `sha256:0d17b565c37bcbd895e9d92315a05c1c3c9a29f762b011a10c54a66cd53c9b31` | `sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942` |
+| 构建时间 | **约 4 年前** | 当前 |
+
+**不是同一 manifest。** `latest` 是移动标签，服务器那份是 4 年前拉取的，早已与今天的 `latest` 分道扬镳。
+
+> 早先本文曾称「重建容器不会真的换镜像」——**该判断错误**，源于拿本地新拉的 `nginx:latest` 推断服务器状态。已更正。**任何关于服务器的结论都必须来自服务器实测。**
+
+### 由此产生的两个硬约束
+
+**1. 旧容器大概率无法通过 `nginx -t`。**
+新配置使用 `http2 on;`（独立指令，nginx **1.25.1**/2023-06 引入）。4 年前的镜像约为 1.21.x，会报 `unknown directive "http2"`。这是 fail-safe——在任何 reload 之前拦住。
+
+**2. 新配置依赖旧容器没有的挂载。**
+
+| 路径 | 旧容器 | 说明 |
+|---|---|---|
+| `/etc/nginx/conf.d/proxy-headers.inc` | ✅ 已挂载 `conf.d` | 放入即可 |
+| `/usr/share/nginx/html/maintenance.html` | ✅ 已挂载 `html` | 放入即可 |
+| `/etc/letsencrypt/live/...` | ✅ 已只读挂载 | 正常 |
+| **`/srv/downloads`**（`alias`） | ❌ **没有** | `nginx -t` **不校验 alias 路径存在性**，能通过；真实请求会 404 |
+
+`/internal-downloads/` 是 `internal;`，只能由 API 的 `X-Accel-Redirect` 触发，而 0.1.1 无下载功能，实际不会被命中。但这是「`nginx -t` 通过 ≠ 运行时正确」的真实例证。
+
+**结论：阶段 13 采用方案 B（重建容器）。** 详见阶段 13。
+
+---
+
+## ⚠ 0.1.1 没有管理员账号
+
+`ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 在代码中**不存在读取**（已 grep 全部 `configuration[...]` 核对）。设置它们不会创建任何账号。
+
+**`/admin` 无法登录属预期行为**，管理员认证属 M2 范围（ADR-0004）。
+
+---
 ## 图例
 
 | 标记 | 含义 |
@@ -232,27 +272,174 @@ cd /opt/onenovalab/backups/deployment/$(ls -1 /opt/onenovalab/backups/deployment
 
 ---
 
+## 阶段 5.5 · 安全传输部署文件 🔒 👤
+
+服务器上**没有**仓库副本、`deployment/` 或 `scripts/`。用 `scp` 只传所需文件，**不在服务器 clone 私有仓库**，也不引入 GitHub Token。
+
+上传目标：`/tmp/onenovalab-release-03db375`（带版本号，避免与后续发布混淆）。
+
+### 本地（Windows PowerShell，仓库 `I:\onenovalab.com`）
+
+**1) 准备发布目录**
+
+```powershell
+cd I:\onenovalab.com; $S="$env:TEMP\onenovalab-release-03db375"; Remove-Item $S -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force -Path "$S\deployment\compose","$S\deployment\nginx\conf.d","$S\deployment\nginx\html","$S\deployment\scripts","$S\scripts\ci" | Out-Null
+```
+
+**2) 只复制所需文件**
+
+```powershell
+Copy-Item deployment\compose\docker-compose.prod.yml "$S\deployment\compose\"; Copy-Item deployment\nginx\conf.d\onenovalab.com.conf,deployment\nginx\conf.d\proxy-headers.inc "$S\deployment\nginx\conf.d\"; Copy-Item deployment\nginx\html\maintenance.html "$S\deployment\nginx\html\"; Copy-Item deployment\scripts\*.sh "$S\deployment\scripts\"; Copy-Item scripts\ci\lib.sh "$S\scripts\ci\"
+```
+
+> `scripts/ci/lib.sh` 是必需的：`deploy.sh` 依赖它做网络重试，缺失时会拒绝运行。
+
+**3) 敏感文件自检（两项必须均为「OK」）**
+
+```powershell
+cd $S; $bad = Get-ChildItem -Recurse -File | Where-Object { $_.Name -match '\.(env|pem|key|pfx|p12)$' -or $_.Name -in '.npmrc','.netrc' }; if ($bad) { "!! 敏感文件:"; $bad.FullName } else { "无敏感文件 OK" }; $sec = Get-ChildItem -Recurse -File | Select-String -Pattern 'BEGIN .*PRIVATE KEY|ghp_[A-Za-z0-9]{20}|LTAI[A-Za-z0-9]{12}|ACR_PASSWORD='; if ($sec) { "!! 疑似凭据:"; $sec } else { "无凭据内容 OK" }
+```
+
+**4) 生成 SHA256SUMS（LF 换行，Linux 可直接校验）**
+
+```powershell
+cd $S; $lines = Get-ChildItem -Recurse -File | Where-Object { $_.Name -ne 'SHA256SUMS' } | ForEach-Object { $rel = $_.FullName.Substring($S.Length+1) -replace '\\','/'; "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  ./$rel" } | Sort-Object; [IO.File]::WriteAllText("$S\SHA256SUMS", ($lines -join "`n") + "`n"); Get-Content "$S\SHA256SUMS"
+```
+
+**5) 上传**（`<SERVER>` 换成服务器地址，用 SSH 密钥认证）
+
+```powershell
+scp -r "$env:TEMP\onenovalab-release-03db375" root@<SERVER>:/tmp/
+```
+
+### 服务器端验证
+
+**6) 完整性校验**
+
+```bash
+cd /tmp/onenovalab-release-03db375 && sha256sum -c SHA256SUMS && echo "--- 清单 ---" && find . -type f | sort
+```
+
+**7) 敏感文件复检**
+
+```bash
+cd /tmp/onenovalab-release-03db375 && { find . -type f \( -name '*.env' -o -name '*.pem' -o -name '*.key' -o -name '*.pfx' \) | grep . && echo "!! 敏感文件"; } || echo "无敏感文件 OK"; grep -rl -- "BEGIN .*PRIVATE KEY" . 2>/dev/null && echo "!! 私钥" || echo "无私钥 OK"
+```
+
+**8) 与发布对应的仓库状态比对**（把输出贴回核对）
+
+```bash
+cd /tmp/onenovalab-release-03db375 && sha256sum deployment/compose/docker-compose.prod.yml deployment/nginx/conf.d/onenovalab.com.conf
+```
+
+**9) 确认未触碰生产目录**
+
+```bash
+ls -la /opt/onenovalab/ && ls -la /opt/onenovalab/nginx/conf.d/ && curl -sI https://onenovalab.com | head -1
+```
+
+**预期**：SHA256 全部通过；无敏感文件；`/opt/onenovalab` 与阶段 0 完全一致；网站仍 200。
+
+**停止条件**：校验失败、发现敏感文件、`/opt/onenovalab` 有任何变化。
+
+**回滚**：`rm -rf /tmp/onenovalab-release-03db375`
+
+**改服务器**：仅 `/tmp` · **需人工**：**是**（scp 与 SSH 凭据） · **影响公网**：**否**
+
+---
+
 ## 阶段 6 · 生成生产 env 文件 🔒 👤
 
-变量清单见 [production-env-vars.md](./production-env-vars.md)。
+完整变量清单见 [production-env-vars.md](./production-env-vars.md)。**只设置代码确实读取的变量**（该文 §5.1 有 grep 核对过的完整列表）。
+
+**1) 生成密钥**（`POSTGRES_PASSWORD` **必须用 hex**，原因见 env 文档 §2）
 
 ```bash
-sudo mkdir -p /opt/onenovalab/env && sudo chmod 700 /opt/onenovalab/env
+echo "POSTGRES_PASSWORD: $(openssl rand -hex 32)" && echo "JWT_SIGNING_KEY:   $(openssl rand -base64 64 | tr -d '\n')" && echo "REVALIDATE_SECRET: $(openssl rand -hex 32)"
 ```
 
-按清单创建 `api.env`、`portal-web.env`、`postgres.env`、`.env`，然后：
+**2) 目录与数据卷属主**（api 以 uid 10001 运行；Docker 自动创建的目录归 root，api 将无法写入）
 
 ```bash
-sudo chmod 600 /opt/onenovalab/env/*.env && grep -rn 'CHANGE_ME\|TBD' /opt/onenovalab/env/ && echo "存在占位符，必须替换" || echo "无占位符"
+sudo mkdir -p /opt/onenovalab/env && sudo chmod 700 /opt/onenovalab/env && sudo mkdir -p /opt/onenovalab/shared/downloads /opt/onenovalab/shared/uploads /opt/onenovalab/shared/logs/api /opt/onenovalab/data/postgres && sudo chown -R 10001:10001 /opt/onenovalab/shared && sudo chmod 755 /opt/onenovalab/shared
 ```
 
-**预期**：四个文件权限 600；**无任何 `CHANGE_ME` / `TBD` 残留**。
+**3) 写四个文件**：`env/postgres.env`、`env/api.env`、`env/portal-web.env`、`.env`（**`.env` 在项目根，不在 `env/`**）。
 
-**失败停止条件**：残留占位符 → 停止。特别注意 `COOKIE_SECURE=true`（生产已启用 HTTPS）与 `TRUSTED_PROXY_NETWORKS` 需与实际 Docker 网段一致。
+`.env` 的镜像变量（四个 digest 全部钉死）：
+
+```bash
+ACR_REGISTRY=crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com
+ACR_NAMESPACE=onenovalab
+ACR_PORTAL_REPOSITORY=portal-web
+ACR_API_REPOSITORY=api
+WEB_VERSION=0.1.1
+API_VERSION=0.1.1
+WEB_DIGEST=sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929
+API_DIGEST=sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2
+```
+
+`DATABASE_URL` 格式（主机名用**服务名** `postgres`）：
+
+```
+DATABASE_URL=postgres://onenova:<hex密码>@postgres:5432/onenovalab
+```
+
+**4) 收权限**
+
+```bash
+sudo chmod 600 /opt/onenovalab/env/*.env /opt/onenovalab/.env && ls -la /opt/onenovalab/env/ /opt/onenovalab/.env
+```
+
+**5) 三项校验（必须全部通过）**
+
+```bash
+grep -rn 'CHANGE_ME\|TBD\|your-' /opt/onenovalab/env/ /opt/onenovalab/.env && echo "!! 存在占位符" || echo "无占位符 OK"
+```
+
+```bash
+grep -h '^REVALIDATE_SECRET=' /opt/onenovalab/env/api.env /opt/onenovalab/env/portal-web.env | sort -u | wc -l
+```
+
+```bash
+grep '^DATABASE_URL=' /opt/onenovalab/env/api.env | grep -qE '^DATABASE_URL=postgres://[^:@/]+:[A-Za-z0-9._~%-]+@[^/]+/[A-Za-z0-9_]+$' && echo "URL 格式与密码字符集安全 OK" || echo "!! DATABASE_URL 含特殊字符或格式不符，会导致解析失败"
+```
+
+**预期**：文件权限 600、目录 700；无占位符；第二条输出 **`1`**；第三条输出 **OK**。
+
+**失败停止条件**：任一校验不通过。特别注意 `COOKIE_SECURE=true`（生产已启用 HTTPS）、`TRUSTED_PROXY_NETWORKS` 与实际 Docker 网段一致（ADR-0009）。
+
+> **不要设置** `ADMIN_SEED_*`、`STORAGE_LOCAL_UPLOADS_ROOT`、`RATE_LIMIT_*`、`STORAGE_MAX_UPLOAD_MB` —— 0.1.1 代码不读取它们，只会造成「已配置」的错觉。
 
 **改服务器**：是 · **需人工**：**是（全部密钥由你生成并注入，我不接触真实值）**
 
-**回滚**：`rm -rf /opt/onenovalab/env`
+**回滚**：`sudo rm -rf /opt/onenovalab/env /opt/onenovalab/.env`
+
+**影响公网**：**否**
+
+---
+
+## 阶段 6.5 · 放置新 Compose（不启动任何服务）🔒
+
+```bash
+sudo cp /opt/onenovalab/docker-compose.yml /opt/onenovalab/docker-compose.yml.pre-deploy && sudo cp /tmp/onenovalab-release-03db375/deployment/compose/docker-compose.prod.yml /opt/onenovalab/docker-compose.yml
+```
+
+**只读验证解析结果**：
+
+```bash
+cd /opt/onenovalab && docker compose config --quiet && docker compose config | grep -E '^\s+image:'
+```
+
+**预期**：四行 image，**全部带 `@sha256:`**，与本文「确定参数」表及 nginx/postgres 钉死值逐字符一致；无 `${...}` 未替换。
+
+**失败停止条件**：`config` 报错、digest 不符、变量未替换。
+
+**回滚**：`sudo cp /opt/onenovalab/docker-compose.yml.pre-deploy /opt/onenovalab/docker-compose.yml`
+
+**影响公网**：**否**（仅改文件，未 `up`）
+
+> 从这一刻起到阶段 13，**绝不能敲 bare `docker compose up -d`**。
 
 ---
 
@@ -354,39 +541,116 @@ docker compose exec -T portal-web wget -qO- http://api:8080/api/health && docker
 
 ## 阶段 12 · 校验 Nginx 配置（**尚未生效**）🔒
 
-放置新的 `nginx/conf.d/default.conf` 与 `proxy-headers.inc`，**先只做语法校验**：
+**1) 就近备份现有配置**（阶段 5 已备份，这里再存一份便于快速回退）
 
 ```bash
-cd /opt/onenovalab && docker compose exec -T nginx nginx -t
+sudo cp /opt/onenovalab/nginx/conf.d/default.conf /opt/onenovalab/nginx/conf.d/default.conf.pre-deploy
 ```
 
-**预期**：`syntax is ok` + `test is successful`。
+**2) 放置新配置与依赖文件**
 
-**失败停止条件**：**校验不过绝不 reload。** 此时旧配置仍在服务，恢复方式：从阶段 5 备份还原 `nginx/` 后重新校验。
+```bash
+sudo cp /tmp/onenovalab-release-03db375/deployment/nginx/conf.d/onenovalab.com.conf /opt/onenovalab/nginx/conf.d/default.conf && sudo cp /tmp/onenovalab-release-03db375/deployment/nginx/conf.d/proxy-headers.inc /opt/onenovalab/nginx/conf.d/ && sudo cp /tmp/onenovalab-release-03db375/deployment/nginx/html/maintenance.html /opt/onenovalab/nginx/html/
+```
 
-**改服务器**：是（写入配置文件，但**未生效**） · **需人工**：否
+**3) 在**旧**容器里做语法校验**
+
+```bash
+cd /opt/onenovalab && docker compose exec -T nginx nginx -v && docker compose exec -T nginx nginx -t
+```
+
+**4) 确认线上仍是旧配置**（写入文件不等于生效）
+
+```bash
+curl -sI https://onenovalab.com | head -1 && curl -s https://onenovalab.com | head -5
+```
+
+**预期**：先打印旧 nginx 版本号（用于确认是否 ≥1.25.1）；网站仍返回原静态首页。
+
+### ⚠ 这一步很可能失败，而且是设计使然
+
+旧镜像约 4 年前构建（≈1.21.x），而新配置用了 **`http2 on;`**（nginx **1.25.1** 才引入）。预计报：
+
+```
+nginx: [emerg] unknown directive "http2" in /etc/nginx/conf.d/default.conf:47
+```
+
+**这不是配置错误，是旧容器太老。** 它在任何 reload 之前拦住问题，正是 fail-safe 的价值。
+
+**处理方式：不要为迁就旧容器去改配置。** 直接进入阶段 13 方案 B —— 重建容器后用 1.31.3 再校验一次。
+
+**若 `nginx -t` 意外通过**（旧镜像其实较新），也**仍走方案 B**：旧容器缺 `/srv/downloads` 挂载与内存限额，且 4 年未更新的 nginx 不应继续留在公网入口。
+
+**失败停止条件**：出现 `http2` 以外的语法错误 → 说明配置本身有问题，**停止**并从 `.pre-deploy` 恢复。
 
 **回滚**
 
 ```bash
-cp -a /opt/onenovalab/backups/deployment/<时间戳>/nginx/conf.d/default.conf /opt/onenovalab/nginx/conf.d/default.conf
+sudo cp /opt/onenovalab/nginx/conf.d/default.conf.pre-deploy /opt/onenovalab/nginx/conf.d/default.conf
 ```
+
+**改服务器**：是（写入配置文件，**未生效**） · **需人工**：否 · **影响公网**：**否**
 
 ---
 
-## 阶段 13 · 切换 Nginx（**唯一影响线上的一步**）🔒 👤
+## 阶段 13 · 重建 Nginx 容器并切换流量 🔒 👤
+
+> **需要产品负责人明确授权后才能执行。**
+
+### 方案对比（已定案：走 B）
+
+| | 方案 A：旧容器 reload | **方案 B：重建容器（采用）** |
+|---|---|---|
+| 命令 | `nginx -s reload` | `docker compose up -d nginx` |
+| 中断 | 零 | **约 2–5 秒** |
+| 前提 | 旧 nginx 支持 `http2 on;` | 无 |
+| 可行性 | **大概率不可行**（≈1.21.x 不认该指令） | 可行 |
+| 镜像 | 仍是 4 年前的旧版 | **1.21.x → 1.31.3，跨多个大版本** |
+| `/srv/downloads` 挂载 | ❌ 不生效 | ✅ 生效 |
+| 内存限额 | ❌ 不生效 | ✅ 生效 |
+| 安全性 | 继续运行 4 年未更新的 nginx（**CVE 累积**） | 当前版本 |
+
+**A 不作为正式方案。** 即便改配置绕开 `http2 on;` 也只是权宜——把一个 4 年未更新的 nginx 继续放在公网入口，风险远大于 2–5 秒中断。
+
+### 执行前确认（旧镜像必须仍在本地，否则无法快速回滚）
 
 ```bash
-cd /opt/onenovalab && docker compose exec -T nginx nginx -s reload
+docker images --digests | grep nginx && docker inspect nginx --format 'running={{.Config.Image}} id={{.Image}}'
 ```
 
-**用 `reload` 而非 `restart`**：不断开现有连接；配置有问题时旧 worker 继续服务。
+**预期**：能看到 `sha256:0d17b565…` 的旧镜像。若已不在，**先停下**——回滚将需要重新拉取，而 `nginx:latest` 已指向别处，只能从阶段 5 备份的 `runtime-snapshot.txt` 取原 digest。
 
-**预期**：无输出即成功；`https://onenovalab.com` 从静态页切为 Next.js 首页。
+### 执行
 
-**失败停止条件**：reload 报错或首页异常 → **立即执行阶段 15 的回滚**，不要在线上调试。
+```bash
+cd /opt/onenovalab && docker compose up -d nginx
+```
 
-**改服务器**：**是，且这是第一次真正影响外部访问** · **需人工**：**是（需要你明确授权）**
+**中断从 `docker compose stop` 开始到新容器 `listen` 结束**，镜像已在本地无需拉取，预计 **2–5 秒**。
+
+### 立即验证（30 秒内完成）
+
+```bash
+cd /opt/onenovalab && docker compose ps nginx && docker compose exec -T nginx nginx -v && docker compose exec -T nginx nginx -t && curl -sI https://onenovalab.com | head -3
+```
+
+**预期**：容器 Up；版本 **1.31.3**；`nginx -t` 通过；网站返回 200 且为 **Next.js 首页**（不再是静态页）。
+
+### 失败回滚（恢复旧镜像 + 旧配置）
+
+```bash
+cd /opt/onenovalab && sudo cp docker-compose.yml.pre-deploy docker-compose.yml && sudo cp nginx/conf.d/default.conf.pre-deploy nginx/conf.d/default.conf && docker compose up -d --force-recreate nginx && curl -sI https://onenovalab.com | head -1
+```
+
+若上述不奏效，用完整回滚脚本：
+
+```bash
+cd /opt/onenovalab && sudo bash scripts/rollback-deployment.sh /opt/onenovalab/backups/deployment/20260726T044304Z
+```
+
+**失败停止条件**：新容器起不来、`nginx -t` 不过、网站非 200 或证书告警 → **立即回滚，不要在线上调试**。
+
+**改服务器**：**是，这是第一次真正影响外部访问** · **需人工**：**是（需明确授权）**
 
 ---
 

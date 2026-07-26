@@ -36,7 +36,24 @@
 |---|---|---|---|
 | `POSTGRES_DB` | 数据库名 | 固定 `onenovalab` | 否 |
 | `POSTGRES_USER` | 数据库用户 | 固定 `onenova` | 否 |
-| `POSTGRES_PASSWORD` | 数据库口令 | `openssl rand -base64 32` | **是** |
+| `POSTGRES_PASSWORD` | 数据库口令 | **`openssl rand -hex 32`** | **是** |
+
+### ⚠ 为什么必须用 `hex` 而不是 `base64`
+
+`DATABASE_URL` 由 `NpgsqlConnectionStringBuilderExtensions.FromUrlOrRaw()` 用 `new Uri(value)` 解析。base64 字符集含 **`/`**，而 `/` 在 URI 中**终止 authority 段**：
+
+```
+postgres://onenova:ab/cd@postgres:5432/onenovalab
+                     ↑ authority 到此结束，@ 之后被当作路径 → 解析错误
+```
+
+44 字符的 base64 输出至少含一个 `/` 的概率约 **49%** —— 大约一半的情况会让部署失败，且报错信息指向连接失败而非密码格式，排查成本高。
+
+`openssl rand -hex 32` 产出 64 位十六进制（256 bit 熵），只含 `0-9a-f`，**永不触发此问题**。
+
+> `JWT_SIGNING_KEY` 与 `REVALIDATE_SECRET` 直接从环境变量读取、不进 URL，用 base64 无妨。**只有 `POSTGRES_PASSWORD` 有此约束。**
+>
+> 若确需使用含特殊字符的口令，必须在 `DATABASE_URL` 中对其做百分号编码（解析器会 `Uri.UnescapeDataString` 还原）。
 
 ## 3. 后端（`api.env`）
 
@@ -68,8 +85,9 @@
 | `REFRESH_TOKEN_DAYS` | 刷新令牌有效期 | `30` | 否 |
 | **`COOKIE_SECURE`** | Cookie Secure 属性 | **生产必须 `true`**（HTTPS 已启用）。本地开发才用 `false` | 否 |
 | `COOKIE_SAME_SITE` | SameSite | `Lax` | 否 |
-| `ADMIN_SEED_EMAIL` | 首个管理员邮箱 | 你的邮箱 | 否 |
-| `ADMIN_SEED_PASSWORD` | 首个管理员口令 | `openssl rand -base64 24`。**首次登录强制改密，改完从 env 删除本行** | **是** |
+> **`ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` 在 0.1.1 中尚未实现，已从本清单移除。**
+> 代码中不存在对这两个变量的读取（已 grep 全部 `configuration[...]` 确认），设置它们不会创建任何账号。
+> **因此 0.1.1 部署后没有管理员账号，`/admin` 无法登录 —— 这是预期行为**，管理员认证属 M2 范围（ADR-0004）。
 
 ### 3.4 反向代理（ADR-0009）
 
@@ -97,12 +115,11 @@
 | 变量 | 用途 | 生成方式 | Secret |
 |---|---|---|---|
 | `STORAGE_LOCAL_DOWNLOADS_ROOT` | 本地下载根 | `/srv/downloads` | 否 |
-| `STORAGE_LOCAL_UPLOADS_ROOT` | 本地上传根 | `/srv/uploads` | 否 |
-| `STORAGE_MAX_UPLOAD_MB` | 上传上限 | `50` | 否 |
 | `STORAGE_ACCEL_PREFIX` | X-Accel 前缀 | `/internal-downloads/`，须与 nginx 一致 | 否 |
-| `RATE_LIMIT_LOGIN_PER_MINUTE` | 登录限流 | `5` | 否 |
-| `RATE_LIMIT_FEEDBACK_PER_HOUR` | 反馈限流 | `5` | 否 |
-| `RATE_LIMIT_DOWNLOAD_PER_MINUTE` | 下载限流 | `60` | 否 |
+
+> **以下变量在 0.1.1 中尚未被代码读取，已从清单移除**，设置无效：
+> `STORAGE_LOCAL_UPLOADS_ROOT`、`STORAGE_MAX_UPLOAD_MB`、`RATE_LIMIT_LOGIN_PER_MINUTE`、`RATE_LIMIT_FEEDBACK_PER_HOUR`、`RATE_LIMIT_DOWNLOAD_PER_MINUTE`。
+> 上传与应用层限流属 M2 范围；当前限流由 Nginx 的 `limit_req` 承担。
 
 ### 3.7 邮件与 ISR 回调
 
@@ -138,19 +155,43 @@
 
 ---
 
-## 5. Secret 汇总（共 7 项）
+## 5. Secret 汇总（共 6 项）
 
 | 变量 | 生成命令 |
 |---|---|
-| `POSTGRES_PASSWORD` | `openssl rand -base64 32` |
+| `POSTGRES_PASSWORD` | **`openssl rand -hex 32`**（不可用 base64，见 §2） |
 | `DATABASE_URL` | 含上面的口令，手工拼接 |
 | `JWT_SIGNING_KEY` | `openssl rand -base64 64` |
-| `ADMIN_SEED_PASSWORD` | `openssl rand -base64 24`（用后删除） |
 | `REVALIDATE_SECRET` | `openssl rand -hex 32` |
 | `OSS_ACCESS_KEY_ID` | 阿里云 RAM 控制台 |
 | `OSS_ACCESS_KEY_SECRET` | 同上，**只显示一次** |
 
+一次生成前三项：
+
+```bash
+echo "POSTGRES_PASSWORD: $(openssl rand -hex 32)" && echo "JWT_SIGNING_KEY:   $(openssl rand -base64 64 | tr -d '\n')" && echo "REVALIDATE_SECRET: $(openssl rand -hex 32)"
+```
+
 **外加 ACR 登录密码**（不进 env，只经 `docker login`）。
+
+---
+
+## 5.1 代码实际读取的变量（2026-07-26 grep 全量核对）
+
+以下 22 个经 `configuration["..."]` 读取，**已逐一确认存在于代码中**：
+
+```
+ACCESS_TOKEN_MINUTES   API_PATH_BASE          COOKIE_SAME_SITE      COOKIE_SECURE
+DATABASE_URL           JWT_AUDIENCE           JWT_ISSUER            JWT_SIGNING_KEY
+OBJECT_STORAGE_PROVIDER OSS_ACCESS_KEY_ID     OSS_ACCESS_KEY_SECRET OSS_BUCKET
+OSS_ENDPOINT           OSS_INTERNAL_ENDPOINT  OSS_REGION            OSS_SIGNED_URL_LIFETIME_SECONDS
+REFRESH_TOKEN_DAYS     REVALIDATE_SECRET      STORAGE_ACCEL_PREFIX  STORAGE_LOCAL_DOWNLOADS_ROOT
+TRUSTED_PROXY_NETWORKS WEB_INTERNAL_BASE_URL
+```
+
+另由框架或宿主读取：`ASPNETCORE_ENVIRONMENT`、`ASPNETCORE_URLS`、`TZ`、`DOTNET_*`、`LOG_FILE_ROOT`（`Program.cs:28`）、`EMAIL_SENDER_KIND`（`DependencyInjection.cs:63`，MVP 固定 Null 实现）。
+
+**新增变量前先确认代码确实读取它**，否则只是让配置看起来完备而实际无效。
 
 ---
 
@@ -165,9 +206,15 @@ grep -rn 'CHANGE_ME\|TBD\|your-\|example.com' /opt/onenovalab/env/ && echo "!! �
 ```
 
 ```bash
-grep -h 'REVALIDATE_SECRET' /opt/onenovalab/env/api.env /opt/onenovalab/env/portal-web.env | sort -u | wc -l
+grep -h '^REVALIDATE_SECRET=' /opt/onenovalab/env/api.env /opt/onenovalab/env/portal-web.env | sort -u | wc -l
 ```
 
-最后一条应输出 `1`（两个文件里的值一致）。
+应输出 `1`（两个文件里的值一致）。
+
+**`DATABASE_URL` 密码字符集校验**（防 §2 的 URI 解析陷阱）：
+
+```bash
+grep '^DATABASE_URL=' /opt/onenovalab/env/api.env | grep -qE '^DATABASE_URL=postgres://[^:@/]+:[A-Za-z0-9._~%-]+@[^/]+/[A-Za-z0-9_]+$' && echo "URL 格式与密码字符集安全 OK" || echo "!! DATABASE_URL 含 URL 特殊字符（/ + = @ 等）或格式不符，会导致解析失败"
+```
 
 **逐项确认**：`COOKIE_SECURE=true` · `ASPNETCORE_ENVIRONMENT=Production` · `NEXT_PUBLIC_SITE_ENV=production` · `TRUSTED_PROXY_NETWORKS` 与实际 Docker 网段一致 · 版本变量不是 `latest`。
