@@ -8,8 +8,10 @@
 #   只新增 portal-web / api / postgres 三个服务。
 #   现有证书挂载 /etc/letsencrypt:/etc/letsencrypt:ro 原样保留。
 #
-# ⚠ 未验证：开发机尚未安装 Docker Desktop，本文件未经 `docker compose config`
-#   或实际启动验证。首次使用前必须先在本地验证。
+# 验证状态（2026-07-26，Docker Engine 29.6.2）：
+#   ✅ docker compose config 通过
+#   ✅ nginx / portal-web / postgres 本地实跑通过（见 docker-compose.local.yml）
+#   ⚠ api 服务未验证：mcr.microsoft.com TLS 不可达，.NET 基础镜像无法拉取
 #
 # 变更前必须备份（见 deployment/scripts/backup-deployment.sh）：
 #   /opt/onenovalab/docker-compose.yml
@@ -21,9 +23,11 @@ name: onenovalab
 services:
   # ── 网关（现有服务，仅新增 depends_on）────────────────────────────
   nginx:
-    # TODO(Q-09)：当前生产为 nginx:latest。latest 会在 docker pull 时静默变更，
-    # 建议钉到具体版本（如 1.27-alpine）。此处保持与线上一致，待确认后再改。
-    image: nginx:latest
+    # 已固定到本地验证过的确切镜像（2026-07-26）：
+    #   nginx/1.31.3，nginx -t 通过，本地完整 Compose 路由验证通过
+    # digest 固定保证服务器拉到的与本地验证的字节完全一致。
+    # ⚠ 从线上 nginx:latest 切换到此版本必须走首次部署的备份与回滚流程。
+    image: nginx:1.31.3@sha256:5a88c9c45479443d7be2eadc894b4ed0a9801bae03d97a5760ae13b5c2005942
     container_name: nginx
     restart: unless-stopped
     ports:
@@ -130,8 +134,11 @@ services:
 
   # ── 数据库 ───────────────────────────────────────────────────────
   postgres:
-    # TODO(Q-08)：确认具体小版本后钉死，例如 postgres:17.6-alpine
-    image: postgres:17-alpine
+    # 已固定到本地验证过的确切镜像（2026-07-26）：PostgreSQL 17.10
+    # 已验证：healthcheck / UTF8 / UTC / 重启后数据持久化 / pg_dump / pg_restore
+    # ⚠ 尚未验证：EF Core migration（api 镜像因 MCR 网络不可达未能构建）
+    #    首次部署前必须补验，见 docs/runbook/version-pinning-policy.md §2.2
+    image: postgres:17.10-alpine@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193
     container_name: postgres
     restart: unless-stopped
     env_file:

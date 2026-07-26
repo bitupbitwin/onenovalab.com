@@ -63,6 +63,8 @@ public sealed class AliyunOssDownloadTicketProvider(
 
         var signature = Sign(canonicalString, _options.AccessKeySecret);
 
+        // ⚠ 必须用公网 Endpoint：URL 交给用户浏览器，浏览器到不了 -internal。
+        // 内网 Endpoint 只用于服务端操作（EffectiveServerEndpoint）。
         var scheme = _options.UseHttps ? "https" : "http";
         var url =
             $"{scheme}://{_options.Bucket}.{_options.Endpoint}/{Uri.EscapeDataString(objectKey).Replace("%2F", "/", StringComparison.Ordinal)}" +

@@ -25,10 +25,15 @@ FROM node:${NODE_VERSION} AS builder
 WORKDIR /repo
 RUN corepack enable
 
-COPY --from=deps /repo/node_modules ./node_modules
-COPY --from=deps /repo/apps/portal-web/node_modules ./apps/portal-web/node_modules
+# 顺序很重要：先放源码，再放 deps 阶段装好的 node_modules。
+# 反过来的话，若上下文里混入了主机 node_modules（Windows 上是 junction），
+# 会覆盖掉正确的 pnpm 符号链接，构建时报
+#   Cannot find module '/repo/apps/portal-web/node_modules/next/dist/bin/next'
+# 根目录 .dockerignore 已排除 node_modules，这里的顺序是第二道防线。
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/portal-web ./apps/portal-web
+COPY --from=deps /repo/node_modules ./node_modules
+COPY --from=deps /repo/apps/portal-web/node_modules ./apps/portal-web/node_modules
 
 # NEXT_PUBLIC_* 在构建期被静态替换进包体，因此必须在构建时提供。
 # SITE_URL / SITE_ENV 变化需要重新构建镜像。生产为 https://onenovalab.com（ADR-0008）。

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>维护中 — OneNova Lab 一新实验室</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfbfd;
+    --fg: #1a1a1e;
+    --muted: #6b6b76;
+    --line: #e4e4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e0e12; --fg: #ececf1; --muted: #9a9aa6; --line: #26262e; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.7 "Inter", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 34rem; text-align: center; }
+  .brand { font-size: 1.05rem; font-weight: 600; letter-spacing: .02em; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  h1 { margin: 1.75rem 0 .75rem; font-size: 1.6rem; font-weight: 600; }
+  p { margin: 0 0 .6rem; color: var(--muted); }
+  hr { margin: 2rem 0 1.25rem; border: 0; border-top: 1px solid var(--line); }
+  footer { font-size: .875rem; color: var(--muted); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">OneNova Lab <span>· 一新实验室</span></div>
+  <h1>服务维护中</h1>
+  <p>我们正在进行例行维护或版本更新，稍后即可恢复。</p>
+  <p>给你带来不便，抱歉。</p>
+  <hr>
+  <footer>
+    如需联系我们，请发送邮件至
+    <a href="mailto:contact@onenovalab.com">contact@onenovalab.com</a>
+  </footer>
+</main>
+</body>
+</html>

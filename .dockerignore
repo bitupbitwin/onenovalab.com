@@ -1,0 +1,62 @@
+# ─────────────────────────────────────────────────────────────────────
+# 构建上下文排除规则
+#
+# ⚠ Docker 只读取**构建上下文根目录**的 .dockerignore。
+#   portal-web 的上下文是仓库根（见其 Dockerfile 头部），
+#   因此 apps/portal-web/.dockerignore 对它无效，必须由本文件覆盖。
+#
+# 尤其重要：必须排除 node_modules。
+#   Windows 上 pnpm 的 node_modules 使用 junction/符号链接，
+#   随上下文传入容器后会覆盖 deps 阶段安装出的正确链接，
+#   表现为 "Cannot find module .../next/dist/bin/next"。
+# ─────────────────────────────────────────────────────────────────────
+
+# 依赖与构建产物
+**/node_modules
+**/.pnpm-store
+**/.next
+**/.turbo
+**/dist
+**/build
+**/out
+**/*.tsbuildinfo
+
+# .NET
+**/bin
+**/obj
+**/artifacts
+**/.vs
+**/TestResults
+
+# 版本控制与 CI
+.git
+.github
+.gitignore
+.gitattributes
+
+# 密钥与证书
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+deployment/nginx/ssl
+
+# 运行时数据（绝不进镜像）
+shared
+uploads
+downloads
+data
+**/postgres/data
+
+# 文档与本地文件
+docs
+*.md
+!README.md
+**/.DS_Store
+**/Thumbs.db
+**/*.log
+**/.idea
+**/.vscode

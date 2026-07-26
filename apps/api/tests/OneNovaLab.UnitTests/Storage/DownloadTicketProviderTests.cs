@@ -80,6 +80,47 @@ public class AliyunOssDownloadTicketProviderTests
     }
 
     [Fact]
+    public async Task CreateAsync_UsesPublicEndpointNotInternal()
+    {
+        // 签名 URL 交给用户浏览器，必须是公网 Endpoint；
+        // 用 -internal 会让所有外部下载直接失败。
+        var provider = new AliyunOssDownloadTicketProvider(
+            Options.Create(new ObjectStorageOptions
+            {
+                Provider = ObjectStorageOptions.ProviderAliyunOss,
+                Endpoint = "oss-cn-shanghai.aliyuncs.com",
+                InternalEndpoint = "oss-cn-shanghai-internal.aliyuncs.com",
+                Bucket = "onenovalab-downloads",
+                AccessKeyId = "TESTAK",
+                AccessKeySecret = "TESTSECRET",
+            }),
+            new FixedClock(DateTimeOffset.UnixEpoch));
+
+        var ticket = await provider.CreateAsync(Request());
+
+        Assert.Contains("onenovalab-downloads.oss-cn-shanghai.aliyuncs.com", ticket.Location, StringComparison.Ordinal);
+        Assert.DoesNotContain("-internal", ticket.Location, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EffectiveServerEndpoint_PrefersInternalWhenPresent()
+    {
+        var withInternal = new ObjectStorageOptions
+        {
+            Endpoint = "oss-cn-shanghai.aliyuncs.com",
+            InternalEndpoint = "oss-cn-shanghai-internal.aliyuncs.com",
+        };
+        var withoutInternal = new ObjectStorageOptions
+        {
+            Endpoint = "oss-cn-shanghai.aliyuncs.com",
+        };
+
+        Assert.Equal("oss-cn-shanghai-internal.aliyuncs.com", withInternal.EffectiveServerEndpoint);
+        // 开发机没有内网可达性，必须回退到公网而不是留空
+        Assert.Equal("oss-cn-shanghai.aliyuncs.com", withoutInternal.EffectiveServerEndpoint);
+    }
+
+    [Fact]
     public async Task CreateAsync_ThrowsWhenStorageNotConfigured()
     {
         // Endpoint/Bucket 仍是 TBD 时必须明确报错，而不是生成一个必然 403 的链接
