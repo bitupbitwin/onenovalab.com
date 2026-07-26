@@ -80,7 +80,7 @@
 | Docker Desktop（开发机） | 已安装；**Engine 未启动**（WSL 2 待重启初始化） | — | Pending verification after Windows restart |
 | Redis | 不部署 | — | V1.5 引入（ADR-0002） |
 | 阿里云 OSS | **TBD** | ❌ | Bucket / Endpoint 待创建（**TBD-5**，ADR-0010） |
-| 阿里云 ACR | Host **TBD**，地域 `cn-shanghai`，命名空间 `onenovalab` | ❌ | 控制台创建后提供（**TBD-6**） |
+| 阿里云 ACR | `crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab` | ✅ **已确认** | 4 个标签推送验证通过，digest 已核对 |
 
 ## 5. 生产环境
 

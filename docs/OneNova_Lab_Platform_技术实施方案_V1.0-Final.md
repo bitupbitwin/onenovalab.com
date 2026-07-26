@@ -1023,8 +1023,9 @@ limit_conn_zone $binary_remote_addr zone=conn:10m;
 | T0.4 | `.env.example` 环境变量登记 | T0.1 | ✅ 完成 |
 | T0.5 | 后端骨架：Api/Application/Domain/Infrastructure + 测试 + `/api/health` + EF 迁移 | T0.1 | ✅ 完成 |
 | T0.6 | 前端骨架：App Router + Tailwind 4 + 设计令牌 + `middleware.ts` + 环境变量校验 | T0.1 | ✅ 完成 |
-| T0.7 | 两个多阶段 Dockerfile（standalone / aspnet-alpine，非 root） | T0.5/T0.6 | ⚠ 已编写，**未验证**（开发机无 Docker Desktop） |
-| T0.8 | GitHub Actions：lint → test → build → push ACR | T0.7 | ⏭ 下一步 |
+| T0.7 | 两个多阶段 Dockerfile + 本地四容器完整验证 | T0.5/T0.6 | ✅ **完成** —— 见 [验证报告](./audit/2026-07-26-t07-docker-verification.md) |
+| T0.7b | 镜像推送阿里云 ACR | T0.7 | ✅ **完成** —— 4 个标签，digest 已核对（[ACR runbook](./runbook/acr-image-registry.md)） |
+| T0.8 | GitHub Actions：lint → test → build → push ACR | T0.7b ✅ | ⏭ **下一步**。前置已就绪：Registry Host 确认、推送链路实测通过、`release.yml` 草案已写。**仅缺 GitHub Secrets 配置**（需产品负责人操作） |
 | T0.9 | `bootstrap-server.sh`（幂等，兼容现有 /opt/onenovalab，不破坏 nginx/证书/静态页） | — | 待办 |
 | T0.10 | 生产 Compose 扩展为 nginx + portal-web + api + postgres；Nginx 增量加入 `/api/` 与 `/` 反代 | T0.9 | 待办 |
 | T0.11 | 备份现有部署 → `deploy.sh` 跑通首次部署 → `https://onenovalab.com` 返回 Next.js 首页 | T0.8/T0.10 | 待办 |
