@@ -65,6 +65,14 @@ deployment/nginx/ssl/
 *.sqlite
 *.sqlite3
 
+# ── 各产品源码（不属于平台仓库）──────────────────────
+# source/ 下是 15 个独立产品的源码库。它们有自己的版本控制，
+# 不应混进平台仓库。其中 5 个（DatingWithMe / GPTSubtitleStudio /
+# Learning / MobilePhoneTools / XComPlusNative）没有独立 .git，
+# 一次 `git add -A` 就会把全部内容吞进来 —— 含 node_modules、dist，
+# 以及 config.json 这类可能带 token 的文件。
+/source/
+
 # ── Docker / 云凭据 ──────────────────────────────────
 # ACR 登录凭据存于 ~/.docker/config.json，绝不可复制进仓库
 .docker/
