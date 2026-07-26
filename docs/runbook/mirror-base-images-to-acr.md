@@ -95,6 +95,31 @@ $REG="crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab"; do
 
 ---
 
+## 2.7 实测结果（2026-07-26 已完成）
+
+| 项 | postgres | nginx |
+|---|---|---|
+| ACR 仓库 | `onenovalab/postgres:17.10-alpine` | `onenovalab/nginx:1.31.3` |
+| **ACR digest** | **`sha256:af194ccf3e2d7fe367012c7b88ce8b816c5c889b18a5b316799a1f0d7eac746a`** | **`sha256:db4f612f385437d11eb26620a4f1d7efb3ff44e1296a3c21540b30454e6e2bf3`** |
+| Docker Hub 源 digest（索引） | `sha256:742f40ea…` | `sha256:5a88c9c4…` |
+| 平台 | `amd64/linux` | `amd64/linux` |
+| 版本自报 | `postgres (PostgreSQL) 17.10` | `nginx version: nginx/1.31.3` |
+| 大小 | 424 MB | 241 MB |
+| 推送耗时 | 42s，零重试 | 24s，零重试 |
+
+**零重建已验证**：打标签后本地 Image ID 与源镜像完全相同；推送后从 ACR 按 digest 重新拉取，`RootFS.Layers` 与 config 与 Docker Hub 源镜像**逐字节一致**。
+
+**digest 变化符合预期**：Docker 推送时明确输出了转换关系
+
+```
+postgres  sha256:742f40ea… -> sha256:af194ccf…
+nginx     sha256:5a88c9c4… -> sha256:db4f612f…
+```
+
+且与事前从多架构索引中读出的 `linux/amd64` 子清单 digest **完全吻合**。ACR 上的 mediaType 为 `application/vnd.oci.image.manifest.v1+json`（单平台 manifest），而非源端的 `oci.image.index.v1+json`（16 个子清单）—— 这正是 digest 改变的原因，内容本身未变。
+
+---
+
 ## 3. 把 digest 写入服务器 `.env`
 
 **由产品负责人在服务器执行**，把上一步采集到的两个值替换进去：
