@@ -38,6 +38,7 @@
 | 3 镜像拉取 | `portal-web:0.1.1`、`api:0.1.1` 均成功；nginx 未受影响 |
 | 4 镜像核对 | 两个 digest 与 ACR 发布验收值**逐字符一致**；`amd64/linux`；`user=onenova` |
 | 5 备份 | `backups/deployment/20260726T044304Z`，SHA256 全部通过，**无私钥内容** |
+| 5.5 部署包传输 | `/tmp/onenovalab-deployment-d611588`，SHA256 全部通过；MANIFEST 记录 APP=`03db375` / DEPLOYMENT=`d611588`；无敏感文件；`/opt/onenovalab` 未变化 |
 
 全程 `https://onenovalab.com` 保持 `HTTP/1.1 200 OK`。
 
@@ -323,7 +324,7 @@ $m = @("# OneNova Lab deployment package","PACKAGED_AT_UTC=$((Get-Date).ToUniver
 **5) 敏感文件自检（三项必须均为「OK」）**
 
 ```powershell
-cd $S; $bad = Get-ChildItem -Recurse -File | Where-Object { $_.Name -match '\.(env|pem|key|pfx|p12)$' -or $_.Name -in '.npmrc','.netrc' }; if ($bad) { "!! 敏感文件:"; $bad.FullName } else { "无敏感文件 OK" }; $sec = Get-ChildItem -Recurse -File | Select-String -Pattern 'BEGIN .*PRIVATE KEY|ghp_[A-Za-z0-9]{20}|LTAI[A-Za-z0-9]{12}|ACR_PASSWORD=|POSTGRES_PASSWORD=[^C]'; if ($sec) { "!! 疑似凭据:"; $sec } else { "无凭据内容 OK" }; if (Select-String -Path "$S\MANIFEST.txt" -Pattern 'PASSWORD|SECRET|ACCESS_KEY' -Quiet) { "!! MANIFEST 含敏感字段" } else { "MANIFEST 无 Secret OK" }
+cd $S; $bad = Get-ChildItem -Recurse -File | Where-Object { $_.Name -match '\.(env|pem|key|pfx|p12)$' -or $_.Name -in '.npmrc','.netrc' }; if ($bad) { "!! 敏感文件:"; $bad.FullName } else { "无敏感文件 OK" }; $sec = Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\(scripts|ci)\\' } | Select-String -Pattern 'BEGIN .*PRIVATE KEY|ghp_[A-Za-z0-9]{20}|LTAI[A-Za-z0-9]{12}|ACR_PASSWORD=|POSTGRES_PASSWORD=[^C]'; if ($sec) { "!! 疑似凭据:"; $sec } else { "无凭据内容 OK" }; if (Select-String -Path "$S\MANIFEST.txt" -Pattern 'PASSWORD|SECRET|ACCESS_KEY' -Quiet) { "!! MANIFEST 含敏感字段" } else { "MANIFEST 无 Secret OK" }
 ```
 
 **6) 生成 SHA256SUMS（含 MANIFEST.txt；LF 换行，Linux 可直接校验）**
@@ -357,8 +358,12 @@ export PKG=/tmp/onenovalab-deployment-<DEP> && cd "$PKG" && cat MANIFEST.txt && 
 **10) 敏感文件复检**
 
 ```bash
-cd "$PKG" && { find . -type f \( -name '*.env' -o -name '*.pem' -o -name '*.key' -o -name '*.pfx' \) | grep . && echo "!! 敏感文件"; } || echo "无敏感文件 OK"; grep -rl -- "BEGIN .*PRIVATE KEY" . 2>/dev/null && echo "!! 私钥" || echo "无私钥 OK"
+cd "$PKG" && { find . -type f \( -name '*.env' -o -name '*.pem' -o -name '*.key' -o -name '*.pfx' \) | grep . && echo "!! 敏感文件"; } || echo "无敏感文件 OK"; grep -rl --exclude-dir=scripts --exclude-dir=ci -- "BEGIN .*PRIVATE KEY" . 2>/dev/null && echo "!! 私钥" || echo "无私钥 OK"
 ```
+
+> ⚠ **必须排除 `scripts/` 与 `ci/`**：`backup-deployment.sh` 自身就包含私钥检测正则 `-----BEGIN .*PRIVATE KEY-----`，不排除会被自己的检查命中。这与 `guardrails.sh` 中备案表述的自指问题是同一类 —— **规范/检测代码必然包含它所检测的模式**。
+>
+> 真正需要扫的是配置与数据文件，脚本源码本身单独审阅。
 
 **11) 与本地仓库比对**（把输出贴回，用**本地当前 HEAD** 而非 `03db375` 核对）
 
