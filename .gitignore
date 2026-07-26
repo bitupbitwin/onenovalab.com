@@ -19,8 +19,12 @@ obj/
 artifacts/
 
 # ── 密钥与环境变量（蓝图 §16：敏感配置不提交 Git）────
+# 只放行模板本身。注意 `.env` / `.env.*` 覆盖不到 `api.env` 这类
+# 「前缀式」命名，而部署文档正是要求创建 env/api.env、env/postgres.env，
+# 因此必须用 *.env 兜住全部形态。
 .env
 .env.*
+*.env
 !.env.example
 !deployment/env/.env.example
 *.pem
@@ -50,12 +54,24 @@ deployment/nginx/ssl/
 /downloads/
 
 # ── 数据库数据目录（本地 Compose 绑定挂载可能落到仓库内）──
+# 生产 compose 用 ./data/postgres 绑定挂载；在仓库内跑一次就会把整个
+# 数据目录纳入版本控制，因此两种路径顺序都要排除。
 **/postgres/data/
+**/data/postgres/
+/data/
 **/redis/data/
 **/pgdata/
 *.db
 *.sqlite
 *.sqlite3
+
+# ── Docker / 云凭据 ──────────────────────────────────
+# ACR 登录凭据存于 ~/.docker/config.json，绝不可复制进仓库
+.docker/
+**/docker-config.json
+**/.docker/config.json
+.npmrc
+.netrc
 
 # ── 日志与临时 ────────────────────────────────────
 *.log
