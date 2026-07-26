@@ -14,6 +14,12 @@ public sealed class ProblemDetailsExceptionHandler(
     IProblemDetailsService problemDetailsService,
     ILogger<ProblemDetailsExceptionHandler> logger) : IExceptionHandler
 {
+    /// <summary>
+    /// RFC 7807 的 <c>type</c> 是**错误类型的稳定标识符**，不是「本次请求的服务器地址」。
+    /// 同一种错误在开发、预发、生产必须是同一个 URI，否则按 type 分支的客户端会在
+    /// 换环境后失效。因此这里刻意写死，**不得改为从 NEXT_PUBLIC_SITE_URL 之类的
+    /// 环境变量拼接** —— 那与「禁止硬编码域名」要解决的问题不是同一件事。
+    /// </summary>
     private const string ErrorTypeBase = "https://onenovalab.com/errors/";
 
     /// <summary>Nginx 约定的「客户端主动断开」状态码，ASP.NET Core 的 StatusCodes 未定义。</summary>
