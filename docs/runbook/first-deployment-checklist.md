@@ -9,6 +9,20 @@
 
 ---
 
+## 本次部署的确定参数
+
+| 项 | 值 |
+|---|---|
+| **正式版本** | **`0.1.1`** |
+| 源提交 | `6d212e5f8f75aea05060c61866fdb1fc235dba91` |
+| 不可变依据 | **优先用 `git-6d212e5` 或 digest**，而非语义版本标签 |
+| Swap | **创建 2 GiB，`swappiness=10`**（已决定） |
+| `0.1.0-ci-test` | **不作为生产版本**，仅为发布链路验证产物 |
+
+**为什么优先用 `git-6d212e5` 或 digest 而非 `0.1.1`**：语义版本是给人读的，而 `git-<sha>` 直接对应唯一提交，digest 直接对应唯一镜像内容。三者指向同一产物，但排障与审计时后两者不会有歧义。`0.1.1` 已受纯语义版本防覆盖保护，任何情况下都无法被覆盖。
+
+---
+
 ## 图例
 
 | 标记 | 含义 |
@@ -96,7 +110,7 @@ docker logout crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com
 **命令**
 
 ```bash
-docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/portal-web:0.1.0-ci-test && docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.0-ci-test
+docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/portal-web:0.1.1 && docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.1
 ```
 
 **预期**：两个镜像拉取成功。这是**首次验证服务器 → ACR 链路可达**。
@@ -108,7 +122,7 @@ docker pull crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovala
 **回滚**
 
 ```bash
-docker rmi crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/portal-web:0.1.0-ci-test crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.0-ci-test
+docker rmi crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/portal-web:0.1.1 crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.1
 ```
 
 ---
@@ -118,19 +132,23 @@ docker rmi crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab
 **命令**
 
 ```bash
-docker images --digests | grep onenovalab && docker image inspect --format '{{.Architecture}}/{{.Os}} {{.Config.User}}' crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.0-ci-test
+docker images --digests | grep onenovalab && docker image inspect --format '{{.Architecture}}/{{.Os}} {{.Config.User}}' crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab/api:0.1.1
 ```
 
 **预期**
 
 | 项 | 期望值 |
 |---|---|
-| portal-web digest | `sha256:fd032a1efe0fc0c7ac6129f268c3f8394195049a952a1ae541d1d2a6b36b7929` |
-| api digest | `sha256:ab599e2f2c8490072cb9f1e3774499d5fa06de75198311e08bf5264bba0a86f2` |
+| portal-web digest | **待 0.1.1 发布后填入**（以 release 日志与远端查询为准） |
+| api digest | **待 0.1.1 发布后填入** |
 | 架构 | `amd64/linux` |
 | 运行用户 | `onenova`（非 root） |
+| `0.1.1` 与 `git-6d212e5` 的 digest | **必须相同**（同一构建产物的两个标签） |
 
-**失败停止条件**：**digest 不匹配立即停止** —— 说明拉到的不是 CI 验证过的那个镜像。架构非 amd64 同样停止。
+> 参考：`0.1.0-ci-test` 的 digest 为 portal-web `sha256:fd032a1e…` / api `sha256:ab599e2f…`。
+> **0.1.1 的 digest 必然与之不同** —— Docker 默认非比特可复现，不同 run 产出不同 digest 属正常。
+
+**失败停止条件**：**digest 与 release 记录不匹配立即停止** —— 说明拉到的不是本次发布验证过的那个镜像。架构非 amd64 同样停止。
 
 **改服务器**：否 · **需人工**：否
 
@@ -389,7 +407,11 @@ cd /opt/onenovalab && bash scripts/rollback-deployment.sh
 | **13** | **`rollback-deployment.sh`** | **是** |
 | 14–15 | 同上 | 是 |
 
-**阶段 0–12 全部不影响外部访问。** 真正的不可逆点是阶段 13 的 `nginx -s reload`，而它也有完整回滚路径。
+**阶段 0–12 全部不影响外部访问。**
+
+阶段 13 的 `nginx -s reload` 是**首次影响公网流量的关键切换点，但不是不可逆点** —— 阶段 5 已备份旧配置且经 SHA256 校验，`rollback-deployment.sh` 可恢复旧配置并再次 reload，实测 dry-run 与篡改检测均有效。
+
+全流程**没有真正的不可逆点**。唯一需要额外谨慎的是阶段 8 的数据库迁移：迁移失败可能留下部分已应用的 schema，此时回退应用版本会造成代码与 schema 不匹配。首次部署库为空故风险低，但正式运行后必须在迁移前做数据库备份。
 
 ---
 
