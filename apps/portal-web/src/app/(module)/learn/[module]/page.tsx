@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { messages } from '@/messages/zh-CN';
 
 /**
- * Learn 模块承载页。
+ * Learn 模块承载页（全屏）。
  *
  * 移植三阶段的**第一阶段**（产品注册表 §2）：原样移植，接入导航壳。
  *
@@ -17,6 +17,9 @@ import { messages } from '@/messages/zh-CN';
  * sandbox 只给 allow-scripts，不给 allow-same-origin：
  * 模块经实测不使用 localStorage / cookie / postMessage，
  * 因此可以跑在不透明源里 —— 脚本能执行，但碰不到主站的任何东西。
+ *
+ * 布局走 (module) 路由组，不套 SiteShell：模块占满整屏，页面本身不滚动，
+ * 滚动条只有模块自己那一条。
  */
 
 type Params = { module: string };
@@ -53,37 +56,33 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
   }
 
   return (
-    <div className="mx-auto flex max-w-[var(--on-layout-wide)] flex-col gap-4 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Link
-            href="/learn"
-            className="text-muted hover:text-fg on-numeric inline-flex w-fit items-center gap-1 text-xs transition-colors"
-          >
-            <span aria-hidden="true">←</span>
-            {messages.learn.backToLearn}
-          </Link>
-          <h1 className="on-heading-cjk text-xl font-semibold sm:text-2xl">{found.title}</h1>
-        </div>
-
-        {/* 模块本身是完整页面，全屏打开往往比嵌在框里好用 */}
-        <a
-          href={found.entry}
-          target="_blank"
-          rel="noreferrer"
-          className="text-brand on-numeric inline-flex items-center gap-1 text-xs hover:underline"
+    <>
+      {/* 极窄返回条：模块页没有全站导航，这是唯一的出口 */}
+      <header className="border-line bg-canvas flex h-11 shrink-0 items-center gap-3 border-b px-4 sm:px-6">
+        <Link
+          href="/learn"
+          className="text-muted hover:text-fg on-numeric inline-flex shrink-0 items-center gap-1.5 text-xs transition-colors"
         >
-          {messages.learn.openInNewTab}
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
+          <span aria-hidden="true">←</span>
+          {messages.learn.backToLearn}
+        </Link>
+        <span className="bg-line h-3.5 w-px shrink-0" aria-hidden="true" />
+        <h1 className="on-heading-cjk truncate text-sm font-medium">{found.title}</h1>
+        <Link
+          href="/"
+          className="text-muted hover:text-fg ml-auto shrink-0 text-xs font-semibold tracking-tight transition-colors"
+        >
+          {messages.brand.name}
+        </Link>
+      </header>
 
       <iframe
+        id="module"
         src={found.entry}
         title={`${found.title} — ${messages.learn.frameLabel}`}
         sandbox="allow-scripts"
-        className="border-line bg-surface h-[calc(100dvh-13rem)] min-h-[32rem] w-full rounded-[var(--radius-lg)] border"
+        className="min-h-0 w-full flex-1 border-0"
       />
-    </div>
+    </>
   );
 }
