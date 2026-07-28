@@ -27,7 +27,7 @@ export default function LearnPage() {
           <li key={module.slug}>
             <Link
               href={`/learn/${module.slug}`}
-              className="border-line bg-surface on-lift flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6"
+              className="border-line bg-surface on-lift on-corner flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6"
             >
               <span className="flex items-baseline gap-2.5">
                 <span className="text-brand on-numeric text-xs font-semibold tracking-[0.08em]">

@@ -54,12 +54,63 @@
     }
   }
 
-  /* ══ 精细网格：轻量、克制，透明度已在令牌里定死 ══════════ */
+  /* ══ 精细网格：轻量、克制，透明度已在令牌里定死 ══════════
+     加径向遮罩让网格从中心向外淡出 —— 满屏均匀的网格像壁纸，
+     向外淡出才像仪器台面上的刻度。遮罩是纯 CSS，零成本。 */
   .on-grid {
     background-image:
       linear-gradient(var(--on-color-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--on-color-grid) 1px, transparent 1px);
     background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 40%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 120% 90% at 50% 40%, #000 30%, transparent 100%);
+  }
+
+  /* ══ 分区眉标的细线：短青色段 + 长中性段，像刻度起始标记 ══ */
+  .on-rule {
+    display: block;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      var(--on-color-brand-figure) 0 2rem,
+      var(--on-color-border) 2rem 100%
+    );
+  }
+
+  /* ══ 卡片角标：悬停时四角出现短角线，仪器面板的取景框感 ══ */
+  .on-corner {
+    position: relative;
+  }
+
+  .on-corner::before,
+  .on-corner::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--on-color-brand-figure);
+    opacity: 0;
+    transition: opacity var(--on-duration-base) var(--on-ease-out);
+    pointer-events: none;
+  }
+
+  .on-corner::before {
+    top: 7px;
+    left: 7px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+
+  .on-corner::after {
+    right: 7px;
+    bottom: 7px;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
+  }
+
+  .on-corner:hover::before,
+  .on-corner:hover::after {
+    opacity: 1;
   }
 
   /* ══ 产品轨道 ════════════════════════════════════════════
@@ -101,6 +152,20 @@
   @keyframes on-orbit-travel {
     to {
       offset-distance: 100%;
+    }
+  }
+
+  /* 外层刻度环：极慢反向自转，给静止的构图一点「仪器在运转」的暗示。
+     只有一次 transform，跑在合成线程上。 */
+  .on-orbit-ticks {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: on-orbit-spin 240s linear infinite;
+  }
+
+  @keyframes on-orbit-spin {
+    to {
+      transform: rotate(-360deg);
     }
   }
 
@@ -176,6 +241,10 @@
   .on-orbit-node-ring::before {
     animation: none;
     opacity: 0;
+  }
+
+  .on-orbit-ticks {
+    animation: none;
   }
 
   .on-impact-target:active::after {

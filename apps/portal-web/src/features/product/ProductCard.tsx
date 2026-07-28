@@ -15,7 +15,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
   const tool = toolHrefOf(product);
 
   return (
-    <article className="border-line bg-surface on-lift flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6">
+    <article className="border-line bg-surface on-lift on-corner flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-lg font-semibold tracking-tight">{product.displayName}</h3>

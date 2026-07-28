@@ -58,6 +58,15 @@ export function HeroOrbit() {
             cy="210"
             r="88"
           />
+          {/* 刻度环：短虚线沿圆周排布，极慢反向自转。stroke-dasharray 直接
+              当刻度用，比逐个画线省得多 —— 整个环只是一个 circle 元素 */}
+          <circle
+            className="on-orbit-track on-orbit-ticks opacity-40 [stroke-dasharray:1_11]"
+            cx="260"
+            cy="210"
+            r="168"
+            strokeWidth="6"
+          />
         </svg>
 
         <div className="border-line bg-surface absolute top-1/2 left-1/2 grid size-33 -translate-x-1/2 -translate-y-1/2 place-content-center gap-0.5 rounded-[var(--radius-full)] border text-center">

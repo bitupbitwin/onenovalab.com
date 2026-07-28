@@ -4,6 +4,10 @@ import { notFound } from 'next/navigation';
 import { MortgageCalculator } from '@/features/tools/mortgage-planner/MortgageCalculator';
 import { DeepQuestionTool } from '@/features/tools/deep-question/DeepQuestionTool';
 import { AIModelHubTool } from '@/features/tools/ai-model-hub/AIModelHubTool';
+import { FreshParentsTool } from '@/features/tools/fresh-parents/FreshParentsTool';
+import { PetForgeTool } from '@/features/tools/pet-forge/PetForgeTool';
+import { isConfigured } from '@/features/tools/pet-forge/actions';
+import { availableQuestions } from '@/features/tools/fresh-parents/questions';
 import { slimCategories } from '@/features/tools/deep-question/categories';
 import { messages } from '@/messages/zh-CN';
 
@@ -21,6 +25,8 @@ const TOOLS = {
   [messages.tools.mortgagePlanner.slug]: messages.tools.mortgagePlanner,
   [messages.tools.deepQuestion.slug]: messages.tools.deepQuestion,
   [messages.tools.aiModelHub.slug]: messages.tools.aiModelHub,
+  [messages.tools.freshParents.slug]: messages.tools.freshParents,
+  [messages.tools.petForge.slug]: messages.tools.petForge,
 } as const;
 
 type Params = { slug: string };
@@ -68,7 +74,22 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
           <DeepQuestionTool categories={slimCategories()} />
         )}
         {slug === messages.tools.aiModelHub.slug && <AIModelHubTool />}
+        {/* 题库留在服务端，客户端只拿分类与统计 */}
+        {slug === messages.tools.freshParents.slug && <FreshParentsSection />}
+        {slug === messages.tools.petForge.slug && <PetForgeTool configured={await isConfigured()} />}
       </div>
     </section>
+  );
+}
+
+/** 题库的分类与统计在服务端算好再传下去，整份题库不进浏览器 */
+function FreshParentsSection() {
+  const all = availableQuestions();
+  return (
+    <FreshParentsTool
+      categories={[...new Set(all.map((q) => q.category))]}
+      total={all.length}
+      reviewed={all.filter((q) => q.reviewStatus === '已发布').length}
+    />
   );
 }

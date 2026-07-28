@@ -1,7 +1,7 @@
 import { CategoryGrid } from '@/features/home/CategoryGrid';
 import { HeroOrbit } from '@/features/home/HeroOrbit';
 import { ProductCard } from '@/features/product/ProductCard';
-import { featuredProducts } from '@/features/product/catalog';
+import { allProducts, featuredProducts } from '@/features/product/catalog';
 import { ButtonLink } from '@/features/shared/Button';
 import { messages } from '@/messages/zh-CN';
 
@@ -42,6 +42,24 @@ export default function HomePage() {
                 {messages.home.enterLabs}
               </ButtonLink>
             </div>
+
+            {/* 真实统计，由目录算出 */}
+            <dl className="border-line on-numeric text-muted mt-10 flex flex-wrap gap-x-8 gap-y-2 border-t pt-5 text-xs">
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-fg font-semibold">{allProducts().length}</dt>
+                <dd>{messages.home.statProducts}</dd>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-fg font-semibold">
+                  {allProducts().filter((p) => p.status === 'live').length}
+                </dt>
+                <dd>{messages.home.statLiveTools}</dd>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-fg font-semibold">{messages.learnModules.length}</dt>
+                <dd>{messages.home.statLearnModules}</dd>
+              </div>
+            </dl>
           </div>
 
           <HeroOrbit />

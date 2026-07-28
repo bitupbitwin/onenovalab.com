@@ -71,7 +71,7 @@ export function CategoryGrid() {
           <li key={category.code}>
             <Link
               href={category.href}
-              className="border-line bg-surface on-lift flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6"
+              className="border-line bg-surface on-lift on-corner flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6"
             >
               <span className="relative block h-14 w-full" aria-hidden="true">
                 <CategoryGlyph code={category.code} />
