@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>FRA 测试学习包 · 目录</title>
+<style>
+  :root{--bg:#0e1420; --panel:#161f31; --line:#2a3a5c; --txt:#dce6f5; --dim:#8298b8; --acc:#4fc3f7;}
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif;
+       padding:40px 20px; display:flex; justify-content:center;}
+  .wrap{max-width:860px; width:100%;}
+  h1{font-size:26px; margin-bottom:6px;}
+  .sub{color:var(--dim); font-size:14px; line-height:1.8; margin-bottom:28px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  a.card{display:block; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+         padding:20px; text-decoration:none; color:var(--txt); transition:.15s;}
+  a.card:hover{border-color:var(--acc); transform:translateY(-2px);}
+  a.card .no{font-size:12px; color:var(--acc); font-weight:bold;}
+  a.card h2{font-size:17px; margin:6px 0 8px;}
+  a.card p{font-size:13px; color:var(--dim); line-height:1.7;}
+  .doc{grid-column:1/3; background:#1c2c49;}
+  .order{margin-top:26px; font-size:13px; color:var(--dim); line-height:1.9;
+         background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px;}
+  .order b{color:var(--txt);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📡 FRA 测试学习包</h1>
+  <p class="sub">
+    面向新入职同学的 VCM 驱动 FRA(频率响应分析)测试完整学习材料。<br>
+    全部内容基于本仓库 <code>vcm_drv_h563</code> 代码整理;动画为纯 HTML,双击即可在浏览器打开。
+  </p>
+
+  <div class="grid">
+    <a class="card doc" href="FRA测试详解.md">
+      <span class="no">DOC</span>
+      <h2>📖 FRA 测试详解(主文档)</h2>
+      <p>背景 → 原理 → 硬件架构 → 三种模式 → 代码分层与完整流程 → FPGA 做了什么 → 数据格式 →
+         PM/GM/-3dB 评定标准 → 与 PID 的关系 → 环路增益校准实战 → 调试命令 → 寄存器/采样表附录。
+         建议用支持 Markdown 的编辑器(VSCode/Typora)阅读。</p>
+    </a>
+
+    <a class="card" href="anim1_fra_principle.html">
+      <span class="no">动画 1</span>
+      <h2>🌊 FRA 基本原理</h2>
+      <p>正弦进、正弦出:幅值比=增益,相位差=相位。拖动频率或自动扫频,看 Bode 图逐点长出来;
+         可调谐振频率与阻尼,理解二阶马达的"指纹"。</p>
+    </a>
+
+    <a class="card" href="anim2_fpga_flow.html">
+      <span class="no">动画 2</span>
+      <h2>⚙️ FPGA 工作流程</h2>
+      <p>一个频点的 12 步完整时序:MCU 配置 → FPGA DDS 发波 → 高速 I2C 写激励/读反馈 →
+         稳态等待 → 单频 DFT → 结果回传。逐步播放,每步对应到源码函数。</p>
+    </a>
+
+    <a class="card" href="anim3_three_modes.html">
+      <span class="no">动画 3</span>
+      <h2>🔀 三种测试模式</h2>
+      <p>PLANT / OPEN / CLOSE:同一个环路,注入点不同,测到的传递函数不同。
+         动态信号流展示"测马达本体、测稳定裕度、测闭环带宽"的区别。</p>
+    </a>
+
+    <a class="card" href="anim4_pid_bode.html">
+      <span class="no">动画 4</span>
+      <h2>🎛️ PID ↔ PM/GM 实验台</h2>
+      <p>拖 Kp/Ki/Kd 滑块,开环 Bode、PM/GM 标记、闭环带宽、阶跃响应实时联动。
+         一分钟体会"快与稳的交换",理解 FRA 指标为什么能评判 PID。</p>
+    </a>
+  </div>
+
+  <div class="order">
+    <b>建议学习顺序:</b><br>
+    ① 先看动画 1 建立"扫频→Bode 图"直觉 →
+    ② 读主文档第 1~4 节(背景/原理/架构/模式),配合动画 3 →
+    ③ 看动画 2,再读文档第 5~8 节(代码流程/FPGA/数据格式),对照源码
+    <code>fra_fpga_ctrl.c / fra_fpga_driver.c / fra_fpga_data_handle.c</code> →
+    ④ 玩动画 4,再读文档第 9~11 节(PM/GM/PID 关系/环路增益校准) →
+    ⑤ 最后用文档第 12 节的 usmart 命令在实际板子上跑一遍。
+  </div>
+</div>
+</body>
+</html>

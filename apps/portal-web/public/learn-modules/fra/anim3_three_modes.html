@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动画3 · 三种测试模式:PLANT / OPEN / CLOSE</title>
+<style>
+  :root{
+    --bg:#0e1420; --panel:#161f31; --panel2:#1b2740; --line:#2a3a5c;
+    --txt:#dce6f5; --dim:#8298b8; --acc:#4fc3f7; --inj:#ffca28; --meas:#ff8a65; --ok:#66bb6a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; padding:18px;}
+  h1{font-size:20px; margin-bottom:4px;}
+  .sub{color:var(--dim); font-size:13px; margin-bottom:12px;}
+  .wrap{max-width:1150px; margin:0 auto;}
+  .tabs{display:flex; gap:10px; margin-bottom:12px;}
+  .tab{flex:1; padding:12px; border-radius:8px; background:var(--panel); border:1px solid var(--line);
+       cursor:pointer; text-align:center; transition:.15s;}
+  .tab b{font-size:16px; display:block; margin-bottom:3px;}
+  .tab small{color:var(--dim); font-size:12px;}
+  .tab.on{background:#243a63; border-color:var(--acc);}
+  .tab.on b{color:var(--acc);}
+  canvas{width:100%; display:block; background:var(--panel2); border:1px solid var(--line); border-radius:10px;}
+  .info{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px;
+        font-size:13px; line-height:1.8; color:var(--dim);}
+  .card h3{color:var(--acc); font-size:14px; margin-bottom:6px;}
+  .card b{color:var(--txt);}
+  .card code{color:var(--inj); font-size:12px;}
+  a.back{color:var(--acc); font-size:13px; text-decoration:none;}
+  .legend{font-size:12px; color:var(--dim); margin-top:8px;}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin:0 4px 0 14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>动画 3 · 正弦注到哪、从哪读回:三种测试模式 <a class="back" href="index.html">← 返回目录</a></h1>
+<p class="sub">同一个控制环路,注入点和测量点不同,测到的传递函数就完全不同。点击切换模式,观察黄色注入信号与橙色测量信号的路径。</p>
+
+<div class="tabs">
+  <div class="tab on" id="tab0"><b>PLANT 被控对象</b><small>直接驱动功率级,测马达本体 P(s)</small></div>
+  <div class="tab" id="tab1"><b>OPEN 开环</b><small>注入 PID 入口,测开环 L(s)=C·P → PM/GM</small></div>
+  <div class="tab" id="tab2"><b>CLOSE 闭环</b><small>注入目标位置,测闭环 T(s) → -3dB 带宽</small></div>
+</div>
+
+<canvas id="cv" width="1100" height="430"></canvas>
+<div class="legend">
+  <i style="background:var(--inj)"></i>正弦注入(FPGA I2C 写)
+  <i style="background:var(--meas)"></i>响应测量(FPGA I2C 读)
+  <i style="background:#4a5f88"></i>环路中未使用的部分(变暗)
+</div>
+
+<div class="info">
+  <div class="card" id="cardL"></div>
+  <div class="card" id="cardR"></div>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"), ctx=cv.getContext("2d");
+
+/* block positions */
+const B={
+  sum :{x:150, y:150, r:24},
+  pid :{x:250, y:110, w:150, h:80,  t:"PID 控制器 C(s)", s:"Kp + Ki/s + Kd·s ×loop_gain"},
+  drv :{x:470, y:110, w:130, h:80,  t:"功率级/DAC",     s:"驱动电流输出"},
+  vcm :{x:670, y:110, w:150, h:80,  t:"马达 机械系统",   s:"弹簧-质量-阻尼 谐振"},
+  hall:{x:470, y:280, w:150, h:70,  t:"Hall + ADC",     s:"位置反馈 code_fb"},
+};
+const MODES=[
+ {name:"PLANT",
+  inj:{x:B.drv.x+B.drv.w/2, y:40, label:"正弦→DAC code (寄存器 0x16)"},
+  injTo:"drv",
+  meas:"hall",
+  dead:["sum","pid"],
+  desc1:`<h3>PLANT 模式(fra_type=0)——给马达"体检"</h3>
+    绕过 PID,把正弦直接写进 <b>DAC code 寄存器(0x16)</b>,功率级照单全收去驱动线圈;
+    从 <b>code_fb(0x4C)</b> 读回位置。测到的是 <b>被控对象 P(s) = 功率级×马达×传感器</b>。<br>
+    驱动 IC 预置:<code>dac_mode_enable + plant_fra_set_code(0)</code>(vcm_dev_setup)。`,
+  desc2:`<h3>看什么</h3>
+    · <b>谐振频率 f0</b>(增益峰)与阻尼:每颗马达的机械指纹<br>
+    · DC 增益:电流→位移灵敏度<br>
+    · 用途:建模、选 PID 初值、来料检查(f0 漂移=装配/弹片异常)。<br>
+    此模式与 PID 参数完全无关——改 PID 曲线不变。`},
+ {name:"OPEN",
+  inj:{x:B.sum.x+45, y:40, label:"正弦→环路输入点 loop-in"},
+  injTo:"pid",
+  meas:"hall",
+  dead:[],
+  openLoop:true,
+  desc1:`<h3>OPEN 模式(fra_type=1)——测稳定裕度(最重要)</h3>
+    把环在求和点<b>断开</b>,正弦从 PID 入口注入,走完 <b>PID→功率级→马达→Hall</b> 整条链后从反馈点读出。
+    测到的是 <b>开环传函 L(s) = C(s)·P(s)</b>。<br>
+    驱动 IC 预置:<code>dac_mode_disable + set_target(0) + active</code>。`,
+  desc2:`<h3>看什么</h3>
+    · <b>PM 相位裕度</b>:0dB 穿越点相位 +180°<br>
+    · <b>GM 增益裕度</b>:-180° 相位点增益取负<br>
+    · <b>0dB 穿越频率</b> ≈ 闭环带宽<br>
+    · 10Hz 单点增益 → <b>环路增益校准</b>(user_af_loop_gain_calibration)<br>
+    PID 参数的好坏在这条曲线上一览无余(见动画 4)。`},
+ {name:"CLOSE",
+  inj:{x:60, y:40, label:"正弦→目标位置 target (寄存器 0x12)"},
+  injTo:"sum",
+  meas:"hall",
+  dead:[],
+  desc1:`<h3>CLOSE 模式(fra_type=2)——用户视角的性能</h3>
+    环路正常闭合,正弦作为<b>目标位置指令</b>写入 target 寄存器(0x12),
+    读回实际位置(0x4C / 闭环专用 0x74)。测到的是 <b>闭环传函 T(s) = L/(1+L)</b>:
+    "命令它去哪 vs 它实际到哪"。`,
+  desc2:`<h3>看什么</h3>
+    · <b>-3dB 带宽 freq_neg3db</b>:响应速度指标(cal_neg3db_freq_phase_margin)<br>
+    · <b>谐振峰</b>:闭环增益凸包 >0dB 越高说明 PM 越小,时域=过冲振铃<br>
+    · 低频增益≈0dB:位置跟随准确<br>
+    三种模式数学互通:T = L/(1+L),L = C·P。`}
+];
+
+let mode=0, ph=0;
+for(let i=0;i<3;i++) $("tab"+i).onclick=()=>{ mode=i; ph=0;
+  for(let k=0;k<3;k++) $("tab"+k).classList.toggle("on",k===i);
+  $("cardL").innerHTML=MODES[i].desc1; $("cardR").innerHTML=MODES[i].desc2;
+};
+$("cardL").innerHTML=MODES[0].desc1; $("cardR").innerHTML=MODES[0].desc2;
+
+function round(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function blk(b,dead){
+  ctx.fillStyle = dead? "#232f4a" : "#315085";
+  round(b.x,b.y,b.w,b.h,10); ctx.fill();
+  ctx.strokeStyle= dead? "#31456e":"#6f9bd8"; ctx.lineWidth=1.4;
+  round(b.x,b.y,b.w,b.h,10); ctx.stroke();
+  ctx.fillStyle= dead? "#5c729a":"#eaf2ff"; ctx.font="bold 14px sans-serif"; ctx.textAlign="center";
+  ctx.fillText(b.t, b.x+b.w/2, b.y+b.h/2-4);
+  ctx.fillStyle= dead? "#4a5f88":"#9db8dd"; ctx.font="11px sans-serif";
+  ctx.fillText(b.s, b.x+b.w/2, b.y+b.h/2+16);
+}
+function line(pts,color,w,dash){
+  ctx.strokeStyle=color; ctx.lineWidth=w||2;
+  if(dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.stroke(); ctx.setLineDash([]);
+  // arrowhead at end
+  const n=pts.length, [x2,y2]=pts[n-1], [x1,y1]=pts[n-2];
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));
+  ctx.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));
+  ctx.closePath(); ctx.fill();
+}
+function dotOnPath(pts,p,color,r=6){
+  // total length
+  let L=0, segs=[];
+  for(let i=1;i<pts.length;i++){
+    const d=Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+    segs.push(d); L+=d;
+  }
+  let target=p*L;
+  for(let i=0;i<segs.length;i++){
+    if(target<=segs[i]){
+      const t=target/segs[i];
+      const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*t;
+      const y=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      ctx.strokeStyle="#fff"; ctx.lineWidth=1; ctx.stroke();
+      return;
+    }
+    target-=segs[i];
+  }
+}
+function sineWave(cx,cy,w,h,phv,color){
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<=w;i++){
+    const y=cy-h*Math.sin(2*Math.PI*2.2*i/w - phv);
+    i?ctx.lineTo(cx-w/2+i,y):ctx.moveTo(cx-w/2+i,y);
+  }
+  ctx.stroke();
+}
+
+function draw(){
+  const W=cv.width,H=cv.height, M=MODES[mode];
+  ctx.clearRect(0,0,W,H);
+
+  const dead = s => M.dead.includes(s);
+
+  /* forward path lines */
+  const midY=150;
+  // target -> sum
+  line([[40,midY],[B.sum.x-B.sum.r,midY]], mode===2? "#ffca28":"#3d5480", mode===2?3:2);
+  ctx.fillStyle= mode===2? "#ffca28":"#63799f"; ctx.font="12px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("target", 62, midY-12);
+  // sum -> pid
+  line([[B.sum.x+B.sum.r,midY],[B.pid.x,midY]], dead("pid")? "#3d5480": (mode===1?"#ffca28":"#7f97c2"), mode===1?3:2);
+  // pid -> drv
+  line([[B.pid.x+B.pid.w,midY],[B.drv.x,midY]], dead("pid")? "#3d5480":"#7f97c2");
+  // drv -> vcm
+  line([[B.drv.x+B.drv.w,midY],[B.vcm.x,midY]], "#7f97c2");
+  // vcm -> down -> hall
+  line([[B.vcm.x+B.vcm.w/2,B.vcm.y+B.vcm.h],[B.vcm.x+B.vcm.w/2,315],[B.hall.x+B.hall.w,315]], "#7f97c2");
+  // hall -> sum (feedback)  — broken in OPEN mode
+  if(M.openLoop){
+    line([[B.hall.x,315],[B.sum.x+20,315]], "#3d5480",2,[6,5]);
+    // break mark
+    ctx.strokeStyle="#e57373"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(B.sum.x-14, 240); ctx.lineTo(B.sum.x+14, 220); ctx.stroke();
+    ctx.fillStyle="#e57373"; ctx.font="bold 12px sans-serif";
+    ctx.fillText("环路在此断开", B.sum.x+80, 235);
+    line([[B.sum.x,315],[B.sum.x,250]], "#3d5480",2,[6,5]);
+  } else {
+    const fbDead = dead("sum");
+    line([[B.hall.x,315],[B.sum.x,315],[B.sum.x,B.sum.y+B.sum.r]], fbDead? "#3d5480":"#7f97c2");
+  }
+
+  /* blocks */
+  // sum circle
+  ctx.fillStyle= dead("sum")? "#232f4a":"#315085";
+  ctx.beginPath(); ctx.arc(B.sum.x,B.sum.y,B.sum.r,0,7); ctx.fill();
+  ctx.strokeStyle= dead("sum")? "#31456e":"#6f9bd8"; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.fillStyle= dead("sum")? "#5c729a":"#eaf2ff"; ctx.font="bold 16px sans-serif";
+  ctx.fillText("Σ", B.sum.x, B.sum.y+6);
+  ctx.font="11px sans-serif"; ctx.fillStyle="#9db8dd";
+  ctx.fillText("+", B.sum.x-32, B.sum.y-6);
+  ctx.fillText("−", B.sum.x-8, B.sum.y+38);
+
+  blk(B.pid, dead("pid"));
+  blk(B.drv, false);
+  blk(B.vcm, false);
+  blk(B.hall,false);
+
+  /* FPGA injection arrow */
+  const inj=M.inj;
+  sineWave(inj.x, inj.y-14, 90, 9, ph*4, "#ffca28");
+  ctx.fillStyle="#ffca28"; ctx.font="12px sans-serif"; ctx.textAlign="center";
+  ctx.fillText(inj.label, inj.x, inj.y-34);
+  let injPath;
+  if(M.injTo==="drv") injPath=[[inj.x,inj.y],[inj.x,B.drv.y]];
+  else if(M.injTo==="pid") injPath=[[inj.x,inj.y],[inj.x,midY-0],[B.pid.x,midY]];
+  else injPath=[[inj.x,inj.y],[inj.x,midY],[B.sum.x-B.sum.r,midY]];
+  line(injPath,"#ffca28",3);
+  for(let k=0;k<2;k++) dotOnPath(injPath,(ph*0.5+k*0.5)%1,"#ffca28",5);
+
+  /* measurement arrow from hall down */
+  const measPath=[[B.hall.x+B.hall.w/2,B.hall.y+B.hall.h],[B.hall.x+B.hall.w/2,H-28]];
+  line(measPath,"#ff8a65",3);
+  for(let k=0;k<2;k++) dotOnPath(measPath,(ph*0.5+k*0.5)%1,"#ff8a65",5);
+  ctx.fillStyle="#ff8a65"; ctx.textAlign="center"; ctx.font="12px sans-serif";
+  ctx.fillText("FPGA 读回响应(code_fb 0x4C"+(mode===2?" / 0x74":"")+")", B.hall.x+B.hall.w/2, H-10);
+
+  /* measured transfer function label */
+  ctx.fillStyle="#4fc3f7"; ctx.font="bold 15px sans-serif"; ctx.textAlign="left";
+  const tf = mode===0? "测得:P(s) —— 马达本体"
+           : mode===1? "测得:L(s) = C(s)·P(s) —— 开环 → PM / GM"
+           : "测得:T(s) = L(s)/(1+L(s)) —— 闭环 → -3dB 带宽";
+  ctx.fillText(tf, 40, H-14);
+}
+
+function tick(){
+  ph+=0.03;
+  draw();
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
