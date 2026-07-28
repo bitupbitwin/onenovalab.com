@@ -75,11 +75,21 @@
 
 | 对象 | 规范 | 示例 |
 |---|---|---|
-| 设计令牌 | `--on-<类别>-<名称>-<级别>` | `--on-color-brand-600`、`--on-space-4`、`--on-radius-md` |
-| 自定义类名 | kebab-case，`on-` 前缀 | `.on-prose`、`.on-scroll-shadow` |
+| 设计令牌（语义层） | `--on-<类别>-<名称>-<级别>` | `--on-color-brand`、`--on-space-4`、`--on-duration-fast` |
+| 设计令牌（Tailwind 层） | `--color-*` / `--font-*` / `--radius-*` / `--ease-*` | `--color-cyan-600`、`--radius-md` |
+| 自定义类名 | kebab-case，`on-` 前缀 | `.on-prose`、`.on-orbit-dot`、`.on-numeric` |
 | 数据属性 | kebab-case | `data-theme="dark"`、`data-state="open"` |
 
-> 优先使用 Tailwind 工具类；仅当工具类无法表达（如复杂 prose 样式）时才写自定义类。
+> 优先使用 Tailwind 工具类；仅当工具类无法表达（如复杂 prose 样式、关键帧动画）时才写自定义类。
+
+**两套令牌命名并存是框架要求，不是命名不一致**（ADR-0012）：
+
+- Tailwind v4 只会为 `@theme` 里符合它命名空间的变量生成工具类。变量必须叫 `--color-cyan-600` 才能生成 `bg-cyan-600`，叫 `--on-color-cyan-600` 则什么都不会生成。
+- 因此 `apps/portal-web/src/styles/tokens.css` 的分工是：
+  - **`@theme`** —— 原始色阶、字体、圆角。走 Tailwind 命名空间。
+  - **`:root`** —— 语义令牌 `--on-*`。深浅主题在这一层覆写。
+  - **`@theme inline`** —— 把语义令牌注册成工具类（`--color-surface: var(--on-color-surface)` → `bg-surface`）。**必须带 `inline`**，它保留 `var()` 引用而不是求值，这样 `[data-theme]` 在运行时切换主题才能生效。
+- **组件只引用语义名**（`bg-surface`、`text-muted`、`var(--on-color-line)`），不直接引用色阶（`bg-cyan-600`）。色阶只允许出现在 `tokens.css` 内部。
 
 ---
 
