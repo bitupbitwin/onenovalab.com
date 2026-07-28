@@ -71,7 +71,7 @@
 | 14 | AI | `AIModelHub` | `ai-model-hub` | AI 模型信息与能力中心 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
 | 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | **Web** | `confirmed` | 需合规说明（ADR-0013 确认做 Web 版） | ○ |
 | 16 | Pet | `PetForgeWeb` | `pet-forge-web` | 桌面宠物生成/定制 | 本地 Web | `confirmed` | 待明确与客户端关系 | ○ |
-| 17 | AI/Desktop | `SubtitleStudio` | `subtitle-studio` | 字幕识别与翻译 | **Web + Windows** | `confirmed` | 原名 `GPTSubtitleStudio`，ADR-0013 更名 | ◎ |
+| 17 | AI/Desktop | `SubtitleStudio` | `subtitle-studio` | 字幕识别与翻译 | **Windows 桌面** | `confirmed` | 原名 `GPTSubtitleStudio`（ADR-0013）；**不做 Web 版**（ADR-0014） | ◎ |
 | 18 | Pet | `CodeMatePet` | `code-mate-pet` | 编程主题桌面宠物 | Windows | `pending-confirmation` | **暂不开发**（ADR-0013） | ✕ |
 | 19 | Content | `DailyPulse` | `daily-pulse` | 每日资讯与信息摘要 | 桌面 / 本地 Web | `confirmed` | 待补 PRD | ○ |
 | 20 | Social | `DatingWithMe` | `dating-with-me` | 互动陪伴或关系体验产品 | 桌面 / 本地 Web | `confirmed` | **需定位与合规评估后决定是否公开** | — |

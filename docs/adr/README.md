@@ -45,4 +45,4 @@
 | [0011](./0011-mirror-base-images-to-acr.md) | 基础镜像镜像化到 ACR，不从 Docker Hub 拉取 | 已接受 |
 | [0012](./0012-ui-visual-direction-precision-in-motion.md) | UI 视觉方向 Precision in Motion（冷青 + 落点橙、中文不用网页字体） | 已接受 |
 | [0013](./0013-product-classification-and-subtitle-studio-rename.md) | 产品分类定案与 SubtitleStudio 更名 | 已接受 |
-| [0012](./0012-ui-visual-direction-precision-in-motion.md) | UI 视觉方向定为 Precision in Motion | 已接受 |
+| [0014](./0014-subtitle-studio-desktop-only.md) | SubtitleStudio 只做桌面版，不做 Web 版 | 已接受 |

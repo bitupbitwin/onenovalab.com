@@ -45,6 +45,11 @@ export const messages = {
     /* 轨道图是装饰，真实入口是下方的分类卡片；这句话给屏幕阅读器 */
     orbitAlt: 'OneNova Lab 产品形态总览：移动应用、在线工具、桌面软件、浏览器扩展、互动学习与实验产品。',
 
+    /* 这三个数字全部由目录实时算出，不写死 —— 写死就会和实际不符 */
+    statProducts: '个产品',
+    statLiveTools: '个已能在线使用',
+    statLearnModules: '个学习模块',
+
     categoriesEyebrow: '按你要用的形态选',
     categoriesTitle: '六类产品形态',
     categoriesSubtitle: '每一类的展示方式不同，因为它们的用法本来就不一样。',
@@ -101,6 +106,74 @@ export const messages = {
   ],
 
   tools: {
+    petForge: {
+      name: '桌面宠物工坊',
+      slug: 'pet-forge-web',
+      eyebrow: '上传一张照片，做只自己的宠物',
+      title: '桌面宠物工坊',
+      subtitle: '照片转定妆图，再转成能放在桌面上的卡通形象。',
+      privacy: '照片在你的浏览器里压缩后才上传，生成结果不在服务器留存。',
+
+      notConfigured: '这个功能还在筹备中。',
+      notConfiguredDetail:
+        '图像生成服务尚未接入。流程与界面已经就绪，接入后即可使用 —— 设计见 docs/design/pet-forge-server-flow.md。',
+
+      draftNote:
+        '草稿只保存在这个标签页里，关掉就会丢。生成结果不在服务器留存，也不会被用于其他用途。',
+      step1: '上传照片',
+      step1Hint: '支持 PNG / JPEG / WebP。照片会在本机压缩到 1024px 以内再上传，省流量也更快。',
+      step2: '生成定妆图',
+      step3: '卡通化',
+      step4: '命名',
+      nameLabel: '给它起个名字',
+      feedbackHint: '想调整什么？例如：颜色再亮一点',
+      generate: '生成',
+      regenerate: '重新生成',
+      generating: '生成中…',
+      triesLeft: '免费重试剩余 {n} 次',
+      reset: '重新开始',
+      errPhoto: '这张照片读不出来，换一张试试。',
+      paidNote:
+        '当前为免费预览。高清版本与动作帧导出需要付费，账号与支付体系上线后开放。',
+    },
+
+    freshParents: {
+      name: '新手父母',
+      slug: 'fresh-parents',
+      eyebrow: '刷一遍，心里有底',
+      title: '新手父母',
+      subtitle: '167 道育儿知识题，练习模式即时看解析，考试模式一次测完看成绩。',
+      privacy: '答题记录只留在这次会话里，不上传、不留存。',
+
+      /* 育儿医疗内容，免责必须在最前面且不可折叠 */
+      disclaimer:
+        '本题库用于育儿知识自测，不构成医疗建议。宝宝出现异常或紧急情况请立即就医，不要依据本页内容自行处置。',
+
+      modeLabel: '模式',
+      modePractice: '练习',
+      modeExam: '考试',
+      reviewLabel: '题目范围',
+      reviewAll: '全部题目',
+      reviewOnly: '只看已审核',
+      categoryLabel: '分类',
+      allCategories: '全部分类',
+      bankMeta: '题库共 {total} 题，其中 {reviewed} 题已通过内容审核。未审核的题目会在题面上标注。',
+
+      loading: '取题中…',
+      multiHint: '多选题，可选多个选项。',
+      check: '看答案',
+      nextQuestion: '下一题',
+      finish: '交卷',
+      restart: '再来一轮',
+      right: '正确',
+      wrong: '错误',
+      resultTitle: '本轮成绩',
+      correctAnswer: '正确答案：',
+      yourAnswer: '你选的：',
+      sourceLabel: '来源：',
+      empty: '这个范围下没有题目，试试放宽筛选。',
+    },
+
     aiModelHub: {
       name: 'AI 模型中心',
       slug: 'ai-model-hub',
@@ -358,8 +431,9 @@ export const messages = {
       displayName: '桌面宠物工坊',
       containers: ['online'],
       problem: '想要一只自己的桌面宠物，但不会做。',
-      blurb: '桌面宠物生成与定制。',
-      status: 'planned',
+      blurb: '上传照片，转成定妆图再转成卡通形象。照片在本机压缩后上传，生成结果不在服务器留存。',
+      status: 'live',
+      toolHref: '/tools/pet-forge-web',
     },
     {
       slug: 'stock-pilot',
@@ -394,17 +468,18 @@ export const messages = {
       name: 'FreshParents',
       displayName: '新手父母',
       containers: ['online', 'mobile'],
-      problem: '新手父母该学的东西零散，不知道自己掌握了没有。',
-      blurb: '新手父母知识、题库与考试平台。',
-      status: 'planned',
+      problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
+      blurb: '167 道育儿知识题，覆盖新生儿护理、喂养、常见疾病与家庭急救。练习模式即时看解析，考试模式一次测完看成绩。手机端另有 App。',
+      status: 'live',
+      toolHref: '/tools/fresh-parents',
     },
     {
       slug: 'subtitle-studio',
       name: 'SubtitleStudio',
       displayName: '字幕工作室',
-      containers: ['online', 'desktop'],
+      containers: ['desktop'],
       problem: '字幕识别和翻译要在几个工具之间来回倒。',
-      blurb: '字幕识别与翻译。在线轻量版与 Windows 版同时提供。',
+      blurb: '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
       status: 'planned',
     },
     {
@@ -509,8 +584,40 @@ export const messages = {
 
   downloads: {
     title: '下载中心',
-    subtitle: '按平台获取安装包，每个文件均提供 SHA-256 校验值。',
+    eyebrow: '装到自己机器上用',
+    subtitle: '按平台获取安装包。每个文件都提供 SHA-256 校验值 —— 没有校验值的包不会出现在这里。',
     placeholder: '安装包将在后台登记后展示。',
+
+    filterAll: '全部',
+    platformWindows: 'Windows',
+    platformAndroid: 'Android',
+    platformChrome: 'Chrome',
+
+    latest: '最新版本',
+    version: '版本',
+    releasedAt: '发布日期',
+    size: '文件大小',
+    checksum: 'SHA-256',
+    requirements: '系统要求',
+    fileName: '文件名',
+    history: '历史版本',
+    notes: '更新说明',
+
+    download: '下载',
+    downloadFor: '下载 {platform} 版',
+    copyChecksum: '复制校验值',
+    checksumCopied: '已复制',
+    verifyHint: '下载后建议核对校验值，确认文件完整且未被篡改。',
+    verifyCommandLabel: '校验命令',
+
+    noRelease: '这个产品还没有发布安装包。',
+    noReleaseDetail: '安装包上传并登记校验值后会出现在这里。我们不会先放一个占位版本号。',
+    empty: '这一类下暂时没有可下载的产品。',
+    backToDownloads: '返回下载中心',
+    notFound: '没有这个产品。',
+    countSuffix: '个产品',
+    /* 字节不经过 ECS，这是带宽约束下的必然选择，也值得告诉用户 */
+    cdnNote: '安装包由对象存储直接提供，下载不占用站点带宽。',
   },
 
   learn: {
