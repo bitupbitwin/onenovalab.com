@@ -1,0 +1,58 @@
+import { messages } from '@/messages/zh-CN';
+
+/**
+ * 产品目录查询。
+ *
+ * 数据当前来自 messages.catalog（临时，源头是 docs/product-registry.md）。
+ * M1 接入 catalog API 后只需换掉这一层的实现，页面不动。
+ */
+
+export type CatalogProduct = (typeof messages.catalog)[number];
+export type ContainerCode = (typeof messages.categories)[number]['code'];
+
+export function allProducts(): readonly CatalogProduct[] {
+  return messages.catalog;
+}
+
+export function findProduct(slug: string): CatalogProduct | undefined {
+  return messages.catalog.find((p) => p.slug === slug);
+}
+
+/**
+ * 按展示容器筛选。
+ *
+ * 匹配的是 containers 数组而不是单一产品线 —— 一个产品可以同时是
+ * 在线工具和桌面软件（注册表 §7：跨形态用 platforms 表达，不建两条记录）。
+ */
+export function productsIn(container: string): readonly CatalogProduct[] {
+  return messages.catalog.filter((p) => (p.containers as readonly string[]).includes(container));
+}
+
+/** 六类容器各自的产品数，用于分类卡与筛选条 */
+export function containerCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const category of messages.categories) {
+    counts[category.code] = productsIn(category.code).length;
+  }
+  return counts;
+}
+
+/** 能立刻用的排前面 —— 首页只展示真正可用或已确认的东西 */
+export function featuredProducts(limit = 3): readonly CatalogProduct[] {
+  return [...messages.catalog]
+    .sort((a, b) => Number(b.status === 'live') - Number(a.status === 'live'))
+    .slice(0, limit);
+}
+
+export function containerName(code: string): string {
+  return messages.categories.find((c) => c.code === code)?.nameZh ?? code;
+}
+
+export function isLive(product: CatalogProduct): boolean {
+  return product.status === 'live';
+}
+
+/** 在线可用的入口。planned 产品没有这个字段，返回 undefined */
+export function toolHrefOf(product: CatalogProduct): string | undefined {
+  return 'toolHref' in product ? product.toolHref : undefined;
+}
