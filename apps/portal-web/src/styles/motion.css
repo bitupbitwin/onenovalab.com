@@ -1,0 +1,201 @@
+/*
+ * 动效基础设施 —— Precision in Motion（ADR-0012）
+ *
+ * 一个光点，沿确定的轨迹运动，在确定的位置落点。
+ * 它同时是乒乓球、数据包、AI Token、一个想法、一个正在被实现的产品。
+ *
+ * 硬性规则（docs/design/ui-design-spec-v1.md §5.3）：
+ *   1. 只动 transform / opacity / filter / 颜色，禁止动画 width、height、top、left
+ *   2. 首屏文字零入场动画 —— 让人等淡入结束才能读标题，是拐弯抹角
+ *   3. 动画期间元素必须可点击，不加 pointer-events: none
+ *   4. prefers-reduced-motion 下光点停在节点上，不是消失
+ *   5. 不引入任何动画库：这里全部效果的运行时 JS 成本为 0
+ */
+
+@layer components {
+  /* ══ 击球反馈：按下时的落点涟漪 ══════════════════════════
+     纯 CSS，由 :active 驱动。:active 反复切换即可重新触发动画。 */
+  .on-impact-target {
+    position: relative;
+    transition:
+      background-color var(--on-duration-fast) var(--on-ease-out),
+      border-color var(--on-duration-fast) var(--on-ease-out),
+      color var(--on-duration-fast) var(--on-ease-out),
+      transform var(--on-duration-fast) var(--on-ease-impact);
+  }
+
+  .on-impact-target::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    border: 2px solid var(--on-color-impact);
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
+  }
+
+  .on-impact-target:active {
+    transform: scale(0.97);
+  }
+
+  .on-impact-target:active::after {
+    animation: on-impact-ring 180ms var(--on-ease-out);
+  }
+
+  @keyframes on-impact-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
+
+  /* ══ 精细网格：轻量、克制，透明度已在令牌里定死 ══════════ */
+  .on-grid {
+    background-image:
+      linear-gradient(var(--on-color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--on-color-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* ══ 产品轨道 ════════════════════════════════════════════
+     舞台固定 520×420，与 HeroOrbit 的 viewBox 一致。
+     < 1024px 时组件改渲染静态节点网格（缩小后线条与标签都不可读）。 */
+  .on-orbit-stage {
+    position: relative;
+    width: 520px;
+    height: 420px;
+  }
+
+  /* var() 在 SVG 表现属性里不生效，描边必须走 CSS */
+  .on-orbit-track {
+    fill: none;
+    stroke: var(--on-color-line);
+    stroke-width: 1;
+  }
+
+  /* 光点。offset-path 与 SVG 里的椭圆同一组坐标：
+     cx260 cy210 rx200 ry140，周长 1076.47px。 */
+  .on-orbit-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    margin: 0;
+    border-radius: var(--radius-full);
+    background: var(--on-color-impact);
+    box-shadow: 0 0 12px 2px color-mix(in oklch, var(--on-color-impact) 55%, transparent);
+    offset-path: path('M 60,210 A 200,140 0 1,1 460,210 A 200,140 0 1,1 60,210');
+    offset-distance: 0%;
+    offset-rotate: 0deg;
+    animation: on-orbit-travel var(--on-duration-ambient) linear infinite;
+    /* -5s 让静止起点落在正上方的 Mobile 节点上 */
+    animation-delay: -5s;
+  }
+
+  @keyframes on-orbit-travel {
+    to {
+      offset-distance: 100%;
+    }
+  }
+
+  /* 节点脉冲。--on-orbit-phase 由组件按弧长解出的时刻注入，
+     与光点同周期，因此到达即脉冲，无需任何 JS 计时。 */
+  .on-orbit-node-ring {
+    position: relative;
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--on-color-node);
+    background: var(--on-color-surface);
+    transition: transform var(--on-duration-fast) var(--on-ease-out);
+  }
+
+  .on-orbit-node-ring::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--on-color-node);
+    opacity: 0;
+    animation: on-orbit-pulse var(--on-duration-ambient) linear infinite;
+    animation-delay: var(--on-orbit-phase, 0s);
+  }
+
+  @keyframes on-orbit-pulse {
+    0% {
+      opacity: 0.95;
+      transform: scale(1);
+    }
+    2.2% {
+      opacity: 0;
+      transform: scale(3.1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(3.1);
+    }
+  }
+
+  /* ══ 卡片抬升 ════════════════════════════════════════════ */
+  .on-lift {
+    transition:
+      border-color var(--on-duration-base) var(--on-ease-out),
+      transform var(--on-duration-base) var(--on-ease-out);
+  }
+
+  .on-lift:hover {
+    border-color: var(--on-color-brand-figure);
+    transform: translateY(-2px);
+  }
+}
+
+/*
+ * 减少动效：轨道停在节点上保持构图完整，不是让它消失。
+ * 全局的 transition/animation 归零规则在 globals.css，
+ * 这里只处理需要「停在特定状态」而不是「直接关掉」的部分。
+ */
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * 注意不能只写 animation-play-state: paused ——
+   * globals.css 的全局规则会把 animation-duration 强制成 0.01ms !important，
+   * 动画瞬间跑完后回到 offset-distance: 0%（椭圆最左侧），光点会停在两个节点中间。
+   * 直接关掉动画并把落点钉死在 25%：那正是正上方 Mobile 节点的弧长分位。
+   */
+  .on-orbit-dot {
+    animation: none;
+    offset-distance: 25%;
+  }
+
+  .on-orbit-node-ring::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  .on-impact-target:active::after {
+    animation: none;
+  }
+
+  .on-lift:hover {
+    transform: none;
+  }
+}
+
+/* 触摸设备与窄屏：轨道不做动画（组件层已改渲染静态网格，这里是第二道保险） */
+@media (max-width: 1023px), (pointer: coarse) {
+  .on-orbit-dot {
+    animation: none;
+    offset-distance: 25%;
+  }
+
+  .on-orbit-node-ring::before {
+    animation: none;
+    opacity: 0;
+  }
+}

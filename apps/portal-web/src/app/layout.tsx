@@ -30,9 +30,21 @@ export const viewport: Viewport = {
   colorScheme: 'light dark',
 };
 
+/**
+ * 主题防闪烁。
+ *
+ * 必须在首帧之前同步执行，否则「系统深色 + 手动选浅色」的用户会先看到一帧深色。
+ * 只处理手动选择：'system' 不写属性，交给 CSS 的 prefers-color-scheme。
+ * storage key 必须与 ThemeToggle 的 THEME_STORAGE_KEY 一致。
+ */
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('on-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
