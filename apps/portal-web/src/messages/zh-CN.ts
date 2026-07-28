@@ -179,11 +179,14 @@ export const messages = {
       slug: 'ai-model-hub',
       eyebrow: '不用记，能查就行',
       title: 'AI 模型中心',
-      subtitle: '33 家厂商的模型能力、开源状态与计价方式，每条都附官方来源可一键核对。',
+      subtitle: '33 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
       privacy: '纯静态数据，不调用任何外部接口。',
 
       searchLabel: '搜索',
       searchHint: '厂商、模型名或能力关键词',
+      regionLabel: '厂商归属',
+      regionDomestic: '国内',
+      regionOverseas: '国外',
       opennessLabel: '开源状态',
       multimodalLabel: '多模态',
       all: '全部',
@@ -625,7 +628,6 @@ export const messages = {
     subtitle: '用滑块、曲线、仿真和即时反馈理解工程知识，而不是背公式。',
     eyebrow: '打开就能调，不用装东西',
     openModule: '进入模块',
-    openInNewTab: '在新标签页打开',
     backToLearn: '返回学习模块',
     /* 模块在 iframe 里独立运行，这句给屏幕阅读器 */
     frameLabel: '互动学习模块内容',

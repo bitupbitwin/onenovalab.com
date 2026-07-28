@@ -2,15 +2,17 @@
 
 import { useMemo, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
-import { DATA_AS_OF, MODEL_ENTRIES, type ModelEntry } from './providers';
+import { DATA_AS_OF, MODEL_ENTRIES, type ModelEntry, type SourceLink } from './providers';
 
 const t = messages.tools.aiModelHub;
 
 type OpennessFilter = 'all' | '开源' | '闭源';
 type MultimodalFilter = 'all' | '是' | '否';
+type RegionFilter = 'all' | '国内' | '国外';
 
 export function AIModelHubTool() {
   const [query, setQuery] = useState('');
+  const [region, setRegion] = useState<RegionFilter>('all');
   const [openness, setOpenness] = useState<OpennessFilter>('all');
   const [multimodal, setMultimodal] = useState<MultimodalFilter>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -18,6 +20,7 @@ export function AIModelHubTool() {
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return MODEL_ENTRIES.filter((e) => {
+      if (region !== 'all' && e.region !== region) return false;
       if (openness !== 'all' && e.openness !== openness) return false;
       if (multimodal !== 'all' && e.multimodal !== multimodal) return false;
       if (!q) return true;
@@ -27,7 +30,7 @@ export function AIModelHubTool() {
         e.features.toLowerCase().includes(q)
       );
     });
-  }, [query, openness, multimodal]);
+  }, [query, region, openness, multimodal]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -45,6 +48,16 @@ export function AIModelHubTool() {
         </label>
 
         <div className="flex flex-wrap gap-6">
+          <ChipGroup
+            legend={t.regionLabel}
+            value={region}
+            onChange={setRegion}
+            options={[
+              { value: 'all', label: t.all },
+              { value: '国内', label: t.regionDomestic },
+              { value: '国外', label: t.regionOverseas },
+            ]}
+          />
           <ChipGroup
             legend={t.opennessLabel}
             value={openness}
@@ -113,7 +126,8 @@ function EntryCard({
           <h3 className="text-base font-semibold">{entry.provider}</h3>
           <p className="on-numeric text-muted text-xs">{entry.model}</p>
         </div>
-        <div className="flex shrink-0 gap-1.5">
+        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+          <Tag text={entry.region} />
           <Tag text={entry.openness} tone={entry.openness === '开源' ? 'brand' : undefined} />
           {entry.multimodal === '是' && <Tag text={t.multimodalTag} />}
         </div>
@@ -137,15 +151,14 @@ function EntryCard({
           <Row label={t.cliAgent} value={entry.cliAgentSupport} />
           <Row label={t.plugin} value={entry.pluginSupport} />
 
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <dt className="text-muted shrink-0">{t.verify}</dt>
-            <dd className="flex flex-wrap gap-x-3 gap-y-1">
-              {entry.officialUrl && <ExternalLink href={entry.officialUrl} label={t.official} />}
-              {entry.sources.map((url, i) => (
-                <ExternalLink key={url} href={url} label={`${t.docs}${i + 1}`} />
-              ))}
-              {entry.pricingSources.map((url, i) => (
-                <ExternalLink key={url} href={url} label={`${t.pricing}${i + 1}`} />
+          <div className="mt-1 flex flex-col gap-1.5">
+            <dt className="text-muted">{t.verify}</dt>
+            <dd className="flex flex-col gap-1">
+              {entry.officialUrl && (
+                <ExternalLink link={{ url: entry.officialUrl, label: t.official }} />
+              )}
+              {dedupe([...entry.sources, ...entry.pricingSources]).map((link) => (
+                <ExternalLink key={link.url} link={link} />
               ))}
             </dd>
           </div>
@@ -164,15 +177,22 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ExternalLink({ href, label }: { href: string; label: string }) {
+/** 同一个网址可能同时出现在 sources 与 pricingSources 里，去重后再渲染 */
+function dedupe(links: readonly SourceLink[]): SourceLink[] {
+  const seen = new Set<string>();
+  return links.filter((l) => (seen.has(l.url) ? false : (seen.add(l.url), true)));
+}
+
+function ExternalLink({ link }: { link: SourceLink }) {
   return (
     <a
-      href={href}
+      href={link.url}
       target="_blank"
       rel="noreferrer nofollow"
-      className="text-brand on-numeric hover:underline"
+      title={link.url}
+      className="text-brand on-numeric w-fit hover:underline"
     >
-      {label}
+      {link.label}
       <span aria-hidden="true"> ↗</span>
     </a>
   );

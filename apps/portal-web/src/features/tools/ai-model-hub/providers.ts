@@ -2,15 +2,20 @@
  * AI 模型中心的厂商与模型数据。
  *
  * 移植自 source/AIModelHub/data/model_sources.json —— 策展数据，未改动内容。
- * 原 Python 脚本会抓取各厂商页面做增量补全；Web 版只呈现策展部分，
- * 不带抓取（抓取需要常驻进程与出网请求，属于 C 类，见 docs/product-integration-plan.md §0）。
  *
- * 每条都附了官方来源链接 —— 这类信息变化快，页面的价值在于**能一键去核对**，
- * 而不是假装自己永远最新。
+ * region（国内 / 国外）沿用 ai_model_tracing.py 的 DOMESTIC_PROVIDERS 名单判定，
+ * 与本地那两份榜单（国产 / 国外大模型能力全景排名）的口径一致。
+ *
+ * 来源链接的 label 由**网址本身**推出（域名 + 可读的路径末段），不是「文档 1、价格 2」
+ * 这种看不出用途的编号 —— 也不是编的，全部来自 URL。
  */
+
+export type SourceLink = { url: string; label: string };
 
 export type ModelEntry = {
   provider: string;
+  /** 国内 / 国外 */
+  region: '国内' | '国外';
   officialUrl: string;
   model: string;
   /** 开源 / 闭源 / 未确认 */
@@ -22,13 +27,14 @@ export type ModelEntry = {
   subscriptionPriceNote: string;
   cliAgentSupport: string;
   pluginSupport: string;
-  sources: readonly string[];
-  pricingSources: readonly string[];
+  sources: readonly SourceLink[];
+  pricingSources: readonly SourceLink[];
 };
 
 export const MODEL_ENTRIES: readonly ModelEntry[] = [
   {
     provider: 'OpenAI',
+    region: '国外',
     officialUrl: 'https://chatgpt.com',
     model: 'GPT / o-series',
     openness: '闭源',
@@ -38,11 +44,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '见 ChatGPT pricing',
     cliAgentSupport: '支持：官方 openai CLI；支持接入 VS Code GitHub Copilot、Cursor、Cline 等 Agent 编程工具',
     pluginSupport: '支持：ChatGPT 插件生态、Custom GPTs 以及 API function calling/tools 接口',
-    sources: ['https://openai.com/api/pricing/', 'https://platform.openai.com/docs/models'],
-    pricingSources: ['https://openai.com/chatgpt/pricing/'],
+    sources: [{ url: 'https://openai.com/api/pricing/', label: 'openai.com · Pricing' }, { url: 'https://platform.openai.com/docs/models', label: 'platform.openai.com · Models' }],
+    pricingSources: [{ url: 'https://openai.com/chatgpt/pricing/', label: 'openai.com · Pricing' }],
   },
   {
     provider: 'Anthropic',
+    region: '国外',
     officialUrl: 'https://claude.ai',
     model: 'Claude',
     openness: '闭源',
@@ -52,11 +59,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '见 Claude plans',
     cliAgentSupport: '支持：官方 Claude Code 终端命令行编程 Agent 交互工具；广泛支持 Cursor、Cline、Roo Code 等工具',
     pluginSupport: '支持：Model Context Protocol (MCP) 协议扩展、Claude 智能体以及 API 工具调用接口',
-    sources: ['https://www.anthropic.com/claude', 'https://docs.anthropic.com/en/docs/about-claude/models'],
-    pricingSources: ['https://www.anthropic.com/pricing', 'https://docs.anthropic.com/en/docs/about-claude/pricing'],
+    sources: [{ url: 'https://www.anthropic.com/claude', label: 'anthropic.com · Claude' }, { url: 'https://docs.anthropic.com/en/docs/about-claude/models', label: 'docs.anthropic.com · Models' }],
+    pricingSources: [{ url: 'https://www.anthropic.com/pricing', label: 'anthropic.com · Pricing' }, { url: 'https://docs.anthropic.com/en/docs/about-claude/pricing', label: 'docs.anthropic.com · Pricing' }],
   },
   {
     provider: 'Google',
+    region: '国外',
     officialUrl: 'https://gemini.google.com',
     model: 'Gemini',
     openness: '闭源',
@@ -66,11 +74,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '见 Google AI plans',
     cliAgentSupport: '支持：官方 gemini-cli，以及 Google IDX、Gemini Code Assist 开发环境；可接入 Cursor、Cline 等终端',
     pluginSupport: '支持：Google Workspace（邮箱、文档、云端硬盘）扩展、Gemini MCP Server 及 function calling 接口',
-    sources: ['https://ai.google.dev/gemini-api/docs/models', 'https://deepmind.google/models/gemini/'],
-    pricingSources: ['https://ai.google.dev/gemini-api/docs/pricing', 'https://one.google.com/about/google-ai-plans/'],
+    sources: [{ url: 'https://ai.google.dev/gemini-api/docs/models', label: 'ai.google.dev · Models' }, { url: 'https://deepmind.google/models/gemini/', label: 'deepmind.google · Models' }],
+    pricingSources: [{ url: 'https://ai.google.dev/gemini-api/docs/pricing', label: 'ai.google.dev · Pricing' }, { url: 'https://one.google.com/about/google-ai-plans/', label: 'one.google.com · Google Ai Plans' }],
   },
   {
     provider: 'Meta',
+    region: '国外',
     officialUrl: 'https://www.llama.com',
     model: 'Llama',
     openness: '开放权重/需复核许可证',
@@ -80,11 +89,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '无统一官方订阅价',
     cliAgentSupport: '支持：官方 Llama CLI 及 llamafile 工具，支持接入各类开源本地 Coding Agent 框架',
     pluginSupport: '支持：Llama Stack 智能体开发套件、Llama Agentic System 以及 function calling 接口',
-    sources: ['https://www.llama.com/models/', 'https://github.com/meta-llama'],
-    pricingSources: ['https://www.llama.com/llama-downloads/'],
+    sources: [{ url: 'https://www.llama.com/models/', label: 'llama.com · Models' }, { url: 'https://github.com/meta-llama', label: 'github.com · Meta Llama' }],
+    pricingSources: [{ url: 'https://www.llama.com/llama-downloads/', label: 'llama.com · Llama Downloads' }],
   },
   {
     provider: 'Mistral AI',
+    region: '国外',
     officialUrl: 'https://chat.mistral.ai',
     model: 'Mistral / Mixtral / Magistral',
     openness: '开源与闭源并存',
@@ -94,11 +104,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以官方产品页为准',
     cliAgentSupport: '支持：官方 mistral CLI 命令行客户端，支持接入主流开源 Coding Agent 平台',
     pluginSupport: '支持：Le Chat 插件工具箱、La Plateforme 智能体构建工具及 function calling 接口',
-    sources: ['https://mistral.ai/technology/', 'https://docs.mistral.ai/getting-started/models/'],
-    pricingSources: ['https://docs.mistral.ai/platform/pricing/'],
+    sources: [{ url: 'https://mistral.ai/technology/', label: 'mistral.ai · Technology' }, { url: 'https://docs.mistral.ai/getting-started/models/', label: 'docs.mistral.ai · Models' }],
+    pricingSources: [{ url: 'https://docs.mistral.ai/platform/pricing/', label: 'docs.mistral.ai · Pricing' }],
   },
   {
     provider: 'xAI',
+    region: '国外',
     officialUrl: 'https://grok.com',
     model: 'Grok',
     openness: '闭源为主，部分旧模型开放权重需复核',
@@ -108,11 +119,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '见 Grok/X subscription 页面',
     cliAgentSupport: '支持：Grok Build 开发环境，支持 API 接入第三方终端或 Coding Agent 工具',
     pluginSupport: '支持：X 社交平台实时数据插件、Grok 网页搜索与代码运行工具、API tools 接口',
-    sources: ['https://docs.x.ai/docs/models'],
-    pricingSources: ['https://docs.x.ai/docs/pricing', 'https://x.ai/grok'],
+    sources: [{ url: 'https://docs.x.ai/docs/models', label: 'docs.x.ai · Models' }],
+    pricingSources: [{ url: 'https://docs.x.ai/docs/pricing', label: 'docs.x.ai · Pricing' }, { url: 'https://x.ai/grok', label: 'x.ai · Grok' }],
   },
   {
     provider: '深度求索',
+    region: '国内',
     officialUrl: 'https://chat.deepseek.com',
     model: 'DeepSeek',
     openness: '开源与闭源服务并存',
@@ -122,11 +134,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以官方应用/平台为准',
     cliAgentSupport: '无官方独立 CLI；官方提供 API，可接入 Claude Code、Cline、OpenCode 等第三方 CLI/Agent',
     pluginSupport: '支持：官方 API 提供 tool/function calling（含 thinking 模式工具调用与 strict 模式）',
-    sources: ['https://chat.deepseek.com', 'https://api-docs.deepseek.com/', 'https://github.com/deepseek-ai', 'https://www.deepseek.com/api-docs'],
-    pricingSources: ['https://api-docs.deepseek.com/quick_start/pricing'],
+    sources: [{ url: 'https://chat.deepseek.com', label: 'chat.deepseek.com' }, { url: 'https://api-docs.deepseek.com/', label: 'api-docs.deepseek.com' }, { url: 'https://github.com/deepseek-ai', label: 'github.com · Deepseek Ai' }, { url: 'https://www.deepseek.com/api-docs', label: 'deepseek.com · Api Docs' }],
+    pricingSources: [{ url: 'https://api-docs.deepseek.com/quick_start/pricing', label: 'api-docs.deepseek.com · Pricing' }],
   },
   {
     provider: '阿里云',
+    region: '国内',
     officialUrl: 'https://chat.qwen.ai',
     model: '通义千问 / Qwen',
     openness: '开源与闭源服务并存',
@@ -136,11 +149,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以通义/阿里云官方页面为准',
     cliAgentSupport: '支持：官方 Qwen Code 终端 AI coding agent（QwenLM/qwen-code，开源）',
     pluginSupport: '支持：Qwen Code 内置工具链、阿里云百炼/Model Studio 工具调用与 API function calling',
-    sources: ['https://chat.qwen.ai', 'https://qwenlm.github.io/', 'https://github.com/QwenLM', 'https://github.com/QwenLM/qwen-code'],
-    pricingSources: ['https://help.aliyun.com/zh/model-studio/billing-for-dashscope'],
+    sources: [{ url: 'https://chat.qwen.ai', label: 'chat.qwen.ai' }, { url: 'https://qwenlm.github.io/', label: 'qwenlm.github.io' }, { url: 'https://github.com/QwenLM', label: 'github.com · QwenLM' }, { url: 'https://github.com/QwenLM/qwen-code', label: 'github.com · Qwen Code' }],
+    pricingSources: [{ url: 'https://help.aliyun.com/zh/model-studio/billing-for-dashscope', label: 'help.aliyun.com · Billing For Dashscope' }],
   },
   {
     provider: '月之暗面',
+    region: '国内',
     officialUrl: 'https://kimi.com',
     model: 'Kimi',
     openness: '开源与闭源服务并存',
@@ -150,11 +164,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以 Kimi 官方页面为准',
     cliAgentSupport: '支持：官方 Kimi Code CLI（MoonshotAI/kimi-code，终端 coding agent）',
     pluginSupport: '支持：官方 API tools（web-search、fetch、quickjs、code_runner、excel 等）及 tool calling',
-    sources: ['https://kimi.com', 'https://www.kimi.com/code', 'https://www.kimi.com/help/getting-started/overview', 'https://platform.moonshot.ai/', 'https://platform.moonshot.cn/docs/', 'https://github.com/MoonshotAI/kimi-code'],
-    pricingSources: ['https://platform.moonshot.cn/docs/pricing/chat'],
+    sources: [{ url: 'https://kimi.com', label: 'kimi.com' }, { url: 'https://www.kimi.com/code', label: 'kimi.com · Code' }, { url: 'https://www.kimi.com/help/getting-started/overview', label: 'kimi.com · Overview' }, { url: 'https://platform.moonshot.ai/', label: 'platform.moonshot.ai' }, { url: 'https://platform.moonshot.cn/docs/', label: 'platform.moonshot.cn · Docs' }, { url: 'https://github.com/MoonshotAI/kimi-code', label: 'github.com · Kimi Code' }],
+    pricingSources: [{ url: 'https://platform.moonshot.cn/docs/pricing/chat', label: 'platform.moonshot.cn · Pricing' }],
   },
   {
     provider: '智谱AI',
+    region: '国内',
     officialUrl: 'https://z.ai',
     model: 'GLM',
     openness: '开源与闭源服务并存',
@@ -164,11 +179,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以智谱官方页面为准',
     cliAgentSupport: '支持：官方 Coding Agent 接入协议与 ZCode；可对接 Claude Code、Cursor、Cline、Roo Code、OpenCode 等终端/IDE 工具',
     pluginSupport: '支持：GLM Coding Plan 扩展插件（如 usage query plugin）、MCP 集成及 API 工具调用',
-    sources: ['https://z.ai', 'https://www.zhipuai.cn/', 'https://docs.z.ai/guides/llm/glm-5.1', 'https://open.bigmodel.cn/dev/api/normal-model/glm-4', 'https://docs.bigmodel.cn/cn/coding-plan/tool/others'],
-    pricingSources: ['https://open.bigmodel.cn/pricing'],
+    sources: [{ url: 'https://z.ai', label: 'z.ai' }, { url: 'https://www.zhipuai.cn/', label: 'zhipuai.cn' }, { url: 'https://docs.z.ai/guides/llm/glm-5.1', label: 'docs.z.ai · glm 5.1' }, { url: 'https://open.bigmodel.cn/dev/api/normal-model/glm-4', label: 'open.bigmodel.cn · API' }, { url: 'https://docs.bigmodel.cn/cn/coding-plan/tool/others', label: 'docs.bigmodel.cn · Others' }],
+    pricingSources: [{ url: 'https://open.bigmodel.cn/pricing', label: 'open.bigmodel.cn · Pricing' }],
   },
   {
     provider: '百度',
+    region: '国内',
     officialUrl: 'https://yiyan.baidu.com',
     model: '文心',
     openness: '开源与闭源服务并存',
@@ -178,11 +194,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以文心一言/百度官方页面为准',
     cliAgentSupport: '支持：百度智能云千帆 SDK 提供 qianfan CLI；可通过 API 接入主流 Agent/编辑器，无独立文心 Coding CLI',
     pluginSupport: '支持：千帆 AppBuilder、文心一言插件生态（百度搜索、文档助手等）以及 API 工具调用',
-    sources: ['https://cloud.baidu.com/product/wenxinworkshop', 'https://yiyan.baidu.com/'],
-    pricingSources: ['https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Ilkkrb0i5'],
+    sources: [{ url: 'https://cloud.baidu.com/product/wenxinworkshop', label: 'cloud.baidu.com · Product' }, { url: 'https://yiyan.baidu.com/', label: 'yiyan.baidu.com' }],
+    pricingSources: [{ url: 'https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Ilkkrb0i5', label: 'cloud.baidu.com · Docs' }],
   },
   {
     provider: '字节跳动',
+    region: '国内',
     officialUrl: 'https://www.doubao.com',
     model: '豆包',
     openness: '闭源',
@@ -192,11 +209,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以豆包官方页面为准',
     cliAgentSupport: '支持：火山方舟官方 ark-cli（npm @volcengine/ark-cli），可对接 Claude Code、Cursor、TRAE 等',
     pluginSupport: '支持：扣子 Coze 智能体开发生态、火山方舟工具调用以及 API tools 接口',
-    sources: ['https://www.volcengine.com/product/doubao', 'https://www.volcengine.com/product/ark'],
-    pricingSources: ['https://www.volcengine.com/pricing?product=doubao'],
+    sources: [{ url: 'https://www.volcengine.com/product/doubao', label: 'volcengine.com · Product' }, { url: 'https://www.volcengine.com/product/ark', label: 'volcengine.com · Product' }],
+    pricingSources: [{ url: 'https://www.volcengine.com/pricing?product=doubao', label: 'volcengine.com · Pricing' }],
   },
   {
     provider: '腾讯',
+    region: '国内',
     officialUrl: 'https://yuanbao.tencent.com',
     model: '混元',
     openness: '开源与闭源服务并存',
@@ -206,11 +224,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以腾讯元宝/腾讯云官方页面为准',
     cliAgentSupport: '部分支持：腾讯云官方 tccli 可调用混元 API；无独立混元 Coding CLI，可接入第三方 Agent/编辑器',
     pluginSupport: '支持：腾讯元器智能体开发平台、混元插件（搜索、计算、图表等）及 API tools 接口',
-    sources: ['https://cloud.tencent.com/product/hunyuan', 'https://hunyuan.tencent.com/', 'https://github.com/Tencent-Hunyuan'],
-    pricingSources: ['https://cloud.tencent.com/product/hunyuan/pricing'],
+    sources: [{ url: 'https://cloud.tencent.com/product/hunyuan', label: 'cloud.tencent.com · Product' }, { url: 'https://hunyuan.tencent.com/', label: 'hunyuan.tencent.com' }, { url: 'https://github.com/Tencent-Hunyuan', label: 'github.com · Tencent Hunyuan' }],
+    pricingSources: [{ url: 'https://cloud.tencent.com/product/hunyuan/pricing', label: 'cloud.tencent.com · Pricing' }],
   },
   {
     provider: 'MiniMax',
+    region: '国内',
     officialUrl: 'https://chat.minimax.io',
     model: 'MiniMax',
     openness: '开源与闭源服务并存',
@@ -220,11 +239,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以 MiniMax 官方页面为准',
     cliAgentSupport: '支持：官方 mmx-cli（GitHub MiniMax-AI/cli，npm mmx-cli）',
     pluginSupport: '支持：OpenClaw、MCP/Agent 集成、MiniMax Agent 以及官方 CLI Skill 工具链',
-    sources: ['https://chat.minimax.io', 'https://agent.minimax.io', 'https://www.minimax.io/platform', 'https://platform.minimaxi.com/document', 'https://platform.minimax.io/docs/token-plan/minimax-cli'],
-    pricingSources: ['https://platform.minimaxi.com/document/Price'],
+    sources: [{ url: 'https://chat.minimax.io', label: 'chat.minimax.io' }, { url: 'https://agent.minimax.io', label: 'agent.minimax.io' }, { url: 'https://www.minimax.io/platform', label: 'minimax.io · Platform' }, { url: 'https://platform.minimaxi.com/document', label: 'platform.minimaxi.com · Document' }, { url: 'https://platform.minimax.io/docs/token-plan/minimax-cli', label: 'platform.minimax.io · Docs' }],
+    pricingSources: [{ url: 'https://platform.minimaxi.com/document/Price', label: 'platform.minimaxi.com · Pricing' }],
   },
   {
     provider: 'Cohere',
+    region: '国外',
     officialUrl: 'https://cohere.com',
     model: 'Command / Embed / Rerank',
     openness: '闭源',
@@ -234,11 +254,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以 Cohere pricing 为准',
     cliAgentSupport: '支持：官方 cohere CLI 工具，支持检索增强（RAG）和企业级开发终端集成',
     pluginSupport: '支持：Cohere Toolkit 智能体套件、企业级 RAG 检索连接器生态及 function calling',
-    sources: ['https://docs.cohere.com/docs/models'],
-    pricingSources: ['https://cohere.com/pricing'],
+    sources: [{ url: 'https://docs.cohere.com/docs/models', label: 'docs.cohere.com · Models' }],
+    pricingSources: [{ url: 'https://cohere.com/pricing', label: 'cohere.com · Pricing' }],
   },
   {
     provider: '快手',
+    region: '国内',
     officialUrl: 'https://klingai.com',
     model: '可灵',
     openness: '闭源',
@@ -248,11 +269,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '包月包年套餐见官方页面',
     cliAgentSupport: '不支持官方独立 CLI；提供官方可灵 API，可作为第三方 Agent/工作流接口',
     pluginSupport: '支持：可灵 Web 端灵感画布、动作控制等创作工具，以及 API 视频/图像生成控参接口',
-    sources: ['https://klingai.com', 'https://klingai.kuaishou.com/'],
-    pricingSources: ['https://klingai.com'],
+    sources: [{ url: 'https://klingai.com', label: 'klingai.com' }, { url: 'https://klingai.kuaishou.com/', label: 'klingai.kuaishou.com' }],
+    pricingSources: [{ url: 'https://klingai.com', label: 'klingai.com' }],
   },
   {
     provider: '生数科技',
+    region: '国内',
     officialUrl: 'https://www.vidu.studio',
     model: 'Vidu',
     openness: '闭源',
@@ -262,11 +284,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '订阅详情见官网',
     cliAgentSupport: '不支持官方独立 CLI；提供官方 Vidu API，可作为第三方 Agent/工作流接口',
     pluginSupport: '支持：Vidu Web 端角色/主体一致性等创意工具、API 视频生成工具链',
-    sources: ['https://www.vidu.studio', 'https://www.vidu.com/'],
+    sources: [{ url: 'https://www.vidu.studio', label: 'vidu.studio' }, { url: 'https://www.vidu.com/', label: 'vidu.com' }],
     pricingSources: [],
   },
   {
     provider: '小米',
+    region: '国内',
     officialUrl: 'https://mimo.xiaomi.com',
     model: 'MiMo',
     openness: '开源与闭源服务并存',
@@ -276,11 +299,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以官方公布为准',
     cliAgentSupport: '支持：官方 MiMo Code 终端编程 Agent（npm @mimo-ai/cli，MIT 开源）',
     pluginSupport: '支持：MiMo Code 内置工具与持久记忆、官方 API 接入及端侧/Agent 自动化能力',
-    sources: ['https://mimo.xiaomi.com', 'https://mimo.xiaomi.com/zh', 'https://github.com/XiaomiMiMo', 'https://mimo.xiaomi.com/zh/blog/mimo-code-long-horizon'],
+    sources: [{ url: 'https://mimo.xiaomi.com', label: 'mimo.xiaomi.com' }, { url: 'https://mimo.xiaomi.com/zh', label: 'mimo.xiaomi.com' }, { url: 'https://github.com/XiaomiMiMo', label: 'github.com · XiaomiMiMo' }, { url: 'https://mimo.xiaomi.com/zh/blog/mimo-code-long-horizon', label: 'mimo.xiaomi.com · Blog' }],
     pricingSources: [],
   },
   {
     provider: 'NVIDIA',
+    region: '国外',
     officialUrl: 'https://build.nvidia.com',
     model: 'Nemotron / Cosmos',
     openness: '开源/开放权重',
@@ -290,11 +314,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '无个人订阅套餐',
     cliAgentSupport: '支持：官方 NVIDIA NIM CLI 部署；可作为 API 接入 Cursor、Cline 等 IDE 编程 Agent',
     pluginSupport: '支持：TensorRT-LLM 优化插件、以及与 LangChain 等主流智能体框架的深度集成',
-    sources: ['https://build.nvidia.com'],
+    sources: [{ url: 'https://build.nvidia.com', label: 'build.nvidia.com' }],
     pricingSources: [],
   },
   {
     provider: 'Amazon',
+    region: '国外',
     officialUrl: 'https://aws.amazon.com/bedrock/nova/',
     model: 'Nova',
     openness: '闭源',
@@ -305,10 +330,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：官方 AWS CLI；可作为 API 接入 Bedrock IDE 插件及 Cline 等 Agent 编程框架',
     pluginSupport: '支持：AWS Bedrock Agents 智能体套件，集成 RAG 检索知识库与 API function calling',
     sources: [],
-    pricingSources: ['https://aws.amazon.com/bedrock/pricing/'],
+    pricingSources: [{ url: 'https://aws.amazon.com/bedrock/pricing/', label: 'aws.amazon.com · Pricing' }],
   },
   {
     provider: 'Microsoft',
+    region: '国外',
     officialUrl: 'https://azure.microsoft.com',
     model: 'Phi / MAI-Image',
     openness: '开源/闭源并存',
@@ -318,11 +344,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '包含于 Copilot Pro 订阅中',
     cliAgentSupport: '支持：通过 Microsoft AI Shell、Ollama CLI 运行 Phi 系列；可接入 VS Code GitHub Copilot',
     pluginSupport: '支持：Phi 支持 ONNX Runtime 插件、Semantic Kernel 框架；MAI-Image 集成于 Copilot Designer',
-    sources: ['https://azure.microsoft.com/products/cognitive-services/openai-service'],
+    sources: [{ url: 'https://azure.microsoft.com/products/cognitive-services/openai-service', label: 'azure.microsoft.com · Product' }],
     pricingSources: [],
   },
   {
     provider: 'Midjourney',
+    region: '国外',
     officialUrl: 'https://www.midjourney.com',
     model: 'Midjourney',
     openness: '闭源',
@@ -333,10 +360,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：无官方 CLI；支持 Discord Bot/斜杠命令交互，支持接入各类第三方 Discord 智能体',
     pluginSupport: '支持：Discord 内置编辑工具（Vary Region、Pan、Zoom）和官方 Web 端的图像编辑器插件',
     sources: [],
-    pricingSources: ['https://www.midjourney.com'],
+    pricingSources: [{ url: 'https://www.midjourney.com', label: 'midjourney.com' }],
   },
   {
     provider: 'Recraft',
+    region: '国外',
     officialUrl: 'https://www.recraft.ai',
     model: 'Recraft V4',
     openness: '闭源',
@@ -347,10 +375,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：提供官方 API，无独立命令行 CLI 工具',
     pluginSupport: '支持：Web 端支持无限画布（Infinite Canvas）、矢量编辑工具箱和图片背景擦除/修复插件',
     sources: [],
-    pricingSources: ['https://www.recraft.ai/pricing'],
+    pricingSources: [{ url: 'https://www.recraft.ai/pricing', label: 'recraft.ai · Pricing' }],
   },
   {
     provider: 'Black Forest Labs',
+    region: '国外',
     officialUrl: 'https://blackforestlabs.ai',
     model: 'FLUX.2',
     openness: '开源与闭源并存',
@@ -360,11 +389,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '开源无需订阅',
     cliAgentSupport: '支持：通过 ComfyUI、Automatic1111 命令行及 Python 脚本运行；可接入各类 AI 绘画客户端',
     pluginSupport: '支持：丰富的 LoRA 插件、ControlNet 插件以精准控制构图、人像和光影',
-    sources: ['https://blackforestlabs.ai'],
+    sources: [{ url: 'https://blackforestlabs.ai', label: 'blackforestlabs.ai' }],
     pricingSources: [],
   },
   {
     provider: 'Ideogram',
+    region: '国外',
     officialUrl: 'https://ideogram.ai',
     model: 'Ideogram 4',
     openness: '闭源',
@@ -375,10 +405,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：提供官方 API，暂无官方命令行 CLI 工具',
     pluginSupport: '支持：Web 端支持文字排版调优工具（Magic Prompt）、图片编辑插件与画板比例调整',
     sources: [],
-    pricingSources: ['https://ideogram.ai/pricing'],
+    pricingSources: [{ url: 'https://ideogram.ai/pricing', label: 'ideogram.ai · Pricing' }],
   },
   {
     provider: 'Adobe',
+    region: '国外',
     officialUrl: 'https://firefly.adobe.com',
     model: 'Firefly / Firefly Video',
     openness: '闭源',
@@ -388,11 +419,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '包含在 Adobe Creative Cloud 中',
     cliAgentSupport: '支持：无独立 CLI 工具；可作为底层出图引擎集成于各类企业自动化流',
     pluginSupport: '支持：深度集成于 Photoshop（生成式填充/绘图插件）、Illustrator（生成式矢量绘图）等专业创意套件',
-    sources: ['https://firefly.adobe.com'],
+    sources: [{ url: 'https://firefly.adobe.com', label: 'firefly.adobe.com' }],
     pricingSources: [],
   },
   {
     provider: 'Stability AI',
+    region: '国外',
     officialUrl: 'https://stability.ai',
     model: 'Stable Diffusion',
     openness: '开源与闭源并存',
@@ -402,11 +434,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '非商业使用免费',
     cliAgentSupport: '支持：支持 WebUI CLI、ComfyUI 终端运行；广泛作为 API 或本地模型被各类编程/出图客户端集成',
     pluginSupport: '支持：全球最庞大的社区插件生态，包括 ControlNet、IP-Adapter、LoRA、以及各类精细渲染插件',
-    sources: ['https://stability.ai'],
+    sources: [{ url: 'https://stability.ai', label: 'stability.ai' }],
     pricingSources: [],
   },
   {
     provider: 'Runway',
+    region: '国外',
     officialUrl: 'https://runwayml.com',
     model: 'Runway Gen-4.5',
     openness: '闭源',
@@ -417,10 +450,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：官方提供 API 控制接口，无独立命令行 CLI 编程工具',
     pluginSupport: '支持：Web 端提供 Runway AI Magic Tools 工具箱（如画笔控制 Motion Brush、高级相机控制、绿幕抠图等）',
     sources: [],
-    pricingSources: ['https://runwayml.com/pricing'],
+    pricingSources: [{ url: 'https://runwayml.com/pricing', label: 'runwayml.com · Pricing' }],
   },
   {
     provider: 'Luma AI',
+    region: '国外',
     officialUrl: 'https://lumalabs.ai',
     model: 'Luma Ray 3 / Dream Machine',
     openness: '闭源',
@@ -431,10 +465,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：提供 Dream Machine API，无独立 CLI 命令行终端',
     pluginSupport: '支持: Web 端支持首尾帧参考、动作路径绘制工具和视频长镜头生成插件',
     sources: [],
-    pricingSources: ['https://lumalabs.ai/dream-machine/pricing'],
+    pricingSources: [{ url: 'https://lumalabs.ai/dream-machine/pricing', label: 'lumalabs.ai · Pricing' }],
   },
   {
     provider: 'Lightricks',
+    region: '国外',
     officialUrl: 'https://lightricks.com',
     model: 'LTX 2.3',
     openness: '开源/开放权重',
@@ -444,11 +479,12 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '无统一订阅套餐',
     cliAgentSupport: '支持：支持 Python 脚本与 ComfyUI 终端运行，可作为开源 API 接入各类视频生成客户端',
     pluginSupport: '支持：支持原生音画同步生成插件、以及开源社区的各类视频连续性调优工具',
-    sources: ['https://lightricks.com'],
+    sources: [{ url: 'https://lightricks.com', label: 'lightricks.com' }],
     pricingSources: [],
   },
   {
     provider: 'Pika',
+    region: '国外',
     officialUrl: 'https://pika.art',
     model: 'Pika',
     openness: '闭源',
@@ -459,10 +495,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：支持官方 Discord Bot 斜杠命令，暂无官方独立 CLI 命令行终端',
     pluginSupport: '支持：Web 端支持局部修改（Modify Region）、画面扩展（Expand Canvas）及 Pika 剪辑工具箱',
     sources: [],
-    pricingSources: ['https://pika.art/pricing'],
+    pricingSources: [{ url: 'https://pika.art/pricing', label: 'pika.art · Pricing' }],
   },
   {
     provider: 'Perplexity',
+    region: '国外',
     officialUrl: 'https://www.perplexity.ai',
     model: 'Perplexity',
     openness: '闭源',
@@ -473,10 +510,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     cliAgentSupport: '支持：提供官方 API，可接入各类终端检索客户端或命令行 Agent 作为搜索数据源',
     pluginSupport: '支持：支持 Perplexity Copilot 深度搜索插件、以及各类浏览器的搜索引擎整合工具',
     sources: [],
-    pricingSources: ['https://www.perplexity.ai'],
+    pricingSources: [{ url: 'https://www.perplexity.ai', label: 'perplexity.ai' }],
   },
   {
     provider: 'Reve',
+    region: '国外',
     officialUrl: 'https://reve.ai',
     model: 'Reve 2.0',
     openness: '闭源',
@@ -486,7 +524,7 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     subscriptionPriceNote: '以官方公布为准',
     cliAgentSupport: '支持：无官方 CLI，提供基础的 API 接口供第三方应用集成',
     pluginSupport: '支持：Web 平台提供基础图像生成与参数调节滑块工具',
-    sources: ['https://reve.ai'],
+    sources: [{ url: 'https://reve.ai', label: 'reve.ai' }],
     pricingSources: [],
   },
 ];
