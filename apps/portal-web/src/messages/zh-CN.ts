@@ -380,6 +380,60 @@ export const messages = {
     },
   },
 
+  about: {
+    eyebrow: '一个人做的，做给真的会用的人',
+    title: '关于 OneNova Lab',
+    lead: '这里的每个工具都来自一个真实需求 —— 大多数是我自己先遇到了问题，找不到顺手的东西，才动手做的。',
+
+    /* 设计规范 §7 的个人化模块。中英并列，英文四行短句是刻意的节奏 */
+    identityEn: ['Engineer.', 'Table tennis player.', 'AI explorer.', 'Always building.'],
+    identityZh: ['工程师。', '乒乓球爱好者。', 'AI 探索者。', '持续学习，也持续创造。'],
+
+    principlesTitle: '三条原则',
+    principles: [
+      {
+        name: '直爽',
+        body: '按钮写清楚点下去会发生什么，产品页第一行说明它解决什么问题。不写「赋能」「无限可能」这类话。',
+      },
+      {
+        name: '精准',
+        body: '版本号、文件大小、校验值该有就有，没有就写「还没有」，不放占位数字。房贷计算器的每个公式都配了对照教科书的测试。',
+      },
+      {
+        name: '好奇',
+        body: '在做什么、在试什么、最近改了什么，都摆在明面上。做砸的实验也留在 Labs 里，不删。',
+      },
+    ],
+
+    buildTitle: '做事的方式',
+    buildBody:
+      '能在浏览器里算完的就不传服务器，需要本地处理能力的就做成桌面软件。不为了「都能在线用」而把用户的数据搬到别人机器上。',
+
+    contactCta: '有问题或建议',
+  },
+
+  contact: {
+    eyebrow: '直接说就行',
+    title: '联系与反馈',
+    lead: 'Bug、功能建议、合作咨询都欢迎。说清楚你遇到的具体情况，比说「不好用」有用得多。',
+
+    channelsTitle: '联系方式',
+    githubLabel: 'GitHub Issues',
+    githubHint: '报 Bug 或提功能建议，这里最合适 —— 有记录、可追踪。',
+    githubUrl: 'https://github.com/bitupbitwin/onenovalab.com/issues',
+
+    formTitle: '站内反馈表单',
+    formHint: '正在建设中。表单上线前，请走上面的 GitHub Issues。',
+
+    bugTitle: '报 Bug 时最好带上',
+    bugItems: [
+      '你在哪个页面、点了什么',
+      '你期望发生什么、实际发生了什么',
+      '浏览器和系统版本',
+      '如果是下载的软件，附上版本号',
+    ],
+  },
+
   productCard: {
     /* 素材缺失时的统一表述（产品注册表 §5）。不显示假版本号。 */
     noVersion: '版本信息待录入',
