@@ -200,6 +200,8 @@ export const messages = {
       empty: '没有符合条件的模型，试试放宽筛选。',
       expand: '展开详情',
       collapse: '收起',
+      expandAll: '展开全部',
+      collapseAll: '收起全部',
       apiPrice: 'API 计价',
       subscriptionPrice: '订阅计价',
       cliAgent: 'CLI / Agent',

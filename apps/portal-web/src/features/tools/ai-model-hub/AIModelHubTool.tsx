@@ -15,7 +15,20 @@ export function AIModelHubTool() {
   const [region, setRegion] = useState<RegionFilter>('all');
   const [openness, setOpenness] = useState<OpennessFilter>('all');
   const [multimodal, setMultimodal] = useState<MultimodalFilter>('all');
-  const [expanded, setExpanded] = useState<string | null>(null);
+  /*
+   * 展开状态用集合而不是单值：多张卡片可以同时展开并保持常驻。
+   * 这个工具的用法就是横向对比几家厂商的计价与能力 ——
+   * 点开下一张就收起上一张，等于强迫用户靠记忆比对。
+   */
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+
+  function toggleExpanded(key: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -80,9 +93,24 @@ export function AIModelHubTool() {
           />
         </div>
 
-        <p className="on-numeric text-muted text-xs">
-          {rows.length} / {MODEL_ENTRIES.length} {t.countSuffix} · {t.asOf} {DATA_AS_OF}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p className="on-numeric text-muted text-xs">
+            {rows.length} / {MODEL_ENTRIES.length} {t.countSuffix} · {t.asOf} {DATA_AS_OF}
+          </p>
+          {rows.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                setExpanded((prev) =>
+                  prev.size >= rows.length ? new Set() : new Set(rows.map(entryKey)),
+                )
+              }
+              className="text-brand text-xs font-medium hover:underline"
+            >
+              {expanded.size >= rows.length ? t.collapseAll : t.expandAll}
+            </button>
+          )}
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -92,13 +120,11 @@ export function AIModelHubTool() {
       ) : (
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {rows.map((entry) => (
-            <li key={`${entry.provider}-${entry.model}`}>
+            <li key={entryKey(entry)}>
               <EntryCard
                 entry={entry}
-                open={expanded === entry.provider}
-                onToggle={() =>
-                  setExpanded((cur) => (cur === entry.provider ? null : entry.provider))
-                }
+                open={expanded.has(entryKey(entry))}
+                onToggle={() => toggleExpanded(entryKey(entry))}
               />
             </li>
           ))}
@@ -175,6 +201,11 @@ function Row({ label, value }: { label: string; value: string }) {
       <dd className="flex-1">{value}</dd>
     </div>
   );
+}
+
+/** 卡片的稳定标识：同一厂商可能有多个模型条目，只用 provider 会串在一起 */
+function entryKey(entry: ModelEntry): string {
+  return `${entry.provider}::${entry.model}`;
 }
 
 /** 同一个网址可能同时出现在 sources 与 pricingSources 里，去重后再渲染 */
