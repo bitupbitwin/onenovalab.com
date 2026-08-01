@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动画1 · FRA 基本原理:扫频与 Bode 图</title>
+<style>
+  :root{
+    --bg:#0e1420; --panel:#161f31; --panel2:#1b2740; --line:#2a3a5c;
+    --txt:#dce6f5; --dim:#8298b8; --acc:#4fc3f7; --in:#4fc3f7; --out:#ff8a65;
+    --ok:#66bb6a; --warn:#ffca28;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; padding:18px;}
+  h1{font-size:20px; margin-bottom:4px;}
+  .sub{color:var(--dim); font-size:13px; margin-bottom:14px; line-height:1.6;}
+  .wrap{display:grid; grid-template-columns: 1fr 1fr; gap:14px; max-width:1280px; margin:0 auto;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px;}
+  .card h2{font-size:14px; color:var(--acc); margin-bottom:8px;}
+  canvas{width:100%; display:block; background:var(--panel2); border-radius:6px;}
+  .ctrl{grid-column:1/3; display:flex; flex-wrap:wrap; gap:18px; align-items:center;}
+  .ctrl label{font-size:13px; color:var(--dim); display:flex; align-items:center; gap:8px;}
+  .ctrl input[type=range]{width:170px; accent-color:var(--acc);}
+  .ctrl .val{color:var(--txt); font-weight:bold; min-width:74px; display:inline-block;}
+  button{background:var(--acc); color:#06263a; border:0; padding:8px 20px; border-radius:6px;
+         font-size:14px; font-weight:bold; cursor:pointer;}
+  button.sec{background:var(--panel2); color:var(--txt); border:1px solid var(--line);}
+  .readout{display:flex; gap:22px; margin-top:8px; font-size:13px;}
+  .readout b{font-size:18px;}
+  .legend{font-size:12px; color:var(--dim); margin-top:6px;}
+  .legend i{display:inline-block; width:22px; height:3px; vertical-align:middle; margin:0 4px 0 12px;}
+  .note{grid-column:1/3; font-size:13px; color:var(--dim); line-height:1.8; background:var(--panel);
+        border:1px solid var(--line); border-radius:10px; padding:12px;}
+  .note b{color:var(--txt);}
+  a.back{color:var(--acc); font-size:13px; text-decoration:none;}
+</style>
+</head>
+<body>
+<h1>动画 1 · FRA 基本原理:正弦扫频如何画出 Bode 图 <a class="back" href="index.html">← 返回目录</a></h1>
+<p class="sub">
+FPGA 向马达注入正弦(蓝色 sin_in),马达输出同频正弦但<b style="color:var(--out)">幅值变化、相位移动</b>(橙色 sin_out)。
+每个频率测一组「增益 = 20·log10(幅值比)、相位 = 相位差」,点到右侧 Bode 图上;扫完整个频段,系统特性一目了然。
+被控对象用 VCM 典型的二阶谐振模型 P(s)=K·ωn²/(s²+2ζωn·s+ωn²)。
+</p>
+
+<div class="wrap">
+  <div class="card ctrl">
+    <button id="btnSweep">▶ 自动扫频</button>
+    <button id="btnReset" class="sec">清除 Bode 点</button>
+    <label>激励频率 <input type="range" id="freq" min="0" max="1000" value="180">
+      <span class="val" id="freqV"></span></label>
+    <label>谐振频率 fn <input type="range" id="fn" min="40" max="300" value="95">
+      <span class="val" id="fnV"></span></label>
+    <label>阻尼比 ζ <input type="range" id="zeta" min="2" max="60" value="8">
+      <span class="val" id="zetaV"></span></label>
+    <label>动画速度 <input type="range" id="speed" min="1" max="10" value="4">
+      <span class="val" id="speedV"></span></label>
+  </div>
+
+  <div class="card">
+    <h2>时域:输入 / 输出正弦(稳态)</h2>
+    <canvas id="cvTime" width="600" height="330"></canvas>
+    <div class="legend">
+      <i style="background:var(--in)"></i>sin_in(FPGA 注入激励)
+      <i style="background:var(--out)"></i>sin_out(马达位置反馈 code_fb)
+    </div>
+    <div class="readout">
+      <span>增益 <b id="roGain" style="color:var(--out)"></b></span>
+      <span>相位 <b id="roPhase" style="color:var(--warn)"></b></span>
+      <span>幅值比 <b id="roRatio"></b></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>频域:Bode 图(逐点生成)</h2>
+    <canvas id="cvBode" width="600" height="360"></canvas>
+    <div class="legend">
+      <i style="background:var(--out)"></i>增益 dB
+      <i style="background:var(--warn)"></i>相位 °
+      <span style="margin-left:12px">◉ 当前频率</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>观察要点:</b>
+    ① 频率远低于 fn 时,输出几乎跟随输入(增益≈K,相位≈0°);
+    ② 频率接近 <b>fn(谐振)</b>时,输出被放大(增益出现尖峰,ζ 越小峰越高),相位快速滑向 -90°;
+    ③ 频率远高于 fn 后,马达"跟不动了",增益按 -40dB/dec 跌落,相位趋于 <b>-180°</b> —— 这正是闭环稳定性问题的根源。
+    对应代码:每个点的增益/相位由 FPGA 用相关法(单频 DFT)算出,即
+    <code>fra_calc.c: atan2(Σy·cos, Σy·sin) 与 20·log10(|Y|/|X|)</code>;
+    MCU 侧 <code>fra_fpga_ctrl.c: fra_fpga_scan()</code> 按 logspace 频点表逐点驱动 FPGA 完成整条曲线。
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cvT=$("cvTime"), ctxT=cvT.getContext("2d");
+const cvB=$("cvBode"), ctxB=cvB.getContext("2d");
+
+const FMIN=10, FMAX=10000;
+// slider(0..1000) -> log freq
+const sl2f = v => FMIN*Math.pow(FMAX/FMIN, v/1000);
+const f2sl = f => 1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN);
+
+let state={ f:sl2f(180), fn:95, zeta:0.08, K:1.0, speed:4,
+            sweeping:false, sweepPos:0, points:[], t:0 };
+
+// second order plant response at freq f (returns {mag, phaseDeg})
+function plant(f, fn, zeta, K){
+  const r = f/fn;                     // normalized freq
+  const re = 1 - r*r, im = 2*zeta*r;  // denominator (jw form)
+  const den = Math.hypot(re, im);
+  const mag = K/den;
+  let ph = -Math.atan2(im, re)*180/Math.PI;  // 0 .. -180
+  return {mag, ph};
+}
+
+function syncUI(){
+  $("freqV").textContent = state.f.toFixed(state.f<100?1:0)+" Hz";
+  $("fnV").textContent = state.fn+" Hz";
+  $("zetaV").textContent = state.zeta.toFixed(2);
+  $("speedV").textContent = "×"+state.speed;
+}
+
+$("freq").oninput = e=>{ state.f = sl2f(+e.target.value); state.sweeping=false; btnLabel(); syncUI(); };
+$("fn").oninput   = e=>{ state.fn = +e.target.value; state.points=[]; syncUI(); };
+$("zeta").oninput = e=>{ state.zeta = (+e.target.value)/100; state.points=[]; syncUI(); };
+$("speed").oninput= e=>{ state.speed = +e.target.value; syncUI(); };
+$("btnReset").onclick = ()=>{ state.points=[]; };
+function btnLabel(){ $("btnSweep").textContent = state.sweeping ? "⏸ 暂停扫频" : "▶ 自动扫频"; }
+$("btnSweep").onclick = ()=>{
+  state.sweeping = !state.sweeping;
+  if(state.sweeping && state.sweepPos>=1000){ state.sweepPos=0; state.points=[]; }
+  btnLabel();
+};
+
+/* ---------- time domain ---------- */
+function drawTime(){
+  const W=cvT.width, H=cvT.height, mid=H/2;
+  ctxT.clearRect(0,0,W,H);
+  // grid
+  ctxT.strokeStyle="#243352"; ctxT.lineWidth=1;
+  ctxT.beginPath();
+  for(let y=0;y<=4;y++){ ctxT.moveTo(0,H*y/4); ctxT.lineTo(W,H*y/4); }
+  ctxT.stroke();
+  ctxT.strokeStyle="#31456e";
+  ctxT.beginPath(); ctxT.moveTo(0,mid); ctxT.lineTo(W,mid); ctxT.stroke();
+
+  const {mag, ph} = plant(state.f, state.fn, state.zeta, state.K);
+  const phRad = ph*Math.PI/180;
+  const cycles = 3;                       // always show 3 cycles
+  const ampPx = H*0.28;
+  const outAmp = Math.min(mag, 3.2);      // clamp for display
+  // rolling phase for animation
+  const t0 = state.t;
+
+  // input
+  ctxT.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--in');
+  ctxT.lineWidth=2; ctxT.beginPath();
+  for(let x=0;x<=W;x++){
+    const th = 2*Math.PI*cycles*x/W - t0;
+    const y = mid - ampPx*Math.sin(th);
+    x? ctxT.lineTo(x,y) : ctxT.moveTo(x,y);
+  }
+  ctxT.stroke();
+  // output
+  ctxT.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--out');
+  ctxT.lineWidth=2; ctxT.beginPath();
+  for(let x=0;x<=W;x++){
+    const th = 2*Math.PI*cycles*x/W - t0 + phRad;
+    const y = mid - ampPx*outAmp*Math.sin(th);
+    x? ctxT.lineTo(x,y) : ctxT.moveTo(x,y);
+  }
+  ctxT.stroke();
+
+  // phase shift marker: distance between zero-up-crossings
+  ctxT.fillStyle="#8298b8"; ctxT.font="12px sans-serif";
+  ctxT.fillText("相位差 Δφ = "+ph.toFixed(1)+"°   幅值比 = "+mag.toFixed(2), 10, 18);
+
+  const gdb = 20*Math.log10(mag);
+  $("roGain").textContent = gdb.toFixed(2)+" dB";
+  $("roPhase").textContent = ph.toFixed(1)+" °";
+  $("roRatio").textContent = "×"+mag.toFixed(3);
+  return {gdb, ph};
+}
+
+/* ---------- bode ---------- */
+const BP={l:52, r:14, t:12, b:26};
+function fx(f, W){ return BP.l + (W-BP.l-BP.r)*Math.log(f/FMIN)/Math.log(FMAX/FMIN); }
+const GMIN=-60, GMAX=30, PMIN=-200, PMAX=20;
+function gy(g, H){ return BP.t + (H-BP.t-BP.b)*(GMAX-g)/(GMAX-GMIN); }
+function py(p, H){ return BP.t + (H-BP.t-BP.b)*(PMAX-p)/(PMAX-PMIN); }
+
+function drawBode(cur){
+  const W=cvB.width, H=cvB.height;
+  ctxB.clearRect(0,0,W,H);
+  // grid: decades
+  ctxB.font="11px sans-serif";
+  for(const d of [10,100,1000,10000]){
+    const x=fx(d,W);
+    ctxB.strokeStyle="#243352"; ctxB.beginPath(); ctxB.moveTo(x,BP.t); ctxB.lineTo(x,H-BP.b); ctxB.stroke();
+    ctxB.fillStyle="#8298b8"; ctxB.textAlign="center";
+    ctxB.fillText(d>=1000? (d/1000)+"k" : d, x, H-8);
+  }
+  for(let g=GMIN; g<=GMAX; g+=15){
+    const y=gy(g,H);
+    ctxB.strokeStyle="#20304f"; ctxB.beginPath(); ctxB.moveTo(BP.l,y); ctxB.lineTo(W-BP.r,y); ctxB.stroke();
+    ctxB.fillStyle="#7d8fae"; ctxB.textAlign="right"; ctxB.fillText(g+"dB", BP.l-4, y+4);
+  }
+  // 0 dB line
+  ctxB.strokeStyle="#3d5c8f"; ctxB.setLineDash([4,4]);
+  ctxB.beginPath(); ctxB.moveTo(BP.l,gy(0,H)); ctxB.lineTo(W-BP.r,gy(0,H)); ctxB.stroke();
+  ctxB.setLineDash([]);
+
+  // reference full curves (faint)
+  ctxB.lineWidth=1;
+  ctxB.strokeStyle="rgba(255,138,101,.25)"; ctxB.beginPath();
+  for(let i=0;i<=300;i++){
+    const f=FMIN*Math.pow(FMAX/FMIN,i/300);
+    const r=plant(f,state.fn,state.zeta,state.K);
+    const x=fx(f,W), y=gy(Math.max(GMIN,20*Math.log10(r.mag)),H);
+    i? ctxB.lineTo(x,y):ctxB.moveTo(x,y);
+  }
+  ctxB.stroke();
+  ctxB.strokeStyle="rgba(255,202,40,.22)"; ctxB.beginPath();
+  for(let i=0;i<=300;i++){
+    const f=FMIN*Math.pow(FMAX/FMIN,i/300);
+    const r=plant(f,state.fn,state.zeta,state.K);
+    const x=fx(f,W), y=py(r.ph,H);
+    i? ctxB.lineTo(x,y):ctxB.moveTo(x,y);
+  }
+  ctxB.stroke();
+
+  // measured points
+  for(const p of state.points){
+    ctxB.fillStyle="var(--out)";
+    ctxB.fillStyle="#ff8a65";
+    ctxB.beginPath(); ctxB.arc(fx(p.f,W), gy(Math.max(GMIN,p.gdb),H), 2.6, 0, 7); ctxB.fill();
+    ctxB.fillStyle="#ffca28";
+    ctxB.beginPath(); ctxB.arc(fx(p.f,W), py(p.ph,H), 2.6, 0, 7); ctxB.fill();
+  }
+  // current freq cursor
+  const x=fx(state.f,W);
+  ctxB.strokeStyle="#4fc3f7"; ctxB.setLineDash([3,3]);
+  ctxB.beginPath(); ctxB.moveTo(x,BP.t); ctxB.lineTo(x,H-BP.b); ctxB.stroke();
+  ctxB.setLineDash([]);
+  ctxB.fillStyle="#ff8a65";
+  ctxB.beginPath(); ctxB.arc(x, gy(Math.max(GMIN,cur.gdb),H), 5, 0, 7); ctxB.fill();
+  ctxB.strokeStyle="#fff"; ctxB.stroke();
+  ctxB.fillStyle="#ffca28";
+  ctxB.beginPath(); ctxB.arc(x, py(cur.ph,H), 5, 0, 7); ctxB.fill();
+  ctxB.strokeStyle="#fff"; ctxB.stroke();
+}
+
+/* ---------- loop ---------- */
+function tick(){
+  state.t += 0.05*state.speed;
+  if(state.sweeping){
+    state.sweepPos += 0.8*state.speed;
+    if(state.sweepPos>=1000){ state.sweepPos=1000; state.sweeping=false; btnLabel(); }
+    state.f = sl2f(state.sweepPos);
+    $("freq").value = state.sweepPos;
+    syncUI();
+    const r=plant(state.f,state.fn,state.zeta,state.K);
+    state.points.push({f:state.f, gdb:20*Math.log10(r.mag), ph:r.ph});
+    if(state.points.length>400) state.points.shift();
+  }
+  const cur=drawTime();
+  drawBode(cur);
+  requestAnimationFrame(tick);
+}
+syncUI(); btnLabel(); tick();
+</script>
+</body>
+</html>

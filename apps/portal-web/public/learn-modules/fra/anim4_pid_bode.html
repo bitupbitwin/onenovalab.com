@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动画4 · PID 与 PM/GM 交互实验台</title>
+<style>
+  :root{
+    --bg:#0e1420; --panel:#161f31; --panel2:#1b2740; --line:#2a3a5c;
+    --txt:#dce6f5; --dim:#8298b8; --acc:#4fc3f7; --gain:#ff8a65; --phase:#ffca28;
+    --ok:#66bb6a; --bad:#ef5350; --cl:#ab7ff0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; padding:18px;}
+  h1{font-size:20px; margin-bottom:4px;}
+  .sub{color:var(--dim); font-size:13px; margin-bottom:12px; line-height:1.6;}
+  .wrap{max-width:1320px; margin:0 auto; display:grid; grid-template-columns: 250px 1fr 1fr; gap:14px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px;}
+  .card h2{font-size:14px; color:var(--acc); margin-bottom:8px;}
+  canvas{width:100%; display:block; background:var(--panel2); border-radius:6px;}
+  .sl{margin-bottom:14px;}
+  .sl label{font-size:13px; color:var(--dim); display:flex; justify-content:space-between; margin-bottom:3px;}
+  .sl label b{color:var(--txt);}
+  .sl input{width:100%; accent-color:var(--acc);}
+  .metrics{grid-column:1; font-size:13px;}
+  .m{display:flex; justify-content:space-between; padding:6px 8px; border-radius:6px; margin-bottom:4px;
+     background:var(--panel2);}
+  .m b{font-size:15px;}
+  .verdict{margin-top:8px; padding:8px 10px; border-radius:6px; font-size:13px; font-weight:bold; text-align:center;}
+  .presets{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;}
+  .presets button{flex:1; min-width:70px; background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+     border-radius:6px; padding:6px 4px; font-size:12px; cursor:pointer;}
+  .presets button:hover{border-color:var(--acc);}
+  .note{grid-column:1/4; font-size:13px; color:var(--dim); line-height:1.8; background:var(--panel);
+        border:1px solid var(--line); border-radius:10px; padding:12px;}
+  .note b{color:var(--txt);}
+  a.back{color:var(--acc); font-size:13px; text-decoration:none;}
+  .legend{font-size:12px; color:var(--dim); margin-top:6px;}
+  .legend i{display:inline-block; width:20px; height:3px; vertical-align:middle; margin:0 4px 0 10px;}
+</style>
+</head>
+<body>
+<h1>动画 4 · 拖 PID 滑块,看 PM / GM / 带宽 / 阶跃响应实时变化 <a class="back" href="index.html">← 返回目录</a></h1>
+<p class="sub">
+开环 L(s) = C(s)·P(s),其中 C = Kp + Ki/s + Kd·s(D 项带高频滤波),P 为 VCM 二阶谐振模型。
+左侧指标即固件 <b>cal_fra_result()</b> 从 FRA 曲线上算出的量。试试预设按钮,体会「快」与「稳」的交换。
+</p>
+
+<div class="wrap">
+  <div class="card">
+    <h2>PID 参数(拖动实验)</h2>
+    <div class="sl"><label>Kp 比例 <b id="kpV"></b></label>
+      <input type="range" id="kp" min="0" max="100" value="40"></div>
+    <div class="sl"><label>Ki 积分 <b id="kiV"></b></label>
+      <input type="range" id="ki" min="0" max="100" value="25"></div>
+    <div class="sl"><label>Kd 微分 <b id="kdV"></b></label>
+      <input type="range" id="kd" min="0" max="100" value="30"></div>
+    <div class="sl"><label>马达谐振 fn <b id="fnV"></b></label>
+      <input type="range" id="fn" min="50" max="200" value="95"></div>
+    <div class="sl"><label>马达阻尼 ζ <b id="zetaV"></b></label>
+      <input type="range" id="zeta" min="3" max="50" value="8"></div>
+
+    <div class="metrics">
+      <div class="m"><span>PM 相位裕度</span><b id="mPM">--</b></div>
+      <div class="m"><span>GM 增益裕度</span><b id="mGM">--</b></div>
+      <div class="m"><span>0dB 穿越频率</span><b id="mFC">--</b></div>
+      <div class="m"><span>闭环 -3dB 带宽</span><b id="mBW">--</b></div>
+      <div class="m"><span>阶跃过冲</span><b id="mOS">--</b></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div class="presets">
+      <button data-p="40,25,30">均衡</button>
+      <button data-p="85,25,30">P 过大</button>
+      <button data-p="40,90,30">I 过大</button>
+      <button data-p="55,25,75">D 补相位</button>
+      <button data-p="15,8,10">保守慢</button>
+      <button data-p="95,60,5">危险!</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>开环 Bode 图 L(jω) —— OPEN 模式测到的曲线</h2>
+    <canvas id="cvBode" width="620" height="480"></canvas>
+    <div class="legend">
+      <i style="background:var(--gain)"></i>增益 dB
+      <i style="background:var(--phase)"></i>相位 °
+      <i style="background:var(--cl)"></i>闭环 |T| dB
+      <span style="margin-left:8px">▲PM ●GM 标记</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>闭环阶跃响应(时域仿真)—— 稳定性的直观后果</h2>
+    <canvas id="cvStep" width="620" height="480"></canvas>
+    <div class="legend">目标位置阶跃 → 马达实际位置。PM 越小,过冲振铃越猛;PM≤0 直接发散(振荡)。</div>
+  </div>
+
+  <div class="note">
+    <b>动手实验建议:</b>
+    ① 只拉高 <b>Kp</b>:增益曲线整体上移 → 0dB 穿越右移(带宽↑)但 PM/GM 双降,阶跃开始振铃 —— 这正是驱动 IC 里 loop gain 寄存器的作用,也是环路增益校准只测 10Hz 一个点就够的原因(曲线是刚性平移的);
+    ② 只拉高 <b>Ki</b>:低频增益抬升(稳态准),但低频相位被拖向 -90°,PM 被吃掉;
+    ③ 只拉高 <b>Kd</b>:相位曲线在中频被"顶起来"(相位超前),PM 明显回升,允许更高带宽 —— 代价是高频增益抬升;
+    ④ 按下「危险!」预设:PM 接近 0,阶跃响应剧烈振荡 —— 产线 FRA 测试就是为了在出货前抓住这种情况。
+    固件对应:PM/GM 由 <b>fra_test.c: cal_fra_result()</b> 在开环曲线上插值求得;-3dB 带宽由 <b>cal_neg3db_freq_phase_margin()</b> 在闭环曲线上求得。
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cvB=$("cvBode"), cB=cvB.getContext("2d");
+const cvS=$("cvStep"), cS=cvS.getContext("2d");
+
+const FMIN=1, FMAX=10000, NPT=400;
+let prm={kp:40, ki:25, kd:30, fn:95, zeta:0.08};
+
+/* ---- complex helpers ---- */
+function cmul(a,b){ return [a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]]; }
+function cdiv(a,b){ const d=b[0]*b[0]+b[1]*b[1]; return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]; }
+function cabs(a){ return Math.hypot(a[0],a[1]); }
+
+/* physical params derived from sliders */
+function gains(){
+  const Kp = prm.kp/40;                 // ~1.0 nominal
+  const Ki = prm.ki*8;                  // integral gain
+  const Kd = prm.kd/40000;              // derivative gain
+  return {Kp,Ki,Kd};
+}
+const TD_F = 1500;                      // D-term filter corner (Hz)
+
+function L_of(f){
+  const {Kp,Ki,Kd}=gains();
+  const w=2*Math.PI*f;
+  // PID: Kp + Ki/(jw) + Kd*jw/(1+jw/wd)
+  // 其中 Kd*jw/(1+jw/wd) = Kd*(w²/wd + jw)/(1+w²/wd²)
+  const wd=2*Math.PI*TD_F;
+  const dd=1+ (w*w)/(wd*wd);
+  const Cre = Kp + Kd*(w*w/wd)/dd;
+  const Cim = -Ki/w + Kd*w/dd;
+  // plant: K*wn² / (s²+2ζwn s + wn²), K=1
+  const wn=2*Math.PI*prm.fn;
+  const re = wn*wn - w*w, im = 2*prm.zeta*wn*w;
+  const P = cdiv([wn*wn,0],[re,im]);
+  // small transport delay (I2C/采样) 120us —— 高频相位额外滞后
+  const tau=120e-6, dre=Math.cos(-w*tau), dim=Math.sin(-w*tau);
+  return cmul(cmul([Cre,Cim],P),[dre,dim]);
+}
+
+/* sweep + metrics */
+function sweep(){
+  const pts=[];
+  let lastPh=0, unwrap=0;
+  for(let i=0;i<=NPT;i++){
+    const f=FMIN*Math.pow(FMAX/FMIN,i/NPT);
+    const L=L_of(f);
+    let ph=Math.atan2(L[1],L[0])*180/Math.PI;
+    // unwrap (like fra radian_to_degree with last deg)
+    while(ph-lastPh>180) ph-=360;
+    while(ph-lastPh<-180) ph+=360;
+    lastPh=ph;
+    const g=20*Math.log10(cabs(L));
+    // closed loop
+    const T=cdiv(L,[1+L[0],L[1]]);
+    pts.push({f, g, ph, tg:20*Math.log10(cabs(T))});
+  }
+  // metrics — same logic as cal_fra_result()
+  let PM=null, GM=null, fc=null, fflip=null, bw=null;
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1];
+    if(fc===null || (a.g>0)!==(b.g>0)){
+      if((a.g>=0&&b.g<0)||(a.g<0&&b.g>=0)){
+        const k=(0-a.g)/(b.g-a.g);
+        PM = a.ph + k*(b.ph-a.ph) + 180;       // take the last(highest-f) crossing
+        while(PM>180)PM-=360; while(PM<-180)PM+=360;
+        fc = a.f*Math.pow(b.f/a.f,k);
+      }
+    }
+    if(GM===null && ((a.ph>-180&&b.ph<=-180)||(a.ph<-180&&b.ph>=-180))){
+      const k=(-180-a.ph)/(b.ph-a.ph);
+      GM = -(a.g + k*(b.g-a.g));
+      fflip = a.f*Math.pow(b.f/a.f,k);
+    }
+    if(bw===null && a.tg>=-3 && b.tg<-3){
+      const k=(-3-a.tg)/(b.tg-a.tg);
+      bw = a.f*Math.pow(b.f/a.f,k);
+    }
+  }
+  return {pts, PM, GM, fc, fflip, bw};
+}
+
+/* ---- step response: state-space Euler sim of closed loop ---- */
+function stepSim(){
+  const {Kp,Ki,Kd}=gains();
+  const wn=2*Math.PI*prm.fn, z=prm.zeta;
+  const wd=2*Math.PI*TD_F;
+  const dt=1/60000, T=0.12, N=Math.round(T/dt);
+  let x=0, v=0;         // plant pos, vel
+  let integ=0, dstate=0; // integrator, D filter state
+  const out=[]; const r=1;
+  let peak=0;
+  for(let i=0;i<N;i++){
+    const e=r-x;
+    integ+=e*dt;
+    // filtered derivative of e: dstate' = wd*(e - dstate); d = Kd*wd*(e-dstate)... use standard
+    const dRaw=wd*(e-dstate);
+    dstate+=dRaw*dt;
+    const u = Kp*e + Ki*integ + Kd*dRaw;
+    // plant: x'' = wn²(u - x) - 2ζwn x'  (unity dc gain drive)
+    const acc = wn*wn*(u-x) - 2*z*wn*v;
+    v+=acc*dt; x+=v*dt;
+    if(!isFinite(x)) { x=NaN; break; }
+    if(i%8===0) out.push(x);
+    if(x>peak) peak=x;
+  }
+  return {out, dt:dt*8, overshoot: isFinite(peak)? Math.max(0,(peak-1)*100) : Infinity};
+}
+
+/* ---- drawing ---- */
+const BPd={l:50,r:14,t:10,b:26};
+const GMIN=-60,GMAX=40;
+function fx(f,W){ return BPd.l+(W-BPd.l-BPd.r)*Math.log(f/FMIN)/Math.log(FMAX/FMIN); }
+function gy(g,H2){ return BPd.t+(H2-BPd.t-BPd.b)*(GMAX-g)/(GMAX-GMIN); }
+const PhMIN=-270, PhMAX=90;
+function py(p,H2,off){ return off+BPd.t+(H2-BPd.t-BPd.b)*(PhMAX-p)/(PhMAX-PhMIN); }
+
+function drawBode(r){
+  const W=cvB.width,H=cvB.height, H2=H/2;
+  cB.clearRect(0,0,W,H);
+  cB.font="10px sans-serif";
+  // grids
+  for(const d of [1,10,100,1000,10000]){
+    const x=fx(d,W);
+    cB.strokeStyle="#243352";
+    cB.beginPath(); cB.moveTo(x,BPd.t); cB.lineTo(x,H-BPd.b); cB.stroke();
+    cB.fillStyle="#8298b8"; cB.textAlign="center";
+    cB.fillText(d>=1000?(d/1000)+"k":d, x, H-8);
+  }
+  for(let g=GMIN;g<=GMAX;g+=20){
+    const y=gy(g,H2);
+    cB.strokeStyle="#20304f"; cB.beginPath(); cB.moveTo(BPd.l,y); cB.lineTo(W-BPd.r,y); cB.stroke();
+    cB.fillStyle="#7d8fae"; cB.textAlign="right"; cB.fillText(g, BPd.l-4, y+3);
+  }
+  for(let p=PhMIN;p<=PhMAX;p+=90){
+    const y=py(p,H2,H2);
+    cB.strokeStyle="#20304f"; cB.beginPath(); cB.moveTo(BPd.l,y); cB.lineTo(W-BPd.r,y); cB.stroke();
+    cB.fillStyle="#7d8fae"; cB.textAlign="right"; cB.fillText(p+"°", BPd.l-2, y+3);
+  }
+  // reference lines
+  cB.setLineDash([4,4]);
+  cB.strokeStyle="#3d5c8f"; cB.beginPath(); cB.moveTo(BPd.l,gy(0,H2)); cB.lineTo(W-BPd.r,gy(0,H2)); cB.stroke();
+  cB.strokeStyle="#8f3d3d"; cB.beginPath(); cB.moveTo(BPd.l,py(-180,H2,H2)); cB.lineTo(W-BPd.r,py(-180,H2,H2)); cB.stroke();
+  cB.setLineDash([]);
+  cB.fillStyle="#3d5c8f"; cB.textAlign="left"; cB.fillText("0 dB", W-44, gy(0,H2)-4);
+  cB.fillStyle="#c96a6a"; cB.fillText("-180°", W-46, py(-180,H2,H2)-4);
+
+  // closed loop gain (upper pane, purple)
+  cB.strokeStyle="rgba(171,127,240,.8)"; cB.lineWidth=1.6; cB.beginPath();
+  let started=false;
+  for(const p of r.pts){
+    const y=gy(Math.max(GMIN,Math.min(GMAX,p.tg)),H2);
+    started? cB.lineTo(fx(p.f,W),y):(cB.moveTo(fx(p.f,W),y),started=true);
+  }
+  cB.stroke();
+  // open loop gain
+  cB.strokeStyle="#ff8a65"; cB.lineWidth=2; cB.beginPath(); started=false;
+  for(const p of r.pts){
+    const y=gy(Math.max(GMIN,Math.min(GMAX,p.g)),H2);
+    started? cB.lineTo(fx(p.f,W),y):(cB.moveTo(fx(p.f,W),y),started=true);
+  }
+  cB.stroke();
+  // phase (lower pane)
+  cB.strokeStyle="#ffca28"; cB.lineWidth=2; cB.beginPath(); started=false;
+  for(const p of r.pts){
+    const ph=Math.max(PhMIN,Math.min(PhMAX,p.ph));
+    const y=py(ph,H2,H2);
+    started? cB.lineTo(fx(p.f,W),y):(cB.moveTo(fx(p.f,W),y),started=true);
+  }
+  cB.stroke();
+
+  // PM marker
+  if(r.fc && r.PM!==null){
+    const x=fx(r.fc,W);
+    cB.strokeStyle="#66bb6a"; cB.setLineDash([3,3]);
+    cB.beginPath(); cB.moveTo(x,BPd.t); cB.lineTo(x,H-BPd.b); cB.stroke(); cB.setLineDash([]);
+    // PM bar on phase pane: from -180 up to phase at fc
+    const phAtFc=-180+r.PM;
+    cB.strokeStyle="#66bb6a"; cB.lineWidth=4;
+    cB.beginPath(); cB.moveTo(x,py(-180,H2,H2)); cB.lineTo(x,py(phAtFc,H2,H2)); cB.stroke();
+    cB.fillStyle="#66bb6a"; cB.font="bold 12px sans-serif"; cB.textAlign="left";
+    cB.fillText("PM="+r.PM.toFixed(0)+"°", x+6, py(phAtFc/2-90,H2,H2));
+    cB.fillText("fc="+r.fc.toFixed(0)+"Hz", x+6, gy(0,H2)-6);
+  }
+  // GM marker
+  if(r.fflip && r.GM!==null){
+    const x=fx(r.fflip,W);
+    const gAt=-r.GM;
+    cB.strokeStyle="#4fc3f7"; cB.lineWidth=4;
+    cB.beginPath(); cB.moveTo(x,gy(0,H2)); cB.lineTo(x,gy(Math.max(GMIN,gAt),H2)); cB.stroke();
+    cB.fillStyle="#4fc3f7"; cB.font="bold 12px sans-serif";
+    cB.fillText("GM="+r.GM.toFixed(1)+"dB", x+6, gy(gAt/2,H2));
+  }
+  cB.fillStyle="#8298b8"; cB.font="11px sans-serif"; cB.textAlign="left";
+  cB.fillText("↑增益(dB)", BPd.l+4, BPd.t+12);
+  cB.fillText("↑相位(°)", BPd.l+4, H2+BPd.t+12);
+}
+
+function drawStep(sim){
+  const W=cvS.width,H=cvS.height;
+  cS.clearRect(0,0,W,H);
+  const L=46,R=12,T=14,Bm=26;
+  const ymin=-0.2, ymax=2.2;
+  const yy=v=>T+(H-T-Bm)*(ymax-v)/(ymax-ymin);
+  // grid
+  for(let v=0;v<=2;v+=0.5){
+    cS.strokeStyle= v===1? "#3d5c8f":"#20304f";
+    cS.setLineDash(v===1?[4,4]:[]);
+    cS.beginPath(); cS.moveTo(L,yy(v)); cS.lineTo(W-R,yy(v)); cS.stroke(); cS.setLineDash([]);
+    cS.fillStyle="#7d8fae"; cS.font="10px sans-serif"; cS.textAlign="right";
+    cS.fillText(v.toFixed(1), L-4, yy(v)+3);
+  }
+  cS.fillStyle="#3d5c8f"; cS.textAlign="left"; cS.fillText("目标位置", W-70, yy(1)-5);
+  // target step
+  cS.strokeStyle="#4fc3f7"; cS.lineWidth=1.4;
+  cS.beginPath(); cS.moveTo(L,yy(0)); cS.lineTo(L+20,yy(0)); cS.lineTo(L+20,yy(1)); cS.lineTo(W-R,yy(1)); cS.stroke();
+  // response
+  const n=sim.out.length;
+  cS.strokeStyle= sim.overshoot===Infinity? "#ef5350":"#66bb6a"; cS.lineWidth=2.2;
+  cS.beginPath();
+  let bad=false;
+  for(let i=0;i<n;i++){
+    let v=sim.out[i];
+    if(!isFinite(v)){ bad=true; break; }
+    v=Math.max(ymin,Math.min(ymax,v));
+    const x=L+20+(W-R-L-20)*i/n;
+    i? cS.lineTo(x,yy(v)):cS.moveTo(x,yy(v));
+  }
+  cS.stroke();
+  if(bad || sim.overshoot===Infinity){
+    cS.fillStyle="#ef5350"; cS.font="bold 16px sans-serif"; cS.textAlign="center";
+    cS.fillText("发散!系统不稳定(PM≤0)", W/2, 40);
+  }
+  cS.fillStyle="#8298b8"; cS.font="11px sans-serif"; cS.textAlign="center";
+  cS.fillText("时间 → (共 120 ms)", W/2, H-8);
+}
+
+/* ---- UI ---- */
+function fmt(v,u){ return v===null||!isFinite(v)? "—" : v.toFixed(u===undefined?1:u); }
+function refresh(){
+  $("kpV").textContent=(prm.kp/40).toFixed(2);
+  $("kiV").textContent=(prm.ki*8).toFixed(0);
+  $("kdV").textContent=(prm.kd/40000*1e6).toFixed(0)+"µ";
+  $("fnV").textContent=prm.fn+" Hz";
+  $("zetaV").textContent=prm.zeta.toFixed(2);
+
+  const r=sweep();
+  drawBode(r);
+  const sim=stepSim();
+  drawStep(sim);
+
+  $("mPM").textContent = r.PM===null? "—" : r.PM.toFixed(1)+" °";
+  $("mGM").textContent = r.GM===null? "—" : r.GM.toFixed(1)+" dB";
+  $("mFC").textContent = r.fc===null? "—" : r.fc.toFixed(0)+" Hz";
+  $("mBW").textContent = r.bw===null? "—" : r.bw.toFixed(0)+" Hz";
+  $("mOS").textContent = sim.overshoot===Infinity? "∞" : sim.overshoot.toFixed(0)+" %";
+
+  const v=$("verdict");
+  const pm=r.PM===null?-1:r.PM, gm=r.GM===null?99:r.GM;
+  if(pm<=5 || gm<=1 || sim.overshoot===Infinity){ v.textContent="✗ 不稳定 / 临界振荡"; v.style.background="#4a1f22"; v.style.color="#ef9a9a"; }
+  else if(pm<30 || gm<6){ v.textContent="⚠ 裕度不足(经验线 PM≥35°, GM≥6dB)"; v.style.background="#4a3d1f"; v.style.color="#ffe082"; }
+  else { v.textContent="✓ 裕度充足"; v.style.background="#1f4a2a"; v.style.color="#a5d6a7"; }
+
+  $("mPM").style.color = pm<30? "#ef9a9a":"#a5d6a7";
+  $("mGM").style.color = gm<6? "#ef9a9a":"#a5d6a7";
+}
+$("kp").oninput=e=>{prm.kp=+e.target.value; refresh();};
+$("ki").oninput=e=>{prm.ki=+e.target.value; refresh();};
+$("kd").oninput=e=>{prm.kd=+e.target.value; refresh();};
+$("fn").oninput=e=>{prm.fn=+e.target.value; refresh();};
+$("zeta").oninput=e=>{prm.zeta=(+e.target.value)/100; refresh();};
+document.querySelectorAll(".presets button").forEach(b=>{
+  b.onclick=()=>{
+    const [kp,ki,kd]=b.dataset.p.split(",").map(Number);
+    prm.kp=kp; prm.ki=ki; prm.kd=kd;
+    $("kp").value=kp; $("ki").value=ki; $("kd").value=kd;
+    refresh();
+  };
+});
+refresh();
+</script>
+</body>
+</html>

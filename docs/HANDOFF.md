@@ -1,7 +1,10 @@
 # 项目交接说明
 
-> **给下一个会话的冷启动文档。** 读完这一份即可接手，不需要回溯对话历史。
-> 最后更新：2026-07-26
+> **部署与服务器状态的冷启动文档。** 读完这一份即可接手服务器侧工作。
+> 最后更新：2026-07-29
+>
+> **本文只管部署与服务器。** 产品与前端进度看 [PROGRESS.md](./PROGRESS.md)；
+> 不确定该看哪份文档时，先看 [docs/README.md](./README.md)。
 
 ---
 
@@ -15,13 +18,15 @@
 | 仓库 | `https://github.com/bitupbitwin/onenovalab.com`（私有） |
 | 分支 | `main`，25 提交，159 个跟踪文件 |
 
-**三份真源文档**，写代码前必读：
+**真源文档**，写代码前必读（完整层级见 [docs/README.md](./README.md)）：
 
 | 文件 | 作用 |
 |---|---|
-| [技术实施方案 V1.0-Final](./OneNova_Lab_Platform_技术实施方案_V1.0-Final.md) | 总纲：范围、架构、数据库、API 契约、阶段 |
-| [命名词典](./naming-dictionary.md) | 命名唯一真源 |
 | [产品注册表](./product-registry.md) | 产品正式名唯一真源，**开发方无权修改** |
+| [命名词典](./naming-dictionary.md) | 命名唯一真源 |
+| [ADR 索引](./adr/README.md) | 14 条架构决策，冲突时压过总纲 |
+| [PROGRESS.md](./PROGRESS.md) | **进度唯一真源** |
+| [技术实施方案 V1.0-Final](./OneNova_Lab_Platform_技术实施方案_V1.0-Final.md) | 总纲，部分内容已被后续 ADR 修正 |
 
 ---
 
@@ -53,7 +58,8 @@
 
 | 项 | 状态 |
 |---|---|
-| 仓库骨架、命名词典、产品注册表、11 个 ADR | ✅ |
+| 仓库骨架、命名词典、产品注册表、14 个 ADR | ✅ |
+| **前台站点**：设计系统、产品中心、下载通道、5 个在线工具、2 个学习模块 | ✅ 详见 [PROGRESS.md](./PROGRESS.md) |
 | ASP.NET Core 四层骨架 + Next.js 骨架 | ✅ |
 | 本地四容器栈端到端验证（健康检查/迁移/持久化/重启自愈） | ✅ |
 | GitHub Actions CI（3 job）+ Release（verify→build→publish） | ✅ 全绿 |

@@ -1,86 +1,223 @@
 /*
- * OneNova Lab 设计令牌
+ * OneNova Lab 设计令牌 —— Precision in Motion（ADR-0012）
  *
- * 命名规范：--on-<类别>-<名称>-<级别>（命名词典 §2.3）
+ * 命名规范（命名词典 §2.3）：
+ *   --color-* / --font-* / --radius-*  Tailwind 强制命名空间，写在 @theme 里才能生成工具类
+ *   --on-*                             本项目语义层，组件只引用语义名，不引用色阶
  *
- * 品牌主色当前为占位（D-08：MVP 用文字标识，配色与正式 Logo 后续替换）。
- * 替换时只改本文件的色阶值，组件层不需要任何改动。
+ * 色值全部以 OKLCH 定义，并已用脚本验证：
+ *   1. 落在 sRGB 色域内（色度取该明度下最大色度的 92%，留安全余量）
+ *   2. 关键前景/背景组合满足 WCAG AA
+ * 验证结论见 docs/design/ui-design-spec-v1.md §2.6。
  *
- * 风格约束（蓝图 §15）：简洁、现代、科技感、克制、轻量；
- * 不做复杂动态特效；不做传统软件下载站视觉。
+ * 风格约束：干净、精准、克制、有运动感；细边框、大留白、微动效。
+ * 不做满屏霓虹、不做玻璃拟态、不做无意义粒子。
  */
 
 @theme {
-  /* ── 品牌色（占位，待替换）────────────────────────────── */
-  --color-brand-50: oklch(0.97 0.014 254);
-  --color-brand-100: oklch(0.94 0.031 254);
-  --color-brand-200: oklch(0.88 0.061 254);
-  --color-brand-300: oklch(0.81 0.099 254);
-  --color-brand-400: oklch(0.71 0.143 254);
-  --color-brand-500: oklch(0.62 0.178 254);
-  --color-brand-600: oklch(0.54 0.186 254);
-  --color-brand-700: oklch(0.46 0.166 254);
-  --color-brand-800: oklch(0.39 0.136 254);
-  --color-brand-900: oklch(0.33 0.108 254);
-  --color-brand-950: oklch(0.23 0.077 254);
+  /* ── 品牌色：冷青 Cyan（色相 200）—— 科技主强调色 ───────
+     用于链接、焦点环、轨道线、数据。不做浅色主题下的填充按钮底：
+     白字 / cyan-600 实测只有 4.11:1，达不到 4.5:1。 */
+  --color-cyan-50: oklch(0.97 0.034 200);
+  --color-cyan-100: oklch(0.94 0.069 200);
+  --color-cyan-200: oklch(0.89 0.12 200);
+  --color-cyan-300: oklch(0.82 0.12 200);
+  --color-cyan-400: oklch(0.74 0.115 200);
+  --color-cyan-500: oklch(0.66 0.103 200);
+  --color-cyan-600: oklch(0.58 0.09 200);
+  --color-cyan-700: oklch(0.49 0.076 200);
+  --color-cyan-800: oklch(0.41 0.063 200);
+  --color-cyan-900: oklch(0.34 0.053 200);
+  --color-cyan-950: oklch(0.24 0.037 200);
 
-  /* ── 字体（自托管，不引外部 CDN）──────────────────────── */
-  --font-sans: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  /* ── 落点色：活力橙 Impact（色相 48）—— 击球、行动、关键反馈
+     只做填充按钮底与光点，配深墨文字（实测 5.88:1）。
+     一屏最多一个橙色实心元素 —— 出现两个就等于没有落点。 */
+  --color-impact-50: oklch(0.97 0.014 48);
+  --color-impact-100: oklch(0.94 0.03 48);
+  --color-impact-200: oklch(0.89 0.057 48);
+  --color-impact-300: oklch(0.82 0.101 48);
+  --color-impact-400: oklch(0.74 0.157 48);
+  --color-impact-500: oklch(0.66 0.164 48);
+  --color-impact-600: oklch(0.58 0.145 48);
+  --color-impact-700: oklch(0.49 0.122 48);
+  --color-impact-800: oklch(0.41 0.103 48);
+  --color-impact-900: oklch(0.34 0.085 48);
+  --color-impact-950: oklch(0.24 0.06 48);
 
-  /* ── 圆角：蓝图 §15「圆角方形」──────────────────────── */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  /* ── 字体 ──────────────────────────────────────────────
+     中文永不走网页字体：服务器带宽实测 3 Mbps（≈375 KB/s），
+     子集化后的中文字体仍有 1.5–9 MB，首次访问会吃满全站带宽（ADR-0012）。
+     拉丁文自托管 Inter / JetBrains Mono，字体文件落位后自动生效；
+     未落位时静默回落到系统字体，不影响任何布局。 */
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono',
+    monospace;
+
+  /* ── 圆角：蓝图 §15「圆角方形」；sm/md/lg/xl 保持原值不变 ── */
+  --radius-xs: 0.125rem; /* 2px  标签、进度条 */
+  --radius-sm: 0.375rem; /* 6px  输入框 */
+  --radius-md: 0.625rem; /* 10px 按钮 */
+  --radius-lg: 1rem; /* 16px 卡片 */
+  --radius-xl: 1.5rem; /* 24px 大容器 */
+  --radius-full: 9999px; /* 光点、状态胶囊、节点环 */
+}
+
+/*
+ * 语义令牌注册进 Tailwind。
+ * 必须用 @theme inline —— 它保留 var() 引用而不是求值，
+ * 这样 [data-theme] 在运行时切换主题才能生效。
+ */
+@theme inline {
+  --color-canvas: var(--on-color-bg);
+  --color-subtle: var(--on-color-bg-subtle);
+  --color-surface: var(--on-color-surface);
+  --color-line: var(--on-color-border);
+  --color-line-strong: var(--on-color-border-strong);
+  --color-fg: var(--on-color-text);
+  --color-muted: var(--on-color-text-muted);
+  --color-brand: var(--on-color-brand);
+  --color-brand-figure: var(--on-color-brand-figure);
+  --color-brand-contrast: var(--on-color-brand-contrast);
+  --color-impact: var(--on-color-impact);
+  --color-impact-contrast: var(--on-color-impact-contrast);
+  --color-node: var(--on-color-node);
 }
 
 :root {
-  /* 语义色令牌。深浅主题各自覆写，组件只引用语义名，不引用色阶。 */
-  --on-color-bg: oklch(1 0 0);
-  --on-color-bg-subtle: oklch(0.98 0.002 254);
+  /* ── 中性面（浅色）──────────────────────────────────────
+     页面底用冷白而非纯白，卡片面才能靠亮度差浮起来。 */
+  --on-color-bg: oklch(0.99 0.002 254);
+  --on-color-bg-subtle: oklch(0.97 0.003 254);
   --on-color-surface: oklch(1 0 0);
+  /*
+   * 两级边框，用途不能混：
+   *   border         分隔线、卡片轮廓。1.23:1，够用 —— 卡片靠内容识别，不靠轮廓。
+   *   border-strong  交互控件边界（按钮、输入框、分段控件）。
+   *                  WCAG 1.4.11 要求非文本对比度 ≥ 3:1，实测 3.54:1。
+   * 把 border 用在按钮上会得到一个看不见的按钮 —— 这个错误犯过一次。
+   */
   --on-color-border: oklch(0.92 0.004 254);
+  --on-color-border-strong: oklch(0.62 0.012 254);
   --on-color-text: oklch(0.22 0.008 254);
-  --on-color-text-muted: oklch(0.52 0.012 254);
-  --on-color-brand: var(--color-brand-600);
+  --on-color-text-muted: oklch(0.5 0.012 254);
+
+  /* 强调 */
+  --on-color-brand: var(--color-cyan-700); /* 链接文字 5.87:1 */
+  --on-color-brand-figure: var(--color-cyan-600); /* 图形/焦点环 4.00:1 */
   --on-color-brand-contrast: oklch(1 0 0);
+  --on-color-impact: var(--color-impact-500);
+  /*
+   * 橙色填充上的文字。深浅主题同值 —— 橙底在两个主题下都是亮块。
+   * 白字配橙底实测只有 2.63:1，深墨字是 5.88:1，这就是主 CTA 用深墨字的原因。
+   */
+  --on-color-impact-contrast: oklch(0.16 0.008 254);
 
-  --on-color-success: oklch(0.62 0.15 150);
-  --on-color-warning: oklch(0.72 0.15 75);
-  --on-color-danger: oklch(0.58 0.2 25);
-  --on-color-info: var(--color-brand-500);
+  /* ── 结构色：轨道概念的基础 ────────────────────────────
+     分主题定义具体颜色，不靠调 opacity —— 同一透明度在冷白底上会直接消失。 */
+  --on-color-line: oklch(0.58 0.09 200 / 0.42);
+  --on-color-grid: oklch(0.22 0.008 254 / 0.05);
+  --on-color-node: var(--color-cyan-600);
+  --on-color-overlay: oklch(1 0 0 / 0.72);
 
-  /* 阴影：克制，最多 3 级 */
+  /* ── 状态色：深浅各一套，原来的单值在浅色下对比度不足 ──── */
+  --on-color-success: oklch(0.52 0.13 150);
+  --on-color-warning: oklch(0.58 0.13 75);
+  --on-color-danger: oklch(0.52 0.2 25);
+  --on-color-info: var(--color-cyan-700);
+
+  /* ── 间距：4px 基线。数值与 Tailwind 默认刻度严格相等，
+     这里只供裸 CSS（如轨道图）使用，TSX 里一律用工具类。
+     允许的阶梯：1/2/3/4/6/8/12/16/24/32，不使用中间值。 ── */
+  --on-space-1: 0.25rem;
+  --on-space-2: 0.5rem;
+  --on-space-3: 0.75rem;
+  --on-space-4: 1rem;
+  --on-space-6: 1.5rem;
+  --on-space-8: 2rem;
+  --on-space-12: 3rem;
+  --on-space-16: 4rem;
+  --on-space-24: 6rem;
+  --on-space-32: 8rem;
+
+  /* ── 布局宽度 ────────────────────────────────────────── */
+  --on-layout-prose: 42rem;
+  --on-layout-content: 72rem;
+  --on-layout-wide: 80rem;
+
+  /* ── 动效：微反馈 100–160ms，内容过渡 240–400ms。
+     偏离总纲「200–500ms 为主」的理由见 ADR-0012。 ────────── */
+  --on-duration-instant: 100ms;
+  --on-duration-fast: 160ms;
+  --on-duration-base: 240ms;
+  --on-duration-slow: 400ms;
+  --on-duration-ambient: 20s;
+
+  --on-ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* 落点：到达并停住 */
+  --on-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* 来回：两点间移动 */
+  --on-ease-impact: cubic-bezier(0.34, 1.4, 0.5, 1); /* 击球：轻微过冲，仅 ≤200ms */
+
+  /* ── 阴影：克制，最多 3 级。深色主题下几乎不用 ────────── */
   --on-shadow-sm: 0 1px 2px 0 oklch(0.22 0.008 254 / 0.05);
   --on-shadow-md: 0 4px 12px -2px oklch(0.22 0.008 254 / 0.08);
   --on-shadow-lg: 0 12px 32px -8px oklch(0.22 0.008 254 / 0.12);
 }
 
-/* 系统偏好为暗色时的默认值 */
+/* 深色主题的取值。@media 与 [data-theme] 共用同一份，靠 @layer 之外的顺序保证覆盖 */
 @media (prefers-color-scheme: dark) {
   :root {
     --on-color-bg: oklch(0.16 0.008 254);
     --on-color-bg-subtle: oklch(0.19 0.009 254);
     --on-color-surface: oklch(0.21 0.01 254);
     --on-color-border: oklch(0.3 0.012 254);
+    --on-color-border-strong: oklch(0.58 0.012 254);
     --on-color-text: oklch(0.95 0.004 254);
     --on-color-text-muted: oklch(0.68 0.011 254);
-    --on-color-brand: var(--color-brand-400);
+
+    --on-color-brand: var(--color-cyan-400); /* 链接 8.04:1（卡片面上） */
+    --on-color-brand-figure: var(--color-cyan-400);
     --on-color-brand-contrast: oklch(0.16 0.008 254);
+    --on-color-impact: var(--color-impact-400);
+
+    --on-color-line: oklch(0.74 0.115 200 / 0.26);
+    --on-color-grid: oklch(0.95 0.004 254 / 0.035);
+    --on-color-node: var(--color-cyan-400);
+    --on-color-overlay: oklch(0.16 0.008 254 / 0.72);
+
+    --on-color-success: oklch(0.72 0.15 150);
+    --on-color-warning: oklch(0.78 0.14 75);
+    --on-color-danger: oklch(0.68 0.19 25);
+    --on-color-info: var(--color-cyan-400);
   }
 }
 
 /* 手动切换主题时，data-theme 必须能覆盖系统偏好（两个方向都要生效） */
 :root[data-theme='light'] {
-  --on-color-bg: oklch(1 0 0);
-  --on-color-bg-subtle: oklch(0.98 0.002 254);
+  --on-color-bg: oklch(0.99 0.002 254);
+  --on-color-bg-subtle: oklch(0.97 0.003 254);
   --on-color-surface: oklch(1 0 0);
   --on-color-border: oklch(0.92 0.004 254);
+  --on-color-border-strong: oklch(0.62 0.012 254);
   --on-color-text: oklch(0.22 0.008 254);
-  --on-color-text-muted: oklch(0.52 0.012 254);
-  --on-color-brand: var(--color-brand-600);
+  --on-color-text-muted: oklch(0.5 0.012 254);
+
+  --on-color-brand: var(--color-cyan-700);
+  --on-color-brand-figure: var(--color-cyan-600);
   --on-color-brand-contrast: oklch(1 0 0);
+  --on-color-impact: var(--color-impact-500);
+
+  --on-color-line: oklch(0.58 0.09 200 / 0.42);
+  --on-color-grid: oklch(0.22 0.008 254 / 0.05);
+  --on-color-node: var(--color-cyan-600);
+  --on-color-overlay: oklch(1 0 0 / 0.72);
+
+  --on-color-success: oklch(0.52 0.13 150);
+  --on-color-warning: oklch(0.58 0.13 75);
+  --on-color-danger: oklch(0.52 0.2 25);
+  --on-color-info: var(--color-cyan-700);
 }
 
 :root[data-theme='dark'] {
@@ -88,8 +225,22 @@
   --on-color-bg-subtle: oklch(0.19 0.009 254);
   --on-color-surface: oklch(0.21 0.01 254);
   --on-color-border: oklch(0.3 0.012 254);
+  --on-color-border-strong: oklch(0.58 0.012 254);
   --on-color-text: oklch(0.95 0.004 254);
   --on-color-text-muted: oklch(0.68 0.011 254);
-  --on-color-brand: var(--color-brand-400);
+
+  --on-color-brand: var(--color-cyan-400);
+  --on-color-brand-figure: var(--color-cyan-400);
   --on-color-brand-contrast: oklch(0.16 0.008 254);
+  --on-color-impact: var(--color-impact-400);
+
+  --on-color-line: oklch(0.74 0.115 200 / 0.26);
+  --on-color-grid: oklch(0.95 0.004 254 / 0.035);
+  --on-color-node: var(--color-cyan-400);
+  --on-color-overlay: oklch(0.16 0.008 254 / 0.72);
+
+  --on-color-success: oklch(0.72 0.15 150);
+  --on-color-warning: oklch(0.78 0.14 75);
+  --on-color-danger: oklch(0.68 0.19 25);
+  --on-color-info: var(--color-cyan-400);
 }

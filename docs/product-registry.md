@@ -58,21 +58,21 @@
 | 01 | Mobile | `BumpGuide` | `bump-guide` | 孕期阶段指导与家庭任务助手 | Android App | `confirmed` | V2 网站化 | ○ |
 | 02 | Mobile | `FreshParents` | `fresh-parents` | 新手父母知识、题库与考试平台 | Android App | `confirmed` | V2 网站化 | ○ |
 | 03 | Mobile | `HotPotTimer` | `hot-pot-timer` | 火锅食材分类计时与提醒工具 | Android App | `confirmed` | V2 / PWA | ○ |
-| 04 | Mobile | `MortgagePlanner` | `mortgage-planner` | 房贷、提前还款与购房成本规划 | Android App | `confirmed` | **V1 首个在线产品** | ◎ |
-| 05 | Mobile | `RoadListen` | `road-listen` | 驾车或通勤场景的听学/内容播放工具 | Android App | `confirmed` | 待补 PRD | ○ |
-| 06 | Mobile | `SubView` | `sub-view` | 字幕查看、管理或辅助学习工具 | Android App | `confirmed` | 待明确与字幕线关系 | ○ |
+| 04 | Mobile | `MortgagePlanner` | `mortgage-planner` | 房贷、提前还款与购房成本规划 | **Web（已上线）+ Android App** | `confirmed` | **V1 首个在线产品 —— Web 版已上线** | ◎ |
+| 05 | Mobile | `RoadListen` | `road-listen` | 驾车或通勤场景的听学/内容播放工具 | Android App | `confirmed` | **不做 Web 版**（后台音频受限，ADR-0013） | ○ |
+| 06 | Mobile | `SubView` | `sub-view` | **订阅会员统计工具**（统计已订阅的平台与费用） | Android App | `confirmed` | **暂不开发**（ADR-0013） | — |
 | 07 | Desktop | `AIUsage` | `ai-usage` | AI 平台使用量监控 | Windows | `confirmed` | 正式产品 | ◎ |
 | 08 | Desktop | `XComPlus` | `xcom-plus` | 开发者串口工具（定制升级版） | Windows EXE | `confirmed` | 正式产品 | ◎ |
 | 09 | Desktop | `XComPlusNative` | `xcom-plus-native` | 原生版串口工具 | Windows 原生 | `confirmed` | 待定版本关系 | ○ |
 | 10 | Extension | `ImageHarvester` | `image-harvester` | 浏览器图片批量抓取 | Chrome 插件 | `confirmed` | 正式产品 | ◎ |
 | 11 | AI/Desktop | `Idea2Video` | `idea-2-video` | 从想法生成脚本、画面、配音与标题 | 桌面 / 本地 Web | `confirmed` | V2 creator 子域名 | ○ |
 | 12 | AI/Desktop | `DeepQuestion` | `deep-question` | 问题与思考生成 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
-| 13 | Desktop | `BatchVisionStudio` | `batch-vision-studio` | 批量视觉处理 | 桌面 / 本地 Web | `pending-confirmation` | 见 §1.2 | ✕ |
+| 13 | Desktop | `BatchVisionStudio` | `batch-vision-studio` | **批量视频生成** | **Windows 桌面** | `confirmed` | ADR-0013 确认为桌面下载软件；中文定位由「批量视觉处理」更正为「批量视频生成」，正式名不变 | ○ |
 | 14 | AI | `AIModelHub` | `ai-model-hub` | AI 模型信息与能力中心 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
-| 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | 桌面 / Web | `confirmed` | 需合规说明 | ○ |
+| 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | **Web** | `confirmed` | 需合规说明（ADR-0013 确认做 Web 版） | ○ |
 | 16 | Pet | `PetForgeWeb` | `pet-forge-web` | 桌面宠物生成/定制 | 本地 Web | `confirmed` | 待明确与客户端关系 | ○ |
-| 17 | AI/Desktop | `GPTSubtitleStudio` | `gpt-subtitle-studio` | 字幕识别与翻译 | Windows / 在线轻量版 | `confirmed` | V2 subtitle 子域名 | ◎ |
-| 18 | Pet | `CodeMatePet` | `code-mate-pet` | 编程主题桌面宠物 | Windows | `pending-confirmation` | 见 §1.2 | ✕ |
+| 17 | AI/Desktop | `SubtitleStudio` | `subtitle-studio` | 字幕识别与翻译 | **Windows 桌面** | `confirmed` | 原名 `GPTSubtitleStudio`（ADR-0013）；**不做 Web 版**（ADR-0014） | ◎ |
+| 18 | Pet | `CodeMatePet` | `code-mate-pet` | 编程主题桌面宠物 | Windows | `pending-confirmation` | **暂不开发**（ADR-0013） | ✕ |
 | 19 | Content | `DailyPulse` | `daily-pulse` | 每日资讯与信息摘要 | 桌面 / 本地 Web | `confirmed` | 待补 PRD | ○ |
 | 20 | Social | `DatingWithMe` | `dating-with-me` | 互动陪伴或关系体验产品 | 桌面 / 本地 Web | `confirmed` | **需定位与合规评估后决定是否公开** | — |
 
@@ -82,7 +82,6 @@
 
 | 正式名称 | slug | status | public | 处理方式 |
 |---|---|---|---|---|
-| `BatchVisionStudio` | `batch-vision-studio` | `pending-confirmation` | `false` | 数据库 `status = draft`，不生成公开页面、不出现在产品中心与下载中心 |
 | `CodeMatePet` | `code-mate-pet` | `pending-confirmation` | `false` | 同上 |
 
 **产品数量口径**：
@@ -90,9 +89,12 @@
 | 口径 | 数量 |
 |---|---|
 | 注册表登记总数 | 20 |
-| 待确认（`pending-confirmation`） | 2（BatchVisionStudio、CodeMatePet） |
+| 待确认（`pending-confirmation`） | 1（CodeMatePet，**暂不开发**） |
 | 需合规评估后决定是否公开（DatingWithMe） | 1 |
-| **正式公开产品（`confirmed` 且允许公开）** | **17** |
+| 暂不开发（`confirmed` 但不进目录）| 2（SubView、RoadListen 的 Web 形态） |
+| **正式公开产品（`confirmed` 且允许公开）** | **18** |
+
+> 2026-07-29（ADR-0013）：`BatchVisionStudio` 由 `pending-confirmation` 转 `confirmed`，公开产品数 17 → 18。
 
 > 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 21 条。
 > `OneNovaSubtitleStudio` 为 `possible-alias`，**不计入任何数量口径**，也不建记录。
@@ -156,35 +158,29 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 | # | 待确认项 | 影响 | 建议方案 | 状态 |
 |---|---|---|---|---|
 | N-01 | `RoadListen` 最终功能边界 | 产品页文案、分类 | 补一页简版 PRD | 待定 |
-| N-02 | **字幕产品线三方关系** | 见下方 §4.1 | 三者一并定案 | **待定** |
+| N-02 | ~~字幕产品线三方关系~~ | — | — | **✅ 已定案（ADR-0013）**：`SubView` 是订阅统计工具、不属字幕线；`GPTSubtitleStudio` 更名 `SubtitleStudio`；`OneNovaSubtitleStudio` 为历史别名不建记录 |
 | N-03 | `XComPlus` / `XComPlusNative` 版本策略 | 是否合并为一个产品的两个版本线 | 建议 `Standard / Native / Pro`，对外不暴露工程目录名 | 待定 |
-| N-04 | `BatchVisionStudio` 来源与定位 | 是否为正式产品 | 确认前 `pending-confirmation` | 待定 |
+| N-04 | ~~`BatchVisionStudio` 来源与定位~~ | — | — | **✅ 已定案（ADR-0013）**：确认为 Windows 桌面下载软件，转 `confirmed` |
 | N-05 | `CodeMatePet` 来源与定位，及与 `PetForgeWeb` 关系 | 同产品 Web 端 vs 两个独立产品 | 建议归入"桌面宠物系列" | 待定 |
 | N-06 | `DailyPulse` 功能定义 | 产品页无法写具体功能 | 补 PRD | 待定 |
 | N-07 | `DatingWithMe` 是否公开 | 是否出现在产品中心 | **默认不公开**，完成合规评估前 `status = draft` | 待定 |
 
-### 4.1 字幕产品线三方关系（N-02）
+### 4.1 字幕产品线三方关系（N-02）—— ✅ 已定案
 
-需一并确认下列三者的关系：
+**2026-07-29 由 ADR-0013 定案关闭。** 结论：
 
 ```
-GPTSubtitleStudio        已登记，slug: gpt-subtitle-studio
-SubView                  已登记，slug: sub-view
-OneNovaSubtitleStudio    possible-alias，未登记
+SubtitleStudio           正式名（原 GPTSubtitleStudio），slug: subtitle-studio
+                         交付形态：Web + Windows，一条记录用 platforms 表达
+OneNovaSubtitleStudio    历史别名，不建独立记录
+SubView                  订阅会员统计工具，不属于字幕产品线
 ```
 
-`OneNovaSubtitleStudio` 当前分类为 **`possible-alias`**（疑似别名或重复条目），按 §0.1 规则**不得创建独立记录**。
+定案依据：`source/GPTSubtitleStudio/` 的内层目录名为 `OneNova_Subtitle_Studio_MVP/`、
+打包配置为 `OneNovaSubtitleStudio.spec`，证实两者为同一产品的新旧名；
+`SubView` 的源码依赖（Supabase + 本地通知 + 时区 + 图表）证实其为订阅管理工具。
 
-**定案前的处理（硬性）**：
-
-- ✕ 不生成三个公开产品页面
-- ✕ 不创建重复数据库记录
-- ✕ 不分配独立下载入口
-- ✕ 不为 `OneNovaSubtitleStudio` 确定最终 slug
-
-需要确认的问题：三者是同一产品的不同世代名称，还是不同产品？若为同一产品，正式名取哪一个、其余是否归档为历史别名（走 `slug_redirects`）？`SubView` 作为移动端字幕工具，是独立产品还是字幕产品线的移动端？
-
----
+**更名成本为零** —— 该产品尚未对外发布任何版本，无历史 slug 需要 301 重定向。
 
 ## 5. 产品素材状态
 

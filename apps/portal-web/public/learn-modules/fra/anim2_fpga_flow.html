@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动画2 · FPGA 在 FRA 测试中做了什么</title>
+<style>
+  :root{
+    --bg:#0e1420; --panel:#161f31; --panel2:#1b2740; --line:#2a3a5c;
+    --txt:#dce6f5; --dim:#8298b8; --acc:#4fc3f7; --out:#ff8a65; --ok:#66bb6a; --warn:#ffca28;
+    --mcu:#3d6ea5; --fpga:#7e57c2; --drv:#00897b; --vcm:#8d6e63;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; padding:18px;}
+  h1{font-size:20px; margin-bottom:4px;}
+  .sub{color:var(--dim); font-size:13px; margin-bottom:12px;}
+  .wrap{max-width:1240px; margin:0 auto;}
+  .ctrl{display:flex; gap:12px; align-items:center; margin-bottom:12px; flex-wrap:wrap;}
+  button{background:var(--acc); color:#06263a; border:0; padding:8px 18px; border-radius:6px;
+         font-size:14px; font-weight:bold; cursor:pointer;}
+  button.sec{background:var(--panel2); color:var(--txt); border:1px solid var(--line);}
+  .ctrl label{font-size:13px; color:var(--dim); display:flex; align-items:center; gap:8px;}
+  input[type=range]{width:140px; accent-color:var(--acc);}
+  .stage{display:grid; grid-template-columns: 1fr 340px; gap:14px;}
+  canvas{width:100%; display:block; background:var(--panel2); border:1px solid var(--line); border-radius:10px;}
+  .steps{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px;
+         max-height:640px; overflow-y:auto;}
+  .step{padding:8px 10px; border-radius:6px; font-size:12.5px; color:var(--dim);
+        border-left:3px solid transparent; margin-bottom:2px; line-height:1.55; cursor:pointer;}
+  .step b{color:var(--txt);}
+  .step code{color:var(--acc); font-size:11.5px;}
+  .step.on{background:var(--panel2); border-left-color:var(--acc); color:var(--txt);}
+  .step.done{opacity:.55;}
+  a.back{color:var(--acc); font-size:13px; text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>动画 2 · 一个频点的完整测量:FPGA 具体做了哪些事 <a class="back" href="index.html">← 返回目录</a></h1>
+<p class="sub">
+对应代码:<code style="color:var(--acc)">fra_fpga_scan() → fpga_setup() → fra_fpga_start() → fra_result_data_handle()</code>。
+点击右侧任意步骤可跳转;这个流程对频点表里的每个频率重复一次(默认 150 个频点)。
+</p>
+
+<div class="ctrl">
+  <button id="btnPlay">▶ 播放</button>
+  <button id="btnPrev" class="sec">⏮ 上一步</button>
+  <button id="btnNext" class="sec">下一步 ⏭</button>
+  <button id="btnRestart" class="sec">↻ 重来</button>
+  <label>速度 <input type="range" id="speed" min="1" max="8" value="3"><span id="speedV"></span></label>
+</div>
+
+<div class="stage">
+  <canvas id="cv" width="860" height="640"></canvas>
+  <div class="steps" id="steps"></div>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"), ctx=cv.getContext("2d");
+
+/* ---------- layout ---------- */
+const BOX={
+  mcu :{x:40,  y:60,  w:200, h:170, c:"#3d6ea5", t:"MCU (STM32H563)", s:"本仓库固件"},
+  fpga:{x:330, y:40,  w:250, h:330, c:"#7e57c2", t:"FPGA (I2C从机 0x50)", s:"信号发生 + 锁相测量"},
+  drv :{x:670, y:60,  w:160, h:170, c:"#00897b", t:"VCM 驱动 IC", s:"PD97xx (如 0x1C)"},
+  vcm :{x:670, y:300, w:160, h:110, c:"#8d6e63", t:"VCM 马达", s:"弹簧-质量-阻尼"},
+};
+const UART_Y=470;
+
+/* ---------- steps ---------- */
+/* each step: title, desc(code refs), anim descriptor */
+const STEPS=[
+ {t:"① 配置 FPGA 寄存器", d:"MCU 经 I2C(0x50)下发全套配置:软复位 <code>0x00</code>、被测 IC 地址 <code>0x01</code>、正弦 os/amp/phase <code>0x04~0x09</code>、反馈读地址 <code>0x0B/0x0C</code>、I2C 速率 2MHz <code>0x11</code>、稳态等待 <code>0x17/18</code>、FFT 模式 <code>0x21/0x22</code>。<br>代码:<code>fpga_setup()</code>", a:"cfg"},
+ {t:"② 预置驱动 IC + 关 LPF", d:"MCU 直接把驱动 IC 设到对应模式:PLANT→DAC 模式,OPEN/CLOSE→伺服 active;并关闭 codeFB/Hall 低通滤波器,避免污染频响。<br>代码:<code>vcm_dev_setup() / vcm_disable_lpf()</code>", a:"prep"},
+ {t:"③ 马达回中", d:"每个频点测量前先让马达回到中点并等 10ms,保证每次都从同一静态工作点开始。<br>代码:<code>vcm_dev_back_to_center() + sys_delay_ms(10)</code>", a:"center"},
+ {t:"④ 写频率 + START", d:"MCU 写激励频率(<code>0x0E/0x0F</code>,值=Hz×4,分辨率 0.25Hz),然后置 START 位(<code>0x02</code> bit0)。<b>此后 MCU 只等待,一切由 FPGA 自主完成。</b><br>代码:<code>fra_fpga_start()</code>", a:"start"},
+ {t:"⑤ FPGA:DDS 生成正弦", d:"FPGA 内部数字振荡器按配置生成正弦序列 u[n] = os + amp·sin(2πf·t + φ)。", a:"dds"},
+ {t:"⑥ FPGA:高速 I2C 写激励", d:"FPGA 作为 I2C <b>主机</b>,以 2MHz 把每个正弦采样点写入驱动 IC 注入寄存器(PLANT→DAC code 0x16 / CLOSE→target 0x12),马达跟着正弦运动。", a:"inject"},
+ {t:"⑦ FPGA:同节拍读反馈", d:"每写一个点,同节拍从反馈寄存器(默认 code_fb <code>0x4C</code>,fast 模式 <code>0x3B</code>)读回马达实际位置 y[n]。写-读事务节拍 = 采样率。", a:"fb"},
+ {t:"⑧ 稳态等待(dummy cycles)", d:"先空跑 dummy_cycles 个周期不计入统计——系统从静止进入正弦稳态需要时间,暂态数据会引入误差。<br>寄存器:<code>0x17/0x18</code>", a:"dummy"},
+ {t:"⑨ FPGA:单频 DFT(锁相)", d:"对采集的整周期数据(如 4 周期×256 点)做 I/Q 相关:Σy·sin、Σy·cos → <b>atan2 得相位、模值比得增益</b>。只取激励频率那根谱线,天然抗噪。可按 <code>0x22</code> 平均多次。", a:"dft"},
+ {t:"⑩ 结果输出 + 完成标志", d:"增益写 <code>0x48</code>(s16.16 定点),相位写 <code>0x4C</code>(Q28 弧度),完成标志 <code>0x45=0x03</code>;同时经 UART 把 freq+gain+phase(10 字节)主动推给 MCU。", a:"result"},
+ {t:"⑪ MCU:换算与上报", d:"MCU 轮询到完成(1ms 节拍,超时报错、失败重试 3 次)→ 定点转浮点 → <code>20·log10</code> 得 dB、弧度转度并<b>相位解缠</b> → 回调上层/推给 GUI。<br>代码:<code>fra_result_data_handle() → fra_result_data_show()</code>", a:"convert"},
+ {t:"⑫ 下一个频点", d:"回到 ③,直到频点表(logspace,默认 150 点)扫完;最后 <code>vcm_dev_recover_init_state()</code> 恢复驱动 IC,并计算 PM/GM/-3dB(见动画 4)。", a:"loop"},
+];
+
+const stepsEl=$("steps");
+STEPS.forEach((s,i)=>{
+  const div=document.createElement("div");
+  div.className="step"; div.id="st"+i;
+  div.innerHTML="<b>"+s.t+"</b><br>"+s.d;
+  div.onclick=()=>{ go(i); };
+  stepsEl.appendChild(div);
+});
+
+let cur=0, playing=false, phase=0, speed=3;
+$("speedV").textContent="×"+speed;
+$("speed").oninput=e=>{ speed=+e.target.value; $("speedV").textContent="×"+speed; };
+
+function go(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i)); phase=0;
+  STEPS.forEach((_,k)=>{
+    const el=$("st"+k);
+    el.classList.toggle("on",k===cur);
+    el.classList.toggle("done",k<cur);
+  });
+  $("st"+cur).scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+$("btnPrev").onclick=()=>go(cur-1);
+$("btnNext").onclick=()=>go(cur+1);
+$("btnRestart").onclick=()=>{go(0); playing=true; lbl();};
+function lbl(){ $("btnPlay").textContent=playing?"⏸ 暂停":"▶ 播放"; }
+$("btnPlay").onclick=()=>{ playing=!playing; lbl(); };
+
+/* ---------- drawing helpers ---------- */
+function box(b, hl){
+  ctx.fillStyle=b.c+(hl?"":"55");
+  round(b.x,b.y,b.w,b.h,10); ctx.fill();
+  if(hl){ ctx.strokeStyle="#fff"; ctx.lineWidth=1.5; round(b.x,b.y,b.w,b.h,10); ctx.stroke(); }
+  ctx.fillStyle="#fff"; ctx.font="bold 14px sans-serif"; ctx.textAlign="center";
+  ctx.fillText(b.t, b.x+b.w/2, b.y+22);
+  ctx.fillStyle="rgba(255,255,255,.75)"; ctx.font="11px sans-serif";
+  ctx.fillText(b.s, b.x+b.w/2, b.y+40);
+}
+function round(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function arrow(x1,y1,x2,y2,color,label,dashed){
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=1.6;
+  if(dashed) ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.setLineDash([]);
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-9*Math.cos(a-0.4), y2-9*Math.sin(a-0.4));
+  ctx.lineTo(x2-9*Math.cos(a+0.4), y2-9*Math.sin(a+0.4));
+  ctx.closePath(); ctx.fill();
+  if(label){
+    ctx.font="11px sans-serif"; ctx.textAlign="center";
+    ctx.fillText(label,(x1+x2)/2,(y1+y2)/2-8);
+  }
+}
+function packet(x1,y1,x2,y2,p,color,r=6){
+  const x=x1+(x2-x1)*p, y=y1+(y2-y1)*p;
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=1; ctx.stroke();
+}
+function sineIcon(cx,cy,w,h,ph,color){
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<=w;i++){
+    const y=cy - h*Math.sin(2*Math.PI*2*i/w - ph);
+    i? ctx.lineTo(cx-w/2+i,y): ctx.moveTo(cx-w/2+i,y);
+  }
+  ctx.stroke();
+}
+function motorShake(amp,ph){ return amp*Math.sin(ph); }
+
+/* ---------- per-step animation ---------- */
+function draw(){
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const a=STEPS[cur].a;
+  const hl={ mcu:["cfg","prep","center","start","convert","loop"].includes(a),
+             fpga:["cfg","start","dds","inject","fb","dummy","dft","result"].includes(a),
+             drv:["prep","center","inject","fb"].includes(a),
+             vcm:["center","inject","fb","dummy"].includes(a) };
+
+  // static buses
+  ctx.font="11px sans-serif"; ctx.fillStyle="#8298b8"; ctx.textAlign="center";
+  // MCU <-> FPGA i2c
+  arrow(BOX.mcu.x+BOX.mcu.w, 120, BOX.fpga.x, 120, "#41598a","I2C 配置总线 (MCU→FPGA 0x50)");
+  // FPGA <-> DRV i2c
+  arrow(BOX.fpga.x+BOX.fpga.w, 110, BOX.drv.x, 110, "#41598a","I2C 2MHz (FPGA 为主机)");
+  arrow(BOX.drv.x, 180, BOX.fpga.x+BOX.fpga.w, 180, "#41598a","");
+  // DRV <-> VCM
+  arrow(BOX.drv.x+70, BOX.drv.y+BOX.drv.h, BOX.drv.x+70, BOX.vcm.y, "#41598a","驱动电流");
+  arrow(BOX.drv.x+110, BOX.vcm.y, BOX.drv.x+110, BOX.drv.y+BOX.drv.h, "#41598a","");
+  ctx.save(); ctx.translate(BOX.drv.x+135, (BOX.drv.y+BOX.drv.h+BOX.vcm.y)/2); ctx.rotate(Math.PI/2);
+  ctx.fillText("Hall 反馈",0,-4); ctx.restore();
+  // UART back
+  arrow(BOX.fpga.x+60, BOX.fpga.y+BOX.fpga.h, BOX.fpga.x+60, UART_Y, "#41598a","",true);
+  arrow(BOX.fpga.x+60, UART_Y, BOX.mcu.x+100, UART_Y, "#41598a","UART 结果/波形上报",true);
+  arrow(BOX.mcu.x+100, UART_Y, BOX.mcu.x+100, BOX.mcu.y+BOX.mcu.h, "#41598a","",true);
+
+  box(BOX.mcu, hl.mcu); box(BOX.fpga, hl.fpga); box(BOX.drv, hl.drv);
+
+  // VCM box with shake
+  const shake=(a==="inject"||a==="fb"||a==="dummy")? motorShake(5,phase*3):(a==="center"? motorShake(3,phase*6)*Math.exp(-phase):0);
+  const vb={...BOX.vcm, y:BOX.vcm.y+shake};
+  box(vb, hl.vcm);
+  // lens symbol
+  ctx.strokeStyle="#d7ccc8"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(vb.x+vb.w/2, vb.y+75, 18, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(vb.x+vb.w/2, vb.y+75, 9, 0, 7); ctx.stroke();
+
+  // FPGA internals
+  const fx=BOX.fpga.x, fy=BOX.fpga.y;
+  ctx.font="11px sans-serif";
+  const mods=[
+    {y:60,  t:"寄存器组 0x00~0x70", on:["cfg","start","result"].includes(a)},
+    {y:105, t:"DDS 正弦发生器",      on:["dds","inject","dummy"].includes(a)},
+    {y:150, t:"I2C 主机引擎 (2MHz)", on:["inject","fb"].includes(a)},
+    {y:195, t:"采样缓存 u[n], y[n]", on:["fb","dummy","dft"].includes(a)},
+    {y:240, t:"单频 DFT (I/Q 相关)", on:["dft"].includes(a)},
+    {y:285, t:"结果reg + UART发送",  on:["result"].includes(a)},
+  ];
+  for(const m of mods){
+    ctx.fillStyle=m.on? "rgba(255,255,255,.28)":"rgba(255,255,255,.08)";
+    round(fx+18, fy+m.y-16, BOX.fpga.w-36, 30, 6); ctx.fill();
+    if(m.on){ctx.strokeStyle="#fff"; ctx.lineWidth=1; round(fx+18, fy+m.y-16, BOX.fpga.w-36, 30, 6); ctx.stroke();}
+    ctx.fillStyle= m.on? "#fff":"rgba(255,255,255,.5)";
+    ctx.textAlign="center"; ctx.fillText(m.t, fx+BOX.fpga.w/2, fy+m.y+3);
+  }
+
+  /* --- dynamic per-step overlays --- */
+  const p=(phase%1);
+  if(a==="cfg"){
+    for(let k=0;k<3;k++) packet(BOX.mcu.x+BOX.mcu.w,120,BOX.fpga.x,120,(p+k*0.33)%1,"#4fc3f7");
+    note("MCU 逐个写配置寄存器(软复位→地址→正弦参数→速率→模式)");
+  }
+  else if(a==="prep"){
+    for(let k=0;k<2;k++) packet(BOX.mcu.x+BOX.mcu.w,120,BOX.fpga.x,120,0,"#0000");
+    // MCU direct to drv (bypass) — draw temp arrow
+    arrow(BOX.mcu.x+BOX.mcu.w, 90, BOX.drv.x, 78, "#66bb6a","MCU 直接预置驱动 IC(此时总线还在 MCU 手里)");
+    for(let k=0;k<2;k++) packet(BOX.mcu.x+BOX.mcu.w,90,BOX.drv.x,78,(p+k*0.5)%1,"#66bb6a");
+    note("设模式(DAC/伺服 active)、关 LPF、target=0");
+  }
+  else if(a==="center"){
+    note("马达回到中点,静置 10ms(注意右侧马达晃动衰减)");
+  }
+  else if(a==="start"){
+    packet(BOX.mcu.x+BOX.mcu.w,120,BOX.fpga.x,120,p,"#ffca28",8);
+    note("写 0x0E/0x0F 频率(Hz×4)→ 写 0x02 START。之后 MCU 撒手不管");
+  }
+  else if(a==="dds"){
+    sineIcon(fx+BOX.fpga.w/2, fy+105, 160, 10, phase*4, "#4fc3f7");
+    note("u[n] = os + amp·sin(2πf·t+φ),幅值/偏置已按 IC 位宽缩放(×16 写入,12bit ±2048)");
+  }
+  else if(a==="inject"){
+    sineIcon(fx+BOX.fpga.w/2, fy+105, 160, 10, phase*4, "#4fc3f7");
+    for(let k=0;k<4;k++) packet(BOX.fpga.x+BOX.fpga.w,110,BOX.drv.x,110,(p*2+k*0.25)%1,"#4fc3f7",5);
+    note("每个采样点一次 I2C 写事务(PLANT→0x16 DAC code / CLOSE→0x12 target),马达跟随正弦运动");
+  }
+  else if(a==="fb"){
+    sineIcon(fx+BOX.fpga.w/2, fy+105, 160, 10, phase*4, "#4fc3f7");
+    for(let k=0;k<4;k++) packet(BOX.fpga.x+BOX.fpga.w,110,BOX.drv.x,110,(p*2+k*0.25)%1,"#4fc3f7",5);
+    for(let k=0;k<4;k++) packet(BOX.drv.x,180,BOX.fpga.x+BOX.fpga.w,180,(p*2+k*0.25)%1,"#ff8a65",5);
+    note("写一点读一点:从 code_fb(0x4C/0x3B)读回实际位置 y[n]。写读节拍=采样率,由 I2C 速率决定");
+  }
+  else if(a==="dummy"){
+    const n=Math.floor(phase*2)%4+1;
+    ctx.fillStyle="#ffca28"; ctx.font="bold 13px sans-serif";
+    ctx.fillText("稳态等待中… 已跑 "+n+" 个 dummy 周期(不计入统计)", fx+BOX.fpga.w/2, fy+BOX.fpga.h+24);
+    sineIcon(fx+BOX.fpga.w/2, fy+105, 160, 10, phase*4, "#4fc3f7");
+    note("暂态(幅值还在爬升)不能用于测量;dummy_cycles 由 0x17/0x18 配置");
+  }
+  else if(a==="dft"){
+    // I/Q bars
+    const bx=fx+BOX.fpga.w/2, by=fy+240;
+    ctx.fillStyle="#fff"; ctx.font="12px sans-serif";
+    ctx.fillText("Σy·sin → I      Σy·cos → Q", bx, by+30);
+    ctx.fillText("gain = |Y|/|U|      phase = atan2(Q,I)", bx, by+48);
+    note("整周期采样避免频谱泄漏;只取激励频率一根谱线,噪声被积分平均掉(锁相放大原理)");
+  }
+  else if(a==="result"){
+    packet(BOX.fpga.x+60,BOX.fpga.y+BOX.fpga.h,BOX.fpga.x+60,UART_Y,Math.min(1,p*2),"#66bb6a",7);
+    if(p>0.5) packet(BOX.fpga.x+60,UART_Y,BOX.mcu.x+100,UART_Y,(p-0.5)*2,"#66bb6a",7);
+    note("0x48=gain(s16.16) 0x4C=phase(Q28 rad) 0x45=0x03 完成;UART 帧: freq(2B)+gain(4B)+phase(4B)");
+  }
+  else if(a==="convert"){
+    ctx.fillStyle="#66bb6a"; ctx.font="bold 13px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("gain_db = 20·log10(s16.16)   phase_deg = unwrap(Q28→deg)", BOX.mcu.x+100, BOX.mcu.y+BOX.mcu.h+30);
+    note("NaN→-96dB,下限-66dB(噪底);相位参考上一频点解缠;结果回调给 GUI 实时画曲线");
+  }
+  else if(a==="loop"){
+    ctx.strokeStyle="#4fc3f7"; ctx.lineWidth=2; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.arc(W/2, H/2-40, 200, -0.5, 5.2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#4fc3f7"; ctx.font="bold 14px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("×150 个频点(logspace 10Hz→10kHz)", W/2, H-58);
+    note("单点失败重试 3 次;全部完成后恢复驱动 IC 初始状态,MCU 计算 PM/GM/-3dB 并上报");
+  }
+
+  function note(s){
+    ctx.fillStyle="#dce6f5"; ctx.font="13px sans-serif"; ctx.textAlign="center";
+    ctx.fillText(s, W/2, H-22);
+  }
+}
+
+let last=0;
+function tick(ts){
+  const dt=(ts-last)/1000; last=ts;
+  phase+=dt*speed*0.7;
+  if(playing && phase> 4.2){ // auto-advance
+    if(cur<STEPS.length-1) go(cur+1);
+    else { playing=false; lbl(); }
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+go(0); playing=true; lbl();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

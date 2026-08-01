@@ -43,3 +43,6 @@
 | [0009](./0009-forwarded-headers-behind-nginx.md) | 启用 Forwarded Headers 以正确识别 HTTPS 与客户端 IP | 已接受 |
 | [0010](./0010-object-storage-for-installers.md) | 安装包走阿里云 OSS，下载改为签名 URL 重定向 | 已接受 |
 | [0011](./0011-mirror-base-images-to-acr.md) | 基础镜像镜像化到 ACR，不从 Docker Hub 拉取 | 已接受 |
+| [0012](./0012-ui-visual-direction-precision-in-motion.md) | UI 视觉方向 Precision in Motion（冷青 + 落点橙、中文不用网页字体） | 已接受 |
+| [0013](./0013-product-classification-and-subtitle-studio-rename.md) | 产品分类定案与 SubtitleStudio 更名 | 已接受 |
+| [0014](./0014-subtitle-studio-desktop-only.md) | SubtitleStudio 只做桌面版，不做 Web 版 | 已接受 |

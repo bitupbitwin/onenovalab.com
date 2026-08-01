@@ -1,0 +1,95 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { MortgageCalculator } from '@/features/tools/mortgage-planner/MortgageCalculator';
+import { DeepQuestionTool } from '@/features/tools/deep-question/DeepQuestionTool';
+import { AIModelHubTool } from '@/features/tools/ai-model-hub/AIModelHubTool';
+import { FreshParentsTool } from '@/features/tools/fresh-parents/FreshParentsTool';
+import { PetForgeTool } from '@/features/tools/pet-forge/PetForgeTool';
+import { isConfigured } from '@/features/tools/pet-forge/actions';
+import { availableQuestions } from '@/features/tools/fresh-parents/questions';
+import { slimCategories } from '@/features/tools/deep-question/categories';
+import { messages } from '@/messages/zh-CN';
+
+/**
+ * 在线工具承载页。
+ *
+ * 「打开网页就能用」的产品走这条路由；需要下载的走 /downloads。
+ * 同一个产品可以两者都有（产品注册表用 platforms 位标志表达，不建两条记录）。
+ *
+ * 每个工具是独立的客户端组件，按路由自动代码分割，互不进对方的包体，
+ * 也都不进首页包体（设计规范 §7.2：单个 Demo ≤ 30 KB gz）。
+ */
+
+const TOOLS = {
+  [messages.tools.mortgagePlanner.slug]: messages.tools.mortgagePlanner,
+  [messages.tools.deepQuestion.slug]: messages.tools.deepQuestion,
+  [messages.tools.aiModelHub.slug]: messages.tools.aiModelHub,
+  [messages.tools.freshParents.slug]: messages.tools.freshParents,
+  [messages.tools.petForge.slug]: messages.tools.petForge,
+} as const;
+
+type Params = { slug: string };
+
+export function generateStaticParams(): Params[] {
+  return Object.keys(TOOLS).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = TOOLS[slug as keyof typeof TOOLS];
+  if (!tool) return { title: messages.common.notFoundTitle };
+  return { title: tool.title, description: tool.subtitle };
+}
+
+export default async function ToolPage({ params }: { params: Promise<Params> }) {
+  const { slug } = await params;
+  const tool = TOOLS[slug as keyof typeof TOOLS];
+
+  if (!tool) {
+    notFound();
+  }
+
+  return (
+    <section className="mx-auto max-w-[var(--on-layout-wide)] px-4 py-12 sm:px-6 sm:py-16">
+      <Link
+        href={`/products/${tool.slug}`}
+        className="text-muted hover:text-fg on-numeric inline-flex items-center gap-1 text-xs transition-colors"
+      >
+        <span aria-hidden="true">←</span>
+        {messages.productCard.viewDetail}
+      </Link>
+
+      <div className="mt-4 flex flex-col gap-3">
+        <p className="on-eyebrow on-eyebrow-cjk">{tool.eyebrow}</p>
+        <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{tool.title}</h1>
+        <p className="text-muted max-w-2xl text-lg">{tool.subtitle}</p>
+        <p className="text-muted on-numeric max-w-2xl text-xs">{tool.privacy}</p>
+      </div>
+
+      <div className="mt-10">
+        {slug === messages.tools.mortgagePlanner.slug && <MortgageCalculator />}
+        {/* 题库留在服务端，这里只把精简的分类列表传给客户端 */}
+        {slug === messages.tools.deepQuestion.slug && (
+          <DeepQuestionTool categories={slimCategories()} />
+        )}
+        {slug === messages.tools.aiModelHub.slug && <AIModelHubTool />}
+        {/* 题库留在服务端，客户端只拿分类与统计 */}
+        {slug === messages.tools.freshParents.slug && <FreshParentsSection />}
+        {slug === messages.tools.petForge.slug && <PetForgeTool configured={await isConfigured()} />}
+      </div>
+    </section>
+  );
+}
+
+/** 题库的分类与统计在服务端算好再传下去，整份题库不进浏览器 */
+function FreshParentsSection() {
+  const all = availableQuestions();
+  return (
+    <FreshParentsTool
+      categories={[...new Set(all.map((q) => q.category))]}
+      total={all.length}
+      reviewed={all.filter((q) => q.reviewStatus === '已发布').length}
+    />
+  );
+}

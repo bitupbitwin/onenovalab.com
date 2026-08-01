@@ -21,34 +21,700 @@ export const messages = {
     contact: '联系',
     login: '登录',
     skipToContent: '跳转到主要内容',
+    openMenu: '打开导航菜单',
+    closeMenu: '关闭导航菜单',
+    primaryNav: '主导航',
+  },
+
+  theme: {
+    label: '主题',
+    system: '跟随系统',
+    light: '浅色',
+    dark: '深色',
   },
 
   home: {
-    heroTitle: '把想法，做成真正有用的工具',
-    heroSubtitle: '移动应用、桌面软件、在线工具与互动学习内容，统一在 OneNova Lab。',
-    exploreProducts: '浏览产品',
+    /* 眉标为拉丁文，走大写 + 大字距（设计规范 §3.2） */
+    heroEyebrow: 'Precision in Motion',
+    heroTitle: '真实想法，做成真正可用的产品。',
+    heroTitleEn: 'Ideas become useful products.',
+    heroSubtitle: '能在线用的，直接打开。需要本地处理的，下载使用。先看它能解决什么问题。',
+    exploreProducts: '探索产品',
+    enterLabs: '进入实验室',
     goToDownloads: '前往下载',
+    /* 轨道图是装饰，真实入口是下方的分类卡片；这句话给屏幕阅读器 */
+    orbitAlt: 'OneNova Lab 产品形态总览：移动应用、在线工具、桌面软件、浏览器扩展、互动学习与实验产品。',
+
+    /* 这三个数字全部由目录实时算出，不写死 —— 写死就会和实际不符 */
+    statProducts: '个产品',
+    statLiveTools: '个已能在线使用',
+    statLearnModules: '个学习模块',
+
+    categoriesEyebrow: '按你要用的形态选',
+    categoriesTitle: '六类产品形态',
+    categoriesSubtitle: '每一类的展示方式不同，因为它们的用法本来就不一样。',
+
+    featuredEyebrow: '先看它能解决什么问题',
+    featuredTitle: '正在推进的产品',
+    featuredSubtitle: '版本、体积与校验值会在后台录入后显示 —— 没有校验值的安装包不会上架。',
   },
+
+  /* 六类展示容器。line 对应产品注册表 §7 的产品线 code。 */
+  categories: [
+    {
+      code: 'mobile',
+      name: 'Mobile',
+      nameZh: '移动应用',
+      blurb: '装在手机上用的工具，扫码即可安装。',
+      href: '/products?line=mobile',
+    },
+    {
+      code: 'online',
+      name: 'Web',
+      nameZh: '在线工具',
+      blurb: '打开网页就能用，不需要安装。',
+      href: '/products?line=online',
+    },
+    {
+      code: 'desktop',
+      name: 'Desktop',
+      nameZh: '桌面软件',
+      blurb: '需要本地处理能力的工具，下载后离线运行。',
+      href: '/products?line=desktop',
+    },
+    {
+      code: 'extension',
+      name: 'Extensions',
+      nameZh: '浏览器扩展',
+      blurb: '装进浏览器，处理你正在看的网页。',
+      href: '/products?line=extension',
+    },
+    {
+      code: 'learn',
+      name: 'Learn',
+      nameZh: '互动学习',
+      blurb: '调参数、看曲线，把工程知识弄明白。',
+      href: '/learn',
+    },
+    {
+      code: 'labs',
+      name: 'Labs',
+      nameZh: '实验产品',
+      blurb: '还在验证的想法，明确标注实验状态。',
+      href: '/labs',
+    },
+  ],
+
+  tools: {
+    petForge: {
+      name: '桌面宠物工坊',
+      slug: 'pet-forge-web',
+      eyebrow: '上传一张照片，做只自己的宠物',
+      title: '桌面宠物工坊',
+      subtitle: '照片转定妆图，再转成能放在桌面上的卡通形象。',
+      privacy: '照片在你的浏览器里压缩后才上传，生成结果不在服务器留存。',
+
+      notConfigured: '这个功能还在筹备中。',
+      notConfiguredDetail:
+        '图像生成服务尚未接入。流程与界面已经就绪，接入后即可使用 —— 设计见 docs/design/pet-forge-server-flow.md。',
+
+      draftNote:
+        '草稿只保存在这个标签页里，关掉就会丢。生成结果不在服务器留存，也不会被用于其他用途。',
+      step1: '上传照片',
+      step1Hint: '支持 PNG / JPEG / WebP。照片会在本机压缩到 1024px 以内再上传，省流量也更快。',
+      step2: '生成定妆图',
+      step3: '卡通化',
+      step4: '命名',
+      nameLabel: '给它起个名字',
+      feedbackHint: '想调整什么？例如：颜色再亮一点',
+      generate: '生成',
+      regenerate: '重新生成',
+      generating: '生成中…',
+      triesLeft: '免费重试剩余 {n} 次',
+      reset: '重新开始',
+      errPhoto: '这张照片读不出来，换一张试试。',
+      paidNote:
+        '当前为免费预览。高清版本与动作帧导出需要付费，账号与支付体系上线后开放。',
+    },
+
+    freshParents: {
+      name: '新手父母',
+      slug: 'fresh-parents',
+      eyebrow: '刷一遍，心里有底',
+      title: '新手父母',
+      subtitle: '167 道育儿知识题，练习模式即时看解析，考试模式一次测完看成绩。',
+      privacy: '答题记录只留在这次会话里，不上传、不留存。',
+
+      /* 育儿医疗内容，免责必须在最前面且不可折叠 */
+      disclaimer:
+        '本题库用于育儿知识自测，不构成医疗建议。宝宝出现异常或紧急情况请立即就医，不要依据本页内容自行处置。',
+
+      modeLabel: '模式',
+      modePractice: '练习',
+      modeExam: '考试',
+      reviewLabel: '题目范围',
+      reviewAll: '全部题目',
+      reviewOnly: '只看已审核',
+      categoryLabel: '分类',
+      allCategories: '全部分类',
+      bankMeta: '题库共 {total} 题，其中 {reviewed} 题已通过内容审核。未审核的题目会在题面上标注。',
+
+      loading: '取题中…',
+      multiHint: '多选题，可选多个选项。',
+      check: '看答案',
+      nextQuestion: '下一题',
+      finish: '交卷',
+      restart: '再来一轮',
+      right: '正确',
+      wrong: '错误',
+      resultTitle: '本轮成绩',
+      correctAnswer: '正确答案：',
+      yourAnswer: '你选的：',
+      sourceLabel: '来源：',
+      empty: '这个范围下没有题目，试试放宽筛选。',
+    },
+
+    aiModelHub: {
+      name: 'AI 模型中心',
+      slug: 'ai-model-hub',
+      eyebrow: '不用记，能查就行',
+      title: 'AI 模型中心',
+      subtitle: '33 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
+      privacy: '纯静态数据，不调用任何外部接口。',
+
+      searchLabel: '搜索',
+      searchHint: '厂商、模型名或能力关键词',
+      regionLabel: '厂商归属',
+      regionDomestic: '国内',
+      regionOverseas: '国外',
+      opennessLabel: '开源状态',
+      multimodalLabel: '多模态',
+      all: '全部',
+      openSource: '开源',
+      closedSource: '闭源',
+      yes: '支持',
+      no: '不支持',
+      multimodalTag: '多模态',
+      countSuffix: '条',
+      asOf: '数据整理于',
+      empty: '没有符合条件的模型，试试放宽筛选。',
+      expand: '展开详情',
+      collapse: '收起',
+      apiPrice: 'API 计价',
+      subscriptionPrice: '订阅计价',
+      cliAgent: 'CLI / Agent',
+      plugin: '插件生态',
+      verify: '核对来源',
+      official: '官网',
+      docs: '文档',
+      pricing: '价格',
+      disclaimer:
+        '模型能力与价格变动频繁，本页只做索引与对照，任何决策前请点开来源链接核对官方最新信息。',
+    },
+
+    deepQuestion: {
+      name: '深度提问',
+      slug: 'deep-question',
+      eyebrow: '换个问法，答案就不一样',
+      title: '深度提问',
+      subtitle: '十种出题原则，帮你把平庸的问题换成能问出东西的问题。',
+      privacy: '收藏保存在你自己的浏览器里，不上传。',
+
+      categoryLabel: '出题分类',
+      nextBatch: '换一批',
+      loading: '生成中…',
+      sourceAi: 'AI 生成',
+      sourceLocal: '来自本地题库',
+      favorite: '收藏',
+      favorited: '已收藏',
+      copy: '复制',
+      copied: '已复制',
+      favorites: '收藏夹',
+      clearFavorites: '清空',
+      removeFavorite: '取消收藏',
+      empty: '点「换一批」开始。',
+      principleHint: '当前分类：{name}。',
+      privacyNote: '未配置 AI 服务时会使用内置的 220 条题库，功能不受影响。',
+    },
+
+    mortgagePlanner: {
+      name: '房贷计算器',
+      slug: 'mortgage-planner',
+      eyebrow: '打开就能算，不上传任何数据',
+      title: '房贷计算器',
+      subtitle: '组合贷、提前还款、月冲年冲，一次算清楚。',
+      privacy: '全部计算在你的浏览器里完成，输入的金额不会离开这台设备。',
+      reset: '重置',
+      /* App 里金额一律以万元输入 */
+      amountUnitWan: '万元',
+
+      /* ── 1. 房屋信息 ── */
+      houseSection: '房屋信息',
+      housePrice: '房屋总价',
+      housePriceHint: '如：420',
+      agentFeeRate: '中介费率',
+      agentFeeRateHint: '2.0',
+      deedTaxRate: '契税率',
+      deedTaxRateHint: '1.0',
+      agentFee: '中介费',
+      deedTax: '契税',
+      totalCost: '购房总成本',
+
+      /* ── 2. 首付与贷款 ── */
+      fundingSection: '首付与贷款',
+      downPayment: '首付金额',
+      downPaymentHint: '如：200',
+      effectiveDownPayment: '实际首付（含中介费+契税）',
+      effectiveDownPaymentFormula: '= 首付 {down} + 税费 {extra}',
+      downPaymentRate: '首付成数 {rate}',
+      totalLoan: '贷款总额 {amount}',
+      totalLoanFormula: '= 房价 − 首付（税费不计入贷款）',
+
+      /* ── 3. 组合贷款配置 ── */
+      combinedSection: '组合贷款配置',
+      pfLoan: '公积金贷款',
+      pfUnused: '未使用',
+      pfLoanAmount: '贷款金额',
+      pfLoanAmountHint: '0 表示不使用公积金',
+      commercialLoan: '商业贷款',
+      autoDerived: '自动推算',
+      commercialAmountFormula: '（= 贷款总额 − 公积金）',
+      annualRate: '年利率',
+      pfRateHint: '3.0500',
+      commercialRateHint: '3.9500',
+      term: '期限',
+      termHint: '360',
+      termUnit: '月',
+
+      /* ── 4. 还款方式 ── */
+      repaymentSection: '还款方式',
+      typeEqualPayment: '等额本息',
+      typeEqualPrincipal: '等额本金',
+      prepaymentModeLabel: '提前还款方式',
+      modeReducePayment: '减少月供',
+      modeShortenTerm: '缩短期限',
+
+      /* ── 5. 提前还款计划 ── */
+      prepaymentSection: '提前还款计划',
+      addNode: '添加节点',
+      prepaymentNoLoan: '请先设置贷款，才能添加提前还款',
+      prepaymentEmpty: '暂无提前还款计划，点击上方添加（可分别针对公积金/商业贷）',
+      prepaymentDialogAdd: '添加提前还款节点',
+      yearLabel: '年份',
+      monthLabel: '月份',
+      yearUnit: '年',
+      monthUnit: '月',
+      prepayAmountHint: '提前还款金额（可只填一项）',
+      pfPrepay: '公积金提前还款',
+      commercialPrepay: '商业贷提前还款',
+      prepayNeedOne: '至少填写一项金额',
+      confirm: '确定',
+      cancel: '取消',
+      remove: '删除',
+
+      /* ── 6. 实时预览 ── */
+      previewSection: '实时预览',
+      firstMonthTotal: '合计首月月供',
+      totalInterestSum: '合计总利息',
+      pfMonthly: '公积金月供',
+      commercialMonthly: '商业贷月供',
+
+      /* ── 结果 ── */
+      resultTitle: '购房计算结果',
+      grandTotal: '购房全程总支出',
+      grandTotalDown: '实际首付（首付 + 税费）',
+      grandTotalPrincipal: '还款本金',
+      grandTotalInterest: '支付利息',
+      costTitle: '购房成本',
+      costHousePrice: '房屋总价',
+      costAgentFee: '中介费（{rate}）',
+      costDeedTax: '契税（{rate}）',
+      costExtra: '附加费（中介费 + 契税）',
+      costDownPayment: '首付（首付成数 {rate}）',
+      costTotalLoan: '贷款总额（房价 − 首付）',
+      monthlyTitle: '月供',
+      monthlySub: '首月合计',
+      interestTitle: '利息',
+      interestPf: '公积金利息',
+      interestCommercial: '商业贷利息',
+      interestTotal: '合计利息',
+      interestGrand: '合计还款（本 + 息）',
+      curveTitle: '剩余本金',
+      pieTitle: '本金与利息占比',
+      piePrincipal: '本金',
+      pieInterest: '利息',
+      scheduleTitle: '还款计划',
+      schedulePf: '公积金还款计划',
+      scheduleCommercial: '商业贷还款计划',
+      colMonth: '期数',
+      colPayment: '月供',
+      colPrincipal: '本金',
+      colInterest: '利息',
+      colPrepayment: '提前还款',
+      colBalance: '剩余本金',
+      showAll: '显示全部 {n} 期',
+      showLess: '收起',
+      actualTerm: '实际还清',
+
+      /* ── 月冲 / 年冲 ── */
+      flushTitle: '月冲 vs 年冲',
+      flushSubtitleCommercial: '以商业贷为例（公积金冲抵商业贷）',
+      flushSubtitlePf: '以公积金贷款为例',
+      flushMonthlyPf: '每月公积金入账',
+      flushMonthly: '月冲',
+      flushAnnual: '年冲',
+      flushSaved: '年冲比月冲省',
+
+      /* ── 校验 ── */
+      errHousePrice: '请输入有效房价',
+      errDownPayment: '请输入有效首付',
+      errDownOverPrice: '首付不能超过房价',
+      errRate: '利率需在 0 到 30 之间',
+      errTerm: '期限需在 1 到 600 个月之间',
+      errFeeRate: '费率需在 0 到 20 之间',
+      errPfOverTotal: '不能超过贷款总额 {amount}',
+      noLoan: '当前为全款购房，没有贷款需要计算。',
+
+      disclaimer:
+        '计算结果按等额本息/等额本金标准公式得出，仅供参考。实际放款金额、利率调整与银行计息规则以贷款合同为准。',
+    },
+  },
+
+  about: {
+    eyebrow: '一个人做的，做给真的会用的人',
+    title: '关于 OneNova Lab',
+    lead: '这里的每个工具都来自一个真实需求 —— 大多数是我自己先遇到了问题，找不到顺手的东西，才动手做的。',
+
+    /* 设计规范 §7 的个人化模块。中英并列，英文四行短句是刻意的节奏 */
+    identityEn: ['Engineer.', 'Table tennis player.', 'AI explorer.', 'Always building.'],
+    identityZh: ['工程师。', '乒乓球爱好者。', 'AI 探索者。', '持续学习，也持续创造。'],
+
+    principlesTitle: '三条原则',
+    principles: [
+      {
+        name: '直爽',
+        body: '按钮写清楚点下去会发生什么，产品页第一行说明它解决什么问题。不写「赋能」「无限可能」这类话。',
+      },
+      {
+        name: '精准',
+        body: '版本号、文件大小、校验值该有就有，没有就写「还没有」，不放占位数字。房贷计算器的每个公式都配了对照教科书的测试。',
+      },
+      {
+        name: '好奇',
+        body: '在做什么、在试什么、最近改了什么，都摆在明面上。做砸的实验也留在 Labs 里，不删。',
+      },
+    ],
+
+    buildTitle: '做事的方式',
+    buildBody:
+      '能在浏览器里算完的就不传服务器，需要本地处理能力的就做成桌面软件。不为了「都能在线用」而把用户的数据搬到别人机器上。',
+
+    contactCta: '有问题或建议',
+  },
+
+  contact: {
+    eyebrow: '直接说就行',
+    title: '联系与反馈',
+    lead: 'Bug、功能建议、合作咨询都欢迎。说清楚你遇到的具体情况，比说「不好用」有用得多。',
+
+    channelsTitle: '联系方式',
+    githubLabel: 'GitHub Issues',
+    githubHint: '报 Bug 或提功能建议，这里最合适 —— 有记录、可追踪。',
+    githubUrl: 'https://github.com/bitupbitwin/onenovalab.com/issues',
+
+    formTitle: '站内反馈表单',
+    formHint: '正在建设中。表单上线前，请走上面的 GitHub Issues。',
+
+    bugTitle: '报 Bug 时最好带上',
+    bugItems: [
+      '你在哪个页面、点了什么',
+      '你期望发生什么、实际发生了什么',
+      '浏览器和系统版本',
+      '如果是下载的软件，附上版本号',
+    ],
+  },
+
+  productCard: {
+    /* 素材缺失时的统一表述（产品注册表 §5）。不显示假版本号。 */
+    noVersion: '版本信息待录入',
+    noAsset: '演示素材即将补充',
+    viewDetail: '查看详情',
+    platformLabel: '平台',
+    statusLive: '可用',
+    statusPlanned: '准备中',
+    useNow: '立即使用',
+    download: '前往下载',
+    solves: '解决什么问题',
+  },
+
+  /*
+   * 产品目录（临时）。
+   *
+   * 数据源：docs/product-registry.md —— 正式名逐字符照抄，开发方无权修改。
+   * M1 接入 catalog API 后整段删除，改由数据库驱动。
+   *
+   * containers：该产品出现在哪几类展示容器下。
+   *   一个产品只有一条记录，跨形态靠这个数组表达，不建两条记录（注册表 §7）。
+   *   例：SubtitleStudio 同时有 Web 版与 Windows 版 → ['online', 'desktop']
+   *
+   * status：
+   *   'live'    已经能用 —— 必须同时给出 toolHref 或 downloadHref
+   *   'planned' 已确认要做，但还没上线。**不编版本号、不编体积、不编校验值**
+   */
+  catalog: [
+    {
+      slug: 'mortgage-planner',
+      name: 'MortgagePlanner',
+      displayName: '房贷计算器',
+      containers: ['online', 'mobile'],
+      problem: '组合贷每月还多少、提前还款到底省不省，算不清楚。',
+      blurb: '房价、首付、公积金与商业贷分开算，提前还款按缩期或减额对比，逐期还款计划全列出来。',
+      status: 'live',
+      toolHref: '/tools/mortgage-planner',
+    },
+    {
+      slug: 'deep-question',
+      name: 'DeepQuestion',
+      displayName: '深度提问',
+      containers: ['online'],
+      problem: '想不出好问题，问 AI 得到的答案永远停在表面。',
+      blurb: '十种出题原则 —— 视角倒置、自指、隐藏陷阱、思想实验等 —— 把平庸的问题换成能问出东西的问题。内置 220 条题库。',
+      status: 'live',
+      toolHref: '/tools/deep-question',
+    },
+    {
+      slug: 'pet-forge-web',
+      name: 'PetForgeWeb',
+      displayName: '桌面宠物工坊',
+      containers: ['online'],
+      problem: '想要一只自己的桌面宠物，但不会做。',
+      blurb: '上传照片，转成定妆图再转成卡通形象。照片在本机压缩后上传，生成结果不在服务器留存。',
+      status: 'live',
+      toolHref: '/tools/pet-forge-web',
+    },
+    {
+      slug: 'stock-pilot',
+      name: 'StockPilot',
+      displayName: '股票分析',
+      containers: ['online'],
+      problem: '盯盘数据多，看不出重点。',
+      blurb: '股票分析。上线前需完成合规说明。',
+      status: 'planned',
+    },
+    {
+      slug: 'daily-pulse',
+      name: 'DailyPulse',
+      displayName: '每日脉搏',
+      containers: ['online'],
+      problem: '资讯太多，没时间逐条看。',
+      blurb: '每日资讯与信息摘要。',
+      status: 'planned',
+    },
+    {
+      slug: 'ai-model-hub',
+      name: 'AIModelHub',
+      displayName: 'AI 模型中心',
+      containers: ['online'],
+      problem: '模型太多、变化太快，选型时不知道该信哪份资料。',
+      blurb: '33 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
+      status: 'live',
+      toolHref: '/tools/ai-model-hub',
+    },
+    {
+      slug: 'fresh-parents',
+      name: 'FreshParents',
+      displayName: '新手父母',
+      containers: ['online', 'mobile'],
+      problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
+      blurb: '167 道育儿知识题，覆盖新生儿护理、喂养、常见疾病与家庭急救。练习模式即时看解析，考试模式一次测完看成绩。手机端另有 App。',
+      status: 'live',
+      toolHref: '/tools/fresh-parents',
+    },
+    {
+      slug: 'subtitle-studio',
+      name: 'SubtitleStudio',
+      displayName: '字幕工作室',
+      containers: ['desktop'],
+      problem: '字幕识别和翻译要在几个工具之间来回倒。',
+      blurb: '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
+      status: 'planned',
+    },
+    {
+      slug: 'idea-2-video',
+      name: 'Idea2Video',
+      displayName: '想法成片',
+      containers: ['desktop'],
+      problem: '有想法，但从脚本到成片的每一步都卡。',
+      blurb: '从想法生成脚本、画面、配音与标题。',
+      status: 'planned',
+    },
+    {
+      slug: 'batch-vision-studio',
+      name: 'BatchVisionStudio',
+      displayName: '批量视频生成',
+      containers: ['desktop'],
+      problem: '要出一批风格一致的视频，一条条做太慢。',
+      blurb: '批量视频生成。正式名 BatchVisionStudio 不变（ADR-0013）。',
+      status: 'planned',
+    },
+    {
+      slug: 'xcom-plus',
+      name: 'XComPlus',
+      displayName: '串口调试工具',
+      containers: ['desktop'],
+      problem: '调串口时，通用工具缺的正好是最常用的那几个功能。',
+      blurb: '开发者串口工具，定制升级版。',
+      status: 'planned',
+    },
+    {
+      slug: 'xcom-plus-native',
+      name: 'XComPlusNative',
+      displayName: '串口调试工具（原生版）',
+      containers: ['desktop'],
+      problem: '同上，但要更快的启动和更低的占用。',
+      blurb: '原生版串口工具。与 XComPlus 的版本关系待定案。',
+      status: 'planned',
+    },
+    {
+      slug: 'ai-usage',
+      name: 'AIUsage',
+      displayName: 'AI 用量监控',
+      containers: ['desktop'],
+      problem: '几个 AI 平台各用各的，月底才发现超额。',
+      blurb: 'AI 平台使用量监控。',
+      status: 'planned',
+    },
+    {
+      slug: 'image-harvester',
+      name: 'ImageHarvester',
+      displayName: '网页图片批量抓取',
+      containers: ['extension'],
+      problem: '一个网页上几十张图，右键另存要点几十次。',
+      blurb: '浏览器图片批量抓取。安装前会逐条说明需要哪些权限。',
+      status: 'planned',
+    },
+    {
+      slug: 'hot-pot-timer',
+      name: 'HotPotTimer',
+      displayName: '火锅计时器',
+      containers: ['mobile'],
+      problem: '涮火锅各种食材熟得快慢不一，全靠猜。',
+      blurb: '火锅食材分类计时与提醒。',
+      status: 'planned',
+    },
+    {
+      slug: 'road-listen',
+      name: 'RoadListen',
+      displayName: '路听',
+      containers: ['mobile'],
+      problem: '通勤路上手不能用，但想把资料过一遍。',
+      blurb: '把文档念给开车或通勤中的你听。后台播放依赖系统能力，只做手机端。',
+      status: 'planned',
+    },
+    {
+      slug: 'bump-guide',
+      name: 'BumpGuide',
+      displayName: '孕期指导',
+      containers: ['mobile'],
+      problem: '孕期每一阶段该注意什么，信息又多又乱。',
+      blurb: '孕期阶段指导与家庭任务助手。',
+      status: 'planned',
+    },
+  ],
 
   products: {
     title: '产品中心',
-    subtitle: '按平台、类型与定价方式浏览全部产品。',
-    empty: '暂无符合条件的产品，试试调整筛选条件。',
+    eyebrow: '按你要用的形态选',
+    subtitle: '能在线用的直接打开，需要本地处理的下载使用。',
+    empty: '这一类下暂时还没有产品。',
     placeholder: '产品数据将在后台录入后展示。',
+    filterAll: '全部',
+    countSuffix: '个产品',
+    /* 一个产品可以同时属于多类交付形态，所以用「出现在」而不是「属于」 */
+    alsoIn: '也提供',
+    backToProducts: '返回产品中心',
+    notFound: '没有这个产品。',
+    formLabel: '交付形态',
+    runInBrowser: '在浏览器里直接运行，不需要安装。',
+    plannedNotice: '这个产品还没有上线。上线后这里会显示版本号、体积与 SHA-256 校验值。',
   },
 
   downloads: {
     title: '下载中心',
-    subtitle: '按平台获取安装包，每个文件均提供 SHA-256 校验值。',
+    eyebrow: '装到自己机器上用',
+    subtitle: '按平台获取安装包。每个文件都提供 SHA-256 校验值 —— 没有校验值的包不会出现在这里。',
     placeholder: '安装包将在后台登记后展示。',
+
+    filterAll: '全部',
+    platformWindows: 'Windows',
+    platformAndroid: 'Android',
+    platformChrome: 'Chrome',
+
+    latest: '最新版本',
+    version: '版本',
+    releasedAt: '发布日期',
+    size: '文件大小',
+    checksum: 'SHA-256',
+    requirements: '系统要求',
+    fileName: '文件名',
+    history: '历史版本',
+    notes: '更新说明',
+
+    download: '下载',
+    downloadFor: '下载 {platform} 版',
+    copyChecksum: '复制校验值',
+    checksumCopied: '已复制',
+    verifyHint: '下载后建议核对校验值，确认文件完整且未被篡改。',
+    verifyCommandLabel: '校验命令',
+
+    noRelease: '这个产品还没有发布安装包。',
+    noReleaseDetail: '安装包上传并登记校验值后会出现在这里。我们不会先放一个占位版本号。',
+    empty: '这一类下暂时没有可下载的产品。',
+    backToDownloads: '返回下载中心',
+    notFound: '没有这个产品。',
+    countSuffix: '个产品',
+    /* 字节不经过 ECS，这是带宽约束下的必然选择，也值得告诉用户 */
+    cdnNote: '安装包由对象存储直接提供，下载不占用站点带宽。',
   },
 
   learn: {
     title: 'OneNova Learn',
     subtitle: '用滑块、曲线、仿真和即时反馈理解工程知识，而不是背公式。',
-    comingSoonTitle: '互动学习模块即将上线',
-    comingSoonBody: 'PID 与 FRA 两个模块正在准备中，上线后可直接在浏览器里调参数、看响应曲线。',
+    eyebrow: '打开就能调，不用装东西',
+    openModule: '进入模块',
+    backToLearn: '返回学习模块',
+    /* 模块在 iframe 里独立运行，这句给屏幕阅读器 */
+    frameLabel: '互动学习模块内容',
+    moduleNotFound: '没有这个学习模块。',
   },
+
+  /*
+   * Learn 模块注册表。对应产品注册表 §2。
+   *
+   * 当前是移植三阶段的**第一阶段**：原样移植 HTML/JS/CSS，接入 OneNova Learn 导航壳。
+   * 第二阶段统一样式与令牌，第三阶段组件化并接入学习进度。
+   *
+   * entry 指向 public/learn-modules/ 下的静态文件。
+   * 路径特意不叫 /learn/*，避免与 App Router 的 /learn 路由冲突。
+   */
+  learnModules: [
+    {
+      slug: 'pid',
+      name: 'PID',
+      title: 'PID 交互式教学实验室',
+      blurb: '用四个真实场景理解 PID：直流电机调速、恒温箱控温、无人机定高、摄像头光学防抖。',
+      meta: '10 个仿真画布 · 4 个场景',
+      entry: '/learn-modules/pid/pid-tutorial.html',
+    },
+    {
+      slug: 'fra',
+      name: 'FRA',
+      title: 'FRA 测试学习包',
+      blurb: '频率响应分析：扫频与 Bode 图、FPGA 在测试里做了什么、三种测试模式，以及一个 PID ↔ PM/GM 交互实验台。',
+      meta: '1 篇主文档 · 4 个动画',
+      entry: '/learn-modules/fra/index.html',
+    },
+  ],
 
   labs: {
     title: 'OneNova Labs',
