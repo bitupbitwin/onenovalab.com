@@ -3,6 +3,13 @@
 import { useMemo, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { DATA_AS_OF, MODEL_ENTRIES, type ModelEntry, type SourceLink } from './providers';
+import {
+  allVisibleExpanded,
+  collapseAllVisible,
+  entryKey,
+  expandAllVisible,
+  toggleOne,
+} from './expansion';
 
 const t = messages.tools.aiModelHub;
 
@@ -23,11 +30,7 @@ export function AIModelHubTool() {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
 
   function toggleExpanded(key: string) {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
+    setExpanded((prev) => toggleOne(key, prev));
   }
 
   const rows = useMemo(() => {
@@ -102,12 +105,14 @@ export function AIModelHubTool() {
               type="button"
               onClick={() =>
                 setExpanded((prev) =>
-                  prev.size >= rows.length ? new Set() : new Set(rows.map(entryKey)),
+                  allVisibleExpanded(rows, prev)
+                    ? collapseAllVisible(rows, prev)
+                    : expandAllVisible(rows, prev),
                 )
               }
               className="text-brand text-xs font-medium hover:underline"
             >
-              {expanded.size >= rows.length ? t.collapseAll : t.expandAll}
+              {allVisibleExpanded(rows, expanded) ? t.collapseAll : t.expandAll}
             </button>
           )}
         </div>
@@ -201,11 +206,6 @@ function Row({ label, value }: { label: string; value: string }) {
       <dd className="flex-1">{value}</dd>
     </div>
   );
-}
-
-/** 卡片的稳定标识：同一厂商可能有多个模型条目，只用 provider 会串在一起 */
-function entryKey(entry: ModelEntry): string {
-  return `${entry.provider}::${entry.model}`;
 }
 
 /** 同一个网址可能同时出现在 sources 与 pricingSources 里，去重后再渲染 */
