@@ -1,5 +1,7 @@
 'use server';
 
+import { generateImage } from '@/lib/ai/providers';
+
 /**
  * 桌面宠物工坊 · 阶段 A：免费预览闭环。
  *
@@ -10,10 +12,12 @@
  * 走 Server Action 而非 Route Handler：生产环境 /api/ 归 ASP.NET 后端、
  * /internal/ 是 deny all，Next.js 没有可供浏览器直连的接口路径（guardrails 第 2 项）。
  *
- * 密钥只在服务端环境变量：
- *   PET_FORGE_API_KEY    未配置时整个功能显示「筹备中」，不报错
- *   PET_FORGE_BASE_URL   图像生成端点
- *   PET_FORGE_MODEL      型号
+ * AI Provider：已统一迁移到**火山方舟 Agent Plan** 的图片生成接口
+ * （见 lib/ai/config.ts）。端点、模型、密钥由 `lib/ai` 集中管理，本文件不拼接 HTTP。
+ * Agent Plan 不可用时**安全失败**并给出可读原因，绝不回退到按量付费接口
+ * 或任何其他付费 Provider —— 图像生成按次计费，静默回退等于静默烧钱。
+ *
+ * 配置见 docs/design/ai-provider-migration.md。
  */
 
 export type PetStep = 'canonical' | 'cartoon';
@@ -32,7 +36,6 @@ const SITE_DAILY = 200;
 /** 同时进行的生成数：内存与上游速率都扛不住更多 */
 const MAX_CONCURRENT = 2;
 
-const TIMEOUT_MS = 60_000;
 const MAX_PHOTO_BYTES = 1_500_000;
 
 type Counter = { day: string; count: number };
@@ -77,8 +80,10 @@ function decodeImage(dataUrl: string): { mime: string; bytes: Buffer } | null {
   return isPng || isJpeg || isWebp ? { mime: match[1]!, bytes } : null;
 }
 
+/** 供页面决定显示工具还是「筹备中」。只看配置是否完整，不发任何请求 */
 export async function isConfigured(): Promise<boolean> {
-  return Boolean(process.env.PET_FORGE_API_KEY);
+  const { resolveImageConfig } = await import('@/lib/ai/config');
+  return !('error' in resolveImageConfig());
 }
 
 export async function generatePetImage(input: {
@@ -87,11 +92,6 @@ export async function generatePetImage(input: {
   feedback?: string;
   triesUsed: number;
 }): Promise<GenerateOutcome> {
-  const apiKey = process.env.PET_FORGE_API_KEY;
-  if (!apiKey) {
-    return { ok: false, reason: 'not_configured', message: '图像生成服务尚未配置。' };
-  }
-
   const limit = FREE_RETRIES[input.step];
   if (input.triesUsed >= limit) {
     return { ok: false, reason: 'quota', message: `这一步的免费重试次数已用完（上限 ${limit} 次）。` };
@@ -110,42 +110,25 @@ export async function generatePetImage(input: {
   }
 
   inFlight += 1;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
   try {
-    const response = await fetch(process.env.PET_FORGE_BASE_URL || '', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: process.env.PET_FORGE_MODEL || '',
-        prompt: buildPrompt(input.step, input.feedback),
-        image: input.photoDataUrl,
-        size: '1024x1024',
-        n: 1,
-      }),
-      signal: controller.signal,
+    const result = await generateImage({
+      prompt: buildPrompt(input.step, input.feedback),
+      size: '1024x1024',
+      referenceImage: input.photoDataUrl,
     });
 
-    if (!response.ok) {
-      return { ok: false, reason: 'upstream', message: '生成失败，请稍后重试。' };
-    }
-
-    const data = (await response.json()) as { data?: Array<{ b64_json?: string; url?: string }> };
-    const b64 = data.data?.[0]?.b64_json;
-    if (!b64) {
-      return { ok: false, reason: 'upstream', message: '生成失败，请稍后重试。' };
+    if (!result.ok) {
+      // 安全失败：不改走 /api/v3，也不换 Provider
+      const reason = result.reason === 'not_configured' ? 'not_configured' : 'upstream';
+      return { ok: false, reason, message: result.message };
     }
 
     return {
       ok: true,
-      imageDataUrl: `data:image/png;base64,${b64}`,
+      imageDataUrl: result.imageDataUrl,
       triesLeft: limit - input.triesUsed - 1,
     };
-  } catch {
-    return { ok: false, reason: 'upstream', message: '生成超时或网络异常，请稍后重试。' };
   } finally {
-    clearTimeout(timer);
     inFlight -= 1;
   }
 }
