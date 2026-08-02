@@ -22,19 +22,48 @@ public sealed class Pbkdf2PasswordHasher
     private const int SaltSizeBytes = 16;
     private const int HashSizeBytes = 32;
 
+    /// <summary>
+    /// 测试专用的迭代下限。600,000 次迭代单次约需数百毫秒，
+    /// 单元测试若按生产参数跑会慢到没人愿意运行。
+    /// </summary>
+    private const int MinimumTestingIterations = 1_000;
+
     private readonly int _iterations;
 
-    public Pbkdf2PasswordHasher(int iterations = DefaultIterations)
+    /// <summary>
+    /// 生产用构造函数。**迭代次数不可配置**，恒为 <see cref="DefaultIterations"/>。
+    ///
+    /// 原先允许传入任意 ≥100,000 的值，等于给生产留了一条降级通道：
+    /// 一次配置失误或一行图省事的代码就能把强度打到 ADR-0007 定案值的六分之一，
+    /// 而且哈希串自描述、事后从数据库看不出「本该是 600k」。
+    /// 弱参数只保留给测试，走 <see cref="CreateForTesting"/>，该方法是 internal，
+    /// 生产代码与 DI 都够不到。
+    /// </summary>
+    public Pbkdf2PasswordHasher()
     {
-        if (iterations < 100_000)
+        _iterations = DefaultIterations;
+    }
+
+    private Pbkdf2PasswordHasher(int iterations)
+    {
+        _iterations = iterations;
+    }
+
+    /// <summary>
+    /// 仅供单元测试构造弱参数实例，用于验证编解码与 needsRehash 逻辑。
+    /// internal + InternalsVisibleTo，不会出现在生产依赖图里。
+    /// </summary>
+    internal static Pbkdf2PasswordHasher CreateForTesting(int iterations)
+    {
+        if (iterations < MinimumTestingIterations)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(iterations),
                 iterations,
-                "迭代次数过低，不满足 OWASP 对 PBKDF2-HMAC-SHA256 的建议下限。");
+                $"测试用迭代次数不得低于 {MinimumTestingIterations}。");
         }
 
-        _iterations = iterations;
+        return new Pbkdf2PasswordHasher(iterations);
     }
 
     public string Hash(string password)
