@@ -18,15 +18,13 @@ const t = messages.tools.freshParents;
 export function FreshParentsTool({
   categories,
   total,
-  reviewed,
 }: {
-  categories: string[];
+  /** 每个分类及其题量。题量少时用户有权先知道，而不是选完才发现只有一道 */
+  categories: { name: string; count: number }[];
   total: number;
-  reviewed: number;
 }) {
   const [mode, setMode] = useState<SessionMode>('practice');
   const [category, setCategory] = useState('all');
-  const [reviewedOnly, setReviewedOnly] = useState(false);
   const [questions, setQuestions] = useState<SessionQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
@@ -38,7 +36,7 @@ export function FreshParentsTool({
   const begin = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await startSession({ mode, category, reviewedOnly });
+      const list = await startSession({ mode, category });
       setQuestions(list);
       setIndex(0);
       setPicked([]);
@@ -48,7 +46,7 @@ export function FreshParentsTool({
     } finally {
       setLoading(false);
     }
-  }, [mode, category, reviewedOnly]);
+  }, [mode, category]);
 
   useEffect(() => {
     void begin();
@@ -110,25 +108,14 @@ export function FreshParentsTool({
 
       {/* 设置 */}
       <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-5">
-        <div className="flex flex-wrap gap-6">
-          <Group legend={t.modeLabel}>
-            <Chip on={mode === 'practice'} onClick={() => setMode('practice')}>
-              {t.modePractice}
-            </Chip>
-            <Chip on={mode === 'exam'} onClick={() => setMode('exam')}>
-              {t.modeExam}
-            </Chip>
-          </Group>
-
-          <Group legend={t.reviewLabel}>
-            <Chip on={!reviewedOnly} onClick={() => setReviewedOnly(false)}>
-              {t.reviewAll}
-            </Chip>
-            <Chip on={reviewedOnly} onClick={() => setReviewedOnly(true)}>
-              {t.reviewOnly}
-            </Chip>
-          </Group>
-        </div>
+        <Group legend={t.modeLabel}>
+          <Chip on={mode === 'practice'} onClick={() => setMode('practice')}>
+            {t.modePractice}
+          </Chip>
+          <Chip on={mode === 'exam'} onClick={() => setMode('exam')}>
+            {t.modeExam}
+          </Chip>
+        </Group>
 
         <label className="flex max-w-xs flex-col gap-1.5">
           <span className="text-sm font-medium">{t.categoryLabel}</span>
@@ -137,18 +124,23 @@ export function FreshParentsTool({
             onChange={(e) => setCategory(e.target.value)}
             className="border-line-strong bg-surface h-10 rounded-[var(--radius-sm)] border px-2 text-sm"
           >
-            <option value="all">{t.allCategories}</option>
+            <option value="all">
+              {t.allCategories}（{total}）
+            </option>
             {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
+              <option key={c.name} value={c.name}>
+                {c.name}（{c.count}）
               </option>
             ))}
           </select>
         </label>
 
-        <p className="on-numeric text-muted text-xs">
-          {t.bankMeta.replace('{total}', String(total)).replace('{reviewed}', String(reviewed))}
-        </p>
+        <div className="flex flex-col gap-1.5">
+          <p className="on-numeric text-muted text-xs">
+            {t.bankMeta.replace('{total}', String(total))}
+          </p>
+          <p className="text-muted text-xs leading-relaxed">{t.bankPending}</p>
+        </div>
       </div>
 
       {loading && <p className="text-muted text-sm">{t.loading}</p>}

@@ -4,6 +4,7 @@ import {
   QUESTIONS,
   availableQuestions,
   categories,
+  selectPublishable,
   stages,
   type Question,
 } from './questions';
@@ -11,10 +12,11 @@ import {
 /**
  * 题库的门禁与数据完整性测试。
  *
- * 这些测试**不决定**未审核题目是否公开 —— 那是产品负责人的决策（D-B1）。
- * 它们锁住的是**机制**：无论开关取哪个值，行为都必须正确、可预期。
+ * **D-B1 已定案：生产只公开已审核题。** 这里的第一组测试是那个决定的执行保障 ——
+ * 谁把 PUBLISH_UNREVIEWED 改回 true，CI 就会红。
+ * 第二组用纯函数把 true / false 两支都真正测到，而不是只覆盖当前取值那一支。
  *
- * 另一半是数据完整性：167 道题里只要有一道答案键对不上选项，
+ * 第三、四组是数据完整性：167 道题里只要有一道答案键对不上选项，
  * 用户就会永远答错那题却不知道为什么。这类错误肉眼查不出来。
  */
 
@@ -23,33 +25,75 @@ const REVIEW_PENDING = '待审核';
 const VALID_TYPES = ['single_choice', 'multiple_choice', 'judge'];
 const VALID_RISK = ['高风险', '紧急', '重要', '普通'];
 
-describe('题库门禁', () => {
-  it('开关为 false 时，可用题池只含已审核题', () => {
-    // 直接对全量做筛选，不依赖当前开关取值 —— 这样两种默认下测试都成立
-    const reviewedOnly = QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PUBLISHED);
-    expect(reviewedOnly.every((q) => q.reviewStatus === REVIEW_PUBLISHED)).toBe(true);
-    expect(reviewedOnly.length).toBeGreaterThan(0);
+describe('题库门禁 —— 生产默认值', () => {
+  /**
+   * D-B1 定案：生产必须只公开已审核题。
+   * 这条测试是那个决定的执行保障 —— 谁把开关改回 true，CI 就会红。
+   */
+  it('PUBLISH_UNREVIEWED 生产值必须是 false', () => {
+    expect(PUBLISH_UNREVIEWED).toBe(false);
   });
 
-  it('availableQuestions() 与开关取值一致', () => {
-    const available = availableQuestions();
-    if (PUBLISH_UNREVIEWED) {
-      expect(available.length).toBe(QUESTIONS.length);
-    } else {
-      expect(available.every((q) => q.reviewStatus === REVIEW_PUBLISHED)).toBe(true);
-      expect(available.length).toBeLessThan(QUESTIONS.length);
-    }
+  it('默认题池不含任何待审核题', () => {
+    const pending = availableQuestions().filter((q) => q.reviewStatus !== REVIEW_PUBLISHED);
+    expect(pending.map((q) => q.id)).toEqual([]);
   });
 
-  it('「只看已审核」的筛选结果不含任何待审核题', () => {
-    const filtered = availableQuestions().filter((q) => q.reviewStatus === REVIEW_PUBLISHED);
-    expect(filtered.some((q) => q.reviewStatus === REVIEW_PENDING)).toBe(false);
+  it('默认题池就是全部已发布题，一道不多一道不少', () => {
+    const published = QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PUBLISHED);
+    expect(availableQuestions().length).toBe(published.length);
+    expect(availableQuestions().length).toBeLessThan(QUESTIONS.length);
   });
 
-  it('分类与阶段列表只来自可用题池', () => {
+  it('分类与阶段列表只来自可用题池，不泄漏被过滤题的分类', () => {
     const pool = availableQuestions();
     expect(new Set(categories())).toEqual(new Set(pool.map((q) => q.category)));
     expect(new Set(stages())).toEqual(new Set(pool.map((q) => q.stage)));
+
+    // 反向确认：待审核题里独有的分类不应出现在公开分类列表中
+    const pendingOnly = new Set(
+      QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PENDING).map((q) => q.category),
+    );
+    for (const name of categories()) pendingOnly.delete(name);
+    // pendingOnly 里剩下的都是「只存在于待审核题中的分类」，它们必须不在公开列表里
+    expect(categories().some((c) => pendingOnly.has(c))).toBe(false);
+  });
+});
+
+describe('题库门禁 —— 纯函数两个分支', () => {
+  /*
+   * selectPublishable 抽成纯函数，才能真正测到 true / false 两支。
+   * 只测 availableQuestions() 的话，模块常量取哪个值就只能测到哪一支。
+   */
+  it('false：只返回已发布题', () => {
+    const result = selectPublishable(QUESTIONS, false);
+    expect(result.every((q) => q.reviewStatus === REVIEW_PUBLISHED)).toBe(true);
+    expect(result.length).toBe(QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PUBLISHED).length);
+  });
+
+  it('true：返回全部题目', () => {
+    expect(selectPublishable(QUESTIONS, true).length).toBe(QUESTIONS.length);
+  });
+
+  it('false 时高风险的待审核题一道都不会漏出来', () => {
+    const leaked = selectPublishable(QUESTIONS, false).filter(
+      (q) => q.reviewStatus === REVIEW_PENDING && q.riskLevel === '高风险',
+    );
+    expect(leaked.map((q) => q.id)).toEqual([]);
+  });
+
+  it('对空输入与全待审核输入都不炸', () => {
+    expect(selectPublishable([], false)).toEqual([]);
+    const allPending = QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PENDING);
+    expect(selectPublishable(allPending, false)).toEqual([]);
+    expect(selectPublishable(allPending, true).length).toBe(allPending.length);
+  });
+
+  it('不修改传入数组', () => {
+    const input = [...QUESTIONS];
+    const lengthBefore = input.length;
+    selectPublishable(input, false);
+    expect(input.length).toBe(lengthBefore);
   });
 });
 

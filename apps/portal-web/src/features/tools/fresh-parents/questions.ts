@@ -39,15 +39,17 @@ export type Question = {
 /**
  * 是否放出「待审核」题目。
  *
- * 题库里 167 题中有 155 题标着「待审核」，且 37 题同时是「高风险」
- * （新生儿护理、常见疾病、家庭急救）。这类内容一旦出错是会伤到人的，
- * 所以默认值由产品负责人显式决定，而不是由实现顺手决定。
+ * **D-B1 已定案：false。** 生产默认只公开 12 道 `已发布` 题；
+ * 155 道 `待审核`（其中 37 道同时是「高风险」：新生儿护理、常见疾病、家庭急救）
+ * 不进入任何默认路径 —— 练习、考试、分类列表、题量统计都取不到。
  *
- * 当前设为 true：全部题目可见，但每道题都会在界面上标出它的审核状态与来源，
- * 用户能自己判断可信度；界面同时提供「只看已审核」筛选。
- * 正式对外前建议先完成内容审核，再把这里改回 false。
+ * 这不是保守，是因为育儿医疗内容出错会伤到人，而这 155 道题**尚未经过
+ * 合格人员审核**。等审核完成后逐条把 reviewStatus 改为「已发布」即可放出，
+ * 不需要动这个开关。
+ *
+ * `questions.test.ts` 里有一条测试锁住生产值必须为 false。
  */
-export const PUBLISH_UNREVIEWED = true;
+export const PUBLISH_UNREVIEWED = false;
 
 export const QUESTIONS: readonly Question[] = [
   {
@@ -2726,9 +2728,25 @@ export const QUESTIONS: readonly Question[] = [
 
 export const BANK_NAME = 'Fresh Parent 基础题库';
 
-/** 可选的题目池：按 PUBLISH_UNREVIEWED 决定是否含待审核题 */
+export const REVIEW_PUBLISHED = '已发布';
+
+/**
+ * 门禁的纯函数形式。
+ *
+ * 单独抽出来是为了能真正测到 true / false 两个分支 ——
+ * 只测 `availableQuestions()` 的话，模块常量取哪个值就只能测到哪一支，
+ * 另一支等于没有测试保护。
+ */
+export function selectPublishable(
+  questions: readonly Question[],
+  publishUnreviewed: boolean,
+): readonly Question[] {
+  return publishUnreviewed ? questions : questions.filter((q) => q.reviewStatus === REVIEW_PUBLISHED);
+}
+
+/** 可选的题目池。生产走 PUBLISH_UNREVIEWED = false，即只含已审核题 */
 export function availableQuestions(): readonly Question[] {
-  return PUBLISH_UNREVIEWED ? QUESTIONS : QUESTIONS.filter((q) => q.reviewStatus === '已发布');
+  return selectPublishable(QUESTIONS, PUBLISH_UNREVIEWED);
 }
 
 export function categories(): string[] {

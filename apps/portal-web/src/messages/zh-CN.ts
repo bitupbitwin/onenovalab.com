@@ -142,7 +142,7 @@ export const messages = {
       slug: 'fresh-parents',
       eyebrow: '刷一遍，心里有底',
       title: '新手父母',
-      subtitle: '167 道育儿知识题，练习模式即时看解析，考试模式一次测完看成绩。',
+      subtitle: '育儿知识自测。练习模式即时看解析，考试模式一次测完看成绩。',
       privacy: '答题记录只留在这次会话里，不上传、不留存。',
 
       /* 育儿医疗内容，免责必须在最前面且不可折叠 */
@@ -152,12 +152,12 @@ export const messages = {
       modeLabel: '模式',
       modePractice: '练习',
       modeExam: '考试',
-      reviewLabel: '题目范围',
-      reviewAll: '全部题目',
-      reviewOnly: '只看已审核',
       categoryLabel: '分类',
       allCategories: '全部分类',
-      bankMeta: '题库共 {total} 题，其中 {reviewed} 题已通过内容审核。未审核的题目会在题面上标注。',
+      /* 只公开已审核题（D-B1）。题量少是事实，如实说明比让人纳闷强 */
+      bankMeta: '当前公开 {total} 道已通过内容审核的题目。',
+      bankPending:
+        '另有 155 道题尚未完成内容审核，暂不公开 —— 育儿医疗内容出错会伤到人，宁可少放也不放没审过的。审核完成后会陆续开放。',
 
       loading: '取题中…',
       multiHint: '多选题，可选多个选项。',

@@ -32,16 +32,17 @@ function shuffle<T>(items: readonly T[]): T[] {
   return out;
 }
 
+/*
+ * 不再有 reviewedOnly 参数。
+ * D-B1 定案后 availableQuestions() 本身就只含已审核题，
+ * 再加一个「只看已审核」的开关等于让用户在两个相同结果之间选，是纯噪音。
+ */
 export async function startSession(input: {
   mode: SessionMode;
   category?: string;
-  reviewedOnly?: boolean;
 }): Promise<SessionQuestion[]> {
   let pool = availableQuestions();
 
-  if (input.reviewedOnly) {
-    pool = pool.filter((q) => q.reviewStatus === '已发布');
-  }
   if (input.category && input.category !== 'all') {
     pool = pool.filter((q) => q.category === input.category);
   }
@@ -55,13 +56,13 @@ export async function startSession(input: {
 
 export async function bankMeta(): Promise<{
   total: number;
-  reviewed: number;
-  categories: string[];
+  categories: { name: string; count: number }[];
 }> {
   const all = availableQuestions();
+  const counts = new Map<string, number>();
+  for (const q of all) counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
   return {
     total: all.length,
-    reviewed: all.filter((q) => q.reviewStatus === '已发布').length,
-    categories: [...new Set(all.map((q) => q.category))],
+    categories: [...counts].map(([name, count]) => ({ name, count })),
   };
 }

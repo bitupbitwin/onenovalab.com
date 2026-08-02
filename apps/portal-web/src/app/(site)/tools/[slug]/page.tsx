@@ -82,14 +82,16 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
   );
 }
 
-/** 题库的分类与统计在服务端算好再传下去，整份题库不进浏览器 */
+/** 题库的分类与题量在服务端算好再传下去，整份题库不进浏览器 */
 function FreshParentsSection() {
   const all = availableQuestions();
+  const counts = new Map<string, number>();
+  for (const q of all) counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
+
   return (
     <FreshParentsTool
-      categories={[...new Set(all.map((q) => q.category))]}
+      categories={[...counts].map(([name, count]) => ({ name, count }))}
       total={all.length}
-      reviewed={all.filter((q) => q.reviewStatus === '已发布').length}
     />
   );
 }
