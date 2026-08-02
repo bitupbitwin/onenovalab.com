@@ -237,6 +237,12 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | `NEXT_PUBLIC_SITE_URL` | 站点绝对地址（SEO/OG） | `https://onenovalab.com` |
 | `NEXT_PUBLIC_SITE_ENV` | 环境标识 | `production` \| `staging` \| `development` |
 | `TZ` | 时区 | 后端 `UTC`，前端 `Asia/Shanghai` |
+| `ARK_PLAN_API_KEY` | **[SECRET]** 火山方舟 Agent Plan 密钥 | 只放服务端；留空则 AI 功能安全降级 |
+| `ARK_PLAN_TEXT_BASE_URL` / `ARK_PLAN_TEXT_MODEL` | 文字生成端点与模型 | 端点**必须含 `/api/plan/`** |
+| `ARK_PLAN_IMAGE_ENDPOINT` / `ARK_PLAN_IMAGE_MODEL` | 图片生成端点与模型 | 同上 |
+| `ARK_PLAN_VIDEO_ENDPOINT` / `ARK_PLAN_VIDEO_MODEL` | 视频生成 | 当前 BLOCKED，模型留空 |
+| `ARK_PLAN_TTS_RESOURCE_ID` / `ARK_PLAN_ASR_RESOURCE_ID` | 语音 Resource-Id | 当前未接入，仅登记 |
+| `AI_PAID_FALLBACK_ENABLED` | 付费回退开关 | **必须 `false`**，见 ADR/迁移文档 |
 
 **规则**：
 - `NEXT_PUBLIC_` 前缀的变量会被打进浏览器包体，**绝不放任何密钥**。
