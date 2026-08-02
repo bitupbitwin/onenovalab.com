@@ -1,6 +1,8 @@
 # M1 数据模型设计（评审稿）
 
-> **状态**：待评审。**评审通过前不生成 migration。**
+> **状态**：第一轮评审已回复，**本稿为修订版**。评审通过前仍不生成 migration。
+> 修订记录：2026-08-02 按评审意见修正 latest 索引、跨表约束、种子方式、清理任务、
+> 位标志合法性、slug 格式、软删除范围、资产校验流程，并落实 M1–M6 决策。
 > 依据：ADR-0004（只做管理员登录）、ADR-0005（users/identities 分表）、ADR-0007（PBKDF2）、ADR-0010（OSS 签名 URL）、[命名词典 §3](../naming-dictionary.md)、[产品注册表](../product-registry.md)
 > 约束：服务器可用内存 1.6 GiB、带宽 3 Mbps。本设计不新增任何常驻服务。
 
@@ -13,9 +15,9 @@
 | 单库、按 schema 划分模块 | `identity` / `catalog` / `content` / `ops`，跨模块不做实体级 JOIN（技术实施方案 §5.4） |
 | 命名 | 表 snake_case 复数、列 snake_case 单数、主键一律 `id`、时间列 `*_at` 存 UTC `timestamptz` |
 | 主键 | `uuid`（应用层生成 UUID v7）；高频只增日志表用 `bigserial` |
-| 枚举 | 存 `smallint`，语义定义在 C# `enum` 与命名词典 §6，**不使用 PostgreSQL 原生 enum** |
+| 枚举 | 存 `smallint`，语义定义在 C# `enum` 与命名词典 §6，**不使用 PostgreSQL 原生 enum**。每个枚举列都配 `CHECK (col IN (...))` 限定合法取值 —— 不加的话 smallint 能存任何数，应用层一个笔误就写进脏数据 |
 | 审计列 | `created_at` / `updated_at` 由 `AppDbContext.ApplyAuditInformation()` 统一维护，实体不手写 |
-| 软删除 | 只对**用户可见且可能误删**的实体加 `deleted_at`；日志类不软删 |
+| 软删除 | **M4：只有 `users` / `products` / `content.pages` 三张表有 `deleted_at`。** 已发布的版本与资产**不软删**，只归档（`status=Archived`）或禁用（`is_enabled=false`）—— 已经发出去的东西被「删掉」会让下载记录、审计追溯断链 |
 
 > ⚠ 现有 `ops.site_settings` 已经存在（主键是 `key` 而非 uuid，是有意的），本设计不改它。
 
@@ -129,7 +131,7 @@ ix_login_records_ip_created_at   -- 按 IP 限流与排查
 | `problem` | varchar(200) | 「它解决什么问题」 |
 | `summary` | varchar(500) | |
 | `description` | text | |
-| `platforms` | int | **位标志**：1=Web 2=Windows 4=Android 8=Chrome 16=macOS 32=Linux |
+| `platforms` | int | **位标志**：1=Web 2=Windows 4=Android 8=Chrome 16=macOS 32=Linux。见下方合法性约束 |
 | `status` | smallint | 0=Draft 1=Published 2=Archived |
 | `lab_stage` | smallint NULL | 注册表 §3.2 的 6 级 |
 | `pricing_model` | smallint | 0=Free 1=Paid 2=Freemium |
@@ -139,15 +141,32 @@ ix_login_records_ip_created_at   -- 按 IP 限流与排查
 | `created_at`/`updated_at`/`deleted_at` | | |
 
 ```
-ux_products_slug   UNIQUE (slug) WHERE deleted_at IS NULL
-ux_products_name   UNIQUE (name) WHERE deleted_at IS NULL
+-- M2：全局唯一，不加 WHERE。软删除的记录也占用名称与 slug，
+-- 否则「删了再建同名」会绕过唯一性，且 slug 复用会让旧链接指向新产品
+ux_products_slug   UNIQUE (slug)
+ux_products_name   UNIQUE (name)
+
+-- M2：slug 只允许小写 kebab-case，防止大小写/下划线变体
+ck_products_slug_format    CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$')
+
+-- M1：位标志合法性。上限 63 = 1|2|4|8|16|32，且至少要有一个平台
+ck_products_platforms_valid CHECK (platforms > 0 AND platforms <= 63)
+
 ix_products_status_sort_order
 ix_products_product_line_id
-ck_products_lab_stage_requires_lab_line   -- lab_stage 非空时产品线必须是 labs
 ```
 
 > **`platforms` 用位标志而不是关联表**：这是 ADR-0013 定案「一个产品一条记录、跨形态用 platforms 表达」的落地。
 > `SubtitleStudio` = Web|Windows = 3，`MortgagePlanner` = Web|Android = 5。
+> 新增平台位时必须同步调大 `ck_products_platforms_valid` 的上限，否则新位会被约束拒绝。
+
+> ⚠ **`lab_stage` 与产品线的关系不能用普通 CHECK 表达** —— PostgreSQL 的 CHECK 只能引用本行本表的列，
+> 而产品线是另一张表。原稿写的 `ck_products_lab_stage_requires_lab_line` 是错的，无法创建。
+> 改为**应用层校验 + 集成测试**：
+> - 领域层在保存前校验「`lab_stage` 非空 ⟹ 所属产品线 code 为 `labs`」
+> - 集成测试覆盖两个方向：labs 线可设阶段；非 labs 线设阶段被拒
+> - 若将来确实需要数据库级保证，只能靠触发器或把 `product_line_code` 冗余进本表后再加 CHECK，
+>   两者都有代价，当前不做
 
 ### 2.3 `catalog.product_features` / `product_screenshots` / `product_faqs`
 
@@ -171,10 +190,14 @@ ck_products_lab_stage_requires_lab_line   -- lab_stage 非空时产品线必须�
 
 ```
 ux_product_versions_product_id_version UNIQUE (product_id, version)
-ux_product_versions_latest UNIQUE (product_id) WHERE is_latest AND channel = 0
+
+-- 修正：原稿写成 UNIQUE (product_id) WHERE is_latest AND channel = 0，
+-- 那样只约束了 Stable 渠道，Beta 渠道可以有任意多个 latest。
+-- 正确写法把 channel 放进索引键：
+ux_product_versions_latest UNIQUE (product_id, channel) WHERE is_latest
 ```
 
-> 最后那条部分唯一索引保证**每个产品每个渠道只有一个 latest**，靠数据库而不是应用逻辑。
+> 这条部分唯一索引保证**每个产品每个渠道最多一个 latest**，靠数据库而不是应用逻辑。
 
 ### 2.5 `catalog.product_assets`
 
@@ -190,15 +213,34 @@ ux_product_versions_latest UNIQUE (product_id) WHERE is_latest AND channel = 0
 | `sha256` | **char(64) NOT NULL** |
 | `storage_kind` | smallint 0=Oss 1=Local |
 | `storage_key` | varchar(500)，OSS 对象路径 |
-| `is_enabled` | boolean |
+| `is_enabled` | boolean | 默认 **false** |
 | `download_count` | bigint 默认 0 |
+| `checksum_status` | smallint | 0=Unverified 1=Verified 2=Mismatch |
+| `checksum_verified_at` | timestamptz NULL | |
+| `checksum_verified_by` | uuid NULL | |
 
 ```
-ck_product_assets_sha256_format  CHECK (sha256 ~ '^[0-9a-f]{64}$')
+ck_product_assets_sha256_format   CHECK (sha256 ~ '^[0-9a-f]{64}$')
+ck_product_assets_size_positive   CHECK (file_size_bytes > 0)
+ck_product_assets_enable_requires_verified
+  CHECK (is_enabled = false OR checksum_status = 1)
+
+-- 同一版本同一平台同一架构只允许一个启用中的资产
+ux_product_assets_enabled_target
+  UNIQUE (product_version_id, platform, architecture) WHERE is_enabled
+ux_product_assets_storage_key UNIQUE (storage_key)
 ```
 
-> **这条 CHECK 是产品注册表 §5「SHA-256 不可占位」的数据库级落地。**
-> 前端已经在 `publishableReleases()` 过滤了一层，但那是展示层；只有约束在库里，才不可能录进一条没校验值的资产。
+> ⚠ **格式约束只证明「长得像哈希」，不证明「这个哈希确实是那个文件的」。**
+> 原稿把 `ck_product_assets_sha256_format` 说成是注册表 §5 的完整落地，这是过度声称 ——
+> 一个随手编的 64 位十六进制串同样能通过。
+>
+> 真正的保证需要**流程 + 状态**：
+> 1. 上传后由**服务端重新计算**对象的 SHA-256，不接受客户端提交的哈希
+> 2. 与登记值比对，写 `checksum_status`
+> 3. `ck_product_assets_enable_requires_verified` 保证**未通过校验的资产无法启用**，
+>    因此不可能出现在下载中心
+> 4. 比对不一致时置 `Mismatch` 并告警 —— 这通常意味着上传损坏或对象被替换
 
 ### 2.6 `catalog.slug_redirects`
 
@@ -206,7 +248,17 @@ ck_product_assets_sha256_format  CHECK (sha256 ~ '^[0-9a-f]{64}$')
 
 ### 2.7 `catalog.download_logs`
 
-`bigserial` 只增表：`product_asset_id` / `ip` / `user_agent` / `referer` / `created_at`
+`bigserial` 只增表：`product_asset_id` / **`user_id`** / `ip` / `user_agent` / `referer` / `created_at`
+
+```
+fk_download_logs_users  FOREIGN KEY (user_id) REFERENCES identity.users(id) ON DELETE SET NULL
+ix_download_logs_created_at
+```
+
+> **M3：`user_id` 现在就建，nullable，`ON DELETE SET NULL`。**
+> MVP 无公众账号，这一列会一直是 NULL；但等账号体系上线后再加列，就要对着已有的
+> 历史行做一次回填/变更，而下载日志是只增大表，那时改的代价远高于现在。
+> `SET NULL` 而不是 `CASCADE`：用户注销不应删掉下载统计。
 
 **不记录完整签名 URL** —— 签名 URL 本身就是临时凭据，进日志等于把它留存下来。
 
@@ -248,16 +300,38 @@ M1_04  ops        feedback, audit_logs        （site_settings 已存在）
 
 ### 种子
 
+分两类，处理方式不同。
+
+**① 静态参考数据 —— 放 migration**
+
 | 种什么 | 来源 | 规则 |
 |---|---|---|
 | `roles` | 固定 | 只有 `admin` |
-| 管理员账号 | 环境变量 | **密码不写进源码/migration/日志**；`must_change_password = true` |
 | `product_lines` | 注册表 §7 | 7 条 |
-| `products` | 注册表 §1.1 | **只种 `confirmed` 且允许公开的**。`pending-confirmation`、`possible-alias`、`lab-reserved` 一律不进 |
+| `products` | 注册表 §1.1 | **只种 `confirmed` 且允许公开的** |
 | `content.pages` | 现有法务页 | 措辞待产品负责人确认（D-6） |
 
-> `CodeMatePet`（pending-confirmation）与 `DatingWithMe`（合规评估前不公开）**不进种子**。
-> `SubView` 是否公开取决于 D-B2，未定前不种。
+不进种子的产品：
+
+- `CodeMatePet` —— `pending-confirmation`
+- `DatingWithMe` —— 合规评估前不公开
+- **`SubView` —— D-B2 定案：不公开、不进种子**
+
+**② 管理员账号 —— 运行期幂等 bootstrap，不进 migration**
+
+> ⚠ 原稿说「管理员账号由环境变量种入」但没说清在哪一步做。**放进 migration 是错的**：
+> migration 文件会进 Git、会被 diff、会被复制到日志里；即使只读环境变量，
+> 生成的 `INSERT` 也会把哈希写进迁移历史，而且 migration 无法幂等重跑。
+
+正确做法是 **API 启动时的 bootstrap**：
+
+1. 读 `ADMIN_BOOTSTRAP_EMAIL` 与 `ADMIN_BOOTSTRAP_PASSWORD`（只在服务器环境变量里）
+2. 两者任一缺失 → **跳过，不报错**（正常运行时本就不该配置它们）
+3. 已存在同邮箱的用户 → **跳过**，绝不覆盖已有密码
+4. 不存在则创建，`must_change_password = true`，并写一条 `audit_logs`
+5. 日志只记「已创建管理员 <邮箱>」，**不记密码、不记哈希**
+
+幂等意味着可以反复重启而不出问题；配置移除后也不会留下悬空逻辑。
 
 ### 数据保留
 
@@ -268,7 +342,16 @@ M1_04  ops        feedback, audit_logs        （site_settings 已存在）
 | `audit_logs` | 永久 | 不清 |
 | `refresh_tokens` | 过期后 30 天 | 清理已撤销/过期的 |
 
-清理用 **PostgreSQL 定时任务或 API 侧后台 HostedService**，不新增容器（1.6 GiB 约束）。
+> ⚠ 原稿写「PostgreSQL 定时任务或 API 侧 HostedService」是不严谨的：
+> **PostgreSQL 本身没有内置调度器**，定时任务要靠 `pg_cron` 扩展或外部 cron，
+> 前者需要在数据库容器里装扩展并改配置，后者等于新增一个调度进程。
+> 两者都与「不新增常驻服务、不动数据库镜像」冲突。
+>
+> **定案：用 API 侧的 `IHostedService` 后台任务。**
+> - 单实例部署，天然不会重复执行
+> - 每日运行一次，每次限量删除（如 10,000 行）避免长事务锁表
+> - 删除量与耗时写 `audit_logs`，便于确认它确实在跑
+> - 扩到多实例时必须加分布式锁或改由单一实例承担，这一点记在实现说明里
 
 ---
 
@@ -284,16 +367,27 @@ M1_04  ops        feedback, audit_logs        （site_settings 已存在）
 
 ---
 
-## 7. 需要评审确认的点
+## 7. 评审决议（已定案）
 
-| # | 问题 | 我的建议 |
+| # | 议题 | 决议 |
 |---|---|---|
-| **M-1** | `platforms` 位标志 vs 关联表 | 位标志。产品数量少、组合固定，关联表带来的 JOIN 不划算 |
-| **M-2** | `products.name` 是否加唯一约束 | 加。注册表要求正式名唯一，约束能防住重复录入 |
-| **M-3** | `download_logs` 是否记 `user_id` | MVP 不记（无公众账号）。列先留 NULL，避免将来加列 |
-| **M-4** | 软删除范围 | 只 `users` / `products` / `pages`。日志与关联表不软删 |
-| **M-5** | 种子里 `SubView` 是否公开 | **等 D-B2**，未定前不种 |
-| **M-6** | 是否现在就建 `learn` schema | 不建。Learn 阶段三才需要，提前建会诱导把学习内容塞进 catalog |
+| **M-1** | `platforms` 位标志 vs 关联表 | ✅ 位标志，**并加 `ck_products_platforms_valid` 限定合法位** |
+| **M-2** | `name` / `slug` 唯一性 | ✅ **全局唯一**（不带 `WHERE deleted_at IS NULL`），slug 另加小写 kebab-case 格式约束 |
+| **M-3** | `download_logs` 是否记 `user_id` | ✅ **现在就加**，nullable + `ON DELETE SET NULL` |
+| **M-4** | 软删除范围 | ✅ 仅 `users` / `products` / `pages`；已发布版本与资产只归档或禁用 |
+| **M-5** | `SubView` 是否进种子 | ✅ **不公开、不进种子** |
+| **M-6** | 是否现在建 `learn` schema | ✅ **暂不建** |
+
+### 本轮修正的设计错误
+
+| 项 | 原稿 | 修正 |
+|---|---|---|
+| latest 唯一索引 | `UNIQUE (product_id) WHERE is_latest AND channel = 0` —— 只约束 Stable | `UNIQUE (product_id, channel) WHERE is_latest` |
+| `lab_stage` 跨表规则 | 写成普通 CHECK —— PostgreSQL 无法引用他表，建不出来 | 改应用层校验 + 集成测试双向覆盖 |
+| sha256 CHECK 的作用 | 声称是「不可占位」的完整落地 | 格式约束只证明形状；补 `checksum_status` 与「未校验不得启用」约束 |
+| 管理员种子 | 未说清在哪一步 | 明确为**运行期幂等 bootstrap**，不进 migration |
+| 清理任务 | 说「PostgreSQL 定时任务或 HostedService」 | PostgreSQL 无内置调度器；定为 API 侧 `IHostedService` |
+| 约束覆盖 | 只有 sha256 格式 | 补枚举 CHECK、`file_size_bytes > 0`、资产启用唯一性、storage_key 唯一 |
 
 ---
 
