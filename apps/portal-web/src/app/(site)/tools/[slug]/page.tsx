@@ -7,7 +7,7 @@ import { AIModelHubTool } from '@/features/tools/ai-model-hub/AIModelHubTool';
 import { FreshParentsTool } from '@/features/tools/fresh-parents/FreshParentsTool';
 import { PetForgeTool } from '@/features/tools/pet-forge/PetForgeTool';
 import { isConfigured } from '@/features/tools/pet-forge/actions';
-import { availableQuestions } from '@/features/tools/fresh-parents/questions';
+import { availableQuestions, bankStats } from '@/features/tools/fresh-parents/questions';
 import { slimCategories } from '@/features/tools/deep-question/categories';
 import { messages } from '@/messages/zh-CN';
 
@@ -82,9 +82,15 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
   );
 }
 
-/** 题库的分类与题量在服务端算好再传下去，整份题库不进浏览器 */
+/**
+ * 题库的分类与题量在服务端算好再传下去，整份题库不进浏览器。
+ *
+ * 「尚未审核」的数量走 bankStats() 实时统计，不写死 ——
+ * 审核推进后页面上的数字会自己变。
+ */
 function FreshParentsSection() {
   const all = availableQuestions();
+  const stats = bankStats();
   const counts = new Map<string, number>();
   for (const q of all) counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
 
@@ -92,6 +98,7 @@ function FreshParentsSection() {
     <FreshParentsTool
       categories={[...counts].map(([name, count]) => ({ name, count }))}
       total={all.length}
+      pending={stats.pending}
     />
   );
 }

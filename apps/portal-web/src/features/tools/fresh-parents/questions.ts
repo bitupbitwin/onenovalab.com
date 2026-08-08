@@ -8,7 +8,8 @@
  * （设计规范 §10.1）。客户端每次只拿一套练习/考试所需的题目。
  *
  * ⚠ 内容安全：题库自带 reviewStatus 与 riskLevel 两个字段，
- * 其中 155 题为「待审核」、41 题为「高风险」（育儿与急救类）。
+ * 其中多数题目为「待审核」，另有相当比例是「高风险」（育儿与急救类）。
+ * 具体数量随审核推进而变化，一律以 `bankStats()` 实时统计为准，任何地方都不得写死。
  * 这两个字段必须原样透传到界面上，不允许在展示时抹掉 ——
  * 见 PUBLISH_UNREVIEWED 的说明。
  */
@@ -39,13 +40,13 @@ export type Question = {
 /**
  * 是否放出「待审核」题目。
  *
- * **D-B1 已定案：false。** 生产默认只公开 12 道 `已发布` 题；
- * 155 道 `待审核`（其中 37 道同时是「高风险」：新生儿护理、常见疾病、家庭急救）
+ * **D-B1 已定案：false。** 生产默认只公开 `已发布` 题；
+ * `待审核` 题（其中含高风险的新生儿护理、常见疾病、家庭急救）
  * 不进入任何默认路径 —— 练习、考试、分类列表、题量统计都取不到。
  *
- * 这不是保守，是因为育儿医疗内容出错会伤到人，而这 155 道题**尚未经过
+ * 这不是保守，是因为育儿医疗内容出错会伤到人，而那些题**尚未经过
  * 合格人员审核**。等审核完成后逐条把 reviewStatus 改为「已发布」即可放出，
- * 不需要动这个开关。
+ * 不需要动这个开关，界面上的数字也会跟着 `bankStats()` 自动变。
  *
  * `questions.test.ts` 里有一条测试锁住生产值必须为 false。
  */
@@ -2747,6 +2748,27 @@ export function selectPublishable(
 /** 可选的题目池。生产走 PUBLISH_UNREVIEWED = false，即只含已审核题 */
 export function availableQuestions(): readonly Question[] {
   return selectPublishable(QUESTIONS, PUBLISH_UNREVIEWED);
+}
+
+export type BankStats = {
+  /** 题库总量 */
+  total: number;
+  /** 已通过内容审核、当前可公开的数量 */
+  published: number;
+  /** 尚未审核、当前不公开的数量 */
+  pending: number;
+};
+
+/**
+ * 题库统计。
+ *
+ * 界面上的「另有 N 道题尚未审核」必须走这里，**不得写死数字**：
+ * 审核是会推进的，写死的数字第二天就和实际不符，而这段文案恰恰是
+ * 用来向用户说明「我们没放没审过的内容」—— 说错就失去了意义。
+ */
+export function bankStats(questions: readonly Question[] = QUESTIONS): BankStats {
+  const published = questions.filter((q) => q.reviewStatus === REVIEW_PUBLISHED).length;
+  return { total: questions.length, published, pending: questions.length - published };
 }
 
 export function categories(): string[] {

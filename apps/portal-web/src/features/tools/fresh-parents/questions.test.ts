@@ -3,6 +3,7 @@ import {
   PUBLISH_UNREVIEWED,
   QUESTIONS,
   availableQuestions,
+  bankStats,
   categories,
   selectPublishable,
   stages,
@@ -57,6 +58,35 @@ describe('题库门禁 —— 生产默认值', () => {
     for (const name of categories()) pendingOnly.delete(name);
     // pendingOnly 里剩下的都是「只存在于待审核题中的分类」，它们必须不在公开列表里
     expect(categories().some((c) => pendingOnly.has(c))).toBe(false);
+  });
+});
+
+describe('题库统计必须实时算，不得写死', () => {
+  it('三个数字自洽：total = published + pending', () => {
+    const stats = bankStats();
+    expect(stats.published + stats.pending).toBe(stats.total);
+    expect(stats.total).toBe(QUESTIONS.length);
+  });
+
+  it('published 与 availableQuestions() 一致', () => {
+    expect(bankStats().published).toBe(availableQuestions().length);
+  });
+
+  it('对任意子集都能正确统计 —— 说明它是算出来的而不是常量', () => {
+    const twoPublished = QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PUBLISHED).slice(0, 2);
+    const threePending = QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PENDING).slice(0, 3);
+    const stats = bankStats([...twoPublished, ...threePending]);
+
+    expect(stats).toEqual({ total: 5, published: 2, pending: 3 });
+  });
+
+  it('空题库不炸', () => {
+    expect(bankStats([])).toEqual({ total: 0, published: 0, pending: 0 });
+  });
+
+  it('全部审核通过后 pending 归零 —— 这正是审核推进后应发生的', () => {
+    const allPublished = QUESTIONS.filter((q) => q.reviewStatus === REVIEW_PUBLISHED);
+    expect(bankStats(allPublished).pending).toBe(0);
   });
 });
 

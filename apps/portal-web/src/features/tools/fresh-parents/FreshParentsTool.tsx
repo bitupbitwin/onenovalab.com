@@ -12,16 +12,20 @@ const t = messages.tools.freshParents;
  * 练习模式每题作答后立刻给对错与解析；考试模式答完一次性出成绩与逐题回顾。
  *
  * ⚠ 每道题都会显示它的**审核状态**与**来源**，高风险题另有标记。
- * 这不是装饰 —— 题库里 155 题为待审核、41 题为高风险（新生儿护理、
+ * 这不是装饰 —— 题库里多数题为待审核，另有相当比例是高风险（新生儿护理、
  * 常见疾病、家庭急救），用户有权知道自己看的是什么。
  */
 export function FreshParentsTool({
   categories,
   total,
+  pending,
 }: {
   /** 每个分类及其题量。题量少时用户有权先知道，而不是选完才发现只有一道 */
   categories: { name: string; count: number }[];
+  /** 当前公开的题量 */
   total: number;
+  /** 尚未审核、暂不公开的题量。服务端实时统计，不写死 */
+  pending: number;
 }) {
   const [mode, setMode] = useState<SessionMode>('practice');
   const [category, setCategory] = useState('all');
@@ -139,7 +143,11 @@ export function FreshParentsTool({
           <p className="on-numeric text-muted text-xs">
             {t.bankMeta.replace('{total}', String(total))}
           </p>
-          <p className="text-muted text-xs leading-relaxed">{t.bankPending}</p>
+          {pending > 0 && (
+            <p className="text-muted text-xs leading-relaxed">
+              {t.bankPending.replace('{pending}', String(pending))}
+            </p>
+          )}
         </div>
       </div>
 
