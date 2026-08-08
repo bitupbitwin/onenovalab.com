@@ -137,10 +137,24 @@ RETURNING failed_login_count, locked_until;
 
 已改为：
 
-- `public Pbkdf2PasswordHasher()` —— 迭代数**不可配置**，恒为 600,000，DI 只能拿到这个
-- `internal static CreateForTesting(int)` —— 弱参数仅供单元测试，`InternalsVisibleTo` 限定，
-  生产代码与依赖注入都够不到
+- `public Pbkdf2PasswordHasher()` —— 迭代数**不可配置**，恒为 600,000
+- DI 只注册无参构造（`services.AddSingleton(new Pbkdf2PasswordHasher())`）
+- `internal static CreateForTesting(int)` —— 弱参数仅供单元测试
 - 单元测试 `ProductionHasher_AlwaysUsesAdrIterationCount` 锁住 `i=600000`
+
+> ⚠ **上一版把这条的理由写错了**，说「`internal` 让生产代码够不到」。
+> `internal` 是**程序集级**可见性：`OneNovaLab.Infrastructure` 内部的代码
+> 仍然可以调用 `CreateForTesting`，`InternalsVisibleTo` 只是额外放行了 UnitTests。
+>
+> 结论本身成立，但依据不同 —— **不可降级来自这两点**：
+> 1. 公开构造函数不接受迭代数参数，调用方无从传入弱值
+> 2. DI 容器注册的就是无参构造，Api / Application / Domain 三层拿到的
+>    只可能是 600,000 的实例
+>
+> 换句话说：**跨层的生产运行路径无法降级**；而同一 Infrastructure 程序集内
+> 若有人刻意调用 `CreateForTesting` 并注入，是能绕过的。
+> 该风险由代码评审承担，不由类型系统承担 —— 这一点应当说清楚而不是含糊过去。
+> 若将来要把它也堵死，可行做法是把弱参数实现移到独立的测试专用程序集。
 
 ⚠ 选 PBKDF2 本身是内存妥协，**必须用足够高的迭代数补偿**，不能既省内存又省迭代。
 
@@ -288,23 +302,38 @@ A-3 不是「以后有空再做」，而是一道**功能闸门**：
 | 项 | 要求 |
 |---|---|
 | 算法 | TOTP（RFC 6238），30 秒步长，允许 ±1 步时间漂移 |
-| 密钥存储 | `identity.identities` 新增一条 `provider = 'totp'` 记录，密钥加密存 `credential_hash` |
+| 密钥存储 | **独立表 `identity.mfa_credentials`**，AES-256-GCM 加密，见 [ADR-0015](../adr/0015-admin-totp-mfa.md) |
 | 绑定流程 | 展示二维码 → 用户输入一次验证码确认 → 才算绑定成功。**不接受未验证就落库** |
-| 恢复码 | 生成 10 个一次性恢复码，只展示一次，库里存哈希 |
+| 恢复码 | **独立表 `identity.mfa_recovery_codes`**，只存 SHA-256，带 `used_at` 保证一次性 |
+| 防重放 | 记录 `last_used_counter`，同一时间步的码不得二次使用 |
 | 闸门位置 | **服务端**校验，不是前端隐藏按钮 |
 | 闸门范围 | `POST /admin/versions/{id}/publish`、`PATCH /admin/assets/{id}` 中 `is_enabled: true` |
 | 审计 | 绑定、解绑、恢复码使用全部写 `audit_logs` |
 
-> ⚠ `identities` 当前的 `CHECK (provider IN ('password'))` 需要放宽到
-> `('password', 'totp')`。这是 ADR-0005 预留的扩展位第一次被用上，
-> **属于命名规则/契约变更，实现前需要一条 ADR**。
+> ⚠ **上一版这里写错了**，说要把 TOTP 密钥存进 `identities.credential_hash`
+> 并把 `provider` 的 CHECK 放宽到 `('password','totp')`。
+>
+> 这与 **ADR-0005 直接冲突**：该 ADR 明确规定 `credential_hash` 仅 `password` 有效、
+> 其他 provider 必须为 NULL。更本质的问题是语义错位 —— `identities` 表示
+> 「**一种登录方式**」，而没有人能「用 TOTP 登录」，它是密码之上的第二因子。
+> 塞进去会让「这个用户有几种登录方式」这个查询给出错误答案。
+>
+> 上一版还漏了恢复码的存储结构 —— 只说「生成 10 个」，没定义表、没定义
+> 一次性怎么保证。恢复码是账号找回的最后一条路径，漏了它等于设计不完整。
+>
+> **已改为独立建表，`identities` 的约束一个字不动。**
+> 结构、密钥加密与轮换、恢复码哈希与 `used_at` 全部定义在
+> [ADR-0015](../adr/0015-admin-totp-mfa.md)，**该 ADR 通过前不实现 TOTP**。
 
 ### 7.2 本轮修正的错误
 
 | 项 | 原稿 | 修正 |
 |---|---|---|
 | PBKDF2 迭代数 | 「至少 210,000」 | **600,000**（ADR-0007 定案值）；210,000 是 OWASP 下限，不是目标 |
-| 哈希器构造 | 允许传入 ≥100,000 的任意值 | 生产路径不可配置；弱参数改 `internal`，仅测试可达 |
+| 哈希器构造 | 允许传入 ≥100,000 的任意值 | 生产路径不可配置 |
+| `internal` 的作用 | 称「生产代码够不到」 | 不准确：`internal` 是程序集级，Infrastructure 内仍可访问。不可降级来自**公开构造不可配置 + DI 只注册无参构造** |
+| TOTP 密钥存储 | 塞进 `identities.credential_hash`，放宽 provider CHECK | 与 ADR-0005 冲突且语义错位。改独立表，`identities` 不动（ADR-0015） |
+| 恢复码 | 只说「生成 10 个」 | 补独立表结构、SHA-256 存储、`used_at` 一次性保证（ADR-0015） |
 | 失败计数 | 只说「落库」 | 补明必须**原子递增**，否则并发可绕过 |
 | 审计 diff | 只说「记录变更前后值」 | 补明敏感字段永不进入，写入前脱敏 |
 

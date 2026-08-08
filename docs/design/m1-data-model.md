@@ -96,7 +96,18 @@ ix_refresh_tokens_family_id
 
 > **不存明文 token。** 数据库泄露时明文 refresh token 等于直接交出所有会话。
 
-### 1.5 `identity.login_records`
+### 1.5 `identity.mfa_credentials` / `identity.mfa_recovery_codes`
+
+管理员 TOTP 二次验证的两张表，**结构与理由见 [ADR-0015](../adr/0015-admin-totp-mfa.md)**。
+
+⚠ 关键边界：**TOTP 不进 `identities`**。上一版威胁模型初稿把 TOTP 密钥塞进
+`identities.credential_hash` 并放宽 `provider` 的 CHECK，这与 ADR-0005
+「`credential_hash` 仅 `password` 有效」直接冲突，且语义错位 ——
+`identities` 表示「一种登录方式」，而没有人能「用 TOTP 登录」，它是密码之上的第二因子。
+
+本设计**不修改 `identities` 的任何约束**，MFA 单独建表。
+
+### 1.6 `identity.login_records`
 
 只增日志，用 `bigserial`，不软删。
 
@@ -183,21 +194,49 @@ ix_products_product_line_id
 | `id` / `product_id` | |
 | `version` | varchar(32)，语义化版本 |
 | `channel` | smallint 0=Stable 1=Beta |
-| `released_at` | timestamptz |
+| **`status`** | **smallint 0=Draft 1=Published 2=Archived** |
+| `released_at` | timestamptz **NULL** —— 只有 Published 才有值 |
 | `release_notes` | text |
 | `is_latest` | boolean |
 | `requirements` | varchar(200) |
 
-```
+> ⚠ 原稿漏了 `status`，但同时又要求「发布端点」与 Published/Archived 语义 ——
+> 没有状态列的话，「发布」这个动作无处落地，只能靠 `released_at` 是否为空来隐含表达，
+> 而那无法表达 Archived。补上。
+
+```sql
 ux_product_versions_product_id_version UNIQUE (product_id, version)
 
 -- 修正：原稿写成 UNIQUE (product_id) WHERE is_latest AND channel = 0，
 -- 那样只约束了 Stable 渠道，Beta 渠道可以有任意多个 latest。
 -- 正确写法把 channel 放进索引键：
 ux_product_versions_latest UNIQUE (product_id, channel) WHERE is_latest
+
+ck_product_versions_status  CHECK (status IN (0, 1, 2))
+
+-- status / released_at / is_latest 的组合约束 ─────────────────
+-- ① 只有 Published 才允许有发布时间；Draft 必须为空
+ck_product_versions_released_at
+  CHECK ((status = 1 AND released_at IS NOT NULL)
+      OR (status = 0 AND released_at IS NULL)
+      OR (status = 2))
+
+-- ② 只有 Published 能当 latest。Draft 或 Archived 被标 latest
+--    会让下载中心指向一个不该对外的版本
+ck_product_versions_latest_requires_published
+  CHECK (is_latest = false OR status = 1)
 ```
 
-> 这条部分唯一索引保证**每个产品每个渠道最多一个 latest**，靠数据库而不是应用逻辑。
+> 第 ①条对 Archived 放宽：归档的版本保留它当初的 `released_at`，
+> 那是历史事实，不该因为归档而抹掉。
+>
+> 第 ②条与 `ux_product_versions_latest` 配合，才真正保证
+> 「每个产品每个渠道最多一个 latest，且它一定是已发布的」。
+> 单有唯一索引不够 —— 唯一索引不关心那一条是不是 Draft。
+
+**状态流转**：`Draft → Published → Archived`。不允许 `Archived → Published`
+（要重新发布就新建版本号），也不允许 `Published → Draft`（已经对外过的东西收不回去）。
+流转规则在应用层校验并写审计日志。
 
 ### 2.5 `catalog.product_assets`
 
@@ -218,6 +257,8 @@ ux_product_versions_latest UNIQUE (product_id, channel) WHERE is_latest
 | `checksum_status` | smallint | 0=Unverified 1=Verified 2=Mismatch |
 | `checksum_verified_at` | timestamptz NULL | |
 | `checksum_verified_by` | uuid NULL | |
+| `storage_version_id` | varchar(128) NULL | OSS 对象 versionId，把「已校验」钉在具体版本上 |
+| `storage_etag` | varchar(128) NULL | 对象 ETag，二次判据 |
 
 ```
 ck_product_assets_sha256_format   CHECK (sha256 ~ '^[0-9a-f]{64}$')
@@ -234,13 +275,48 @@ ux_product_assets_storage_key UNIQUE (storage_key)
 > ⚠ **格式约束只证明「长得像哈希」，不证明「这个哈希确实是那个文件的」。**
 > 原稿把 `ck_product_assets_sha256_format` 说成是注册表 §5 的完整落地，这是过度声称 ——
 > 一个随手编的 64 位十六进制串同样能通过。
->
-> 真正的保证需要**流程 + 状态**：
-> 1. 上传后由**服务端重新计算**对象的 SHA-256，不接受客户端提交的哈希
-> 2. 与登记值比对，写 `checksum_status`
-> 3. `ck_product_assets_enable_requires_verified` 保证**未通过校验的资产无法启用**，
->    因此不可能出现在下载中心
-> 4. 比对不一致时置 `Mismatch` 并告警 —— 这通常意味着上传损坏或对象被替换
+
+#### 校验状态必须绑定到不可变的对象版本
+
+上一版补了 `checksum_status`，但仍有漏洞：**校验通过之后，OSS 上的对象可以被覆盖。**
+`storage_key` 不变、数据库里 `checksum_status = Verified` 不变，但用户下到的已经是另一个文件。
+「已校验」因此必须绑定到**某一个具体的、不可变的对象版本**，而不是绑定到路径。
+
+补两列：
+
+| 列 | 说明 |
+|---|---|
+| `storage_version_id` | varchar(128) NULL —— OSS 对象的 versionId |
+| `storage_etag` | varchar(128) NULL —— 对象 ETag，作为二次判据 |
+
+**可信来源的定义**（`sha256` 这个值从哪来才算数）：
+
+1. 安装包上传到 OSS 后，**由服务端从 OSS 读回对象流并重新计算** SHA-256
+2. **不接受客户端、后台表单或 runbook 里人工填写的哈希** —— 那只是声明，不是校验
+3. 计算结果与该对象的 `versionId` 一并写入；`checksum_status = Verified`
+4. 比对不一致 → `Mismatch` 并告警，通常意味着上传损坏或对象被替换
+
+**Bucket 侧的前提**（属于阶段 F 的运维配置，不是代码能保证的）：
+
+- Bucket **开启版本控制**，使 `versionId` 有意义
+- 下载签发签名 URL 时**带上 `versionId`**，确保用户下到的就是被校验过的那一版
+- 发布目录设为**写后不可覆盖**（同一 `storage_key` 不重复写入，新版本走新 key）
+
+**自动失效规则**：`storage_key`、`sha256`、`file_size_bytes`、`storage_version_id`
+四者中任意一项发生变化时：
+
+```
+checksum_status      → 0 (Unverified)
+checksum_verified_at → NULL
+checksum_verified_by → NULL
+is_enabled           → false
+```
+
+配合已有的 `ck_product_assets_enable_requires_verified`（未校验不得启用），
+任何一次改动都会自动把资产从下载中心撤下，直到重新校验通过。
+
+这条规则**在应用层的实体保存钩子中实现并配集成测试**，不写数据库触发器 ——
+触发器难以测试、难以在代码评审中看见，而这是安全相关逻辑，应当可读可测。
 
 ### 2.6 `catalog.slug_redirects`
 

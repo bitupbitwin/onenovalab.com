@@ -46,3 +46,4 @@
 | [0012](./0012-ui-visual-direction-precision-in-motion.md) | UI 视觉方向 Precision in Motion（冷青 + 落点橙、中文不用网页字体） | 已接受 |
 | [0013](./0013-product-classification-and-subtitle-studio-rename.md) | 产品分类定案与 SubtitleStudio 更名 | 已接受 |
 | [0014](./0014-subtitle-studio-desktop-only.md) | SubtitleStudio 只做桌面版，不做 Web 版 | 已接受 |
+| [0015](./0015-admin-totp-mfa.md) | 管理员 TOTP 二次验证，与 identities 的边界 | 提议中 |
