@@ -36,8 +36,15 @@ public sealed class Pbkdf2PasswordHasher
     /// 原先允许传入任意 ≥100,000 的值，等于给生产留了一条降级通道：
     /// 一次配置失误或一行图省事的代码就能把强度打到 ADR-0007 定案值的六分之一，
     /// 而且哈希串自描述、事后从数据库看不出「本该是 600k」。
-    /// 弱参数只保留给测试，走 <see cref="CreateForTesting"/>，该方法是 internal，
-    /// 生产代码与 DI 都够不到。
+    ///
+    /// 弱参数只保留给测试，走 <see cref="CreateForTesting"/>。
+    /// ⚠ 准确说法：<c>internal</c> 是**程序集级**可见性 ——
+    /// 本 Infrastructure 程序集内的代码仍然能调用它，
+    /// InternalsVisibleTo 只是额外把 UnitTests 也纳入可见范围。
+    /// 它挡住的是 <b>Api / Application / Domain 三层与依赖注入</b>：
+    /// 那些地方拿不到弱参数实例，而 DI 注册的是无参构造，
+    /// 因此**生产运行路径无法降级**。这个结论成立，但它来自
+    /// 「公开构造不可配置 + DI 只注册无参构造」，不是来自 internal 本身。
     /// </summary>
     public Pbkdf2PasswordHasher()
     {
@@ -51,7 +58,11 @@ public sealed class Pbkdf2PasswordHasher
 
     /// <summary>
     /// 仅供单元测试构造弱参数实例，用于验证编解码与 needsRehash 逻辑。
-    /// internal + InternalsVisibleTo，不会出现在生产依赖图里。
+    ///
+    /// ⚠ <c>internal</c> 只挡住其他程序集，本程序集内仍可调用。
+    /// 「不会出现在生产依赖图里」的保证来自 DI —— 容器注册的是无参构造，
+    /// 见 <c>DependencyInjection.cs</c>。任何在 Infrastructure 内改用本方法
+    /// 并注入的行为都属于绕过，需在代码评审拦下。
     /// </summary>
     internal static Pbkdf2PasswordHasher CreateForTesting(int iterations)
     {
