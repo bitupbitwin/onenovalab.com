@@ -132,7 +132,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {messages.nav.contact}
             </Link>
           </div>
-          {/* 备案号在备案通过后由后台 site_settings 注入 */}
+          {/* 工信部要求备案号链接到其查询系统。M1 后改由 site_settings 注入 */}
+          <a
+            href={messages.filing.icpUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-fg w-fit transition-colors"
+          >
+            {messages.filing.icpNumber}
+          </a>
         </div>
       </footer>
     </div>

@@ -1,7 +1,7 @@
 # 项目交接说明
 
 > **部署与服务器状态的冷启动文档。** 读完这一份即可接手服务器侧工作。
-> 最后更新：2026-07-29
+> 最后更新：2026-09-25
 >
 > **本文只管部署与服务器。** 产品与前端进度看 [PROGRESS.md](./PROGRESS.md)；
 > 不确定该看哪份文档时，先看 [docs/README.md](./README.md)。
@@ -43,7 +43,7 @@
 | DNS | 火山引擎 TrafficRoute |
 | HTTPS | ✅ 已上线 |
 | 证书 | Let's Encrypt ECDSA，**到期 2026-10-23**，**无自动续期（P0）** |
-| ICP 备案 | 🕓 **审核中，处于阿里云初审阶段**（唯一正确表述） |
+| ICP 备案 | ✅ **已通过**，沪ICP备2026037572号-1（唯一正确表述）；公安联网备案待办理 |
 | ACR | `crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab` |
 | OSS | `onenovalab-downloads`（已建，私有；RAM 子账号未建） |
 
@@ -154,7 +154,7 @@
 - **阶段 6–12 禁止 bare `docker compose up -d`**（会连同 nginx 重建，提前切流量）
 - **凭据只由产品负责人输入**，开发方不接触真实值
 - **偏离蓝图或变更命名规则必须先写 ADR**
-- **备案状态唯一表述**：「备案审核中，处于阿里云初审阶段」
+- **备案状态唯一表述**：「ICP 备案已通过，备案号 沪ICP备2026037572号-1」。网站名称、域名、接入商等变更须先办理备案变更
 - 每次改动后跑：`bash scripts/ci/guardrails.sh` + `bash scripts/ci/self-test.sh`
 
 ---

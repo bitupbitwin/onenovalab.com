@@ -11,6 +11,12 @@ export const messages = {
     taglineEn: 'Turn ideas into useful tools.',
   },
 
+  /** ICP 备案号。M1 后改由后台 site_settings 的 site.icp_number 驱动（ADR-0008）。 */
+  filing: {
+    icpNumber: '沪ICP备2026037572号-1',
+    icpUrl: 'https://beian.miit.gov.cn/',
+  },
+
   nav: {
     home: '首页',
     products: '产品',

@@ -61,9 +61,20 @@ if hits="$(grep -rn --include='*.md' --include='*.ts' --include='*.tsx' --includ
             -E "${_p1}|${_p2}|${_p3}" . \
             --exclude-dir=node_modules --exclude-dir=archive --exclude-dir=audit 2>/dev/null)"; then
     printf '%s\n' "$hits"
-    fail '备案状态唯一表述为「备案审核中，处于阿里云初审阶段」'
+    fail '备案已通过，唯一表述见 ADR-0008 §一'
 else
     pass '备案状态表述一致'
+fi
+
+# 4b) 备案已通过（ADR-0008 修订 3）。现行文档与代码不得再写审核中的状态；
+#     ADR 与总纲的修订记录属历史，不在扫描范围内。
+_p4='初审''阶段'
+if hits="$(grep -rn -E "${_p4}" README.md docs/PROGRESS.md docs/HANDOFF.md docs/runbook apps/portal-web/src             2>/dev/null)"; then
+    printf '%s
+' "$hits"
+    fail '备案已通过，请改用 ADR-0008 §一 的现行表述'
+else
+    pass '现行文档无过期的审核中表述'
 fi
 
 # 5) release workflow 的第三方 Action 必须锁到 commit SHA（供应链）
