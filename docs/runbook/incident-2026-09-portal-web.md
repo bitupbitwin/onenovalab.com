@@ -26,10 +26,14 @@
 
 Next.js 15.5.4 受 **CVE-2025-66478**（React Server Components 远程代码执行，俗称 React2Shell）影响：未经认证的请求即可在服务器上执行代码。该漏洞 2025-12 公开后被大规模用于投放挖矿程序，与本次现象吻合。修复版本为 15.5.7 及以上。
 
-**必须视为已泄露的密钥**（攻击者能在 portal-web 内执行代码，就能读取它的环境变量）
+**可能已泄露的密钥**（攻击者能在 portal-web 内执行代码，就能读取它的环境变量）
 
-- `ARK_PLAN_API_KEY`（火山方舟 AI 密钥）—— **最重要**，泄露后可被盗刷
-- `REVALIDATE_SECRET`
+被入侵的是 `git-94cd092` 版本，它读取的密钥是：
+
+- `DEEP_QUESTION_API_KEY`（DeepSeek）、`PET_FORGE_API_KEY` —— 若服务器上配置过，应到对应平台作废。新版本已改用火山方舟 Agent Plan，不再使用这两个变量
+- `REVALIDATE_SECRET` —— 风险低：`/internal/` 被 Nginx 对外拒绝，外部无法利用
+
+`ARK_PLAN_API_KEY`（火山方舟）是之后的版本才引入的，**被入侵的容器里没有它，未泄露。**
 
 ---
 
@@ -89,21 +93,16 @@ docker volume rm onenovalab_next-cache
 
 此后 Nginx 对首页返回 502（维护页），与当前状态相同。
 
-### 第 4 步：更换已泄露的密钥
+### 第 4 步：作废可能泄露的旧 AI 密钥
 
-1. **火山方舟控制台 → API Key 管理**：删除旧 Key，新建一个。顺便查看 2026-08 以来的调用量与账单，确认有无被盗用。
-2. 生成新的 revalidate 密钥：
+```bash
+grep -c -E '^(DEEP_QUESTION|PET_FORGE)_API_KEY=.+' /opt/onenovalab/env/portal-web.env
+```
 
-   ```bash
-   openssl rand -hex 32
-   ```
+输出为 `0`：旧容器没有配置这两个密钥，本步跳过。
+输出大于 `0`：到 DeepSeek 等对应平台删除该 Key（新版本不再使用，无需替换）。
 
-3. 用新值替换这两个文件里的对应行（`nano` 编辑，`Ctrl+O` 保存，`Ctrl+X` 退出）：
-
-   ```bash
-   nano /opt/onenovalab/env/portal-web.env   # ARK_PLAN_API_KEY、REVALIDATE_SECRET
-   nano /opt/onenovalab/env/api.env          # REVALIDATE_SECRET（与上面相同）
-   ```
+新版本的 AI 功能需要 `ARK_PLAN_API_KEY` 等变量（见 `docs/design/ai-provider-migration.md`）。未配置时深度提问自动降级为本地题库，网站本身正常运行。
 
 ### 第 5 步：更新服务器上的 compose 文件与部署脚本
 
