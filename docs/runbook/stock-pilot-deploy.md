@@ -13,9 +13,31 @@
 - /opt/onenovalab/scripts/start-stock.sh
 - /opt/onenovalab/stock-worker.image.env
 
+## 本次发布包
+
+- 代码提交：`f653ee8aad6f57a01eb52f9a909dbc98d2c6f579`。
+- 网站/API 发布记录：[GitHub Release 36260563609](https://github.com/bitupbitwin/onenovalab.com/actions/runs/36260563609)。
+- 工作器镜像已经推送 ACR 并核对远端 digest：`sha256:0748e9fad2eb7be73c0897ab1e53d71f135fcc2d24738885160b31f225879652`。
+- 本地文件包：`I:\onenovalab.com\.cache\stock-deploy\onenova-stock-deploy-f653ee8.tar.gz`。
+- 压缩包 SHA-256：`0acd64508cb242a2de435d93aa2ee84ba940a8abbc49763041ce38d8864b595c`。
+
 ## 负责人首次执行
 
-先确认网站/API 本轮 Release 已成功，再在 Workbench root 终端执行。
+先确认上述网站/API Release 已成功。通过 Workbench 的文件上传把压缩包放到服务器 `/tmp/onenova-stock-deploy-f653ee8.tar.gz`，然后在 Workbench root 终端复制整个代码块执行（不要在本地 PowerShell 运行）：
+
+```bash
+bash -s <<'ONENOVA_STOCK_DEPLOY'
+set -Eeuo pipefail
+cd /opt/onenovalab
+printf '%s  %s\n' '0acd64508cb242a2de435d93aa2ee84ba940a8abbc49763041ce38d8864b595c' '/tmp/onenova-stock-deploy-f653ee8.tar.gz' | sha256sum -c -
+tar -xzf /tmp/onenova-stock-deploy-f653ee8.tar.gz -C /opt/onenovalab
+sha256sum -c SHA256SUMS-stock
+python3 scripts/configure-stock.py
+bash scripts/start-stock.sh
+ONENOVA_STOCK_DEPLOY
+```
+
+执行过程中按提示设置登录密码，不要把密码发到聊天。上面的代码块已包括初始化和启动，下面是拆分步骤说明，无须重复执行。
 
 ```bash
 cd /opt/onenovalab
