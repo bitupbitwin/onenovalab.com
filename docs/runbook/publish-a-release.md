@@ -49,7 +49,9 @@ Bucket：`onenovalab-downloads`（私有，华东 2 上海）
 downloads/<slug>/<version>/<文件名>
 ```
 
-例：`downloads/ai-usage/1.0.0/OneNovaAIUsage-1.0.0-win-x64.exe`
+例：`downloads/ai-usage/1.0.0/AIUsage-1.0.0-win-x64.exe`
+
+文件名只用 ASCII 字母、数字与 `. _ -`，版本号用 `1.2.3` / `1.2.3.4` 形式 —— 下载端点按这三段校验，不合规一律 404。中文程序名写进登记表的 `notes`。
 
 > ⚠ Bucket 保持**私有**。不要设公共读 —— 私有 + 签名 URL 让「免费」与「将来受限/付费」共用同一套机制，加授权时不需要改链路。
 
@@ -57,7 +59,7 @@ downloads/<slug>/<version>/<文件名>
 
 后台会把文件登记进 `catalog.product_versions` 与 `catalog.product_assets`，并**由服务端重新计算 SHA-256**（不接受客户端提交的哈希）。登记后拿到 `assetId`。
 
-> M1 后台尚未上线时，先跳到第 5 步，`assetId` 用后端约定的临时标识。
+> M1 后台尚未上线时跳过本步：下载端点直接按 `slug/version/fileName` 定位 OSS 对象（ADR-0010 过渡实现），SHA-256 在本机用 `certutil -hashfile <文件> SHA256` 计算。
 
 ## 5. 填进发布登记表
 
@@ -69,16 +71,15 @@ downloads/<slug>/<version>/<文件名>
   platform: 'Windows',
   version: '1.0.0',
   releasedAt: '2026-08-01',
-  fileName: 'OneNovaAIUsage-1.0.0-win-x64.exe',
+  fileName: 'AIUsage-1.0.0-win-x64.exe',   // 与 OSS 对象路径最后一段逐字一致
   sizeBytes: 48_234_496,
   sha256: '3cb5050ec7a5d31290eb9ed450dde1f8...',   // 64 位小写
-  assetId: '<后台登记后拿到的 id>',
   requirements: 'Windows 10 1809 及以上，64 位',
   notes: '首个正式版本。',
 },
 ```
 
-同时把该产品在 `messages.catalog` 里的 `status` 从 `'planned'` 改为 `'live'`。
+同时把该产品在 `messages.catalog` 里的 `status` 从 `'planned'` 改为 `'live'`，并加上 `downloadHref: '/downloads/<slug>'`（产品卡片与详情页的「前往下载」按钮靠它）。`releases.test.ts` 会检查两边是否对得上。
 
 > M1 接入 catalog API 后，`releases.ts` 整个文件删除，数据改由数据库驱动，这一步变成纯后台操作。
 

@@ -515,7 +515,7 @@ export const messages = {
    *   例：SubtitleStudio 同时有 Web 版与 Windows 版 → ['online', 'desktop']
    *
    * status：
-   *   'live'    已经能用 —— 必须同时给出 toolHref 或 downloadHref
+   *   'live'    已经能用 —— 必须同时给出 toolHref（在线工具）或 downloadHref（下载页）
    *   'planned' 已确认要做，但还没上线。**不编版本号、不编体积、不编校验值**
    */
   catalog: [
@@ -605,7 +605,8 @@ export const messages = {
       containers: ['desktop'],
       problem: '字幕识别和翻译要在几个工具之间来回倒。',
       blurb: '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
-      status: 'planned',
+      status: 'live',
+      downloadHref: '/downloads/subtitle-studio',
     },
     {
       slug: 'idea-2-video',
@@ -613,8 +614,9 @@ export const messages = {
       displayName: '想法成片',
       containers: ['desktop'],
       problem: '有想法，但从脚本到成片的每一步都卡。',
-      blurb: '从想法生成脚本、画面、配音与标题。',
-      status: 'planned',
+      blurb: '从想法生成脚本、画面、配音与标题，接入你自己的 AI 服务。安装后程序名为「自媒体内容工作台」。',
+      status: 'live',
+      downloadHref: '/downloads/idea-2-video',
     },
     {
       slug: 'batch-vision-studio',
@@ -625,7 +627,8 @@ export const messages = {
       blurb:
         '本地 AI 短剧生成：剧本 → 角色与场景 → 分镜 → 视频合成，接入你自己的 AI 服务，素材不出本机。' +
         '基于开源项目 LocalMiniDrama（MIT 协议，作者 xuanyustudio）二次开发；安装后程序名为 LocalMiniDrama。',
-      status: 'planned',
+      status: 'live',
+      downloadHref: '/downloads/batch-vision-studio',
     },
     {
       slug: 'xcom-plus',
@@ -634,7 +637,8 @@ export const messages = {
       containers: ['desktop'],
       problem: '调串口时，通用工具缺的正好是最常用的那几个功能。',
       blurb: '开发者串口工具，定制升级版。',
-      status: 'planned',
+      status: 'live',
+      downloadHref: '/downloads/xcom-plus',
     },
     {
       slug: 'xcom-plus-native',
@@ -643,7 +647,8 @@ export const messages = {
       containers: ['desktop'],
       problem: '同上，但要更快的启动和更低的占用。',
       blurb: '原生版串口工具。与 XComPlus 的版本关系待定案。',
-      status: 'planned',
+      status: 'live',
+      downloadHref: '/downloads/xcom-plus-native',
     },
     {
       slug: 'ai-usage',
@@ -651,8 +656,9 @@ export const messages = {
       displayName: 'AI 用量监控',
       containers: ['desktop'],
       problem: '几个 AI 平台各用各的，月底才发现超额。',
-      blurb: 'AI 平台使用量监控。',
-      status: 'planned',
+      blurb: '多个 AI 平台的额度与用量集中在一个看板里，快到上限提前看见。',
+      status: 'live',
+      downloadHref: '/downloads/ai-usage',
     },
     {
       slug: 'image-harvester',
@@ -706,6 +712,7 @@ export const messages = {
     notFound: '没有这个产品。',
     formLabel: '交付形态',
     runInBrowser: '在浏览器里直接运行，不需要安装。',
+    installLocally: '下载安装包，在你自己的电脑上运行。下载页提供版本号、体积与 SHA-256 校验值。',
     plannedNotice: '这个产品还没有上线。上线后这里会显示版本号、体积与 SHA-256 校验值。',
   },
 
@@ -728,7 +735,7 @@ export const messages = {
     requirements: '系统要求',
     fileName: '文件名',
     history: '历史版本',
-    notes: '更新说明',
+    notes: '说明',
 
     download: '下载',
     downloadFor: '下载 {platform} 版',

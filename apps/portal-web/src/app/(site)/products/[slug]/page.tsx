@@ -2,7 +2,14 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StatusPill } from '@/features/product/ProductCard';
-import { allProducts, containerName, findProduct, isLive, toolHrefOf } from '@/features/product/catalog';
+import {
+  allProducts,
+  containerName,
+  downloadHrefOf,
+  findProduct,
+  isLive,
+  toolHrefOf,
+} from '@/features/product/catalog';
 import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
 
@@ -41,6 +48,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
 
   const live = isLive(product);
   const tool = toolHrefOf(product);
+  const download = downloadHrefOf(product);
   const host = new URL(clientEnv.NEXT_PUBLIC_SITE_URL).host;
 
   return (
@@ -107,6 +115,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
               </Link>
             </div>
           </div>
+        </section>
+      ) : download ? (
+        <section className="border-line bg-surface mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
+          <p className="text-muted text-sm">{messages.products.installLocally}</p>
+          <Link
+            href={download}
+            className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
+          >
+            {messages.productCard.download}
+          </Link>
         </section>
       ) : (
         <p className="border-line text-muted mt-10 rounded-[var(--radius-lg)] border border-dashed p-8 text-sm">

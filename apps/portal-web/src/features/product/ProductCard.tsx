@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import { messages } from '@/messages/zh-CN';
-import { containerName, isLive, toolHrefOf, type CatalogProduct } from './catalog';
+import {
+  containerName,
+  downloadHrefOf,
+  isLive,
+  toolHrefOf,
+  type CatalogProduct,
+} from './catalog';
 
 /**
  * 产品卡片。
@@ -13,6 +19,7 @@ import { containerName, isLive, toolHrefOf, type CatalogProduct } from './catalo
 export function ProductCard({ product }: { product: CatalogProduct }) {
   const live = isLive(product);
   const tool = toolHrefOf(product);
+  const download = downloadHrefOf(product);
 
   return (
     <article className="border-line bg-surface on-lift on-corner flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6">
@@ -40,13 +47,22 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       </ul>
 
       <div className="border-line mt-1 flex items-center gap-4 border-t pt-3">
-        {tool && (
+        {tool ? (
           <Link
             href={tool}
             className="bg-impact text-impact-contrast on-impact-target inline-flex h-8 items-center rounded-[var(--radius-md)] px-3 text-[0.8125rem] font-semibold"
           >
             {messages.productCard.useNow}
           </Link>
+        ) : (
+          download && (
+            <Link
+              href={download}
+              className="bg-impact text-impact-contrast on-impact-target inline-flex h-8 items-center rounded-[var(--radius-md)] px-3 text-[0.8125rem] font-semibold"
+            >
+              {messages.productCard.download}
+            </Link>
+          )
         )}
         <Link
           href={`/products/${product.slug}`}

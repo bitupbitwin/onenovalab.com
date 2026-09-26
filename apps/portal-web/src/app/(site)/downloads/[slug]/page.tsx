@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 /**
  * 产品下载页。
  *
- * 下载按钮指向 API 的 /api/v1/downloads/assets/{id}，由后端 302 到 OSS 短时效
+ * 下载按钮指向 API 的 /api/v1/downloads/assets/{slug}/{version}/{fileName}，由后端 302 到 OSS 短时效
  * 签名 URL —— 字节流不经过 ECS（ADR-0010）。前端不接触 OSS 地址。
  *
  * 没有登记安装包时如实说明，不显示占位版本号（产品注册表 §5）。
@@ -85,7 +85,7 @@ export default async function ProductDownloadPage({ params }: { params: Promise<
               <h2 className="text-base font-semibold">{messages.downloads.history}</h2>
               <div className="mt-4 flex flex-col gap-3">
                 {history.map((release) => (
-                  <ReleaseCard key={release.assetId} release={release} />
+                  <ReleaseCard key={release.version} release={release} />
                 ))}
               </div>
             </section>
