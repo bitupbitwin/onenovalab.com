@@ -93,4 +93,132 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  /*
+   * 长文排版：由 Markdown 渲染出的 HTML（如股票样例报告）。
+   * 宽表格在容器内横向滚动，不撑破页面。
+   */
+  .on-prose {
+    max-width: var(--on-layout-prose);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .on-prose > * + * {
+    margin-top: 1em;
+  }
+
+  .on-prose h1,
+  .on-prose h2,
+  .on-prose h3,
+  .on-prose h4 {
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    margin-top: 2em;
+  }
+
+  .on-prose h1 {
+    font-size: 1.5rem;
+  }
+
+  .on-prose h2 {
+    font-size: 1.25rem;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--on-color-border);
+  }
+
+  .on-prose h3 {
+    font-size: 1.0625rem;
+  }
+
+  .on-prose h4 {
+    font-size: 0.9375rem;
+  }
+
+  .on-prose > :first-child {
+    margin-top: 0;
+  }
+
+  .on-prose a {
+    color: var(--on-color-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .on-prose ul,
+  .on-prose ol {
+    padding-left: 1.5em;
+  }
+
+  .on-prose ul {
+    list-style: disc;
+  }
+
+  .on-prose ol {
+    list-style: decimal;
+  }
+
+  .on-prose li + li {
+    margin-top: 0.25em;
+  }
+
+  .on-prose blockquote {
+    border-left: 3px solid var(--on-color-border-strong);
+    padding-left: 1em;
+    color: var(--on-color-text-muted);
+  }
+
+  .on-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+    background-color: var(--on-color-bg-subtle);
+  }
+
+  .on-prose pre {
+    overflow-x: auto;
+    padding: 1em;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--on-color-border);
+    background-color: var(--on-color-bg-subtle);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .on-prose pre code {
+    padding: 0;
+    background: none;
+  }
+
+  .on-prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .on-prose th,
+  .on-prose td {
+    border: 1px solid var(--on-color-border);
+    padding: 0.4em 0.75em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .on-prose th {
+    background-color: var(--on-color-bg-subtle);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .on-prose hr {
+    border: 0;
+    border-top: 1px solid var(--on-color-border);
+    margin: 2em 0;
+  }
 }

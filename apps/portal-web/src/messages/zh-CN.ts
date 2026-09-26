@@ -127,6 +127,39 @@ export const messages = {
   ],
 
   tools: {
+    stockPilot: {
+      name: '股票分析',
+      slug: 'stock-pilot',
+      eyebrow: '三种方法，从严谨到解释',
+      title: '股票分析',
+      subtitle: '方向与形态、涨跌原因、核心归因三种分析方法的说明与历史样例报告。报告可在线阅读，也可下载原文件。',
+      privacy: '样例报告在本地生成后发布，页面不收集你的任何输入，也不提供在线实时分析。',
+      /* 醒目位置，不可折叠 */
+      disclaimer:
+        '本页内容仅供学习研究与方法演示，不构成任何投资建议。报告为历史数据的样例输出，所涉个股仅作示例，不代表推荐买入或卖出。市场有风险，投资需谨慎。',
+      methodQuestion: '回答的问题',
+      usesLlm: '需要大模型',
+      noLlm: '纯规则 · 不调用大模型',
+      upstream: '基于开源项目',
+      license: '协议',
+      samples: '样例报告',
+      dataDate: '数据截止',
+      readReport: '阅读报告',
+      download: '下载',
+      backToOverview: '返回股票分析',
+      historicalNote: '历史样例：以下为数据截止日当时的输出，不随行情更新。',
+    },
+
+    shanghaiMap: {
+      name: '上海关键地点地图',
+      slug: 'shanghai-map',
+      eyebrow: '先搞清楚大致方位',
+      title: '上海关键地点地图',
+      subtitle: '常见镇、片区、交通枢纽与景点一图看全。设置「我的位置」后，可查看各地点相对你的方向与直线距离。',
+      privacy: '定位只在你的浏览器里使用，不上传；底图来自天地图。',
+      frameTitle: '上海关键地点互动地图',
+    },
+
     petForge: {
       name: '桌面宠物工坊',
       slug: 'pet-forge-web',
@@ -522,8 +555,9 @@ export const messages = {
       displayName: '股票分析',
       containers: ['online'],
       problem: '盯盘数据多，看不出重点。',
-      blurb: '股票分析。上线前需完成合规说明。',
-      status: 'planned',
+      blurb: '三种分析方法的说明与历史样例报告，在线阅读或下载。仅供学习研究，不构成投资建议。',
+      status: 'live',
+      toolHref: '/tools/stock-pilot',
     },
     {
       slug: 'daily-pulse',
@@ -543,6 +577,16 @@ export const messages = {
       blurb: '33 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
       status: 'live',
       toolHref: '/tools/ai-model-hub',
+    },
+    {
+      slug: 'shanghai-map',
+      name: 'ShanghaiMap',
+      displayName: '上海关键地点地图',
+      containers: ['online'],
+      problem: '刚到上海，说起张江、川沙、虹桥，分不清在哪个方向、离自己多远。',
+      blurb: '常见镇、片区、交通枢纽与景点一图看全，设置「我的位置」后显示各地点的方向与直线距离。',
+      status: 'live',
+      toolHref: '/tools/shanghai-map',
     },
     {
       slug: 'fresh-parents',
@@ -577,8 +621,10 @@ export const messages = {
       name: 'BatchVisionStudio',
       displayName: '批量视频生成',
       containers: ['desktop'],
-      problem: '要出一批风格一致的视频，一条条做太慢。',
-      blurb: '批量视频生成。正式名 BatchVisionStudio 不变（ADR-0013）。',
+      problem: '做一集 AI 短剧，剧本、角色、分镜、配音、合成要在好几个工具之间来回倒腾。',
+      blurb:
+        '本地 AI 短剧生成：剧本 → 角色与场景 → 分镜 → 视频合成，接入你自己的 AI 服务，素材不出本机。' +
+        '基于开源项目 LocalMiniDrama（MIT 协议，作者 xuanyustudio）二次开发；安装后程序名为 LocalMiniDrama。',
       status: 'planned',
     },
     {

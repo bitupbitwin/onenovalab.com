@@ -67,14 +67,15 @@
 | 10 | Extension | `ImageHarvester` | `image-harvester` | 浏览器图片批量抓取 | Chrome 插件 | `confirmed` | 正式产品 | ◎ |
 | 11 | AI/Desktop | `Idea2Video` | `idea-2-video` | 从想法生成脚本、画面、配音与标题 | 桌面 / 本地 Web | `confirmed` | V2 creator 子域名 | ○ |
 | 12 | AI/Desktop | `DeepQuestion` | `deep-question` | 问题与思考生成 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
-| 13 | Desktop | `BatchVisionStudio` | `batch-vision-studio` | **批量视频生成** | **Windows 桌面** | `confirmed` | ADR-0013 确认为桌面下载软件；中文定位由「批量视觉处理」更正为「批量视频生成」，正式名不变 | ○ |
+| 13 | Desktop | `BatchVisionStudio` | `batch-vision-studio` | **批量视频生成** | **Windows 桌面** | `confirmed` | ADR-0013 确认为桌面下载软件；中文定位由「批量视觉处理」更正为「批量视频生成」，正式名不变。2026-09-26 起安装包内容换为基于开源 LocalMiniDrama（MIT，© xuanyustudio）的本地 AI 短剧生成，安装后程序名为 LocalMiniDrama，页面须保留来源与协议说明 | ○ |
 | 14 | AI | `AIModelHub` | `ai-model-hub` | AI 模型信息与能力中心 | 桌面 / 本地 Web | `confirmed` | Web 优先 | ○ |
-| 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | **Web** | `confirmed` | 需合规说明（ADR-0013 确认做 Web 版） | ○ |
+| 15 | Finance | `StockPilot` | `stock-pilot` | 股票分析 | **Web（已上线：介绍页 + 历史样例报告）** | `confirmed` | 需合规说明（ADR-0013 确认做 Web 版）。2026-09-26 定案：不做在线实时分析，只发布三种方法的说明与历史样例报告（网页阅读 + 原文件下载），每页带免责声明 | ○ |
 | 16 | Pet | `PetForgeWeb` | `pet-forge-web` | 桌面宠物生成/定制 | 本地 Web | `confirmed` | 待明确与客户端关系 | ○ |
 | 17 | AI/Desktop | `SubtitleStudio` | `subtitle-studio` | 字幕识别与翻译 | **Windows 桌面** | `confirmed` | 原名 `GPTSubtitleStudio`（ADR-0013）；**不做 Web 版**（ADR-0014） | ◎ |
 | 18 | Pet | `CodeMatePet` | `code-mate-pet` | 编程主题桌面宠物 | Windows | `pending-confirmation` | **暂不开发**（ADR-0013） | ✕ |
 | 19 | Content | `DailyPulse` | `daily-pulse` | 每日资讯与信息摘要 | 桌面 / 本地 Web | `confirmed` | 待补 PRD | ○ |
 | 20 | Social | `DatingWithMe` | `dating-with-me` | 互动陪伴或关系体验产品 | 桌面 / 本地 Web | `confirmed` | **需定位与合规评估后决定是否公开** | — |
+| 21 | Web | `ShanghaiMap` | `shanghai-map` | 上海关键地点地图（方向与直线距离） | **Web（已上线）** | `confirmed` | 2026-09-26 新增。底图用天地图（国家地理信息公共服务平台），Key 仅限本站域名 | ◎ |
 
 ### 1.2 待确认产品（不计入正式公开产品数量）
 
@@ -88,15 +89,17 @@
 
 | 口径 | 数量 |
 |---|---|
-| 注册表登记总数 | 20 |
+| 注册表登记总数 | 21 |
 | 待确认（`pending-confirmation`） | 1（CodeMatePet，**暂不开发**） |
 | 需合规评估后决定是否公开（DatingWithMe） | 1 |
 | 暂不开发（`confirmed` 但不进目录）| 2（SubView、RoadListen 的 Web 形态） |
-| **正式公开产品（`confirmed` 且允许公开）** | **18** |
+| **正式公开产品（`confirmed` 且允许公开）** | **19** |
 
 > 2026-07-29（ADR-0013）：`BatchVisionStudio` 由 `pending-confirmation` 转 `confirmed`，公开产品数 17 → 18。
+>
+> 2026-09-26：新增 `ShanghaiMap`（Web），公开产品数 18 → 19。
 
-> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 21 条。
+> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 22 条。
 > `OneNovaSubtitleStudio` 为 `possible-alias`，**不计入任何数量口径**，也不建记录。
 
 > slug 占位由已确认规则机械推导（PascalCase → kebab-case，数字与单词间加连字符），确认时可调整，尚未落库，改动成本为零。

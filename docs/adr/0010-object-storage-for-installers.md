@@ -84,6 +84,22 @@
 - **签名实现必须用真实 Bucket 验证**。签名算法写错的表现是 403，本地无法伪造验证。
 - 上传路径也要改：后台不再往 ECS 磁盘写大文件，改为直传 OSS 或服务端中转小文件。
 
+## 过渡实现（2026-09-26，数据库上线前）
+
+M1 数据库尚未上线，资产元数据暂存在前端 `features/download/releases.ts`。为不等数据库，下载端点先按**路径**定位对象：
+
+```
+GET /api/v1/downloads/assets/{slug}/{version}/{fileName}
+      → Object Key = downloads/{slug}/{version}/{fileName}
+      → 302 OSS 签名 URL（Cache-Control: no-store）
+```
+
+- 三段各自白名单正则校验（slug 小写连字符、version 语义版本、fileName ASCII 且不含 `..`），不合规一律 404，不回显原因；Object Key 固定在 `downloads/` 前缀下，不能借路径读到 Bucket 里的其他对象。
+- 应用层限流：每 IP 每 10 分钟 20 次（Nginx 另有 `onenova_dl` 限流）。签名 URL 流量按量计费，防脚本刷流量。
+- OSS 未配置时返回 503「下载服务暂不可用」，不暴露配置细节。
+- RAM 子账号只需 `oss:GetObject`，Resource 限定 `acs:oss:*:*:<bucket>/downloads/*`。
+- 下载日志与计数随数据库一起补上；届时 `{id}` 路由按本 ADR 原设计实现，路径路由保留兼容已发出的链接。
+
 ## 待验证（不得声称已完成）
 
 - [ ] OSS Bucket 创建与私有权限设置

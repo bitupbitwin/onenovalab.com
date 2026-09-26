@@ -7,6 +7,7 @@ import { AIModelHubTool } from '@/features/tools/ai-model-hub/AIModelHubTool';
 import { FreshParentsTool } from '@/features/tools/fresh-parents/FreshParentsTool';
 import { PetForgeTool } from '@/features/tools/pet-forge/PetForgeTool';
 import { isConfigured } from '@/features/tools/pet-forge/actions';
+import { StockPilotOverview } from '@/features/tools/stock-pilot/StockPilotOverview';
 import { availableQuestions, bankStats } from '@/features/tools/fresh-parents/questions';
 import { slimCategories } from '@/features/tools/deep-question/categories';
 import { messages } from '@/messages/zh-CN';
@@ -27,6 +28,8 @@ const TOOLS = {
   [messages.tools.aiModelHub.slug]: messages.tools.aiModelHub,
   [messages.tools.freshParents.slug]: messages.tools.freshParents,
   [messages.tools.petForge.slug]: messages.tools.petForge,
+  [messages.tools.stockPilot.slug]: messages.tools.stockPilot,
+  [messages.tools.shanghaiMap.slug]: messages.tools.shanghaiMap,
 } as const;
 
 type Params = { slug: string };
@@ -82,6 +85,17 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         {/* 题库留在服务端，客户端只拿分类与统计 */}
         {slug === messages.tools.freshParents.slug && <FreshParentsSection />}
         {slug === messages.tools.petForge.slug && <PetForgeTool configured={await isConfigured()} />}
+        {slug === messages.tools.stockPilot.slug && <StockPilotOverview />}
+        {/* 独立的静态页（Leaflet + 天地图），iframe 隔离其脚本与样式，不进站点包体 */}
+        {slug === messages.tools.shanghaiMap.slug && (
+          <iframe
+            src="/tools-static/shanghai-map/index.html"
+            title={messages.tools.shanghaiMap.frameTitle}
+            allow="geolocation"
+            loading="lazy"
+            className="border-line h-[75vh] min-h-[480px] w-full rounded-[var(--radius-lg)] border"
+          />
+        )}
       </div>
     </section>
   );

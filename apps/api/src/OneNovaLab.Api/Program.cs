@@ -1,4 +1,6 @@
+using System.Threading.RateLimiting;
 using OneNovaLab.Api.Configuration;
+using OneNovaLab.Api.Endpoints.Downloads;
 using OneNovaLab.Api.Endpoints.Health;
 using OneNovaLab.Api.Middleware;
 using OneNovaLab.Infrastructure;
@@ -48,6 +50,22 @@ builder.Services.AddHealthChecks()
 
 builder.Services.AddOpenApi("v1");
 
+// 下载限流：每个 IP 每 10 分钟 20 次。签名 URL 的流量按量计费，
+// 挡住脚本反复下载大文件刷流量。依赖 UseForwardedHeaders 拿到真实 IP（ADR-0009）。
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(DownloadEndpoints.RateLimitPolicy, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+            }));
+});
+
 var app = builder.Build();
 
 // ─── 管道 ────────────────────────────────────────────────────────────
@@ -66,8 +84,10 @@ if (!string.IsNullOrEmpty(apiOptions.PathBase))
 
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
+app.UseRateLimiter();
 
 app.MapHealthEndpoints();
+app.MapDownloadEndpoints();
 
 // API 文档仅在非生产环境暴露
 if (!app.Environment.IsProduction())
