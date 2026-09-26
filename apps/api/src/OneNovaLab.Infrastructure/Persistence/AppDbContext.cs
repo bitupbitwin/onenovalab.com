@@ -20,6 +20,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IClock clock) 
     public const string SchemaContent = "content";
     public const string SchemaOps = "ops";
 
+    public DbSet<OneNovaLab.Domain.Modules.Stock.StockJob> StockJobs => Set<OneNovaLab.Domain.Modules.Stock.StockJob>();
+    public DbSet<OneNovaLab.Domain.Modules.Stock.StockWorkerState> StockWorkerStates => Set<OneNovaLab.Domain.Modules.Stock.StockWorkerState>();
+
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

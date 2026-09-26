@@ -1,9 +1,10 @@
-import Link from 'next/link';
-import { messages } from '@/messages/zh-CN';
-import { STOCK_METHODS } from './reports';
+import Link from "next/link";
+import { messages } from "@/messages/zh-CN";
+import { STOCK_METHODS } from "./reports";
+import { StockWorkbench } from "./StockWorkbench";
 
 /**
- * 股票分析总览（服务端组件，零客户端 JS）。
+ * 股票分析总览：方法介绍、历史报告与私有工作台。
  *
  * 免责声明放在最前面、不可折叠 —— 这是本页能够公开的前提（产品注册表：需合规说明）。
  */
@@ -13,6 +14,7 @@ export function StockPilotOverview() {
   return (
     <div className="flex flex-col gap-8">
       <StockDisclaimer />
+      <StockWorkbench />
 
       <ol className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {STOCK_METHODS.map((method, index) => (
@@ -22,11 +24,9 @@ export function StockPilotOverview() {
           >
             <div className="flex items-baseline justify-between gap-3">
               <span className="on-numeric text-brand text-xs">
-                {String(index + 1).padStart(2, '0')} · {method.name}
+                {String(index + 1).padStart(2, "0")} · {method.name}
               </span>
-              <span className="on-numeric text-muted text-[0.6875rem]">
-                {method.usesLlm ? t.usesLlm : t.noLlm}
-              </span>
+              <span className="on-numeric text-muted text-[0.6875rem]">{method.usesLlm ? t.usesLlm : t.noLlm}</span>
             </div>
 
             <h2 className="on-heading-cjk text-xl font-semibold">{method.displayName}</h2>
@@ -40,13 +40,8 @@ export function StockPilotOverview() {
 
             {method.upstream && (
               <p className="text-muted text-xs">
-                {t.upstream}{' '}
-                <a
-                  href={method.upstream.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-brand hover:underline"
-                >
+                {t.upstream}{" "}
+                <a href={method.upstream.url} target="_blank" rel="noreferrer" className="text-brand hover:underline">
                   {method.upstream.name}
                 </a>
                 （{t.license} {method.upstream.license}）

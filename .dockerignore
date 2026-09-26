@@ -60,3 +60,10 @@ docs
 **/*.log
 **/.idea
 **/.vscode
+
+# 本地审查材料、凭据和外部项目源码不进入构建上下文
+.cache
+source
+.claude
+.codex
+OneNovaLab_*.docx

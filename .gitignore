@@ -98,3 +98,7 @@ desktop.ini
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Python 分析适配器缓存
+__pycache__/
+*.pyc

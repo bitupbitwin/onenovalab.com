@@ -1,0 +1,17 @@
+{
+  "structure-scanner": {
+    "sourceFolder": "01-方向形态节点分析-StructureScanner",
+    "revision": "local-source-no-git",
+    "files": 9
+  },
+  "trading-agents": {
+    "sourceFolder": "02-过往涨跌原因分析-TradingAgents-Astock",
+    "revision": "0badc3340c70fa0eb16e8cb527c5c32efacc7966",
+    "files": 69
+  },
+  "stock-analysis": {
+    "sourceFolder": "03-核心归因分析-stock-analysis",
+    "revision": "10e2066da0d96350b5556c0b8797389849a30dc3",
+    "files": 154
+  }
+}

@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using OneNovaLab.Api.Configuration;
 using OneNovaLab.Api.Endpoints.Downloads;
 using OneNovaLab.Api.Endpoints.Health;
+using OneNovaLab.Api.Endpoints.Stock;
 using OneNovaLab.Api.Middleware;
 using OneNovaLab.Infrastructure;
 using Scalar.AspNetCore;
@@ -38,6 +39,7 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
 builder.Services.AddForwardedHeaders(builder.Configuration);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddStock(builder.Environment);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
@@ -55,6 +57,10 @@ builder.Services.AddOpenApi("v1");
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(StockEndpoints.LoginLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit=5, Window=TimeSpan.FromMinutes(10), QueueLimit=0 }));
+    options.AddPolicy(StockEndpoints.RequestLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous", _ => new FixedWindowRateLimiterOptions { PermitLimit=120, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
     options.AddPolicy(DownloadEndpoints.RateLimitPolicy, context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -84,10 +90,14 @@ if (!string.IsNullOrEmpty(apiOptions.PathBase))
 
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
+app.Use(StockEndpoints.StockHeaders);
+app.UseAuthentication();
 app.UseRateLimiter();
+app.UseAuthorization();
 
 app.MapHealthEndpoints();
 app.MapDownloadEndpoints();
+app.MapStockEndpoints();
 
 // API 文档仅在非生产环境暴露
 if (!app.Environment.IsProduction())

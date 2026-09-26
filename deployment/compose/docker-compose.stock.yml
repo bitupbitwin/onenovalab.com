@@ -1,0 +1,29 @@
+# 合并到已有 onenovalab 项目；不增加任何公网端口。
+name: onenovalab
+services:
+  stock-worker:
+    image: ${STOCK_WORKER_IMAGE:?请先提供经过校验的工作器镜像引用}
+    container_name: stock-worker
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    oom_score_adj: 500
+    env_file:
+      - ./env/stock-worker.env
+    environment:
+      STOCK_API_URL: http://api:8080/api/v1/stock
+      PYTHONDONTWRITEBYTECODE: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    tmpfs:
+      - /tmp:size=128m,noexec,nosuid,nodev,mode=1777
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: "0.50"
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
