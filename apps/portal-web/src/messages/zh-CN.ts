@@ -209,7 +209,7 @@ export const messages = {
       categoryLabel: '分类',
       allCategories: '全部分类',
       /* 只公开已审核题（D-B1）。题量少是事实，如实说明比让人纳闷强 */
-      bankMeta: '当前公开 {total} 道已通过内容审核的题目。',
+      bankMeta: '当前公开 {total} 道题。已发布不等于临床专家认证，内容仍在持续复核。',
       /* {pending} 由服务端按题库实时统计填入，不写死 —— 审核推进后数字会自己变 */
       bankPending:
         '另有 {pending} 道题尚未完成内容审核，暂不公开 —— 育儿医疗内容出错会伤到人，宁可少放也不放没审过的。审核完成后会陆续开放。',
@@ -605,7 +605,7 @@ export const messages = {
       displayName: '新手父母',
       containers: ['online', 'mobile'],
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
-      blurb: '167 道育儿知识题，覆盖新生儿护理、喂养、常见疾病与家庭急救。练习模式即时看解析，考试模式一次测完看成绩。手机端另有 App。',
+      blurb: '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。手机端另有 App。',
       status: 'live',
       toolHref: '/tools/fresh-parents',
     },
@@ -671,7 +671,7 @@ export const messages = {
       displayName: '网页图片批量抓取',
       containers: ['extension'],
       problem: '一个网页上几十张图，右键另存要点几十次。',
-      blurb: '浏览器图片批量抓取。安装前会逐条说明需要哪些权限。',
+      blurb: '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。详情页可看真实界面和权限说明。',
       status: 'planned',
     },
     {
@@ -680,7 +680,7 @@ export const messages = {
       displayName: '火锅计时器',
       containers: ['mobile'],
       problem: '涮火锅各种食材熟得快慢不一，全靠猜。',
-      blurb: '火锅食材分类计时与提醒。',
+      blurb: '多种食材独立倒计时，用光圈、声音和震动提示时间状态。先看手机界面与功能介绍，Android 安装包准备中。',
       status: 'planned',
     },
     {
@@ -698,7 +698,7 @@ export const messages = {
       displayName: '孕期指导',
       containers: ['mobile'],
       problem: '孕期每一阶段该注意什么，信息又多又乱。',
-      blurb: '孕期阶段指导与家庭任务助手。',
+      blurb: '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 安装包准备中。',
       status: 'planned',
     },
   ],

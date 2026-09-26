@@ -44,6 +44,28 @@ const img = (slug: string, name: string, width: number, height: number, alt: str
 });
 
 export const PRODUCT_MEDIA: Readonly<Record<string, ProductMedia>> = {
+  'image-harvester': {
+    layout: 'steps',
+    images: [
+      img('image-harvester', '01-overview', 1200, 820, '图片抓取结果页', '抓取结果：演示图片按网格排列，显示分辨率、格式和文件体积。'),
+      img('image-harvester', '02-filter', 1200, 820, '按图片尺寸筛选并选择', '筛选与选择：调节宽高区间，勾选需要保存的图片。'),
+      img('image-harvester', '03-package', 1200, 820, '批量命名和ZIP打包设置', '打包准备：使用页面标题加序号命名，填写压缩包名称，勾选 ZIP。'),
+    ],
+  },
+  'bump-guide': {
+    layout: 'gallery',
+    images: [
+      img('bump-guide', '01-mom', 430, 1000, '孕育时光孕妈视角', '真实 Flutter 组件预览（演示数据）：按孕周浏览阶段内容，未连接个人记录。'),
+      img('bump-guide', '02-dad', 430, 1000, '孕育时光准爸爸视角', '切换准爸爸视角：本周任务清单、孕妈状态和陪伴提示。'),
+      img('bump-guide', '03-tools', 430, 1000, '孕育时光工具中心', '工具中心：胎动、宫缩、体重与待产用品记录；截图用于界面介绍，不作为医疗判断依据。'),
+    ],
+  },
+  'hot-pot-timer': {
+    layout: 'gallery',
+    images: [
+      img('hot-pot-timer', '01-timers', 1080, 2400, '火锅捞捞手机计时界面', '项目现有手机截图：食材卡片、预设计时与超时状态；预设时间不代表安全熟透。'),
+    ],
+  },
   'xcom-plus': {
     layout: 'gallery',
     images: [

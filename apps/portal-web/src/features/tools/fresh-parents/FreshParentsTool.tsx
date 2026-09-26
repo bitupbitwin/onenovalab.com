@@ -140,7 +140,7 @@ export function FreshParentsTool({
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <p className="on-numeric text-muted text-xs">
+          <p className="on-numeric text-muted break-words text-xs">
             {t.bankMeta.replace('{total}', String(total))}
           </p>
           {pending > 0 && (
@@ -176,7 +176,7 @@ export function FreshParentsTool({
               return (
                 <li key={q.id} className="flex flex-col gap-1.5 text-sm">
                   <span className="flex items-baseline gap-2">
-                    <span className="on-numeric text-muted text-xs">{i + 1}</span>
+                    <span className="on-numeric text-muted break-words text-xs">{i + 1}</span>
                     <span style={{ color: ok ? 'var(--on-color-success)' : 'var(--on-color-danger)' }}>
                       {ok ? t.right : t.wrong}
                     </span>
@@ -199,7 +199,7 @@ export function FreshParentsTool({
       {!finished && current && (
         <div className="border-line bg-surface flex flex-col gap-5 rounded-[var(--radius-lg)] border p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="on-numeric text-muted text-xs">
+            <span className="on-numeric text-muted break-words text-xs">
               {index + 1} / {questions.length}
             </span>
             <Meta text={current.category} />
@@ -265,7 +265,7 @@ export function FreshParentsTool({
           {revealed && (
             <div className="border-line flex flex-col gap-2 border-t pt-4">
               <p className="text-sm leading-relaxed">{current.explanation}</p>
-              <p className="on-numeric text-muted text-xs">
+              <p className="on-numeric text-muted break-words text-xs">
                 {t.sourceLabel}
                 {current.source}
               </p>

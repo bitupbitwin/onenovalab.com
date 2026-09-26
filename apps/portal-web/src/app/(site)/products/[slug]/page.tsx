@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { StatusPill } from '@/features/product/ProductCard';
 import { allProducts, containerName, findProduct, isLive, toolHrefOf } from '@/features/product/catalog';
 import { ProductGallery } from '@/features/product/ProductGallery';
+import { ProductIntroduction } from '@/features/product/ProductIntroduction';
 import { mediaFor } from '@/features/product/media';
 import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
@@ -117,6 +118,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
         </p>
       )}
 
+      <ProductIntroduction slug={product.slug} />
       {media && <ProductGallery media={media} />}
     </article>
   );
