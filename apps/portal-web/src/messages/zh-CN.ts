@@ -504,6 +504,17 @@ export const messages = {
     solves: '解决什么问题',
   },
 
+  productMedia: {
+    galleryTitle: '软件界面',
+    stepsTitle: '使用流程',
+    videoTitle: '演示视频',
+    hint: '截图来自真实软件，演示数据为示例内容。点击图片可放大查看。',
+    enlarge: '放大查看',
+    prev: '上一张',
+    next: '下一张',
+    close: '关闭',
+  },
+
   /*
    * 产品目录（临时）。
    *

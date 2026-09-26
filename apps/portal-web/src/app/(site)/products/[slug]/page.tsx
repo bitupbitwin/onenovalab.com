@@ -10,6 +10,8 @@ import {
   isLive,
   toolHrefOf,
 } from '@/features/product/catalog';
+import { ProductGallery } from '@/features/product/ProductGallery';
+import { mediaFor } from '@/features/product/media';
 import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
 
@@ -49,6 +51,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
   const live = isLive(product);
   const tool = toolHrefOf(product);
   const download = downloadHrefOf(product);
+  const media = mediaFor(product.slug);
   const host = new URL(clientEnv.NEXT_PUBLIC_SITE_URL).host;
 
   return (
@@ -131,6 +134,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
           {messages.products.plannedNotice}
         </p>
       )}
+
+      {media && <ProductGallery media={media} />}
     </article>
   );
 }
