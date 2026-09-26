@@ -43,7 +43,7 @@
 | DNS | 火山引擎 TrafficRoute |
 | HTTPS | ✅ 已上线 |
 | 证书 | Let's Encrypt ECDSA，**到期 2026-10-23**，**无自动续期（P0）** |
-| ICP 备案 | ✅ **已通过**，沪ICP备2026037572号-1（唯一正确表述）；公安联网备案待办理 |
+| ICP 备案 | ✅ **已通过**，沪ICP备2026037572号-1（唯一正确表述）；公安联网备案 沪公网安备31011002008105号 |
 | ACR | `crpi-s8ajrqk4fd21073l.cn-shanghai.personal.cr.aliyuncs.com/onenovalab` |
 | OSS | `onenovalab-downloads`（已建，私有；RAM 子账号未建） |
 

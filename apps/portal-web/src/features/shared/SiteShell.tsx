@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
@@ -132,15 +133,27 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {messages.nav.contact}
             </Link>
           </div>
-          {/* 工信部要求备案号链接到其查询系统。M1 后改由 site_settings 注入 */}
-          <a
-            href={messages.filing.icpUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-fg w-fit transition-colors"
-          >
-            {messages.filing.icpNumber}
-          </a>
+          {/* 两个备案号都须链接到各自的查询系统。M1 后改由 site_settings 注入 */}
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <a
+              href={messages.filing.icpUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-fg w-fit transition-colors"
+            >
+              {messages.filing.icpNumber}
+            </a>
+            {/* 公安部要求格式：备案编号图标在前、备案号在后。图标 1.4 KB，不走优化管线 */}
+            <a
+              href={messages.filing.psbUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-fg inline-flex w-fit items-center gap-1 transition-colors"
+            >
+              <Image src="/images/beian-psb.png" alt="" width={18} height={20} unoptimized />
+              {messages.filing.psbNumber}
+            </a>
+          </div>
         </div>
       </footer>
     </div>

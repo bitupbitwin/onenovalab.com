@@ -15,6 +15,9 @@ export const messages = {
   filing: {
     icpNumber: '沪ICP备2026037572号-1',
     icpUrl: 'https://beian.miit.gov.cn/',
+    // 公安联网备案，2026-08-13 杨浦区网安支队审核通过
+    psbNumber: '沪公网安备31011002008105号',
+    psbUrl: 'https://beian.mps.gov.cn/#/query/webSearch?code=31011002008105',
   },
 
   nav: {
