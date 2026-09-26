@@ -83,7 +83,6 @@ services:
       - no-new-privileges:true
     # tini 作 PID 1 回收僵尸进程（事故中堆积了上千个）
     init: true
-    pids_limit: 128
     env_file:
       - ./env/portal-web.env
     environment:
@@ -104,6 +103,8 @@ services:
           memory: 320M
           # 限制单核：即使再被植入挖矿程序，也不会吃满整台 2 核服务器
           cpus: "1.0"
+          # 进程数上限（写在这里而非 pids_limit：两处同时出现 compose 会判为冲突）
+          pids: 128
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/internal/health"]
       interval: 30s
