@@ -1,12 +1,19 @@
 name: Release (build & push to Aliyun ACR)
 
 # ─────────────────────────────────────────────────────────────────────
-# 发布流程：verify → build → publish
+# 发布流程：verify → build（含 portal-web 冒烟测试）→ publish → deploy
+#
+#   触发：
+#     push 到 main   → 全流程，自动部署到生产（见 docs/runbook/auto-deploy.md）
+#     push v* 标签    → 发布语义版本，不自动部署
+#     手动触发        → 可选是否部署（inputs.deploy）
 #
 #   verify   全部质量门禁（lint / typecheck / build / dotnet test / 护栏），
 #            并校验版本输入、计算标签集合。任一失败即终止，绝不登录 ACR。
 #   build    矩阵并行构建两个镜像，push: false。只证明「都能构建」。
 #   publish  单 Job：登录 → 防覆盖检查 → 从缓存载入两个镜像 → 全部推送。
+#   deploy   经 SSH 调用服务器上的 ci-deploy.sh（该密钥只能执行这一个脚本），
+#            传入本次镜像的 tag + digest；服务器端健康检查失败会自动回滚。
 #
 # 原子性边界见 docs/runbook/release-workflow.md。
 #
@@ -15,7 +22,12 @@ name: Release (build & push to Aliyun ACR)
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    # 只改文档的提交不重新发布、不重新部署
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
     inputs:
       version:
@@ -27,6 +39,16 @@ on:
         required: false
         default: false
         type: boolean
+      deploy:
+        description: '发布后部署到生产服务器'
+        required: false
+        default: false
+        type: boolean
+
+# 发布与部署排队执行，绝不并发、绝不中途取消（取消到一半会留下半截部署）
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -121,7 +143,7 @@ jobs:
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       # push: false —— 本阶段不接触 ACR 凭据，只把产物写进 GHA 缓存，
-      # 供 publish 阶段复用。
+      # 供 publish 阶段复用。portal-web 额外载入本地 daemon 供冒烟测试。
       - name: 构建（不推送）
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -129,6 +151,11 @@ jobs:
           file: ${{ matrix.dockerfile }}
           platforms: linux/amd64
           push: false
+          load: ${{ matrix.app == 'portal-web' }}
+          # load 不支持 attestation 清单，原因同 publish 阶段
+          provenance: false
+          sbom: false
+          tags: smoke/${{ matrix.app }}:ci
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
           build-args: |
@@ -136,11 +163,20 @@ jobs:
             NEXT_PUBLIC_SITE_ENV=production
             NEXT_PUBLIC_API_BASE_URL=/api
 
+      # 以生产加固参数（只读根文件系统等）实际启动镜像并检查页面。
+      # 失败则整个发布中止，镜像不会被推送，更不会上线。
+      - name: portal-web 冒烟测试
+        if: matrix.app == 'portal-web'
+        run: bash scripts/ci/smoke-portal-web.sh smoke/portal-web:ci
+
   # ── 阶段 3：统一发布（两个镜像都构建成功后才进入）────────────────
   publish:
     name: 发布到 ACR
     needs: [verify, build]
     runs-on: ubuntu-latest
+    outputs:
+      web_digest: ${{ steps.digests.outputs.web_digest }}
+      api_digest: ${{ steps.digests.outputs.api_digest }}
     env:
       REGISTRY: ${{ vars.ACR_REGISTRY }}
       NAMESPACE: onenovalab
@@ -225,6 +261,20 @@ jobs:
       - name: 推送全部标签
         run: bash scripts/ci/push-images.sh
 
+      # 部署只认 digest（不可变），tag 仅供人阅读
+      - name: 记录镜像 digest
+        id: digests
+        env:
+          SHA_TAG: ${{ needs.verify.outputs.sha_tag }}
+        run: |
+          for repo in portal-web api; do
+            d="$(docker buildx imagetools inspect "${REGISTRY}/${NAMESPACE}/${repo}:${SHA_TAG}" --format '{{.Manifest.Digest}}')"
+            [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::${repo} digest 异常：$d"; exit 1; }
+            if [ "$repo" = portal-web ]; then key=web; else key=api; fi
+            echo "${key}_digest=${d}" >> "$GITHUB_OUTPUT"
+            echo "${repo}: ${d}"
+          done
+
       - name: 发布摘要
         run: |
           {
@@ -235,4 +285,76 @@ jobs:
             echo "| 版本 | \`${{ needs.verify.outputs.version }}\` |"
             echo "| 标签 | \`${TAGS}\` |"
             echo "| 提交 | \`${GITHUB_SHA}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ── 阶段 4：部署到生产 ───────────────────────────────────────────
+  deploy:
+    name: 部署到生产服务器
+    needs: [verify, publish]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    runs-on: ubuntu-latest
+    # 部署凭据放在 production 环境里；可在仓库 Settings → Environments
+    # 为它加「需人工批准」，即变成一键确认后才上线。
+    environment: production
+    timeout-minutes: 20
+    steps:
+      # 一次性配置完成前（docs/runbook/auto-deploy.md），只发布镜像、跳过部署，不算失败
+      - name: 检查部署配置
+        id: cfg
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$KEY" ] && [ -n "$KNOWN_HOSTS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::未配置 DEPLOY_HOST / DEPLOY_SSH_KEY / DEPLOY_KNOWN_HOSTS，本次跳过部署。镜像已推送到 ACR。"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 调用服务器部署脚本
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SHA_TAG: ${{ needs.verify.outputs.sha_tag }}
+          WEB_DIGEST: ${{ needs.publish.outputs.web_digest }}
+          API_DIGEST: ${{ needs.publish.outputs.api_digest }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # 服务器端 authorized_keys 已把此密钥锁定为只能执行 ci-deploy.sh，
+          # 这里发送的只是一行参数：<web_tag> <web_digest> <api_tag> <api_digest>
+          echo "$SHA_TAG $WEB_DIGEST $SHA_TAG $API_DIGEST" |
+            ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 "deploy@${HOST}"
+
+      - name: 公网验证
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          for path in / /api/health; do
+            result="$(curl -sS -o /dev/null --max-time 20 -w '%{http_code} %{redirect_url}' "https://www.onenovalab.com${path}")"
+            echo "${path} → ${result}"
+            [ "$result" = "200 " ] || { echo "::error::公网检查失败：${path}"; exit 1; }
+          done
+
+      - name: 部署摘要
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          SHA_TAG: ${{ needs.verify.outputs.sha_tag }}
+          WEB_DIGEST: ${{ needs.publish.outputs.web_digest }}
+          API_DIGEST: ${{ needs.publish.outputs.api_digest }}
+        run: |
+          {
+            echo "### 已部署到生产"
+            echo ""
+            echo "| 服务 | 版本 | digest |"
+            echo "|---|---|---|"
+            echo "| portal-web | ${SHA_TAG} | ${WEB_DIGEST} |"
+            echo "| api | ${SHA_TAG} | ${API_DIGEST} |"
           } >> "$GITHUB_STEP_SUMMARY"

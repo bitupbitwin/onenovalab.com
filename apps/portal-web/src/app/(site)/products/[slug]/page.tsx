@@ -8,6 +8,11 @@ import { messages } from '@/messages/zh-CN';
 
 type Params = { slug: string };
 
+// 只渲染 generateStaticParams 列出的路径，其余一律 404。
+// 否则扫描器请求 /downloads/.env 之类的路径会被当场渲染并写进 ISR 缓存
+// （2026-09 线上事故中实际观察到数十个此类缓存文件）。
+export const dynamicParams = false;
+
 export function generateStaticParams(): Params[] {
   return allProducts().map((p) => ({ slug: p.slug }));
 }

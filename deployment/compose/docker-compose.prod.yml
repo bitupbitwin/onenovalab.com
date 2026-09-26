@@ -70,6 +70,20 @@ services:
     image: ${ACR_REGISTRY}/${ACR_NAMESPACE}/${ACR_PORTAL_REPOSITORY}:${WEB_VERSION}@${WEB_DIGEST}
     container_name: portal-web
     restart: unless-stopped
+    # ── 加固（2026-09 portal-web 被入侵后新增，见 docs/runbook/incident-2026-09-portal-web.md）──
+    # 根文件系统只读：即使再出现远程代码执行，也无法把挖矿程序写进容器落地驻留。
+    # 事故中恶意程序正是写在 /app/apps/portal-web/watchdog 与 /home/onenova/.syslog-*。
+    read_only: true
+    # 仅以下两处可写，且 noexec —— 写进去的文件无法执行
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+      - /app/apps/portal-web/.next/cache:size=64m,noexec,nosuid,nodev,uid=10001,gid=10001
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # tini 作 PID 1 回收僵尸进程（事故中堆积了上千个）
+    init: true
+    pids_limit: 128
     env_file:
       - ./env/portal-web.env
     environment:
@@ -79,9 +93,8 @@ services:
       # 容器限额 320 MB，堆上限留出栈与原生内存余量
       NODE_OPTIONS: --max-old-space-size=256
       TZ: Asia/Shanghai
-    volumes:
-      # ISR 产物持久化，避免每次重启回源重建
-      - next-cache:/app/apps/portal-web/.next/cache
+    # 不再持久化 .next/cache：页面全部在构建期预渲染，缓存卷没有收益，
+    # 反而会让被篡改的缓存跨越容器重建存活下来。
     # 不映射宿主端口：只经 nginx 访问
     expose:
       - "3000"
@@ -89,6 +102,8 @@ services:
       resources:
         limits:
           memory: 320M
+          # 限制单核：即使再被植入挖矿程序，也不会吃满整台 2 核服务器
+          cpus: "1.0"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/internal/health"]
       interval: 30s
@@ -185,9 +200,6 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
-
-volumes:
-  next-cache:
 
 # 未显式声明 networks：全部服务位于 Compose 默认网络，
 # 可直接按服务名互相解析（nginx → portal-web:3000 / api:8080）。

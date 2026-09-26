@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────
+# portal-web 镜像冒烟测试。
+#
+# 以**与生产完全相同的加固参数**（只读根文件系统、noexec tmpfs、
+# 丢弃全部 capability）启动镜像，再检查关键页面。任何一项失败即退出非零，
+# 发布流水线随之中止 —— 有问题的镜像不会被推送，更不会被部署。
+#
+#   bash scripts/ci/smoke-portal-web.sh <image-ref>
+#
+# 加固参数须与 deployment/compose/docker-compose.prod.yml 的 portal-web 保持一致。
+# ─────────────────────────────────────────────────────────────────────
+set -Eeuo pipefail
+# shellcheck source=./lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+IMAGE="${1:?用法：$0 <image-ref>}"
+NAME="portal-web-smoke-$$"
+PORT=13000
+BASE="http://127.0.0.1:${PORT}"
+FAILED=0
+
+cleanup() {
+    if [ "$FAILED" -ne 0 ]; then
+        log "容器日志（最后 80 行）："
+        docker logs --tail 80 "$NAME" 2>&1 || true
+    fi
+    docker rm -f "$NAME" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+docker run -d --name "$NAME" \
+    --read-only \
+    --tmpfs /tmp:size=16m,noexec,nosuid,nodev \
+    --tmpfs /app/apps/portal-web/.next/cache:size=64m,noexec,nosuid,nodev,uid=10001,gid=10001 \
+    --cap-drop ALL \
+    --security-opt no-new-privileges:true \
+    --init \
+    --pids-limit 128 \
+    --memory 320m \
+    -p "127.0.0.1:${PORT}:3000" \
+    "$IMAGE" >/dev/null
+
+log "等待 /internal/health（最多 60 秒）..."
+for _ in $(seq 1 30); do
+    if curl -fsS --max-time 3 "${BASE}/internal/health" >/dev/null 2>&1; then
+        break
+    fi
+    sleep 2
+done
+curl -fsS --max-time 3 "${BASE}/internal/health" >/dev/null \
+    || { FAILED=1; die "容器 60 秒内未就绪（只读文件系统下启动失败？）"; }
+
+# check <路径> <期望状态码>
+# 同时要求响应不带 Location 头 —— 事故中被篡改的服务对首页返回 307 跳转到外部站点。
+check() {
+    local path="$1" want="$2" code location
+    read -r code location < <(curl -sS -o /dev/null --max-time 10 \
+        -w '%{http_code} %{redirect_url}\n' "${BASE}${path}")
+    if [ "$code" != "$want" ]; then
+        printf '  FAIL  %-32s 期望 %s，实际 %s\n' "$path" "$want" "$code"
+        FAILED=1
+    elif [ -n "$location" ]; then
+        printf '  FAIL  %-32s 意外跳转到 %s\n' "$path" "$location"
+        FAILED=1
+    else
+        printf '  PASS  %-32s %s\n' "$path" "$code"
+    fi
+}
+
+printf '\n=== 页面检查 ===\n'
+check /                          200
+check /products                  200
+check /products/xcom-plus        200
+check /downloads                 200
+check /tools/mortgage-planner    200
+check /learn/pid                 200
+check /legal/privacy             200
+# 扫描器路径必须 404，且不得被渲染进缓存（dynamicParams = false）
+check /downloads/.env            404
+check /products/config.yaml      404
+check /tools/laravel.log         404
+
+printf '\n=== 只读文件系统检查 ===\n'
+# 运行中若有代码试图写镜像目录，Node 会报 EROFS。这类写入在生产上会静默失败，
+# 必须在这里暴露出来。
+if docker logs "$NAME" 2>&1 | grep -q 'EROFS'; then
+    docker logs "$NAME" 2>&1 | grep 'EROFS' | head -5
+    printf '  FAIL  运行时尝试写入只读文件系统\n'
+    FAILED=1
+else
+    printf '  PASS  无只读文件系统写入错误\n'
+fi
+
+[ "$FAILED" -eq 0 ] || die "portal-web 冒烟测试失败"
+note "portal-web 冒烟测试全部通过"

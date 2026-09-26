@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 生成日期 | 2026-07-26（rev.2） |
+| 生成日期 | 2026-09-26（Next.js 安全升级，见 runbook/incident-2026-09-portal-web.md） |
 | 数据来源 | **仓库实际文件 + 实际安装解析结果 + Registry API 查询**，非估计值 |
 | 原则 | 仓库已有明确版本以仓库为准；仓库中没有的标记 **TBD**；**不猜测、不使用「最新版」作为版本定义、不擅自升级** |
 | 配套 | [版本固定策略](./runbook/version-pinning-policy.md) |
@@ -13,9 +13,9 @@
 
 | 组件 | 版本 | 来源文件 | 已锁定 | 升级策略 |
 |---|---|---|---|---|
-| Next.js | **15.5.4** | `apps/portal-web/package.json` | ✅ | 手动；升级需重跑 build + 页面回归 |
-| React / React DOM | **19.1.1** | 同上 | ✅ | 跟随 Next.js 兼容矩阵 |
-| eslint-config-next | **15.5.4** | 同上 | ✅ | 与 Next.js 同步 |
+| Next.js | **15.5.26** | `apps/portal-web/package.json` | ✅ | 手动；升级需重跑 build + 页面回归 |
+| React / React DOM | **19.1.9** | 同上 | ✅ | 跟随 Next.js 兼容矩阵 |
+| eslint-config-next | **15.5.26** | 同上 | ✅ | 与 Next.js 同步 |
 | TypeScript | **5.9.3** | 同上 | ✅ | 手动；升级重跑 typecheck |
 | Tailwind CSS | **4.3.3** | 同上 | ✅ | 手动；v4 `@theme` 语法变更风险高 |
 | @tailwindcss/postcss | **4.3.3** | 同上 | ✅ | 与 Tailwind 同步 |

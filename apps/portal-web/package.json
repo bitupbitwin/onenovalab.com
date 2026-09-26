@@ -13,9 +13,9 @@
   },
   "//": "全部使用精确版本，禁止 caret/tilde。版本必须与 pnpm-lock.yaml 一致；升级依赖须单独提交并重跑 lint/typecheck/build/Docker build（docs/runbook/version-pinning-policy.md）。",
   "dependencies": {
-    "next": "15.5.4",
-    "react": "19.1.1",
-    "react-dom": "19.1.1",
+    "next": "15.5.26",
+    "react": "19.1.9",
+    "react-dom": "19.1.9",
     "zod": "3.25.76"
   },
   "devDependencies": {
@@ -24,7 +24,7 @@
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.5",
-    "eslint-config-next": "15.5.4",
+    "eslint-config-next": "15.5.26",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vitest": "2.1.9"

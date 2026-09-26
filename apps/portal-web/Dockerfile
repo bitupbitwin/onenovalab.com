@@ -75,7 +75,7 @@ COPY --from=builder --chown=onenova:onenova /repo/apps/portal-web/.next/standalo
 COPY --from=builder --chown=onenova:onenova /repo/apps/portal-web/.next/static ./apps/portal-web/.next/static
 COPY --from=builder --chown=onenova:onenova /repo/apps/portal-web/public ./apps/portal-web/public
 
-# ISR 缓存目录需可写；生产环境挂载 onenova-next-cache 卷持久化
+# ISR 缓存目录需可写。生产环境根文件系统只读，此处由 tmpfs 覆盖挂载（docker-compose.prod.yml）
 RUN mkdir -p /app/apps/portal-web/.next/cache && chown -R onenova:onenova /app/apps/portal-web/.next
 
 USER onenova
