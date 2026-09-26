@@ -66,6 +66,18 @@ export const messages = {
     featuredEyebrow: '先看它能解决什么问题',
     featuredTitle: '正在推进的产品',
     featuredSubtitle: '版本、体积与校验值会在后台录入后显示 —— 没有校验值的安装包不会上架。',
+
+    /* 首屏控制台（2026-09 改版）。计数全部由目录实时算出 */
+    consoleStatus: 'System online',
+    consoleHud: 'Orbit {orbits} · Nodes {nodes} · Live {live}',
+    consoleCountProducts: '{n} 个产品',
+    consoleCountOnline: '{n} 个 · {live} 在线',
+    consoleCountModules: '{n} 个模块',
+    consoleCountEmpty: '待开放',
+    tickerLabel: 'Products',
+    tickerNav: '全部产品',
+    tickerLive: '在线',
+    tickerPlanned: '筹备中',
   },
 
   /* 六类展示容器。line 对应产品注册表 §7 的产品线 code。 */

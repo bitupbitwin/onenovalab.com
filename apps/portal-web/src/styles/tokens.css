@@ -220,7 +220,13 @@
   --on-color-info: var(--color-cyan-700);
 }
 
-:root[data-theme='dark'] {
+/*
+ * .on-stage-dark：局部深色舞台（首屏控制台）。
+ * 不论全站当前是浅色还是深色，舞台内一律取深色值 —— 控制台的构图按深色设计。
+ * 语义令牌经 @theme inline 以 var() 引用，所以在元素上重定义即可局部生效。
+ */
+:root[data-theme='dark'],
+.on-stage-dark {
   --on-color-bg: oklch(0.16 0.008 254);
   --on-color-bg-subtle: oklch(0.19 0.009 254);
   --on-color-surface: oklch(0.21 0.01 254);
@@ -243,4 +249,10 @@
   --on-color-warning: oklch(0.78 0.14 75);
   --on-color-danger: oklch(0.68 0.19 25);
   --on-color-info: var(--color-cyan-400);
+}
+
+.on-stage-dark {
+  color-scheme: dark;
+  background-color: var(--on-color-bg);
+  color: var(--on-color-text);
 }

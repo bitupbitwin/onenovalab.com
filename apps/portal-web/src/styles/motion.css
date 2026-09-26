@@ -113,98 +113,203 @@
     opacity: 1;
   }
 
-  /* ══ 产品轨道 ════════════════════════════════════════════
-     舞台固定 520×420，与 HeroOrbit 的 viewBox 一致。
-     < 1024px 时组件改渲染静态节点网格（缩小后线条与标签都不可读）。 */
-  .on-orbit-stage {
+  /* ══ 首屏控制台（2026-09 改版，HeroConsole）═══════════════
+     舞台固定 600×600，圆心 (300,300)，与组件里的几何常量一致。
+     < 1280px 时组件改渲染静态节点网格。 */
+  .on-console {
+    --on-console-period: 16s;
     position: relative;
-    width: 520px;
-    height: 420px;
+    width: 600px;
+    height: 600px;
   }
 
   /* var() 在 SVG 表现属性里不生效，描边必须走 CSS */
-  .on-orbit-track {
+  .on-console-ring {
     fill: none;
     stroke: var(--on-color-line);
     stroke-width: 1;
   }
 
-  /* 光点。offset-path 与 SVG 里的椭圆同一组坐标：
-     cx260 cy210 rx200 ry140，周长 1076.47px。 */
-  .on-orbit-dot {
+  /* 刻度环：短虚线沿圆周排布，一个 circle 元素画出全部刻度 */
+  .on-console-ticks {
+    fill: none;
+    stroke: var(--on-color-text-muted);
+    stroke-width: 9;
+    stroke-dasharray: 1 8.9;
+    opacity: 0.28;
+  }
+
+  .on-console-cross {
+    stroke: var(--on-color-grid);
+    stroke-width: 1;
+  }
+
+  /* 虚线环极慢自转、内圈短弧快转：「仪器在运转」，都只动 transform */
+  .on-console-dash {
+    fill: none;
+    stroke: var(--on-color-brand-figure);
+    stroke-width: 1;
+    stroke-dasharray: 2 9;
+    opacity: 0.55;
+    transform-box: view-box;
+    transform-origin: 300px 300px;
+    animation: on-console-spin 90s linear infinite;
+  }
+
+  .on-console-arc {
+    fill: none;
+    stroke: var(--on-color-brand-figure);
+    stroke-width: 2;
+    stroke-linecap: round;
+    /* r=84 周长 527.8：一段 90px 的弧 */
+    stroke-dasharray: 90 437.8;
+    opacity: 0.8;
+    transform-box: view-box;
+    transform-origin: 300px 300px;
+    animation: on-console-spin 5s linear infinite;
+  }
+
+  /* 雷达扫描扇面：覆盖主轨道以内（inset 90 = 300 − 210） */
+  .on-console-sweep {
+    position: absolute;
+    inset: 90px;
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 0deg, var(--on-color-line) 38deg, transparent 40deg);
+    opacity: 0.55;
+    animation: on-console-spin 7s linear infinite;
+  }
+
+  @keyframes on-console-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* 光点。offset-path 与 SVG 同一组坐标；正圆从最左侧 (90,300) 顺时针出发 */
+  .on-console-dot,
+  .on-console-dot-inner,
+  .on-console-dot-core {
     position: absolute;
     top: 0;
     left: 0;
-    width: 9px;
-    height: 9px;
-    margin: 0;
     border-radius: var(--radius-full);
-    background: var(--on-color-impact);
-    box-shadow: 0 0 12px 2px color-mix(in oklch, var(--on-color-impact) 55%, transparent);
-    offset-path: path('M 60,210 A 200,140 0 1,1 460,210 A 200,140 0 1,1 60,210');
-    offset-distance: 0%;
     offset-rotate: 0deg;
-    animation: on-orbit-travel var(--on-duration-ambient) linear infinite;
-    /* -5s 让静止起点落在正上方的 Mobile 节点上 */
-    animation-delay: -5s;
   }
 
-  @keyframes on-orbit-travel {
+  .on-console-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--on-color-impact);
+    box-shadow: 0 0 16px 3px color-mix(in oklch, var(--on-color-impact) 55%, transparent);
+    offset-path: path('M 90,300 A 210,210 0 1,1 510,300 A 210,210 0 1,1 90,300');
+    animation: on-console-travel var(--on-console-period) linear infinite;
+    /* 起点落在正上方 Mobile 节点（25%），与组件的 DOT_LEAD_S 一致 */
+    animation-delay: calc(var(--on-console-period) * -0.25);
+  }
+
+  .on-console-dot-inner {
+    width: 6px;
+    height: 6px;
+    background: var(--on-color-brand-figure);
+    box-shadow: 0 0 10px 2px var(--on-color-line);
+    /* sweep-flag 0：逆时针，与主光点反向 */
+    offset-path: path('M 150,300 A 150,150 0 1,0 450,300 A 150,150 0 1,0 150,300');
+    animation: on-console-travel 17s linear infinite;
+  }
+
+  .on-console-dot-core {
+    width: 5px;
+    height: 5px;
+    background: var(--on-color-brand-figure);
+    offset-path: path('M 200,300 A 100,100 0 1,1 400,300 A 100,100 0 1,1 200,300');
+    animation: on-console-travel 8s linear infinite;
+  }
+
+  @keyframes on-console-travel {
     to {
       offset-distance: 100%;
     }
   }
 
-  /* 外层刻度环：极慢反向自转，给静止的构图一点「仪器在运转」的暗示。
-     只有一次 transform，跑在合成线程上。 */
-  .on-orbit-ticks {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: on-orbit-spin 240s linear infinite;
-  }
-
-  @keyframes on-orbit-spin {
-    to {
-      transform: rotate(-360deg);
-    }
-  }
-
-  /* 节点脉冲。--on-orbit-phase 由组件按弧长解出的时刻注入，
-     与光点同周期，因此到达即脉冲，无需任何 JS 计时。 */
-  .on-orbit-node-ring {
-    position: relative;
-    display: block;
+  /* 节点环 + 到达脉冲。--on-console-phase 由组件按角度算出，与主光点同周期 */
+  .on-console-node {
+    position: absolute;
     width: 14px;
     height: 14px;
     border-radius: var(--radius-full);
     border: 1.5px solid var(--on-color-node);
-    background: var(--on-color-surface);
-    transition: transform var(--on-duration-fast) var(--on-ease-out);
+    background: var(--on-color-bg);
   }
 
-  .on-orbit-node-ring::before {
+  .on-console-node::before {
     content: '';
     position: absolute;
     inset: -1.5px;
     border-radius: var(--radius-full);
     border: 1.5px solid var(--on-color-node);
     opacity: 0;
-    animation: on-orbit-pulse var(--on-duration-ambient) linear infinite;
-    animation-delay: var(--on-orbit-phase, 0s);
+    animation: on-console-pulse var(--on-console-period) linear infinite;
+    animation-delay: var(--on-console-phase, 0s);
   }
 
-  @keyframes on-orbit-pulse {
+  @keyframes on-console-pulse {
     0% {
       opacity: 0.95;
       transform: scale(1);
     }
-    2.2% {
+    3% {
       opacity: 0;
-      transform: scale(3.1);
+      transform: scale(3.2);
     }
     100% {
       opacity: 0;
-      transform: scale(3.1);
+      transform: scale(3.2);
+    }
+  }
+
+  /* 取景框四角。边由组件的 border-t/l/r/b 工具类决定，这里只给尺寸与颜色 */
+  .on-console-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: var(--on-color-brand-figure);
+    opacity: 0.7;
+  }
+
+  /* 「在线」指示灯 */
+  .on-console-live {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-full);
+    background: var(--on-color-success);
+    animation: on-console-blink 2.4s ease-in-out infinite;
+  }
+
+  @keyframes on-console-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* ══ 产品滚动条（ProductTicker）══════════════════════════
+     列表渲染两遍并平移 -50%；ul 的 padding-left 等于 gap，首尾才能无缝衔接 */
+  .on-ticker-viewport {
+    overflow: hidden;
+  }
+
+  .on-ticker-track {
+    animation: on-ticker-scroll 60s linear infinite;
+  }
+
+  .on-ticker:hover .on-ticker-track,
+  .on-ticker:focus-within .on-ticker-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes on-ticker-scroll {
+    to {
+      transform: translateX(-50%);
     }
   }
 
@@ -230,21 +335,35 @@
   /*
    * 注意不能只写 animation-play-state: paused ——
    * globals.css 的全局规则会把 animation-duration 强制成 0.01ms !important，
-   * 动画瞬间跑完后回到 offset-distance: 0%（椭圆最左侧），光点会停在两个节点中间。
+   * 动画瞬间跑完后回到 offset-distance: 0%（轨道最左侧），光点会停在两个节点中间。
    * 直接关掉动画并把落点钉死在 25%：那正是正上方 Mobile 节点的弧长分位。
    */
-  .on-orbit-dot {
+  .on-console-dot {
     animation: none;
     offset-distance: 25%;
   }
 
-  .on-orbit-node-ring::before {
+  .on-console-dot-inner,
+  .on-console-dot-core,
+  .on-console-dash,
+  .on-console-arc,
+  .on-console-sweep,
+  .on-console-live {
+    animation: none;
+  }
+
+  .on-console-node::before {
     animation: none;
     opacity: 0;
   }
 
-  .on-orbit-ticks {
+  /* 滚动条停下后改为可横向滚动，内容仍然全部可达 */
+  .on-ticker-track {
     animation: none;
+  }
+
+  .on-ticker-viewport {
+    overflow-x: auto;
   }
 
   .on-impact-target:active::after {
@@ -256,14 +375,14 @@
   }
 }
 
-/* 触摸设备与窄屏：轨道不做动画（组件层已改渲染静态网格，这里是第二道保险） */
-@media (max-width: 1023px), (pointer: coarse) {
-  .on-orbit-dot {
+/* 触摸设备与窄屏：控制台不做动画（组件层已改渲染静态网格，这里是第二道保险） */
+@media (max-width: 1279px), (pointer: coarse) {
+  .on-console-dot {
     animation: none;
     offset-distance: 25%;
   }
 
-  .on-orbit-node-ring::before {
+  .on-console-node::before {
     animation: none;
     opacity: 0;
   }
