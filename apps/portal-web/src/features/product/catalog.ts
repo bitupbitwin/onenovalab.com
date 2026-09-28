@@ -56,3 +56,8 @@ export function isLive(product: CatalogProduct): boolean {
 export function toolHrefOf(product: CatalogProduct): string | undefined {
   return 'toolHref' in product ? product.toolHref : undefined;
 }
+
+/** 下载页入口。只有已上架安装包的产品才有这个字段 */
+export function downloadHrefOf(product: CatalogProduct): string | undefined {
+  return 'downloadHref' in product ? product.downloadHref : undefined;
+}

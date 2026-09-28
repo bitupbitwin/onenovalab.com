@@ -10,8 +10,11 @@ import { allProducts, type CatalogProduct } from '@/features/product/catalog';
  *   **SHA-256 不可占位。** 没有校验值的安装包不允许出现在下载中心 ——
  *   `publishableReleases()` 会直接过滤掉，不是靠人自觉。
  *
- * 字节流不经过 ECS：下载按钮指向 API 的 `/api/v1/downloads/assets/{assetId}`，
- * 由它 302 到 OSS 短时效签名 URL（ADR-0010）。前端不碰 OSS 地址，也不该知道它。
+ * 字节流不经过 ECS：下载按钮指向 API 的 `/api/v1/downloads/assets/{slug}/{version}/{fileName}`，
+ * 由它 302 到 OSS 短时效签名 URL（ADR-0010 过渡实现）。前端不碰 OSS 地址，也不该知道它。
+ *
+ * OSS 上的对象必须放在 `downloads/{slug}/{version}/{fileName}`，与本表逐字一致，
+ * 否则下载会 404（OSS 返回 NoSuchKey）。
  */
 
 export type Platform = 'Windows' | 'Android' | 'Chrome' | 'macOS' | 'Linux';
@@ -23,32 +26,109 @@ export type Release = {
   version: string;
   /** ISO 日期，如 2026-08-01 */
   releasedAt: string;
+  /** 只用 ASCII 字母、数字与 . _ -（与后端校验一致），中文程序名写在 notes 里 */
   fileName: string;
   sizeBytes: number;
   /** 64 位小写十六进制。缺失或格式不对的条目不会上架 */
   sha256: string;
-  /** 后端 catalog.product_assets 的主键，下载端点用它 */
-  assetId: string;
   /** 系统要求，如 Windows 10 1809 及以上 */
   requirements?: string;
   /** 更新说明 */
   notes?: string;
 };
 
+const WINDOWS_X64 = 'Windows 10 / 11（64 位）';
+
 /**
- * 已发布的安装包。
+ * 已发布的安装包。上架流程见 docs/runbook/publish-a-release.md。
  *
- * 目前为空 —— 一个安装包都还没上传，所以下载中心显示的是「准备中」而不是假条目。
- * 上架流程见 docs/runbook/publish-a-release.md。
+ * sha256 与 sizeBytes 是对上传到 OSS 的那份文件实测的值，不是抄来的。
  */
-export const RELEASES: readonly Release[] = [];
+export const RELEASES: readonly Release[] = [
+  {
+    slug: 'xcom-plus',
+    platform: 'Windows',
+    version: '1.2.6',
+    releasedAt: '2026-09-26',
+    fileName: 'XComPlus-1.2.6-win-x64.exe',
+    sizeBytes: 22820311,
+    sha256: 'ad3151a53c253c1d2f96d3c046d4c5aecef5402126e762b8b995971227fc0a9b',
+    requirements: WINDOWS_X64,
+  },
+  {
+    slug: 'xcom-plus-native',
+    platform: 'Windows',
+    version: '1.0.8.6',
+    releasedAt: '2026-09-26',
+    fileName: 'XComPlusNative-1.0.8.6-win-x64.exe',
+    sizeBytes: 472064,
+    sha256: '5bbd73daf23f0af7e05ae467d52c17207546a922ad7726731393d086a013914b',
+    requirements: WINDOWS_X64,
+    notes: '单文件原生程序，下载后直接运行，无需安装。',
+  },
+  {
+    slug: 'ai-usage',
+    platform: 'Windows',
+    version: '1.0.0',
+    releasedAt: '2026-09-26',
+    fileName: 'AIUsage-1.0.0-win-x64.exe',
+    sizeBytes: 89944945,
+    sha256: '41310cc80dfa478d0050b6d5db313ef004a3fb6f64b9d83f37813e1d55f3fa2f',
+    requirements: WINDOWS_X64,
+    notes: '程序窗口名为「AI额度看板」。',
+  },
+  {
+    slug: 'subtitle-studio',
+    platform: 'Windows',
+    version: '1.0.0',
+    releasedAt: '2026-09-26',
+    fileName: 'SubtitleStudio-1.0.0-win-x64.zip',
+    sizeBytes: 167264026,
+    sha256: 'dadeada5c43be20f68e55cfe2d28c00311f88241b3dcb3f39855b702e1beddaa',
+    requirements: WINDOWS_X64,
+    notes: '免安装压缩包：完整解压后运行其中的 OneNovaSubtitleStudio.exe（不要在压缩包里直接双击）。',
+  },
+  {
+    slug: 'idea-2-video',
+    platform: 'Windows',
+    version: '0.1.0',
+    releasedAt: '2026-09-26',
+    fileName: 'Idea2Video-0.1.0-win-x64.exe',
+    sizeBytes: 107005651,
+    sha256: '52c64dfcd1004ca7ee2a0a243b90050d397d3f2ec7368973ed22b864db75e07e',
+    requirements: WINDOWS_X64,
+    notes: '安装后程序名为「自媒体内容工作台」。需要自备 AI 服务的 API Key。',
+  },
+  {
+    slug: 'batch-vision-studio',
+    platform: 'Windows',
+    version: '1.2.8',
+    releasedAt: '2026-09-26',
+    fileName: 'BatchVisionStudio-1.2.8-win-x64.exe',
+    sizeBytes: 141407274,
+    sha256: '6e599afb79bbe99adb39aaafc709e6983e44248c9ba1d5436f36a83fa1ee7c28',
+    requirements: WINDOWS_X64,
+    notes:
+      '安装后程序名为 LocalMiniDrama。基于开源项目 LocalMiniDrama（MIT 协议，© xuanyustudio），' +
+      '安装界面与安装目录中附有原协议全文。需要自备 AI 服务的 API Key。',
+  },
+];
 
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+// 与后端 DownloadEndpoints 的校验一致：不合规的条目后端一定 404，不如不上架
+const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const VERSION_PATTERN = /^[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z.]+)?$/;
+const FILE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 
-/** 只有校验值合法的条目才允许上架 */
+/** 只有校验值合法、路径能被下载端点接受的条目才允许上架 */
 export function publishableReleases(): readonly Release[] {
   return RELEASES.filter(
-    (r) => SHA256_PATTERN.test(r.sha256) && r.version.length > 0 && r.assetId.length > 0,
+    (r) =>
+      SHA256_PATTERN.test(r.sha256) &&
+      SLUG_PATTERN.test(r.slug) &&
+      VERSION_PATTERN.test(r.version) &&
+      FILE_NAME_PATTERN.test(r.fileName) &&
+      !r.fileName.includes('..'),
   );
 }
 
@@ -69,7 +149,8 @@ export function latestRelease(slug: string): Release | undefined {
  * 这样「免费」与「将来受限/付费」共用同一条链路，加授权时不需要改前端（ADR-0010）。
  */
 export function downloadHref(release: Release): string {
-  return `/api/v1/downloads/assets/${encodeURIComponent(release.assetId)}`;
+  const segments = [release.slug, release.version, release.fileName].map(encodeURIComponent);
+  return `/api/v1/downloads/assets/${segments.join('/')}`;
 }
 
 /** 需要下载才能用的产品：桌面软件、移动应用、浏览器扩展 */
