@@ -60,9 +60,10 @@ const places = [
 const colors={'浦东镇/片区':'#7c3aed','城市片区':'#2563eb','郊区镇/片区':'#059669','交通枢纽':'#ea580c','景点':'#dc2626'};
 const map=L.map('map',{zoomControl:true});
 const mapStatus=document.getElementById('mapStatus');
-// 天地图浏览器端 Key：在天地图控制台申请「浏览器端」应用并把域名白名单设为 onenovalab.com。
-// 这类 Key 按域名白名单限制调用方，本就设计为出现在前端代码中。
-const TIANDITU_KEY = '';
+// 天地图浏览器端 Key（2026-09-29 申请，白名单 onenovalab.com、www.onenovalab.com）。
+// 这类 Key 按域名白名单限制调用方，本就设计为出现在前端代码中；
+// 本地开发（localhost）不在白名单内，底图会加载失败，属正常现象。
+const TIANDITU_KEY = 'ebef055860508e292fc7bec0e0655afb';
 if(!TIANDITU_KEY){
   mapStatus.hidden=false;
   mapStatus.textContent='底图服务正在配置中，暂时只显示地点标记；方向与距离功能不受影响。';
