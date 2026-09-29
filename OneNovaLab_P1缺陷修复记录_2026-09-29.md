@@ -12,9 +12,9 @@
 |---|---|---|---|
 | 1 | B04 | AI 套餐端点误配置防护 | 已修复，针对性测试通过 |
 | 2 | B01 | 宠物工坊运行时配置状态 | 已修复，同一构建产物的双环境验证通过 |
-| 3 | B02、B03 | 宠物工坊额度绕过及忙碌请求误扣额 | 代码与迁移已完成；本地 API 测试通过，PostgreSQL 并发测试待 CI 实跑 |
+| 3 | B02、B03 | 宠物工坊额度绕过及忙碌请求误扣额 | 已修复；PostgreSQL 并发测试在 CI 通过，待生产配置与验收 |
 | 4 | B05 | 图片生成重复提交和网关超时 | 已修复，针对性测试通过；Nginx 配置待生产发布验证 |
-| 5 | A05 | 前端与 Python 测试未进入发布门禁 | 已接入 CI/Release；本地两组测试通过，待 CI 实跑 |
+| 5 | A05 | 前端与 Python 测试未进入发布门禁 | 已接入 CI/Release；CI 全部通过 |
 | 6 | B07、B08 | 房贷负公积金金额与非法期限 | 已修复，边界测试通过 |
 
 ## 1. B04｜AI 套餐端点误配置防护
@@ -49,7 +49,7 @@
 
 **涉及文件：** `apps/api/src/OneNovaLab.Domain/Modules/Ops/AiQuotaUsage.cs`、`apps/api/src/OneNovaLab.Infrastructure/Persistence/AiQuotaStore.cs`、`apps/api/src/OneNovaLab.Api/Endpoints/Ai/AiQuotaEndpoints.cs`、EF 迁移、宠物工坊 `actions.ts` / `quota.ts` / `PetForgeTool.tsx`、环境变量模板与测试。
 
-**验证：** .NET 本地 37 项单元测试、28 项集成测试通过；新增未配令牌、错误令牌、无效输入的 API 测试。PostgreSQL 并发测试已写好，断言 12 个同源同时请求只有 3 个成功，以及跨 DbContext 保留全站计数、达到 200 次后拒绝。开发机 Docker 守护进程未运行，数据库部分**本地尚未执行**；已将 PostgreSQL 服务与测试接入 CI 和 Release，必须以 CI 结果确认，不能把这部分写成已验证。
+**验证：** .NET 本地 37 项单元测试、28 项集成测试通过；新增未配令牌、错误令牌、无效输入的 API 测试。开发机 Docker 守护进程未运行，数据库部分本地未执行；[GitHub Actions CI](https://github.com/bitupbitwin/onenovalab.com/actions/runs/36555077290) 已在隔离 PostgreSQL 上实跑 `PersistentCounterSurvivesContextsAndSerializesConcurrentRequests` 并通过：12 个同源并发请求只有 3 个成功，跨 DbContext 保留全站计数，达到 200 次后拒绝。该结果证明 CI 环境行为，尚不能代替生产迁移与网关验收。
 
 **部署前要求：** 负责人在服务器 Workbench 内将同一个新生成的随机令牌写进 `/opt/onenovalab/env/api.env` 和 `/opt/onenovalab/env/portal-web.env`；不要将令牌粘贴进聊天或 Git。代码未读到令牌时宠物工坊保持关闭。该变更经既有发布流程自动运行 EF 迁移，生产数据库恢复点应先由负责人确认。
 
@@ -73,7 +73,7 @@
 
 **涉及文件：** `.github/workflows/{ci,release}.yml`、`apps/api/tests/OneNovaLab.IntegrationTests/AiQuotaTests.cs`。
 
-**验证：** 本地前端 146 项、Python 6 项、.NET 65 项测试通过；CI PostgreSQL 测试尚待 GitHub Actions 实跑。
+**验证：** 本地前端 146 项、Python 6 项、.NET 65 项测试通过；[PR 的三项 CI 检查](https://github.com/bitupbitwin/onenovalab.com/pull/1) 均通过，其中 PostgreSQL 并发测试实际运行。Release 门禁已加入同样步骤，但需在合并后的首次发布中再确认。
 
 ## 6. B07、B08｜房贷边界输入
 
@@ -157,7 +157,7 @@
 
    此步骤应在合并/自动部署前完成，使 90 秒图像请求不会被旧网关在 60 秒切断。服务器上没有仓库副本，单纯 `git push` 不会更新该文件。
 
-4. 确认 GitHub Actions 的 CI 与 Release 门禁中的 PostgreSQL 并发测试通过，再合并到 `main`；发布后检查 `/api/health/ready` 与首页，并在**不调用真实图像生成**的前提下确认宠物工坊页面显示上传界面。若 API 或配额服务故障，预期生成安全失败。真实模型权限、时延、费用额度需另做受控小样本验收。
+4. GitHub Actions 的 PR CI 已通过；负责人完成以上服务器步骤后再合并到 `main`。发布后确认 Release 门禁通过，检查 `/api/health/ready` 与首页，并在**不调用真实图像生成**的前提下确认宠物工坊页面显示上传界面。若 API 或配额服务故障，预期生成安全失败。真实模型权限、时延、费用额度需另做受控小样本验收。
 
 ## 尚未作为本轮已修复项
 
