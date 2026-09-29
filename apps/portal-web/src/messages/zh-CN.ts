@@ -686,8 +686,9 @@ export const messages = {
       displayName: '火锅计时器',
       containers: ['mobile'],
       problem: '涮火锅各种食材熟得快慢不一，全靠猜。',
-      blurb: '多种食材独立倒计时，用光圈、声音和震动提示时间状态。先看手机界面与功能介绍，Android 安装包准备中。',
-      status: 'planned',
+      blurb: '多种食材独立倒计时，用光圈、声音和震动提示时间状态。Android 版可直接下载安装，安装后名为「火锅捞捞」。',
+      status: 'live',
+      downloadHref: '/downloads/hot-pot-timer',
     },
     {
       slug: 'road-listen',
@@ -704,8 +705,9 @@ export const messages = {
       displayName: '孕期指导',
       containers: ['mobile'],
       problem: '孕期每一阶段该注意什么，信息又多又乱。',
-      blurb: '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 安装包准备中。',
-      status: 'planned',
+      blurb: '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 版可直接下载安装，安装后名为「孕育时光」。',
+      status: 'live',
+      downloadHref: '/downloads/bump-guide',
     },
   ],
 
