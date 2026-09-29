@@ -38,6 +38,9 @@ export type Release = {
 };
 
 const WINDOWS_X64 = 'Windows 10 / 11（64 位）';
+const ANDROID_7_PLUS = 'Android 7.0 及以上';
+/** Android 安装包在网站直接分发（不经应用商店），用户需要允许「安装未知来源应用」 */
+const ANDROID_SIDELOAD = '下载后在手机上打开安装，首次需允许浏览器「安装未知应用」。';
 
 /**
  * 已发布的安装包。上架流程见 docs/runbook/publish-a-release.md。
@@ -111,6 +114,30 @@ export const RELEASES: readonly Release[] = [
     notes:
       '安装后程序名为 LocalMiniDrama。基于开源项目 LocalMiniDrama（MIT 协议，© xuanyustudio），' +
       '安装界面与安装目录中附有原协议全文。需要自备 AI 服务的 API Key。',
+  },
+  {
+    slug: 'hot-pot-timer',
+    platform: 'Android',
+    version: '1.0.6',
+    releasedAt: '2026-09-29',
+    fileName: 'HotPotTimer-1.0.6-android.apk',
+    sizeBytes: 52932513,
+    sha256: '0c6345bd9f77a0b8c39b1655cd9ec6f9bb8240c054f69867d2cd03a4acd1a996',
+    requirements: ANDROID_7_PLUS,
+    notes: '安装后名为「火锅捞捞」。' + ANDROID_SIDELOAD,
+  },
+  {
+    slug: 'bump-guide',
+    platform: 'Android',
+    version: '0.1.0',
+    releasedAt: '2026-09-29',
+    fileName: 'BumpGuide-0.1.0-android.apk',
+    sizeBytes: 56210625,
+    sha256: '95f7d3633040536632e6cb360d4a6c973e3bfc9bd445b39a4697dbf62b300c89',
+    requirements: ANDROID_7_PLUS,
+    notes:
+      '安装后名为「孕育时光」。记录只保存在手机本地。内容仅供一般参考，不能替代产检与医生建议。' +
+      ANDROID_SIDELOAD,
   },
 ];
 
