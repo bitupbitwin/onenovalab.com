@@ -83,11 +83,14 @@ export async function postJson<T>(params: {
   apiKey: string;
   body: unknown;
   timeoutMs: number;
+  /** 非幂等或可能计费的请求设为 1，避免超时后重复提交。 */
+  maxAttempts?: number;
   parse: (raw: unknown) => T | null;
 }): Promise<ArkResult<T>> {
   let lastFailure: ArkFailure = { kind: 'network', message: '未发起请求' };
+  const maxAttempts = params.maxAttempts ?? RETRY.maxAttempts;
 
-  for (let attempt = 1; attempt <= RETRY.maxAttempts; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), params.timeoutMs);
 
@@ -130,7 +133,7 @@ export async function postJson<T>(params: {
       clearTimeout(timer);
     }
 
-    if (attempt < RETRY.maxAttempts) {
+    if (attempt < maxAttempts) {
       await sleep(RETRY.baseDelayMs * 2 ** (attempt - 1));
     }
   }

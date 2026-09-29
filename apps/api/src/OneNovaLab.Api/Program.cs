@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using OneNovaLab.Api.Configuration;
+using OneNovaLab.Api.Endpoints.Ai;
 using OneNovaLab.Api.Endpoints.Downloads;
 using OneNovaLab.Api.Endpoints.Health;
 using OneNovaLab.Api.Endpoints.Stock;
@@ -39,6 +40,7 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
 builder.Services.AddForwardedHeaders(builder.Configuration);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<OneNovaLab.Infrastructure.Persistence.AiQuotaStore>();
 builder.Services.AddStock(builder.Environment);
 
 builder.Services.AddProblemDetails();
@@ -98,6 +100,7 @@ app.UseAuthorization();
 app.MapHealthEndpoints();
 app.MapDownloadEndpoints();
 app.MapStockEndpoints();
+app.MapAiQuotaEndpoints();
 
 // API 文档仅在非生产环境暴露
 if (!app.Environment.IsProduction())

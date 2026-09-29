@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { describeFailure, isRetryable, type ArkFailure } from './http';
+import { describe, expect, it, vi } from 'vitest';
+import { describeFailure, isRetryable, postJson, type ArkFailure } from './http';
 
 /**
  * 重试策略测试。
@@ -28,6 +28,25 @@ describe('可重试判定', () => {
     ['响应无法解析', { kind: 'malformed_response', message: '' }],
   ])('%s 不应重试', (_name, failure) => {
     expect(isRetryable(failure as ArkFailure)).toBe(false);
+  });
+});
+
+describe('计费图片请求', () => {
+  it('可重试的上游错误也只提交一次', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('busy', { status: 503 }));
+    const warnMock = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const result = await postJson({
+        url: 'https://ark.cn-beijing.volces.com/api/plan/v3/images/generations',
+        apiKey: 'test-placeholder', body: {}, timeoutMs: 1000, maxAttempts: 1,
+        parse: () => null,
+      });
+      expect(result.ok).toBe(false);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      fetchMock.mockRestore();
+      warnMock.mockRestore();
+    }
   });
 });
 

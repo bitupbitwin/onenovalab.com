@@ -24,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IClock clock) 
     public DbSet<OneNovaLab.Domain.Modules.Stock.StockWorkerState> StockWorkerStates => Set<OneNovaLab.Domain.Modules.Stock.StockWorkerState>();
 
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
+    public DbSet<AiQuotaUsage> AiQuotaUsages => Set<AiQuotaUsage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

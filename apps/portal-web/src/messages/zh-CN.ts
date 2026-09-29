@@ -425,12 +425,14 @@ export const messages = {
       /* ── 校验 ── */
       errHousePrice: '请输入有效房价',
       errDownPayment: '请输入有效首付',
+      errPfNegative: '公积金贷款金额不能为负数',
       errDownOverPrice: '首付不能超过房价',
       errRate: '利率需在 0 到 30 之间',
       errTerm: '期限需在 1 到 600 个月之间',
       errFeeRate: '费率需在 0 到 20 之间',
       errPfOverTotal: '不能超过贷款总额 {amount}',
       noLoan: '当前为全款购房，没有贷款需要计算。',
+      fixInput: '请先修正左侧输入，才能显示计算结果。',
 
       disclaimer:
         '计算结果按等额本息/等额本金标准公式得出，仅供参考。实际放款金额、利率调整与银行计息规则以贷款合同为准。',

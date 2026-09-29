@@ -290,6 +290,20 @@ describe('组合贷', () => {
     expect(d.hasCommercialLoan).toBe(false);
   });
 
+  it('负公积金金额不会把商贷本金抬高到总贷款以上', () => {
+    const d = deriveHouse({ ...house, pfLoanAmount: -100_000 });
+    expect(d.effectivePfLoan).toBe(0);
+    expect(d.commercialLoanAmount).toBe(3_000_000);
+    expect(d.hasPfLoan).toBe(false);
+  });
+
+  it('非法期限在摊销循环前立即拒绝', () => {
+    expect(() => simulate({ ...BASE, termMonths: 1_000_000 })).toThrow(RangeError);
+    expect(() => simulate({ ...BASE, termMonths: 0 })).toThrow(RangeError);
+    expect(() => simulate({ ...BASE, termMonths: 12.5 })).toThrow(RangeError);
+    expect(() => simulateCombined({ ...house, commercialTermMonths: 1_000_000 })).toThrow(RangeError);
+  });
+
   it('合计等于两笔之和', () => {
     const result = simulateCombined(house);
     const pf = result.pfResult;

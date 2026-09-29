@@ -86,12 +86,11 @@ export function MortgageCalculator() {
   );
 
   const derived = useMemo(() => deriveHouse(input), [input]);
-  const result = useMemo(() => simulateCombined(input), [input]);
-
   const errors = useMemo(() => {
     const list: string[] = [];
     if (!(num(form.housePrice) > 0)) list.push(t.errHousePrice);
     if (!(num(form.downPayment) >= 0)) list.push(t.errDownPayment);
+    if (!(num(form.pfLoanAmount) >= 0)) list.push(t.errPfNegative);
     if (num(form.downPayment) > num(form.housePrice) && num(form.housePrice) > 0) {
       list.push(t.errDownOverPrice);
     }
@@ -101,14 +100,14 @@ export function MortgageCalculator() {
     if (derived.hasPfLoan) {
       if (!(num(form.pfAnnualRate) > 0 && num(form.pfAnnualRate) <= 30)) list.push(t.errRate);
       const term = num(form.pfTermMonths);
-      if (!(term > 0 && term <= 600)) list.push(t.errTerm);
+      if (!(Number.isInteger(term) && term > 0 && term <= 600)) list.push(t.errTerm);
     }
     if (derived.hasCommercialLoan) {
       if (!(num(form.commercialAnnualRate) > 0 && num(form.commercialAnnualRate) <= 30)) {
         list.push(t.errRate);
       }
       const term = num(form.commercialTermMonths);
-      if (!(term > 0 && term <= 600)) list.push(t.errTerm);
+      if (!(Number.isInteger(term) && term > 0 && term <= 600)) list.push(t.errTerm);
     }
     if (derived.totalLoan > 0 && num(form.pfLoanAmount) * WAN > derived.totalLoan + 1) {
       list.push(t.errPfOverTotal.replace('{amount}', formatWan(derived.totalLoan)));
@@ -116,8 +115,11 @@ export function MortgageCalculator() {
     return [...new Set(list)];
   }, [form, derived]);
 
+  // 输入未通过校验时不运行最长 600 期的摊销，也不展示错误的即时结果。
+  const result = useMemo(() => errors.length === 0 ? simulateCombined(input) : null, [input, errors]);
+
   const flush = useMemo(() => {
-    if (!showFlush || !derived.hasAnyLoan) return null;
+    if (!showFlush || !derived.hasAnyLoan || errors.length > 0) return null;
     // App 的口径：有商贷时用商贷做样本，否则用公积金贷款
     const target = derived.hasCommercialLoan
       ? {
@@ -131,7 +133,7 @@ export function MortgageCalculator() {
           termMonths: input.pfTermMonths,
         };
     return compareFlushModes({ ...target, type }, num(pfMonthlyWan) * WAN);
-  }, [showFlush, derived, input, type, pfMonthlyWan]);
+  }, [showFlush, derived, input, type, pfMonthlyWan, errors]);
 
   function addPrepayment(row: Omit<PrepaymentRow, 'id'>) {
     setPrepayments((rows) =>
@@ -395,7 +397,11 @@ export function MortgageCalculator() {
 
       {/* ══ 结果 ══ */}
       <div className="flex flex-col gap-4">
-        {!derived.hasAnyLoan ? (
+        {errors.length > 0 || result === null ? (
+          <div className="border-line text-muted rounded-[var(--radius-lg)] border border-dashed p-10 text-center text-sm">
+            {t.fixInput}
+          </div>
+        ) : !derived.hasAnyLoan ? (
           <div className="border-line text-muted rounded-[var(--radius-lg)] border border-dashed p-10 text-center text-sm">
             {t.noLoan}
           </div>
