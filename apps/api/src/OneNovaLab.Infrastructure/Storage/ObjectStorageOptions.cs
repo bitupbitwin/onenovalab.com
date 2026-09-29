@@ -37,6 +37,20 @@ public sealed class ObjectStorageOptions
     public string EffectiveServerEndpoint =>
         string.IsNullOrWhiteSpace(InternalEndpoint) ? Endpoint : InternalEndpoint;
 
+    /// <summary>
+    /// 可选的自定义下载域名（仅主机名），例如 dl.onenovalab.com。
+    ///
+    /// 该域名须已在 OSS「域名管理」绑定到本 Bucket 并托管 HTTPS 证书。
+    /// OSS 在默认域名 *.aliyuncs.com 上禁止下载 .apk（ApkDownloadForbidden），
+    /// 自定义域名不受此限制。签名不变：CanonicalizedResource 仍是 /bucket/key。
+    /// 留空则使用 {Bucket}.{Endpoint}。
+    /// </summary>
+    public string PublicHost { get; set; } = string.Empty;
+
+    /// <summary>签名下载 URL 实际使用的主机名。</summary>
+    public string EffectivePublicHost =>
+        string.IsNullOrWhiteSpace(PublicHost) ? $"{Bucket}.{Endpoint}" : PublicHost.Trim().TrimEnd('/');
+
     /// <summary>Bucket 名称。必须为私有权限且开启阻止公共访问。</summary>
     public string Bucket { get; set; } = string.Empty;
 

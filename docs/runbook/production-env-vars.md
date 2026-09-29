@@ -106,6 +106,7 @@ postgres://onenova:ab/cd@postgres:5432/onenovalab
 | `OSS_REGION` | 地域 | `cn-shanghai` | 否 |
 | `OSS_ENDPOINT` | **公网** Endpoint | `oss-cn-shanghai.aliyuncs.com`。**签名下载 URL 用它** —— URL 发给浏览器，浏览器到不了内网 | 否 |
 | `OSS_INTERNAL_ENDPOINT` | **内网** Endpoint | `oss-cn-shanghai-internal.aliyuncs.com`。仅服务端操作用，走内网不计公网流量、不占那 3 Mbps | 否 |
+| `OSS_PUBLIC_HOST` | 自定义下载域名（仅主机名） | `dl.onenovalab.com`。签名 URL 的主机名；须已在 OSS 绑定并托管 HTTPS 证书。OSS 禁止在 `*.aliyuncs.com` 下载 `.apk`，所以 Android 安装包依赖它。留空则用 `{Bucket}.{Endpoint}` | 否 |
 | `OSS_ACCESS_KEY_ID` | AccessKey ID | **RAM 子账号**，仅授权本 Bucket 读写。**禁止主账号** | **是** |
 | `OSS_ACCESS_KEY_SECRET` | AccessKey Secret | 同上 | **是** |
 | `OSS_SIGNED_URL_LIFETIME_SECONDS` | 签名有效期 | `300` | 否 |
@@ -188,6 +189,8 @@ OSS_ENDPOINT           OSS_INTERNAL_ENDPOINT  OSS_REGION            OSS_SIGNED_U
 REFRESH_TOKEN_DAYS     REVALIDATE_SECRET      STORAGE_ACCEL_PREFIX  STORAGE_LOCAL_DOWNLOADS_ROOT
 TRUSTED_PROXY_NETWORKS WEB_INTERNAL_BASE_URL
 ```
+
+2026-09-29 新增 `OSS_PUBLIC_HOST`（`DependencyInjection.cs`，自定义下载域名）。
 
 另由框架或宿主读取：`ASPNETCORE_ENVIRONMENT`、`ASPNETCORE_URLS`、`TZ`、`DOTNET_*`、`LOG_FILE_ROOT`（`Program.cs:28`）、`EMAIL_SENDER_KIND`（`DependencyInjection.cs:63`，MVP 固定 Null 实现）。
 

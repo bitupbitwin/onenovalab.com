@@ -65,9 +65,10 @@ public sealed class AliyunOssDownloadTicketProvider(
 
         // ⚠ 必须用公网 Endpoint：URL 交给用户浏览器，浏览器到不了 -internal。
         // 内网 Endpoint 只用于服务端操作（EffectiveServerEndpoint）。
+        // 配置了自定义下载域名时用它（.apk 只能从自定义域名下载）。
         var scheme = _options.UseHttps ? "https" : "http";
         var url =
-            $"{scheme}://{_options.Bucket}.{_options.Endpoint}/{Uri.EscapeDataString(objectKey).Replace("%2F", "/", StringComparison.Ordinal)}" +
+            $"{scheme}://{_options.EffectivePublicHost}/{Uri.EscapeDataString(objectKey).Replace("%2F", "/", StringComparison.Ordinal)}" +
             $"?response-content-disposition={Uri.EscapeDataString(disposition)}" +
             $"&OSSAccessKeyId={Uri.EscapeDataString(_options.AccessKeyId)}" +
             $"&Expires={expires.ToString(CultureInfo.InvariantCulture)}" +

@@ -103,6 +103,33 @@ public class AliyunOssDownloadTicketProviderTests
     }
 
     [Fact]
+    public async Task CreateAsync_UsesCustomPublicHostWithUnchangedSignature()
+    {
+        // OSS 禁止在 *.aliyuncs.com 上下载 .apk，必须走已绑定的自定义域名。
+        // V1 签名的 CanonicalizedResource 是 /bucket/key，不含 Host，所以换域名不改签名。
+        static ObjectStorageOptions Options(string publicHost) => new()
+        {
+            Provider = ObjectStorageOptions.ProviderAliyunOss,
+            Endpoint = "oss-cn-shanghai.aliyuncs.com",
+            Bucket = "onenovalab-downloads",
+            AccessKeyId = "TESTAK",
+            AccessKeySecret = "TESTSECRET",
+            PublicHost = publicHost,
+        };
+        var clock = new FixedClock(DateTimeOffset.UnixEpoch.AddSeconds(1_800_000_000));
+        var defaultTicket = await new AliyunOssDownloadTicketProvider(
+            Microsoft.Extensions.Options.Options.Create(Options(string.Empty)), clock).CreateAsync(Request());
+        var customTicket = await new AliyunOssDownloadTicketProvider(
+            Microsoft.Extensions.Options.Options.Create(Options("dl.onenovalab.com")), clock).CreateAsync(Request());
+
+        Assert.StartsWith("https://dl.onenovalab.com/xcom-plus/1.0.0/XComPlus-1.0.0.exe?", customTicket.Location, StringComparison.Ordinal);
+        Assert.DoesNotContain("aliyuncs.com", customTicket.Location, StringComparison.Ordinal);
+        Assert.Equal(
+            defaultTicket.Location[defaultTicket.Location.IndexOf('?')..],
+            customTicket.Location[customTicket.Location.IndexOf('?')..]);
+    }
+
+    [Fact]
     public void EffectiveServerEndpoint_PrefersInternalWhenPresent()
     {
         var withInternal = new ObjectStorageOptions

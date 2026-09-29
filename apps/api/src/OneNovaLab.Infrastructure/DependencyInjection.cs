@@ -41,6 +41,7 @@ public static class DependencyInjection
             o.Provider = storageProvider;
             o.Endpoint = configuration["OSS_ENDPOINT"] ?? string.Empty;
             o.InternalEndpoint = configuration["OSS_INTERNAL_ENDPOINT"] ?? string.Empty;
+            o.PublicHost = configuration["OSS_PUBLIC_HOST"] ?? string.Empty;
             o.Bucket = configuration["OSS_BUCKET"] ?? string.Empty;
             o.Region = configuration["OSS_REGION"] ?? "cn-shanghai";
             o.AccessKeyId = configuration["OSS_ACCESS_KEY_ID"] ?? string.Empty;
