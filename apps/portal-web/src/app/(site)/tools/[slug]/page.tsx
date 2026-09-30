@@ -6,7 +6,6 @@ import { DeepQuestionTool } from '@/features/tools/deep-question/DeepQuestionToo
 import { AIModelHubTool } from '@/features/tools/ai-model-hub/AIModelHubTool';
 import { FreshParentsTool } from '@/features/tools/fresh-parents/FreshParentsTool';
 import { PetForgeTool } from '@/features/tools/pet-forge/PetForgeTool';
-import { isConfigured } from '@/features/tools/pet-forge/actions';
 import { StockPilotOverview } from '@/features/tools/stock-pilot/StockPilotOverview';
 import { availableQuestions, bankStats } from '@/features/tools/fresh-parents/questions';
 import { slimCategories } from '@/features/tools/deep-question/categories';
@@ -84,7 +83,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         {slug === messages.tools.aiModelHub.slug && <AIModelHubTool />}
         {/* 题库留在服务端，客户端只拿分类与统计 */}
         {slug === messages.tools.freshParents.slug && <FreshParentsSection />}
-        {slug === messages.tools.petForge.slug && <PetForgeTool configured={await isConfigured()} />}
+        {slug === messages.tools.petForge.slug && <PetForgeTool />}
         {slug === messages.tools.stockPilot.slug && <StockPilotOverview />}
         {/* 独立的静态页（Leaflet + 天地图），iframe 隔离其脚本与样式，不进站点包体 */}
         {slug === messages.tools.shanghaiMap.slug && (

@@ -73,6 +73,7 @@ postgres://onenova:ab/cd@postgres:5432/onenovalab
 | 变量 | 用途 | 生成方式 | Secret |
 |---|---|---|---|
 | `DATABASE_URL` | 连接串 | `postgres://onenova:<与 POSTGRES_PASSWORD 相同>@postgres:5432/onenovalab`。主机名用**服务名** `postgres` | **是**（含口令） |
+| `AI_QUOTA_INTERNAL_TOKEN` | 宠物工坊配额 API 内部令牌 | `openssl rand -hex 32`；与前端同值，缺失则功能关闭 | **是** |
 
 ### 3.3 认证与会话
 
@@ -141,6 +142,7 @@ postgres://onenova:ab/cd@postgres:5432/onenovalab
 | `TZ` | 时区 | `Asia/Shanghai` | 否 |
 | `INTERNAL_API_BASE_URL` | SSR 调用 | `http://api:8080/api`（含 PathBase） | 否 |
 | `REVALIDATE_SECRET` | ISR 回调密钥 | **与 api.env 中同值** | **是** |
+| `AI_QUOTA_INTERNAL_TOKEN` | 宠物工坊配额 API 内部令牌 | **与 api.env 中同值**；只在服务端读取 | **是** |
 
 ### ⚠ `NEXT_PUBLIC_*` 是构建期变量，不是运行时变量
 

@@ -72,6 +72,18 @@ describe('端点必须是 Agent Plan 专用接口', () => {
     }
   });
 
+  it.each([
+    ['路径回退到按量计费', 'https://ark.cn-beijing.volces.com/api/plan/../v3', 'paid_endpoint'],
+    ['编码后的路径回退', 'https://ark.cn-beijing.volces.com/api/plan/%2e%2e/v3', 'paid_endpoint'],
+    ['套餐路径只在查询串中', 'https://ark.cn-beijing.volces.com/?route=/api/plan/v3', 'not_plan_endpoint'],
+    ['伪造主机', 'https://example.invalid/api/plan/v3', 'not_plan_endpoint'],
+    ['非加密协议', 'http://ark.cn-beijing.volces.com/api/plan/v3', 'not_plan_endpoint'],
+    ['主机中嵌入用户信息', 'https://ark.cn-beijing.volces.com@evil.invalid/api/plan/v3', 'not_plan_endpoint'],
+    ['隐含查询参数', 'https://ark.cn-beijing.volces.com/api/plan/v3?next=/api/v3', 'not_plan_endpoint'],
+  ] as const)('拒绝 %s', (_name, endpoint, kind) => {
+    expect(validatePlanEndpoint(endpoint)?.kind).toBe(kind);
+  });
+
   it('拒绝空端点', () => {
     expect(validatePlanEndpoint('')?.kind).toBe('not_plan_endpoint');
     expect(validatePlanEndpoint('   ')?.kind).toBe('not_plan_endpoint');

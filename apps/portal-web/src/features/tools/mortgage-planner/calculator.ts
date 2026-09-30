@@ -73,6 +73,10 @@ export function equalPaymentInstalment(input: {
 
 export function simulate(input: LoanInput): LoanResult {
   const { principal, annualRate, termMonths, type } = input;
+  if (!Number.isFinite(principal) || principal < 0 || !Number.isFinite(annualRate) ||
+      annualRate < 0 || annualRate > 0.3 || !Number.isInteger(termMonths) ||
+      termMonths < 1 || termMonths > 600)
+    throw new RangeError('贷款本金、利率或期限无效');
   const prepaymentMode = input.prepaymentMode ?? 'reducePayment';
   const prepayments = input.prepayments ?? [];
 
@@ -327,7 +331,7 @@ export function deriveHouse(input: HouseInput): HouseDerived {
   const deedTax = input.housePrice * deedTaxRate;
   const extraCost = agentFee + deedTax;
   const totalLoan = Math.max(0, input.housePrice - input.downPayment);
-  const effectivePfLoan = Math.min(input.pfLoanAmount, totalLoan);
+  const effectivePfLoan = Math.min(Math.max(0, input.pfLoanAmount), totalLoan);
   const commercialLoanAmount = Math.max(0, totalLoan - effectivePfLoan);
 
   return {

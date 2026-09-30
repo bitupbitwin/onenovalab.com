@@ -238,6 +238,7 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | `NEXT_PUBLIC_SITE_ENV` | 环境标识 | `production` \| `staging` \| `development` |
 | `TZ` | 时区 | 后端 `UTC`，前端 `Asia/Shanghai` |
 | `ARK_PLAN_API_KEY` | **[SECRET]** 火山方舟 Agent Plan 密钥 | 只放服务端；留空则 AI 功能安全降级 |
+| `AI_QUOTA_INTERNAL_TOKEN` | **[SECRET]** 宠物工坊配额内部 API 令牌 | `api.env` 与 `portal-web.env` 同值；至少 32 字符，留空则图像生成关闭 |
 | `ARK_PLAN_TEXT_BASE_URL` / `ARK_PLAN_TEXT_MODEL` | 文字生成端点与模型 | 端点**必须含 `/api/plan/`** |
 | `ARK_PLAN_IMAGE_ENDPOINT` / `ARK_PLAN_IMAGE_MODEL` | 图片生成端点与模型 | 同上 |
 | `ARK_PLAN_VIDEO_ENDPOINT` / `ARK_PLAN_VIDEO_MODEL` | 视频生成 | 当前 BLOCKED，模型留空 |

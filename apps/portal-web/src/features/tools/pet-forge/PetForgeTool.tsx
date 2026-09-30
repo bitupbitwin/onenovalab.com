@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
-import { generatePetImage, type PetStep } from './actions';
+import { generatePetImage, isConfigured, type PetStep } from './actions';
 
 const t = messages.tools.petForge;
 
@@ -46,12 +46,27 @@ async function compress(file: File): Promise<string> {
   return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
 }
 
-export function PetForgeTool({ configured }: { configured: boolean }) {
+export function PetForgeTool() {
+  const [availability, setAvailability] = useState<'checking' | 'ready' | 'unconfigured' | 'error'>('checking');
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [busy, setBusy] = useState<PetStep | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    void isConfigured()
+      .then((configured) => {
+        if (active) setAvailability(configured ? 'ready' : 'unconfigured');
+      })
+      .catch(() => {
+        if (active) setAvailability('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -93,7 +108,6 @@ export function PetForgeTool({ configured }: { configured: boolean }) {
         step,
         photoDataUrl: source,
         feedback: step === 'cartoon' ? feedback : undefined,
-        triesUsed: draft.tries[step],
       });
 
       if (!result.ok) {
@@ -103,7 +117,7 @@ export function PetForgeTool({ configured }: { configured: boolean }) {
       save({
         ...draft,
         [step]: result.imageDataUrl,
-        tries: { ...draft.tries, [step]: draft.tries[step] + 1 },
+        tries: { ...draft.tries, [step]: 3 - result.triesLeft },
       });
     } finally {
       setBusy(null);
@@ -117,11 +131,19 @@ export function PetForgeTool({ configured }: { configured: boolean }) {
     if (fileRef.current) fileRef.current.value = '';
   }
 
-  if (!configured) {
+  if (availability !== 'ready') {
     return (
-      <div className="border-line flex flex-col gap-3 rounded-[var(--radius-lg)] border border-dashed p-10">
-        <p className="font-medium">{t.notConfigured}</p>
-        <p className="text-muted text-sm leading-relaxed">{t.notConfiguredDetail}</p>
+      <div className="border-line flex flex-col gap-3 rounded-[var(--radius-lg)] border border-dashed p-10" role="status">
+        {availability === 'checking' ? (
+          <p>正在检查图像生成服务…</p>
+        ) : availability === 'error' ? (
+          <p>暂时无法检查图像生成服务，请刷新页面重试。</p>
+        ) : (
+          <>
+            <p className="font-medium">{t.notConfigured}</p>
+            <p className="text-muted text-sm leading-relaxed">{t.notConfiguredDetail}</p>
+          </>
+        )}
       </div>
     );
   }

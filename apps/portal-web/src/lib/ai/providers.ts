@@ -86,6 +86,7 @@ export async function generateImage(input: {
     url: endpoint,
     apiKey,
     timeoutMs: ARK_TIMEOUTS.imageMs,
+    maxAttempts: 1,
     body: {
       model,
       prompt: input.prompt,

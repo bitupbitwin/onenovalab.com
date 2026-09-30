@@ -20,6 +20,7 @@
 
 /** 必须出现在 Base URL 中的套餐路径片段 */
 export const PLAN_PATH_SEGMENT = '/api/plan/';
+const PLAN_HOST = 'ark.cn-beijing.volces.com';
 
 /** 明确禁止的按量付费路径。命中即视为配置错误 */
 export const PAID_PATH_SEGMENTS = ['/api/v3', '/api/coding/'] as const;
@@ -79,8 +80,15 @@ export function validatePlanEndpoint(url: string): AiConfigError | null {
     return { kind: 'not_plan_endpoint', message: 'AI 接口地址未配置。' };
   }
 
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { kind: 'not_plan_endpoint', message: 'AI 接口地址不是有效的 HTTPS URL。' };
+  }
+
   for (const paid of PAID_PATH_SEGMENTS) {
-    if (trimmed.includes(paid)) {
+    if (parsed.pathname === paid || parsed.pathname.startsWith(paid.endsWith('/') ? paid : `${paid}/`)) {
       return {
         kind: 'paid_endpoint',
         message: `拒绝调用：配置的接口 ${redactUrl(trimmed)} 属于按量付费路径「${paid}」，会产生计划外费用。Agent Plan 必须使用含 ${PLAN_PATH_SEGMENT} 的接口。`,
@@ -88,10 +96,21 @@ export function validatePlanEndpoint(url: string): AiConfigError | null {
     }
   }
 
-  if (!trimmed.includes(PLAN_PATH_SEGMENT)) {
+  // URL() 会先规范化 /../ 等路径；只检查原始字符串会把实际的 /api/v3 误判为套餐接口。
+  if (
+    parsed.protocol !== 'https:' ||
+    parsed.hostname !== PLAN_HOST ||
+    parsed.port !== '' ||
+    parsed.username !== '' ||
+    parsed.password !== '' ||
+    parsed.search !== '' ||
+    parsed.hash !== '' ||
+    !parsed.pathname.startsWith(PLAN_PATH_SEGMENT) ||
+    parsed.pathname.includes('%')
+  ) {
     return {
       kind: 'not_plan_endpoint',
-      message: `拒绝调用：配置的接口 ${redactUrl(trimmed)} 不含 ${PLAN_PATH_SEGMENT}，不是 Agent Plan 专用接口。`,
+      message: `拒绝调用：配置的接口 ${redactUrl(trimmed)} 不是可信的 Agent Plan 专用接口。`,
     };
   }
 

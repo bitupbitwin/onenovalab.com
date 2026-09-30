@@ -22,6 +22,32 @@ namespace OneNovaLab.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("OneNovaLab.Domain.Modules.Ops.AiQuotaUsage", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<string>("Scope")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("scope");
+
+                    b.Property<string>("Fingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.HasKey("Day", "Scope", "Fingerprint")
+                        .HasName("pk_ai_quota_usage");
+
+                    b.ToTable("ai_quota_usage", "ops");
+                });
+
             modelBuilder.Entity("OneNovaLab.Domain.Modules.Ops.SiteSetting", b =>
                 {
                     b.Property<string>("Key")

@@ -132,6 +132,7 @@
 | 变量 | 用途 | 是否已有配置入口 | 本地是否缺少 | 生产能否确认 | 由谁填写 |
 |---|---|---|---|---|---|
 | `ARK_PLAN_API_KEY` | **[SECRET]** Agent Plan 密钥 | ✅ `.env.example` + `portal-web.env` | 缺少（未配置） | **无法从本地仓库确认，需部署人员在服务器上检查** | **产品负责人** |
+| `AI_QUOTA_INTERNAL_TOKEN` | **[SECRET]** 图片生成配额内部令牌 | ✅ `api.env` 与 `portal-web.env` 同值 | 缺少时宠物工坊关闭 | 同上 | **产品负责人在 Workbench 生成并写入** |
 | `ARK_PLAN_TEXT_BASE_URL` | 文字端点 | ✅ | 有默认值 | 同上 | 可选，通常不需改 |
 | `ARK_PLAN_TEXT_MODEL` | 文字模型 | ✅ | 有默认值 | 同上 | 可选 |
 | `ARK_PLAN_IMAGE_ENDPOINT` | 图片端点 | ✅ | 有默认值 | 同上 | 可选 |
@@ -139,7 +140,7 @@
 | `ARK_PLAN_VIDEO_MODEL` | 视频模型 | ✅ | 留空 | 同上 | **待解除 BLOCKED 后** |
 | `AI_PAID_FALLBACK_ENABLED` | 付费回退 | ✅ | 默认 false | 同上 | **保持 false** |
 
-> **需要你亲自填写的只有一个：`ARK_PLAN_API_KEY`。** 其余都有安全默认值。
+> 文字能力需要 `ARK_PLAN_API_KEY`；宠物工坊另外需要两个服务共享的 `AI_QUOTA_INTERNAL_TOKEN`，以便先预留持久额度再请求图片模型。令牌缺失时宠物工坊保持关闭。
 
 ### 本地开发
 
@@ -148,7 +149,7 @@
 
 ### 生产
 
-写入服务器上的 `/opt/onenovalab/env/portal-web.env`（compose 通过 `env_file` 注入）。
+`ARK_PLAN_API_KEY` 写入服务器上的 `/opt/onenovalab/env/portal-web.env`；`AI_QUOTA_INTERNAL_TOKEN` 在 Workbench 中生成后以同一个值写入 `env/api.env` 和 `env/portal-web.env`（compose 通过 `env_file` 注入）。具体命令与迁移前备份顺序见根目录《OneNovaLab_P1缺陷修复记录_2026-09-29.md》。
 **不要**写进仓库、compose、镜像或日志。
 
 ---
