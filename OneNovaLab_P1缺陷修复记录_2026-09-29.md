@@ -65,6 +65,13 @@
 
 **验证：** 503 可重试错误下的图片请求仍只调用一次 `fetch`；146 项前端测试通过。开发机没有运行 Nginx，生产配置加载与慢上游效果尚待发布后验证。
 
+**2026-09-30 复核更正（Claude）：** 最初的 Nginx 改动有两处错误，已在本分支修正：
+
+1. 生产配置中的新 `location` 放在了 `:80` 的 server 块里。HTTPS 请求仍然走 `:443` 的通用 `location /`，超时还是 60 秒，所以修复没有生效。`:80` 块里既没有 `$upstream_web` 也没有 `resolver`，因此经 http:// 访问该页面还会出错，而不是跳转到 HTTPS。现已移到 `:443` 块。
+2. 在 `include proxy-headers.inc` 之后再写 `proxy_read_timeout 120s`，会与 inc 里的同名指令重复，`nginx -t` 报 `"proxy_read_timeout" directive is duplicate`。生产和本地配置都有这个问题。现已改为在该 `location` 内逐条写出请求头。
+
+另外新增 `location /api/v1/ai/quota/ { return 404; }`，让内部配额 API 在公网不可达。portal-web 经容器网络直连 `http://api:8080`，不受影响。
+
 ## 5. A05｜测试未进入发布门禁
 
 **原始缺陷：** 前端 Vitest 和股票工作器 Python 回归测试在本地存在，但 CI 与生产 Release 门禁没有运行，回归可在通过现有 lint/typecheck/build 后进入发布。
@@ -134,7 +141,7 @@
    scp .\deployment\nginx\conf.d\onenovalab.com.conf root@<ECS地址>:/tmp/onenovalab-nginx-20260929.conf
    ```
 
-   在 Workbench 对比线上配置；**如果有宠物工坊路由以外的差异，先不要覆盖**，因为可能是线上特有配置。确认只含预期变化后，再执行：
+   在 Workbench 对比线上配置；**如果除了 `:443` 块里的宠物工坊路由和配额 API 屏蔽这两段以外还有其他差异，先不要覆盖**，因为可能是线上特有配置。确认只含预期变化后，再执行：
 
    ```bash
    set -euo pipefail
