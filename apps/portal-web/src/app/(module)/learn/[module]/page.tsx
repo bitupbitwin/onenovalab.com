@@ -14,10 +14,12 @@ import { messages } from '@/messages/zh-CN';
  *   2. 它们自带完整 CSS，内联会和站点设计系统互相污染。
  *   3. 「原样移植」意味着源文件一个字节都不改 —— 改了就不叫原样。
  *
- * sandbox 只给 allow-scripts，不给 allow-same-origin：
- * 模块跑在不透明源里 —— 脚本能执行，但碰不到主站的任何东西。
- * 部分模块用 localStorage 记进度，但都包了 try/catch：在沙箱里读写失败会静默跳过，
- * 模块照常可用，只是进度不跨刷新保存。
+ * sandbox 默认只给 allow-scripts：模块跑在不透明源里，脚本能执行，但碰不到主站的任何东西。
+ *
+ * persistProgress 的模块额外给 allow-same-origin，让 localStorage 能跨刷新保存学习进度。
+ * ⚠ allow-scripts + allow-same-origin 等于不再隔离：模块脚本能访问主站同源的
+ *   localStorage，也能访问非 HttpOnly 的 cookie。只能给自己写的、不加载外部脚本的模块开。
+ *   模块的存储键不能和主站的 on- 前缀冲突。
  * allowPopups 的模块额外允许在新标签页打开外链（如百花谱跳转图片搜索）。
  *
  * 布局走 (module) 路由组，不套 SiteShell：模块占满整屏，页面本身不滚动，
@@ -87,11 +89,13 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
         id="module"
         src={found.entry}
         title={`${found.title} — ${messages.learn.frameLabel}`}
-        sandbox={
-          'allowPopups' in found && found.allowPopups
-            ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
-            : 'allow-scripts'
-        }
+        sandbox={[
+          'allow-scripts',
+          'persistProgress' in found && found.persistProgress && 'allow-same-origin',
+          'allowPopups' in found && found.allowPopups && 'allow-popups allow-popups-to-escape-sandbox',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         className="min-h-0 w-full flex-1 border-0"
       />
     </>

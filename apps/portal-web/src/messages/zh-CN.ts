@@ -813,6 +813,7 @@ export const messages = {
       blurb: '三国演义与水浒传的经典故事，配时间线、人物与出处回目，按主题标签浏览。',
       meta: '2 部名著 · 86 个故事',
       entry: '/learn-modules/mingzhu-stories/index.html',
+      persistProgress: true,
     },
     {
       slug: 'baihuapu',
@@ -821,6 +822,7 @@ export const messages = {
       blurb: '按季节与场景认识常见花卉：看花瓣、花心与形态特征，配一句好记的口诀。',
       meta: '100 种花 · 10 组',
       entry: '/learn-modules/baihuapu/index.html',
+      persistProgress: true,
       // 每种花可跳到百度图片看实拍，需要在新标签页打开链接
       allowPopups: true,
     },
@@ -831,6 +833,7 @@ export const messages = {
       blurb: '按省份认识地级市、县级市与出名的地方，学习、测验、速查三种模式。',
       meta: '31 个省级行政区',
       entry: '/learn-modules/geo-trainer/index.html',
+      persistProgress: true,
     },
     {
       slug: 'plate-trainer',
@@ -839,6 +842,7 @@ export const messages = {
       blurb: '用「字母桩」把全国车牌代码串成小故事：看到鲁 A、粤 B 就知道是哪座城市。',
       meta: '28 组 · 学习 / 测验 / 默写',
       entry: '/learn-modules/plate-trainer/index.html',
+      persistProgress: true,
     },
     {
       slug: 'brand-trainer',
@@ -847,6 +851,7 @@ export const messages = {
       blurb: '各省知名品牌、特产与方言，编进一段段城市小故事里记忆。',
       meta: '28 组 · 学习 / 测验 / 速查',
       entry: '/learn-modules/brand-trainer/index.html',
+      persistProgress: true,
     },
     {
       slug: 'lianlian',
@@ -855,6 +860,7 @@ export const messages = {
       blurb: '把品牌和它的省份连起来：题库来自「全国名牌速记」，边玩边巩固。',
       meta: '3 档难度 · 4 类名牌',
       entry: '/learn-modules/lianlian/index.html',
+      persistProgress: true,
     },
   ],
 
