@@ -8,7 +8,7 @@ import {
   hashText,
   snapshotSource,
   fetchSource,
-  scanSources,
+  scanSources as scanSourcesWithDefaultDelay,
   generateReport,
   encodeStateBody,
   decodeStateBody,
@@ -17,7 +17,14 @@ import {
   main,
   shanghaiDate,
 } from "./check-sources.mjs";
-import { parseProviders, buildWatchlist, loadWatchlist, PROVIDERS_FILE, EXTRA_SOURCES_FILE } from "./watchlist.mjs";
+import {
+  parseProviders,
+  buildWatchlist,
+  loadWatchlist,
+  convertHuggingFaceSource,
+  PROVIDERS_FILE,
+  EXTRA_SOURCES_FILE,
+} from "./watchlist.mjs";
 
 const originalFetch = globalThis.fetch;
 before(() => {
@@ -38,6 +45,9 @@ function respond(body = html, status = 200) {
   return new Response(body, { status });
 }
 const offline = async () => respond();
+function scanSources(sources, previous = null, options = {}) {
+  return scanSourcesWithDefaultDelay(sources, previous, { confirmDelayMs: 0, ...options });
+}
 
 test("归一化去除脚本、样式、导航、页脚、时间和随机标识，保留型号、日期及价格", () => {
   const noisy = `${html}<script>const csrf='xxx';</script><style>body{}</style><nav>随机菜单</nav><footer>浏览量 123</footer>
@@ -424,7 +434,13 @@ test("dry-run 只使用临时文件和模拟来源，不读取或写入 Issue，
   const directory = await mkdtemp(join(tmpdir(), "model-watch-test-"));
   const stateFile = join(directory, "state.json");
   const logs = [];
-  const dependencies = { sources: [source()], now, log: (line) => logs.push(line), fetchImpl: offline };
+  const dependencies = {
+    sources: [source()],
+    now,
+    log: (line) => logs.push(line),
+    fetchImpl: offline,
+    confirmDelayMs: 0,
+  };
   try {
     assert.equal(await main(["--dry-run", "--state-file", stateFile], dependencies), 0);
     assert.ok(JSON.parse(await readFile(stateFile, "utf8")).sources[source().url]);
@@ -455,9 +471,271 @@ test("解析只接受字面量，覆盖转义、注释、空价格清单，禁�
   const entries = parseProviders(text);
   assert.equal(entries[0].provider, "厂商甲");
   assert.equal(entries[0].model, "型号'甲");
-  assert.equal(buildWatchlist(entries).length, 2);
+  assert.equal(buildWatchlist(entries).length, 1);
   assert.throws(() => parseProviders(text.replace("'型号\\'甲'", "process.exit(1)")), /禁止执行/);
   assert.throws(() => parseProviders("export const MODEL_ENTRIES = [];"), /为空/);
+});
+
+test("长随机串去噪，同时保留价格、型号、日期、普通数字及短标识", () => {
+  const tokens = [
+    "fb64c7ea0788fa98060d8d4b30e4aace",
+    "abcdef123456abcdef123456",
+    "AbCdEf0123456789GhIjKlMnOpQrStUv",
+    "aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV+/==",
+    "aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV_-",
+    "123456abcdefABCDEF1234567890",
+  ];
+  for (const token of tokens) assert.equal(normalizeHtml(`${html} ${token}`), normalizeHtml(html));
+  const meaningful = [
+    "输入 $0.75 / 输出 $3.75",
+    "输入 12 元 / 输出 36 元",
+    "2026-10-01",
+    "128000",
+    "1234567890123456789012345678901234567890",
+    "Qwen3-Coder-Next-480B-A35B-Instruct-Experimental",
+    "DeepSeek-V4.1-Flash-Experimental-Instruct",
+    "Model-3-Long-Context-Experimental-2026",
+    "abcdefghijklmnopqrstuvw",
+    "AbCdEf0123456789GhIjKlMnOpQrStU",
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN",
+  ];
+  for (const token of meaningful) assert.ok(normalizeHtml(`${html} ${token}`).includes(token), `不应删除：${token}`);
+});
+
+test("HF 模型 API 仅比较 id、sha、lastModified，不比较统计信息，拒绝列表和错误对象", () => {
+  const s = source("甲", "api", "hf-model");
+  const data = {
+    id: "org/Model",
+    sha: "abc",
+    lastModified: "2026-10-01T00:00:00Z",
+    downloads: 10,
+    likes: 5,
+    cardData: { noise: 1 },
+  };
+  const first = snapshotSource(s, JSON.stringify(data));
+  assert.deepEqual(first.items, [{ id: data.id, sha: data.sha, lastModified: data.lastModified }]);
+  assert.equal(
+    first.hash,
+    snapshotSource(s, JSON.stringify({ ...data, downloads: 100, likes: 20, cardData: {} })).hash,
+  );
+  assert.notEqual(first.hash, snapshotSource(s, JSON.stringify({ ...data, sha: "def" })).hash);
+  assert.notEqual(first.hash, snapshotSource(s, JSON.stringify({ ...data, lastModified: "2026-10-02" })).hash);
+  assert.throws(() => snapshotSource(s, "[]"), /返回对象/);
+  assert.throws(() => snapshotSource(s, '{"error":"找不到模型"}'), /模型 id/);
+});
+
+test("HF 列表在前 30 个中先按 idPattern 过滤，再取前 5 个，支持独立 flags", () => {
+  const s = { ...source("甲", "api", "hf-models"), idPattern: "^google/gemma" };
+  const data = Array.from({ length: 32 }, (_, index) => ({
+    id: index < 20 ? `google/research-${index}` : `google/gemma-${index}`,
+    createdAt: `2026-10-${String(index + 1).padStart(2, "0")}`,
+  }));
+  const snapshot = snapshotSource(s, JSON.stringify(data));
+  assert.deepEqual(
+    snapshot.items.map((item) => item.id),
+    [20, 21, 22, 23, 24].map((index) => `google/gemma-${index}`),
+  );
+  assert.equal(
+    snapshot.hash,
+    snapshotSource(
+      s,
+      JSON.stringify(
+        data.map((item, index) => (index < 20 ? { ...item, id: `google/other-${index}`, downloads: index } : item)),
+      ),
+    ).hash,
+  );
+  const nvidia = { ...s, idPattern: "nemotron|cosmos", flags: "i" };
+  assert.equal(
+    snapshotSource(
+      nvidia,
+      '[{"id":"nvidia/NeMoTron-3","createdAt":"2026-10-01"},{"id":"nvidia/Other","createdAt":"2026-10-01"}]',
+    ).items.length,
+    1,
+  );
+  assert.deepEqual(snapshotSource(s, "[]").items, []);
+  assert.throws(() => snapshotSource({ ...s, idPattern: "(?i)gemma" }, "[]"), /flags/);
+  assert.throws(() => snapshotSource({ ...s, flags: "g" }, "[]"), /flags/);
+});
+
+test("HF 网页自动转模型/组织 API；集合、数据集、Space 和非官方主机不误转", () => {
+  const model = convertHuggingFaceSource({
+    ...source(),
+    url: "https://huggingface.co/moonshotai/Kimi-K3/?view=stats#card",
+  });
+  assert.equal(model.url, "https://huggingface.co/api/models/moonshotai/Kimi-K3");
+  assert.equal(model.kind, "hf-model");
+  const org = convertHuggingFaceSource({ ...source(), url: "https://huggingface.co/inclusionAI/" });
+  assert.equal(org.url, "https://huggingface.co/api/models?author=inclusionAI&sort=createdAt&direction=-1&limit=5");
+  assert.equal(org.kind, "hf-models");
+  for (const path of [
+    "collections/org/list",
+    "datasets/org/data",
+    "spaces/org/app",
+    "docs/hub",
+    "api/models/org/model",
+  ]) {
+    assert.equal(convertHuggingFaceSource({ ...source(), url: `https://huggingface.co/${path}` }).kind, "html");
+  }
+  assert.equal(convertHuggingFaceSource({ ...source(), url: "https://huggingface.co.example/org/model" }).kind, "html");
+  assert.match(convertHuggingFaceSource({ ...org, idPattern: "Ling", flags: "i" }).url, /limit=30/);
+});
+
+test("默认不检测 officialUrl，允许补充清单显式添加；HF 转换后去重和两种地址排除", () => {
+  const entries = [
+    {
+      provider: "甲",
+      officialUrl: "https://official.example/chat",
+      sources: [{ url: "https://huggingface.co/org/model" }, { url: "https://huggingface.co/org" }],
+      pricingSources: [],
+    },
+  ];
+  const api = {
+    provider: "甲",
+    kind: "hf-models",
+    label: "官方组织",
+    url: "https://huggingface.co/api/models?author=org&sort=createdAt&direction=-1&limit=5",
+  };
+  const list = buildWatchlist(entries, { version: 1, sources: [api], excludeUrls: [] });
+  assert.equal(list.length, 2);
+  assert.ok(!list.some((item) => item.url.includes("/chat")));
+  const explicit = buildWatchlist(entries, {
+    version: 1,
+    sources: [{ provider: "甲", kind: "html", label: "显式检测官网", url: entries[0].officialUrl }],
+    excludeUrls: [],
+  });
+  assert.equal(explicit.length, 3);
+  for (const url of [entries[0].sources[0].url, "https://huggingface.co/api/models/org/model"]) {
+    assert.equal(buildWatchlist(entries, { version: 1, sources: [], excludeUrls: [url] }).length, 1);
+  }
+  assert.throws(
+    () => buildWatchlist(entries, { version: 1, sources: [{ ...api, idPattern: "(?i)model" }], excludeUrls: [] }),
+    /flags/,
+  );
+});
+
+test("确认默认等待 30 秒；两次新哈希相同且不同于基线才报告，旧哈希相同时不复抓", async () => {
+  const s = source();
+  const initial = await scanSources([s], null, { fetchImpl: offline });
+  const waits = [];
+  let calls = 0;
+  const changed = await scanSourcesWithDefaultDelay([s], initial.state, {
+    sleepImpl: async (ms) => waits.push(ms),
+    fetchImpl: async () => {
+      calls++;
+      return respond(html.replace("$8", "$9"));
+    },
+  });
+  assert.deepEqual(waits, [30_000]);
+  assert.equal(calls, 2);
+  assert.equal(changed.changed.length, 1);
+  assert.notEqual(changed.state.sources[s.url].hash, initial.state.sources[s.url].hash);
+  calls = 0;
+  const same = await scanSources([s], initial.state, {
+    sleepImpl: async () => assert.fail("无变化不能等待"),
+    fetchImpl: async () => {
+      calls++;
+      return respond();
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(same.unchanged, 1);
+});
+
+test("两次内容不同或二次回到基线均记为页面不稳定，保留基线且不发布变化报告", async () => {
+  const s = source();
+  const initial = await scanSources([s], null, { fetchImpl: offline });
+  for (const second of [html.replace("$8", "$10"), html]) {
+    let calls = 0;
+    const scan = await scanSources([s], initial.state, {
+      fetchImpl: async () => respond(calls++ === 0 ? html.replace("$8", "$9") : second),
+    });
+    assert.equal(scan.unstable.length, 1);
+    assert.equal(scan.changed.length, 0);
+    assert.equal(scan.failed.length, 0);
+    assert.equal(scan.unchanged, 0);
+    assert.equal(scan.exitCode, 0);
+    assert.deepEqual(scan.state.sources[s.url], initial.state.sources[s.url]);
+    const writes = [];
+    await persistScan(
+      { publishReport: async () => assert.fail("仅不稳定不能发布报告"), writeState: async () => writes.push("状态") },
+      scan,
+      "2026-10-01",
+    );
+    assert.deepEqual(writes, ["状态"]);
+    const report = generateReport(
+      { ...scan, changed: [{ ...source("乙", "changed"), summary: "稳定变化" }] },
+      "2026-10-01",
+    );
+    assert.match(report.body, /## 本次页面不稳定/);
+    assert.match(report.body, /两次内容不一致/);
+    assert.match(report.title, /1 家厂商/);
+  }
+});
+
+test("确认抓取失败保留旧基线；等待与确认请求都计入时间预算", async () => {
+  const s = source();
+  const initial = await scanSources([s], null, { fetchImpl: offline });
+  let calls = 0;
+  const failed = await scanSources([s], initial.state, {
+    fetchImpl: async () => (calls++ === 0 ? respond(html.replace("$8", "$9")) : respond("", 403)),
+  });
+  assert.equal(calls, 3);
+  assert.equal(failed.failed.length, 1);
+  assert.deepEqual(failed.state.sources[s.url], initial.state.sources[s.url]);
+  let elapsed = 0;
+  calls = 0;
+  const budget = await scanSources([s], initial.state, {
+    budgetMs: 30_000,
+    confirmDelayMs: 30_000,
+    clock: () => elapsed,
+    sleepImpl: async () => assert.fail("预算不足不能开始等待"),
+    fetchImpl: async () => {
+      calls++;
+      elapsed += 1;
+      return respond(html.replace("$8", "$9"));
+    },
+  });
+  assert.equal(calls, 1);
+  assert.match(budget.failed[0].error, /预算不足/);
+  elapsed = 0;
+  calls = 0;
+  const afterWait = await scanSources([s], initial.state, {
+    budgetMs: 35_000,
+    confirmDelayMs: 30_000,
+    clock: () => elapsed,
+    sleepImpl: async (ms) => {
+      elapsed += ms + 5_000;
+    },
+    fetchImpl: async () => {
+      calls++;
+      return respond(html.replace("$8", "$9"));
+    },
+  });
+  assert.equal(calls, 1);
+  assert.match(afterWait.failed[0].error, /预算耗尽/);
+  assert.deepEqual(afterWait.state.sources[s.url], initial.state.sources[s.url]);
+});
+
+test("旧版状态及 idPattern 修改先重建基线，不制造配置变化报告", async () => {
+  const s = source();
+  const old = snapshotSource(s, html);
+  delete old.policy;
+  const upgraded = await scanSources(
+    [s],
+    { version: 1, sources: { [s.url]: old } },
+    { fetchImpl: async () => respond(html.replace("$8", "$9")) },
+  );
+  assert.equal(upgraded.baselines, 1);
+  assert.equal(upgraded.changed.length, 0);
+  const hf = { ...source("甲", "api", "hf-models"), idPattern: "^org/A" };
+  const initial = await scanSources([hf], null, {
+    fetchImpl: async () => respond('[{"id":"org/A","createdAt":"2026-10-01"},{"id":"org/B","createdAt":"2026-10-01"}]'),
+  });
+  const configured = await scanSources([{ ...hf, idPattern: "^org/B" }], initial.state, {
+    fetchImpl: async () => respond('[{"id":"org/B","createdAt":"2026-10-01"}]'),
+  });
+  assert.equal(configured.baselines, 1);
+  assert.equal(configured.changed.length, 0);
 });
 
 test("清单完整覆盖当前厂商、去重、补充覆盖与排除，不修改数据文件", async () => {

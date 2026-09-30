@@ -3,7 +3,7 @@ import { readFile, writeFile, rename } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadWatchlist } from "./watchlist.mjs";
+import { loadWatchlist, compileIdPattern } from "./watchlist.mjs";
 
 const USER_AGENT = "OneNovaLab-ModelHubWatch/1.0 (+https://github.com/bitupbitwin/onenovalab.com)";
 const STATE_LABEL = "model-hub-watch-state";
@@ -41,6 +41,15 @@ export function normalizeHtml(html) {
         " ",
       )
       .replace(/\b[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\b/gi, " ")
+      // 纯数字是价格/数量，不作为随机串；保留带明确型号标记的可读模型名。
+      .replace(/(?<![\w+/-])[\da-f]{24,}(?![\w+/-])/gi, (token) => (/[a-f]/i.test(token) ? " " : token))
+      .replace(/(?<![\w+/-])[\w+/-]{32,}={0,2}(?![\w+/-])/g, (token) => {
+        const modelName =
+          /^(?:qwen|deepseek|glm|kimi|gemma|llama|nemotron|cosmos|minimax|mimo|gpt|claude|model)(?:\d|[-_])/i.test(
+            token,
+          ) || /(?:^|[-_])(?:\d+[bmk]|instruct|chat|thinking|coder|preview|experimental)(?:[-_]|$)/i.test(token);
+        return /[A-Za-z]/.test(token) && /\d/.test(token) && !modelName ? " " : token;
+      })
       .replace(/[\u200b-\u200d\ufeff]/g, "")
       .replace(/\s+/g, " ")
       .trim()
@@ -83,6 +92,10 @@ function rssItems(text) {
 }
 
 export function snapshotSource(source, body) {
+  // 规则版本/过滤配置变化时先重建基线，避免把配置修订报告成模型变化。
+  const policy = hashText(
+    stableJson({ version: 2, kind: source.kind, idPattern: source.idPattern ?? null, flags: source.flags ?? "" }),
+  );
   if (source.kind === "html") {
     const text = normalizeHtml(body);
     if (text.length < 40) throw new Error("页面正文过短或仅包含脚本，无法建立可靠基线。");
@@ -93,7 +106,7 @@ export function snapshotSource(source, body) {
     ) {
       throw new Error("页面返回人机验证或访问拦截，不能作为模型变化。");
     }
-    return { kind: "html", hash: hashText(text), text: text.slice(0, 300) };
+    return { kind: "html", policy, hash: hashText(text), text: text.slice(0, 300) };
   }
   let items;
   if (source.kind === "rss") items = rssItems(body);
@@ -104,35 +117,52 @@ export function snapshotSource(source, body) {
     } catch {
       throw new Error("来源没有返回有效的 JSON。");
     }
-    if (!Array.isArray(data)) throw new Error("结构化来源必须返回列表，错误对象不能建立基线。");
-    items = data.slice(0, 10).map((item) => {
-      if (!item || typeof item !== "object") throw new Error("结构化来源条目格式无效。");
-      if (source.kind === "hf-models")
-        return { id: field(item.id, "模型 id", true), createdAt: field(item.createdAt, "创建时间", true) };
-      if (source.kind === "github-releases")
-        return {
-          id: field(item.tag_name, "发布标签", true),
-          createdAt: field(item.published_at ?? item.created_at, "发布时间"),
-          title: field(item.name, "发布标题"),
-          text: normalizeHtml(item.body ?? "").slice(0, 1_000),
-        };
-      if (source.kind === "github-tags")
-        return { id: field(item.name, "版本标签", true), sha: field(item.commit?.sha, "提交哈希", true) };
-      if (source.kind === "json") {
-        const selected = {};
-        for (const key of source.fields) {
-          const value = key.split(".").reduce((part, name) => part?.[name], item);
-          if (!["string", "number", "boolean"].includes(typeof value))
-            throw new Error(`JSON 关键字段 ${key} 缺失或格式不支持。`);
-          selected[key] = typeof value === "string" ? value.slice(0, 1_000) : value;
-        }
-        return selected;
+    if (source.kind === "hf-model") {
+      if (!data || Array.isArray(data) || typeof data !== "object") throw new Error("单模型 API 必须返回对象。");
+      items = [
+        {
+          id: field(data.id, "模型 id", true),
+          sha: field(data.sha, "模型提交 SHA", true),
+          lastModified: field(data.lastModified, "最后修改时间", true),
+        },
+      ];
+    } else {
+      if (!Array.isArray(data)) throw new Error("结构化来源必须返回列表，错误对象不能建立基线。");
+      if (source.kind === "hf-models") {
+        const pattern = compileIdPattern(source);
+        data = data.slice(0, source.idPattern ? 30 : 5);
+        for (const item of data) field(item?.id, "模型 id", true);
+        data = data.filter((item) => !pattern || pattern.test(item.id)).slice(0, 5);
       }
-      throw new Error("不支持此结构化来源类型。");
-    });
+      items = data.slice(0, 10).map((item) => {
+        if (!item || typeof item !== "object") throw new Error("结构化来源条目格式无效。");
+        if (source.kind === "hf-models")
+          return { id: field(item.id, "模型 id", true), createdAt: field(item.createdAt, "创建时间", true) };
+        if (source.kind === "github-releases")
+          return {
+            id: field(item.tag_name, "发布标签", true),
+            createdAt: field(item.published_at ?? item.created_at, "发布时间"),
+            title: field(item.name, "发布标题"),
+            text: normalizeHtml(item.body ?? "").slice(0, 1_000),
+          };
+        if (source.kind === "github-tags")
+          return { id: field(item.name, "版本标签", true), sha: field(item.commit?.sha, "提交哈希", true) };
+        if (source.kind === "json") {
+          const selected = {};
+          for (const key of source.fields) {
+            const value = key.split(".").reduce((part, name) => part?.[name], item);
+            if (!["string", "number", "boolean"].includes(typeof value))
+              throw new Error(`JSON 关键字段 ${key} 缺失或格式不支持。`);
+            selected[key] = typeof value === "string" ? value.slice(0, 1_000) : value;
+          }
+          return selected;
+        }
+        throw new Error("不支持此结构化来源类型。");
+      });
+    }
   }
   items.sort((a, b) => stableJson(a).localeCompare(stableJson(b)));
-  return { kind: source.kind, hash: hashText(stableJson(items)), items };
+  return { kind: source.kind, policy, hash: hashText(stableJson(items)), items };
 }
 
 function errorDescription(error) {
@@ -247,7 +277,20 @@ export async function scanSources(sources, previous = null, options = {}) {
   const state = { version: 1, updatedAt: now, sources: {} };
   const results = new Array(sources.length);
   // 全部站点超时的最坏耗时超过工作流的 15 分钟，留出 3 分钟保存报告和状态。
-  const deadline = Date.now() + (options.budgetMs ?? 12 * 60 * 1_000);
+  const clock = options.clock ?? Date.now;
+  const sleep = options.sleepImpl ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
+  const confirmDelayMs = options.confirmDelayMs ?? 30_000;
+  const deadline = clock() + (options.budgetMs ?? 12 * 60 * 1_000);
+  async function fetchWithinBudget(source) {
+    const remaining = deadline - clock();
+    if (remaining <= 0) throw new Error("本次抓取时间预算耗尽，来源尚未抓取，请下次重试。");
+    const snapshot = await fetchSource(source, {
+      ...options,
+      timeoutMs: Math.min(options.timeoutMs ?? 20_000, Math.max(1, Math.floor(remaining / 2))),
+    });
+    if (clock() > deadline) throw new Error("本次抓取时间预算耗尽，响应未能在预算内完成，已保留原基线。");
+    return snapshot;
+  }
   let cursor = 0;
   async function worker() {
     while (cursor < sources.length) {
@@ -255,15 +298,21 @@ export async function scanSources(sources, previous = null, options = {}) {
       const source = sources[index];
       const old = previous?.sources[source.url];
       try {
-        const remaining = deadline - Date.now();
-        if (remaining <= 0) throw new Error("本次抓取时间预算耗尽，来源尚未抓取，请下次重试。");
-        const snapshot = await fetchSource(source, {
-          ...options,
-          timeoutMs: Math.min(options.timeoutMs ?? 20_000, Math.max(1, Math.floor(remaining / 2))),
-        });
-        state.sources[source.url] = snapshot;
+        const snapshot = await fetchWithinBudget(source);
         // 新增来源、首次成功和解析类型调整均先建立基线，不能制造模型变化。
-        const baseline = !old || old.kind !== snapshot.kind;
+        const baseline = !old || old.kind !== snapshot.kind || old.policy !== snapshot.policy;
+        if (!baseline && old.hash !== snapshot.hash) {
+          if (deadline - clock() <= confirmDelayMs)
+            throw new Error("时间预算不足，变化无法完成二次确认，已保留原基线。");
+          await sleep(confirmDelayMs);
+          const confirmed = await fetchWithinBudget(source);
+          if (snapshot.hash !== confirmed.hash) {
+            state.sources[source.url] = old;
+            results[index] = { ...source, status: "unstable", error: "间隔 30 秒的两次内容不一致，已保留原基线。" };
+            continue;
+          }
+        }
+        state.sources[source.url] = snapshot;
         results[index] = {
           ...source,
           status: baseline || old.hash === snapshot.hash ? "unchanged" : "changed",
@@ -279,11 +328,13 @@ export async function scanSources(sources, previous = null, options = {}) {
   await Promise.all(Array.from({ length: Math.min(4, sources.length) }, worker));
   const changed = results.filter((result) => result.status === "changed");
   const failed = results.filter((result) => result.status === "failed");
+  const unstable = results.filter((result) => result.status === "unstable");
   return {
     state,
     results,
     changed,
     failed,
+    unstable,
     total: sources.length,
     unchanged: results.filter((result) => result.status === "unchanged").length,
     baselines: results.filter((result) => result.baseline).length,
@@ -372,7 +423,7 @@ export function generateReport(scan, date, previousBody = "") {
       marker,
       "检测发现官方来源内容变化，尚未确认模型或价格更新。请按官方页面核实后再改数据。",
       "",
-      `北京时间：${date}；本次检测 ${scan.total} 个来源，有变化 ${scan.changed.length} 个、抓取失败 ${scan.failed.length} 个、无变化 ${scan.unchanged} 个（含新基线 ${scan.baselines} 个）。`,
+      `北京时间：${date}；本次检测 ${scan.total} 个来源，有变化 ${scan.changed.length} 个、抓取失败 ${scan.failed.length} 个、页面不稳定 ${(scan.unstable ?? []).length} 个、无变化 ${scan.unchanged} 个（含新基线 ${scan.baselines} 个）。`,
       "",
       "以下按厂商累计当天变化；同一天重复运行更新此 Issue，结构化信号优先。",
       "",
@@ -391,9 +442,13 @@ export function generateReport(scan, date, previousBody = "") {
     if (!scan.failed.length) lines.push("无。");
     for (const source of scan.failed)
       lines.push(`- ${markdown(source.providers.join("、"))}：${link(source.url)}；${markdown(source.error)}`);
+    lines.push("", "## 本次页面不稳定", "");
+    if (!(scan.unstable ?? []).length) lines.push("无。");
+    for (const source of scan.unstable ?? [])
+      lines.push(`- ${markdown(source.providers.join("、"))}：${link(source.url)}；${markdown(source.error)}`);
     lines.push(
       "",
-      "失败来源不计为变化，并保留最近一次成功状态；移出最新模型列表不代表模型已删除。",
+      "失败及页面不稳定的来源不计为变化，并保留最近一次成功状态；移出最新模型列表不代表模型已删除。",
       "",
       `<!-- model-hub-watch-data:${safeJson(changes)} -->`,
     );
@@ -554,15 +609,18 @@ export async function main(argv = process.argv.slice(2), dependencies = {}) {
     fetchImpl: dependencies.fetchImpl,
     now,
     githubToken: dryRun ? undefined : process.env.GITHUB_TOKEN,
+    confirmDelayMs: dependencies.confirmDelayMs,
+    sleepImpl: dependencies.sleepImpl,
+    clock: dependencies.clock,
   });
   for (const result of scan.results) {
     const prefix = result.providers.join("、");
     log(
-      `${result.status === "changed" ? "有变化" : result.status === "failed" ? "抓取失败" : "无变化"}：${prefix} ${result.url}${result.error ? `；${result.error}` : result.baseline ? "；已建立基线" : ""}`,
+      `${result.status === "changed" ? "有变化" : result.status === "failed" ? "抓取失败" : result.status === "unstable" ? "页面不稳定" : "无变化"}：${prefix} ${result.url}${result.error ? `；${result.error}` : result.baseline ? "；已建立基线" : ""}`,
     );
   }
   log(
-    `检测摘要：${scan.total} 个来源；有变化 ${scan.changed.length}；抓取失败 ${scan.failed.length}；无变化 ${scan.unchanged}；新基线 ${scan.baselines}。`,
+    `检测摘要：${scan.total} 个来源；有变化 ${scan.changed.length}；抓取失败 ${scan.failed.length}；页面不稳定 ${scan.unstable.length}；无变化 ${scan.unchanged}；新基线 ${scan.baselines}。`,
   );
   if (!scan.changed.length) log("本次没有可报告的变化，不创建报告 Issue。");
   await persistScan(store, scan, shanghaiDate(now));

@@ -7,7 +7,19 @@ export const PROVIDERS_FILE = new URL(
   import.meta.url,
 );
 export const EXTRA_SOURCES_FILE = new URL("./extra-sources.json", import.meta.url);
-const KINDS = new Set(["html", "hf-models", "github-releases", "github-tags", "rss", "json"]);
+const KINDS = new Set(["html", "hf-model", "hf-models", "github-releases", "github-tags", "rss", "json"]);
+const HF_RESERVED_PATHS = new Set([
+  "api",
+  "collections",
+  "datasets",
+  "spaces",
+  "docs",
+  "models",
+  "organizations",
+  "settings",
+  "login",
+  "join",
+]);
 
 // 只解析字符串、数组和对象字面量，不执行 TypeScript，也不加载网站代码。
 export function parseProviders(text) {
@@ -103,6 +115,50 @@ export function canonicalUrl(value) {
   return url.href;
 }
 
+export function compileIdPattern(source) {
+  if (source.idPattern === undefined && source.flags === undefined) return null;
+  if (
+    source.kind !== "hf-models" ||
+    typeof source.idPattern !== "string" ||
+    !source.idPattern ||
+    (source.flags !== undefined && typeof source.flags !== "string")
+  ) {
+    throw new Error("idPattern 和 flags 只能用于 hf-models，且必须是有效的正则字符串。");
+  }
+  try {
+    const pattern = new RegExp(source.idPattern, source.flags ?? "");
+    if (pattern.global || pattern.sticky) throw new Error("不支持有状态的正则");
+    return pattern;
+  } catch {
+    throw new Error("idPattern 或 flags 无效；忽略大小写请写 flags: i，不支持 (?i)、g 或 y。");
+  }
+}
+
+export function convertHuggingFaceSource(source) {
+  const url = new URL(canonicalUrl(source.url));
+  let converted = { ...source, url: url.href };
+  if (source.kind === "html" && ["huggingface.co", "www.huggingface.co"].includes(url.hostname)) {
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts.length >= 1 && !HF_RESERVED_PATHS.has(parts[0]) && parts.every((part) => /^[\w.-]+$/.test(part))) {
+      if (parts.length === 2)
+        converted = { ...source, kind: "hf-model", url: `https://huggingface.co/api/models/${parts.join("/")}` };
+      else if (parts.length === 1) {
+        const query = new URLSearchParams({ author: parts[0], sort: "createdAt", direction: "-1", limit: "5" });
+        converted = { ...source, kind: "hf-models", url: `https://huggingface.co/api/models?${query}` };
+      }
+    }
+  }
+  compileIdPattern(converted);
+  if (converted.kind === "hf-models") {
+    const api = new URL(converted.url);
+    if (api.hostname === "huggingface.co" && api.pathname === "/api/models") {
+      api.searchParams.set("limit", converted.idPattern ? "30" : "5");
+      converted.url = api.href;
+    }
+  }
+  return converted;
+}
+
 export function buildWatchlist(entries, extra = { version: 1, sources: [], excludeUrls: [] }) {
   if (extra.version !== 1 || !Array.isArray(extra.sources) || !Array.isArray(extra.excludeUrls)) {
     throw new Error("补充来源清单格式错误，应包含 version: 1、sources 和 excludeUrls。");
@@ -127,8 +183,11 @@ export function buildWatchlist(entries, extra = { version: 1, sources: [], exclu
     ) {
       throw new Error("通用 JSON 来源必须配置 fields 字段路径。");
     }
-    const url = canonicalUrl(source.url);
-    if (excluded.has(url)) return;
+    const originalUrl = canonicalUrl(source.url);
+    source = convertHuggingFaceSource(source);
+    const url = source.url;
+    // 原网页与转换后的 API 地址均可排除；不会把集合、数据集或 Space 当成模型。
+    if (excluded.has(originalUrl) || excluded.has(url)) return;
     const existing = byUrl.get(url);
     const { provider, ...rest } = source;
     byUrl.set(url, {
@@ -145,7 +204,6 @@ export function buildWatchlist(entries, extra = { version: 1, sources: [], exclu
     ]) {
       for (const source of entry[field]) add({ provider: entry.provider, url: source.url, label, kind: "html" });
     }
-    add({ provider: entry.provider, url: entry.officialUrl, label: "官方网站", kind: "html" });
   }
   // 补充配置可覆盖同一 URL 的解析方式；结构化信号排在网页之前抓取和报告。
   for (const source of extra.sources) add(source, true);

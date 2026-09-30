@@ -101,6 +101,9 @@ jobs:
       - name: 仓库护栏检查
         run: bash scripts/ci/guardrails.sh
 
+      - name: AI 模型中心来源检测测试
+        run: node --test scripts/model-hub/*.test.mjs
+
       # CI 辅助脚本回归：计数、错误分类、重试、版本白名单、标签矩阵
       - name: CI 脚本自测
         run: bash scripts/ci/self-test.sh
