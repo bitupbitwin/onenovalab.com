@@ -64,7 +64,7 @@ export default async function ProductsPage({
         <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {products.map((product) => (
             <li key={product.slug}>
-              <ProductCard product={product} />
+              <ProductCard product={product} container={active} />
             </li>
           ))}
         </ul>

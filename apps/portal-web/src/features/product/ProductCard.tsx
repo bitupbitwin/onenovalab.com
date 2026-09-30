@@ -16,10 +16,13 @@ import {
  *   - 未上线的产品**不显示版本号、体积、校验值** —— 没有的东西不编
  *   - 状态必须有文字标签，不能只靠颜色（设计规范 §10.2）
  */
-export function ProductCard({ product }: { product: CatalogProduct }) {
+export function ProductCard({ product, container }: { product: CatalogProduct; container?: string }) {
   const live = isLive(product);
-  const tool = toolHrefOf(product);
   const download = downloadHrefOf(product);
+  // 同时有在线版和安装包的产品：在移动应用 / 桌面软件 / 浏览器扩展分类里主按钮给下载，
+  // 其余情况（在线工具、全部）仍优先在线使用
+  const preferDownload = container !== undefined && container !== 'online' && download !== undefined;
+  const tool = preferDownload ? undefined : toolHrefOf(product);
 
   return (
     <article className="border-line bg-surface on-lift on-corner flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6">
