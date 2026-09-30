@@ -41,6 +41,12 @@ const WINDOWS_X64 = 'Windows 10 / 11（64 位）';
 const ANDROID_7_PLUS = 'Android 7.0 及以上';
 /** Android 安装包在网站直接分发（不经应用商店），用户需要允许「安装未知来源应用」 */
 const ANDROID_SIDELOAD = '下载后在手机上打开安装，首次需允许浏览器「安装未知应用」。';
+const CHROMIUM_BROWSERS = 'Chrome / Edge 等 Chromium 内核浏览器（88 及以上）';
+/** 扩展未上架应用商店，以「加载已解压的扩展程序」方式安装 */
+const EXTENSION_SIDELOAD =
+  '解压 ZIP 后，在浏览器打开 chrome://extensions（Edge 为 edge://extensions），' +
+  '开启「开发者模式」，点「加载已解压的扩展程序」，选择解压出的 ImageHarvester-1.2.0 文件夹。' +
+  '请保留该文件夹，删除后扩展会失效。';
 
 /**
  * 已发布的安装包。上架流程见 docs/runbook/publish-a-release.md。
@@ -138,6 +144,16 @@ export const RELEASES: readonly Release[] = [
     notes:
       '安装后名为「孕育时光」。记录只保存在手机本地。内容仅供一般参考，不能替代产检与医生建议。' +
       ANDROID_SIDELOAD,
+  },  {
+    slug: 'image-harvester',
+    platform: 'Chrome',
+    version: '1.2.0',
+    releasedAt: '2026-09-30',
+    fileName: 'ImageHarvester-1.2.0-chrome.zip',
+    sizeBytes: 28800,
+    sha256: '625a3eccaf97e5a37fe3c07e38365a2c714c378d4df58174e4dc2dcb7dd59bd4',
+    requirements: CHROMIUM_BROWSERS,
+    notes: EXTENSION_SIDELOAD,
   },
 ];
 
@@ -193,6 +209,8 @@ export function downloadableProducts(): readonly CatalogProduct[] {
 
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  // 浏览器扩展等小文件按 KB 显示，否则会显示成 0.0 MB
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const mb = bytes / 1024 / 1024;
   return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
 }

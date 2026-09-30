@@ -680,7 +680,8 @@ export const messages = {
       containers: ['extension'],
       problem: '一个网页上几十张图，右键另存要点几十次。',
       blurb: '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。详情页可看真实界面和权限说明。',
-      status: 'planned',
+      status: 'live',
+      downloadHref: '/downloads/image-harvester',
     },
     {
       slug: 'hot-pot-timer',
