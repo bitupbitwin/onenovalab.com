@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全国地名速记</title>
+<style>
+  :root {
+    --bg: #edf3f0; --card: #ffffff; --ink: #14302a; --muted: #5a7068; --line: #cfddd7; --chip: #dde9e4;
+    --pine: #0f5b4b; --seal: #d1372c; --good: #12855a; --good-bg: #d9f3e7; --bad: #c93a30; --bad-bg: #fde3e0;
+    --c-chi: #d1372c; --c-he: #b97a06; --c-jing: #0f7a6a; --c-shi: #7a4fc1; --c-chan: #3d5a80; --c-city: #5a7068;
+    --b-chi: #fbdcd8; --b-he: #fbeccb; --b-jing: #d6f0ea; --b-shi: #ece3f8; --b-chan: #e3eaf4; --b-city: #e6ecea;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1a17; --card: #15272a; --ink: #e5f1ec; --muted: #9bb3aa; --line: #2a4540; --chip: #1f3632;
+      --pine: #2fae93; --seal: #ef5a4d; --good: #55d6a0; --good-bg: #123a2c; --bad: #ff8a80; --bad-bg: #40191a;
+      --c-chi: #ff8a7d; --c-he: #f0b84a; --c-jing: #5fd3bf; --c-shi: #b89cf0; --c-chan: #8fb0dd; --c-city: #9bb3aa;
+      --b-chi: #3c1f1c; --b-he: #3a2d10; --b-jing: #113a34; --b-shi: #2b2140; --b-chan: #1d2a3d; --b-city: #22332f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1a17; --card: #15272a; --ink: #e5f1ec; --muted: #9bb3aa; --line: #2a4540; --chip: #1f3632;
+    --pine: #2fae93; --seal: #ef5a4d; --good: #55d6a0; --good-bg: #123a2c; --bad: #ff8a80; --bad-bg: #40191a;
+    --c-chi: #ff8a7d; --c-he: #f0b84a; --c-jing: #5fd3bf; --c-shi: #b89cf0; --c-chan: #8fb0dd; --c-city: #9bb3aa;
+    --b-chi: #3c1f1c; --b-he: #3a2d10; --b-jing: #113a34; --b-shi: #2b2140; --b-chan: #1d2a3d; --b-city: #22332f;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-text-size-adjust: 100%;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 14px 14px 40px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #3a7bd5; outline-offset: 2px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .seal { background: var(--seal); color: #fff; font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", serif; font-size: 22px; line-height: 1; padding: 7px 6px; border-radius: 6px; writing-mode: vertical-rl; letter-spacing: 2px; transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  h1 { margin: 0; font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", serif; font-weight: 400; font-size: 26px; letter-spacing: 1px; }
+  .tabs { display: flex; gap: 4px; background: var(--chip); padding: 4px; border-radius: 999px; }
+  .tabs button { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font-size: 15px; color: var(--muted); }
+  .tabs button[aria-selected="true"] { background: var(--pine); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+  .cover div { background: var(--chip); border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 13px; }
+  .cover b { display: block; font-size: 22px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { position: relative; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 6px 11px 9px; font-size: 14px; overflow: hidden; }
+  .chip[aria-pressed="true"] { background: var(--pine); color: #fff; border-color: var(--pine); }
+  .chip .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--good); }
+  .chip[aria-pressed="true"] .bar { background: #ffd54a; }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: #fff; }
+  .field { margin: 14px 0; }
+  .field > .lab { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+
+  .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+  .grp { border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .grp h3 { margin: 0 0 6px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .grp h3::before { content: ""; width: 6px; height: 16px; background: var(--seal); border-radius: 2px; }
+  .subs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sub { border: 0; background: var(--b-city); color: var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 13px; }
+  .sub.blur .t { filter: blur(6px); user-select: none; }
+  .none { color: var(--muted); font-size: 12px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 6px; line-height: 1.6; }
+  .tag.chi { color: var(--c-chi); background: var(--b-chi); }
+  .tag.he { color: var(--c-he); background: var(--b-he); }
+  .tag.jing { color: var(--c-jing); background: var(--b-jing); }
+  .tag.shi { color: var(--c-shi); background: var(--b-shi); }
+  .tag.chan { color: var(--c-chan); background: var(--b-chan); }
+  .tag.city { color: var(--c-city); background: var(--b-city); }
+  .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .pl { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; }
+  .pl .nm { font-size: 17px; font-weight: 700; margin: 2px 0; }
+  .pl .wh { font-size: 12px; color: var(--muted); }
+  .pl .why { font-size: 14px; margin-top: 2px; }
+  .pl.blur .nm .t { filter: blur(7px); user-select: none; }
+  .badge-cl { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; font-weight: 400; }
+
+  .btn { border: 2px solid var(--ink); background: #ffd54a; color: #2a2100; border-radius: 999px; padding: 9px 22px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.ghost { background: var(--card); color: var(--ink); }
+  .btn.small { padding: 5px 14px; font-size: 14px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .progress { height: 6px; border-radius: 6px; background: var(--chip); overflow: hidden; margin-bottom: 16px; }
+  .progress i { display: block; height: 100%; background: var(--pine); }
+  .qbox { text-align: center; padding: 6px 0; }
+  .qname { font-size: 28px; font-weight: 700; margin: 6px 0; }
+  .qwhy { font-size: 18px; margin: 8px 0; }
+  .qask { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .opt { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 8px; font-size: 16px; font-weight: 700; }
+  .opt:disabled { cursor: default; }
+  .opt.ok { border-color: var(--good); background: var(--good-bg); }
+  .opt.no { border-color: var(--bad); background: var(--bad-bg); }
+  .fb { margin-top: 16px; border-radius: 14px; padding: 12px 14px; }
+  .fb.ok { background: var(--good-bg); }
+  .fb.no { background: var(--bad-bg); }
+  .fb .t { font-weight: 700; margin-bottom: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 12px 0; }
+  .stats div { background: var(--chip); border-radius: 12px; padding: 10px 4px; }
+  .stats b { display: block; font-size: 24px; }
+  .wrong-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .wrong-list li { background: var(--chip); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+
+  .search { width: 100%; font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); margin-bottom: 10px; }
+  .dir-prov { margin-top: 14px; }
+  .dir-prov h3 { font-size: 15px; margin: 0 0 6px; }
+  .dir-list { display: grid; gap: 4px; }
+  .dir-item { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--chip); font-size: 14px; }
+  .dir-item b { white-space: nowrap; }
+  .dir-item .wh { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .foot { margin-top: 18px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="seal">地名</span><h1>全国地名速记</h1></div>
+    <nav class="tabs" role="tablist" aria-label="功能切换">
+      <button role="tab" data-a="tab" data-v="learn" aria-selected="true">学习</button>
+      <button role="tab" data-a="tab" data-v="quiz" aria-selected="false">测验</button>
+      <button role="tab" data-a="tab" data-v="dir" aria-selected="false">速查</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <p class="foot">行政区划以 2026 年上半年的公开资料为准，撤县设市、县改区每年都有变动，个别新设的县级市可能没收全；「出名的地方」只收我有把握的，不是全部的镇、村、乡。练习记录只保存在你自己的浏览器里。</p>
+</div>
+
+<script>
+var GEO = [
+{id:'beijing',name:'北京',abbr:'京',muni:true,
+ cities:[['市辖区',['东城区','西城区','朝阳区','丰台区','石景山区','海淀区','门头沟区','房山区','通州区','顺义区','昌平区','大兴区','怀柔区','平谷区','密云区','延庆区'],'g']],
+ places:['八达岭长城|延庆区|景|北京最出名的长城段','慕田峪长城|怀柔区|景|树木掩映的长城','古北水镇|密云区|景|司马台长城脚下的水镇','周口店|房山区|史|北京人遗址','卢沟桥|丰台区|史|七七事变爆发地','爨底下村|门头沟区|景|明清山地古村落','牛栏山|顺义区|喝|二锅头之乡','焦庄户|顺义区|史|地道战遗址','潭柘寺|门头沟区|景|先有潭柘后有幽州','庞各庄|大兴区|吃|西瓜之乡','平谷大桃|平谷区|吃|大桃之乡','南锣鼓巷|东城区|景|老胡同街区']},
+{id:'tianjin',name:'天津',abbr:'津',muni:true,
+ cities:[['市辖区',['和平区','河东区','河西区','南开区','河北区','红桥区','东丽区','西青区','津南区','北辰区','武清区','宝坻区','滨海新区','宁河区','静海区','蓟州区'],'g']],
+ places:['杨柳青|西青区|景|年画之乡、古镇','小站|津南区|吃|小站稻、小站练兵','盘山|蓟州区|景|京东第一山','独乐寺|蓟州区|史|辽代木结构古寺','古文化街|南开区|景|津门故里','五大道|和平区|景|近代洋楼群','意式风情区|河北区|景|意大利租界旧址','大沽口炮台|滨海新区|史|抗击列强的海防要塞','天津之眼|河北区|景|桥上的摩天轮']},
+{id:'shanghai',name:'上海',abbr:'沪',muni:true,
+ cities:[['市辖区',['黄浦区','徐汇区','长宁区','静安区','普陀区','虹口区','杨浦区','闵行区','宝山区','嘉定区','浦东新区','金山区','松江区','青浦区','奉贤区','崇明区'],'g']],
+ places:['朱家角|青浦区|景|江南水乡古镇','枫泾|金山区|景|古镇、农民画、丁蹄','七宝|闵行区|景|七宝老街','南翔|嘉定区|吃|南翔小笼包发源地','崇明岛|崇明区|景|中国第三大岛、生态岛','外滩|黄浦区|景|万国建筑博览群','城隍庙|黄浦区|吃|豫园、南翔馒头店','新天地|黄浦区|景|石库门改造街区','一大会址|黄浦区|史|中共一大召开地','陆家嘴|浦东新区|景|东方明珠所在地','佘山|松江区|景|上海唯一的山','宝山|宝山区|史|淞沪会战主战场']},
+{id:'chongqing',name:'重庆',abbr:'渝',muni:true,
+ cities:[['市辖区',['渝中区','大渡口区','江北区','沙坪坝区','九龙坡区','南岸区','北碚区','渝北区','巴南区','涪陵区','长寿区','江津区','合川区','永川区','南川区','綦江区','大足区','璧山区','铜梁区','潼南区','荣昌区','万州区','黔江区','开州区','梁平区','武隆区'],'g'],['县、自治县',['城口县','丰都县','垫江县','忠县','云阳县','奉节县','巫山县','巫溪县','石柱土家族自治县','秀山土家族苗族自治县','酉阳土家族苗族自治县','彭水苗族土家族自治县'],'g']],
+ places:['磁器口|沙坪坝区|景|千年古镇','洪崖洞|渝中区|景|吊脚楼夜景','解放碑|渝中区|景|山城商圈地标','大足石刻|大足区|景|世界文化遗产','武隆|武隆区|景|天生三桥、仙女山','涪陵|涪陵区|吃|涪陵榨菜','奉节|奉节县|景|白帝城、夔门、脐橙','巫山|巫山县|景|巫峡、小三峡','云阳|云阳县|景|张飞庙','丰都|丰都县|史|鬼城名山','江津|江津区|吃|花椒、江小白所在地','合川|合川区|吃|合川桃片','万州|万州区|吃|万州烤鱼','酉阳|酉阳土家族苗族自治县|史|桃花源、龙潭古镇']},
+{id:'hebei',name:'河北',abbr:'冀',
+ cities:[['石家庄',['辛集','晋州','新乐']],['唐山',['遵化','迁安','滦州']],['秦皇岛',[]],['邯郸',['武安']],['邢台',['南宫','沙河']],['保定',['涿州','定州','安国','高碑店']],['张家口',[]],['承德',['平泉']],['沧州',['泊头','任丘','黄骅','河间']],['廊坊',['霸州','三河']],['衡水',['深州']]],
+ places:['山海关|秦皇岛·山海关区|景|天下第一关','北戴河|秦皇岛·北戴河区|景|避暑海滨胜地','避暑山庄|承德|景|清代皇家园林','西柏坡|石家庄·平山县|史|新中国从这里走来','赵州桥|石家庄·赵县|景|世界最古老的石拱桥','白洋淀|保定·安新县|景|华北明珠、雁翎队','狼牙山|保定·易县|史|狼牙山五壮士','蔚县|张家口·蔚县|景|剪纸、暖泉古镇','塞罕坝|承德·围场县|史|百万亩人工林海','吴桥|沧州·吴桥县|景|杂技之乡','衡水湖|衡水|景|华北第二大淡水湖','永年|邯郸·永年区|史|广府古城、杨氏太极拳','磁县|邯郸·磁县|产|磁州窑','清东陵|唐山·遵化|史|清代皇陵','娲皇宫|邯郸·涉县|景|女娲传说地']},
+{id:'shanxi',name:'山西',abbr:'晋',
+ cities:[['太原',['古交']],['大同',[]],['阳泉',[]],['长治',[]],['晋城',['高平']],['朔州',['怀仁']],['晋中',['介休']],['运城',['永济','河津']],['忻州',['原平']],['临汾',['侯马','霍州']],['吕梁',['孝义','汾阳']]],
+ places:['平遥古城|晋中·平遥县|景|明清古城','乔家大院|晋中·祁县|史|晋商大院','王家大院|晋中·灵石县|景|晋商大院','五台山|忻州·五台县|景|佛教圣地','云冈石窟|大同|景|北魏石窟','悬空寺|大同·浑源县|景|峭壁上的寺庙','应县木塔|朔州·应县|景|世界最高木塔','壶口瀑布|临汾·吉县|景|黄河咆哮，晋陕两省共有','杏花村|吕梁·汾阳|喝|汾酒产地','碛口|吕梁·临县|景|黄河古镇','清徐|太原·清徐县|吃|陈醋之乡','晋祠|太原|景|晋国宗祠','解州|运城·盐湖区|史|关公故里','皇城相府|晋城·阳城县|景|清代宰相府','砖壁村|长治·武乡县|史|八路军总部旧址','大寨|晋中·昔阳县|史|农业学大寨','绵山|晋中·介休|史|介子推与寒食节']},
+{id:'neimeng',name:'内蒙古',abbr:'蒙',
+ cities:[['呼和浩特',[]],['包头',[]],['乌海',[]],['赤峰',[]],['通辽',['霍林郭勒']],['鄂尔多斯',[]],['呼伦贝尔',['满洲里','扎兰屯','牙克石','根河','额尔古纳']],['巴彦淖尔',[]],['乌兰察布',['丰镇']],['兴安盟',['乌兰浩特','阿尔山']],['锡林郭勒盟',['锡林浩特','二连浩特']],['阿拉善盟',[]]],
+ places:['成吉思汗陵|鄂尔多斯·伊金霍洛旗|史|成吉思汗的祭祀地','响沙湾|鄂尔多斯·达拉特旗|景|会唱歌的沙子','呼伦贝尔大草原|呼伦贝尔|景|世界著名草原','阿尔山|兴安盟·阿尔山|景|火山温泉林海','额济纳|阿拉善盟·额济纳旗|景|胡杨林','红山|赤峰|史|红山文化、玉龙','克什克腾旗|赤峰·克什克腾旗|景|乌兰布统、阿斯哈图石林','昭君墓|呼和浩特|史|青冢','大召|呼和浩特|景|银佛寺','和林格尔|呼和浩特·和林格尔县|产|蒙牛乳业所在地','五当召|包头·石拐区|景|藏传佛教寺院','锡林郭勒草原|锡林郭勒盟|吃|羊肉的故乡']},
+{id:'liaoning',name:'辽宁',abbr:'辽',
+ cities:[['沈阳',['新民']],['大连',['瓦房店','庄河']],['鞍山',['海城']],['抚顺',[]],['本溪',[]],['丹东',['东港','凤城']],['锦州',['凌海','北镇']],['营口',['大石桥','盖州']],['阜新',[]],['辽阳',['灯塔']],['盘锦',[]],['铁岭',['调兵山','开原']],['朝阳',['北票','凌源']],['葫芦岛',['兴城']]],
+ places:['沈阳故宫|沈阳|景|清入关前的皇宫','旅顺口|大连·旅顺口区|史|日俄战争、海军基地','千山|鞍山|景|辽东名山','本溪水洞|本溪|景|地下暗河','鸭绿江断桥|丹东|史|抗美援朝','东港|丹东·东港|吃|丹东草莓、黄蚬子','兴城古城|葫芦岛·兴城|景|明代卫城','锦州|锦州|史|辽沈战役','红海滩|盘锦·盘山县|景|碱蓬草铺成的红海','雷锋纪念馆|抚顺·望花区|史|雷锋精神','海城|鞍山·海城|吃|海城馅饼','北票|朝阳·北票|史|热河生物群鸟化石','鲅鱼圈|营口·鲅鱼圈区|景|海滨','桓仁|本溪·桓仁县|喝|冰酒、五女山高句丽山城','赫图阿拉|抚顺·新宾县|史|清朝发祥地']},
+{id:'jilin',name:'吉林',abbr:'吉',
+ cities:[['长春',['榆树','德惠']],['吉林',['蛟河','桦甸','舒兰','磐石']],['四平',['双辽','公主岭']],['辽源',[]],['通化',['集安','梅河口']],['白山',['临江']],['松原',['扶余']],['白城',['洮南','大安']],['延边州',['延吉','图们','敦化','珲春','龙井','和龙']]],
+ places:['长白山|延边州·安图县|景|天池所在的火山','净月潭|长春|景|亚洲最大人工林海','伪满皇宫|长春|史|末代皇帝旧居','长影旧址|长春|史|新中国电影的摇篮','松花湖|吉林|景|人工湖','雾凇岛|吉林·龙潭区|景|冬季雾凇奇观','查干湖|松原·前郭县|景|冬捕','延吉|延边州·延吉|吃|冷面、辣白菜','集安|通化·集安|史|高句丽遗迹','敦化|延边州·敦化|史|渤海国、六鼎山','珲春|延边州·珲春|景|中俄朝三国交界','通化|通化|喝|通化葡萄酒','抚松|白山·抚松县|吃|人参之乡','四平|四平|史|四平战役','长春|长春|产|一汽、汽车城']},
+{id:'heilongjiang',name:'黑龙江',abbr:'黑',
+ cities:[['哈尔滨',['尚志','五常']],['齐齐哈尔',['讷河']],['牡丹江',['绥芬河','海林','宁安','穆棱','东宁']],['佳木斯',['同江','富锦','抚远']],['大庆',[]],['鸡西',['虎林','密山']],['双鸭山',[]],['伊春',['铁力']],['七台河',[]],['鹤岗',[]],['黑河',['北安','五大连池','嫩江']],['绥化',['安达','肇东','海伦']],['大兴安岭地区',[]]],
+ places:['镜泊湖|牡丹江·宁安|景|火山熔岩堰塞湖','五大连池|黑河·五大连池|景|火山地质公园','漠河北极村|大兴安岭地区·漠河|景|中国最北','雪乡|牡丹江·海林|景|东北雪景','亚布力|哈尔滨·尚志|景|滑雪胜地','扎龙|齐齐哈尔|景|丹顶鹤保护区','五常|哈尔滨·五常|吃|五常大米','大庆|大庆|史|铁人王进喜、大庆油田','中央大街|哈尔滨|景|欧式老街','抚远|佳木斯·抚远|景|中国最东、最早的日出','同江|佳木斯·同江|史|赫哲族聚居地','绥芬河|牡丹江·绥芬河|景|口岸城市','东宁|牡丹江·东宁|吃|黑木耳','伊春|伊春|景|林都、红松','虎林|鸡西·虎林|史|虎头要塞','齐齐哈尔烤肉|齐齐哈尔|吃|烤肉发源地之一']},
+{id:'jiangsu',name:'江苏',abbr:'苏',
+ cities:[['南京',[]],['无锡',['江阴','宜兴']],['徐州',['新沂','邳州']],['常州',['溧阳']],['苏州',['常熟','张家港','昆山','太仓']],['南通',['启东','如皋','海安']],['连云港',[]],['淮安',[]],['盐城',['东台']],['扬州',['仪征','高邮']],['镇江',['丹阳','扬中','句容']],['泰州',['兴化','靖江','泰兴']],['宿迁',[]]],
+ places:['周庄|苏州·昆山|景|中国第一水乡','同里|苏州·吴江区|景|退思园','甪直|苏州·吴中区|景|水乡古镇','阳澄湖|苏州|吃|大闸蟹','拙政园|苏州|景|中国四大名园','鼋头渚|无锡|景|太湖仙岛','灵山大佛|无锡|景|露天青铜大佛','华西村|无锡·江阴|史|天下第一村','丁蜀镇|无锡·宜兴|产|紫砂壶之乡','瘦西湖|扬州|景|园林湖景','高邮|扬州·高邮|吃|咸鸭蛋','金山寺|镇江|史|水漫金山传说','中山陵|南京|景|孙中山陵墓','夫子庙|南京|吃|秦淮小吃','沙家浜|苏州·常熟|史|红色经典','花果山|连云港|景|孙悟空老家','淮安|淮安|史|周恩来故里','洋河镇|宿迁·宿城区|喝|洋河酒','双沟镇|宿迁·泗洪县|喝|双沟酒','千垛|泰州·兴化|景|千垛菜花','靖江|泰州·靖江|吃|蟹黄汤包','东台|盐城·东台|吃|鱼汤面','盐城湿地|盐城|景|丹顶鹤、麋鹿','溧阳|常州·溧阳|景|天目湖砂锅鱼头']},
+{id:'zhejiang',name:'浙江',abbr:'浙',
+ cities:[['杭州',['建德']],['宁波',['余姚','慈溪']],['温州',['瑞安','乐清','龙港']],['嘉兴',['海宁','平湖','桐乡']],['湖州',[]],['绍兴',['诸暨','嵊州']],['金华',['兰溪','义乌','东阳','永康']],['衢州',['江山']],['舟山',[]],['台州',['温岭','临海','玉环']],['丽水',['龙泉']]],
+ places:['乌镇|嘉兴·桐乡|景|江南水乡、世界互联网大会','西塘|嘉兴·嘉善县|景|廊棚古镇','南浔|湖州·南浔区|景|丝绸富镇','千岛湖|杭州·淳安县|景|人工湖','龙井村|杭州·西湖区|喝|西湖龙井','南湖|嘉兴|史|红船','普陀山|舟山|景|海天佛国','雁荡山|温州·乐清|景|东南第一山','横店|金华·东阳|景|影视城','义乌|金华·义乌|产|小商品之都','绍兴|绍兴|喝|黄酒、咸亨酒店','安吉|湖州·安吉县|喝|安吉白茶、竹海','余村|湖州·安吉县|史|绿水青山就是金山银山','溪口|宁波·奉化区|史|蒋氏故里','天一阁|宁波|史|中国最古老的藏书楼','盐官|嘉兴·海宁|景|钱塘江观潮','诸暨|绍兴·诸暨|史|西施故里','嵊州|绍兴·嵊州|吃|越剧之乡、小笼包','龙泉|丽水·龙泉|产|青瓷、宝剑','松阳|丽水·松阳县|景|古村落','衢州|衢州|史|孔氏南宗家庙']},
+{id:'anhui',name:'安徽',abbr:'皖',
+ cities:[['合肥',['巢湖']],['芜湖',['无为']],['蚌埠',[]],['淮南',[]],['马鞍山',[]],['淮北',[]],['铜陵',[]],['安庆',['桐城','潜山']],['黄山',[]],['滁州',['天长','明光']],['阜阳',['界首']],['宿州',[]],['六安',[]],['亳州',[]],['池州',[]],['宣城',['宁国','广德']]],
+ places:['黄山风景区|黄山|景|五岳归来不看山','宏村|黄山·黟县|景|徽派古村、画里乡村','西递|黄山·黟县|景|徽派古村','九华山|池州·青阳县|景|地藏菩萨道场','天柱山|安庆·潜山|景|皖山之祖','徽州古城|黄山·歙县|景|徽文化发源地','三河古镇|合肥·肥西县|景|水乡古镇','小岗村|滁州·凤阳县|史|农村改革第一村','亳州|亳州|史|曹操故里、药都','古井镇|亳州·谯城区|喝|古井贡酒','濉溪|淮北·濉溪县|喝|口子窖','猴坑|黄山·黄山区|喝|太平猴魁','祁门|黄山·祁门县|喝|祁门红茶','六安|六安|喝|六安瓜片','泾县|宣城·泾县|产|宣纸之乡','桐城|安庆·桐城|史|六尺巷、桐城派','绩溪|宣城·绩溪县|吃|徽菜、胡适故里','采石矶|马鞍山|史|李白捉月传说','八公山|淮南|吃|豆腐发源、淝水之战','巢湖|合肥·巢湖|景|五大淡水湖之一']},
+{id:'fujian',name:'福建',abbr:'闽',
+ cities:[['福州',['福清']],['厦门',[]],['莆田',[]],['三明',['永安']],['泉州',['晋江','石狮','南安']],['漳州',[]],['南平',['邵武','武夷山','建瓯']],['龙岩',['漳平']],['宁德',['福安','福鼎']]],
+ places:['武夷山|南平·武夷山|景|世界双遗产、岩茶','大红袍|南平·武夷山|喝|武夷岩茶之王','鼓浪屿|厦门|景|万国建筑博览','永定|龙岩·永定区|景|客家土楼','南靖|漳州·南靖县|景|土楼、云水谣','三坊七巷|福州|景|明清古建筑街区','平潭|福州·平潭县|景|蓝眼泪、石头厝','泰宁|三明·泰宁县|景|丹霞、古城','长汀|龙岩·长汀县|史|客家首府、红色小上海','古田|龙岩·上杭县|史|古田会议','泉州|泉州|史|宋元海上丝绸之路起点','安溪|泉州·安溪县|喝|铁观音','福鼎|宁德·福鼎|喝|白茶、太姥山','沙县|三明·沙县区|吃|沙县小吃','东山岛|漳州·东山县|景|海岛','湄洲岛|莆田|史|妈祖祖庭','惠安|泉州·惠安县|景|惠安女、崇武古城','福安|宁德·福安|喝|坦洋工夫红茶','晋江|泉州·晋江|产|运动品牌之都']},
+{id:'jiangxi',name:'江西',abbr:'赣',
+ cities:[['南昌',[]],['景德镇',['乐平']],['萍乡',[]],['九江',['瑞昌','共青城']],['新余',[]],['鹰潭',['贵溪']],['赣州',['瑞金','龙南']],['吉安',['井冈山']],['宜春',['丰城','樟树','高安']],['抚州',[]],['上饶',['德兴']]],
+ places:['庐山|九江|景|飞流直下三千尺','井冈山|吉安·井冈山|史|革命摇篮','三清山|上饶·玉山县|景|道教名山','龙虎山|鹰潭|景|道教祖庭','景德镇|景德镇|产|千年瓷都','婺源|上饶·婺源县|景|篁岭晒秋','瑞金|赣州·瑞金|史|红色故都','南昌|南昌|史|八一起义、滕王阁','安源|萍乡·安源区|史|安源路矿工人运动','龙南|赣州·龙南|景|客家围屋','樟树|宜春·樟树|喝|四特酒、药都','李渡镇|南昌·进贤县|喝|李渡烧酒作坊遗址','铅山|上饶·铅山县|景|河口古镇','武功山|萍乡|景|高山草甸','信丰|赣州·信丰县|吃|脐橙','南丰|抚州·南丰县|吃|南丰蜜橘','广昌|抚州·广昌县|吃|白莲','浮梁|景德镇·浮梁县|喝|浮梁茶','明月山|宜春|景|温泉']},
+{id:'shandong',name:'山东',abbr:'鲁',
+ cities:[['济南',[]],['青岛',['胶州','平度','莱西']],['淄博',[]],['枣庄',['滕州']],['东营',[]],['烟台',['龙口','莱阳','莱州','招远','栖霞','海阳']],['潍坊',['青州','诸城','寿光','安丘','高密','昌邑']],['济宁',['曲阜','邹城']],['泰安',['新泰','肥城']],['威海',['荣成','乳山']],['日照',[]],['临沂',[]],['德州',['乐陵','禹城']],['聊城',['临清']],['滨州',[]],['菏泽',[]]],
+ places:['泰山|泰安|景|五岳之首','曲阜|济宁·曲阜|史|孔府孔庙孔林','蓬莱|烟台·蓬莱区|景|蓬莱阁、八仙过海','崂山|青岛|景|海上名山','趵突泉|济南|景|天下第一泉','台儿庄|枣庄·台儿庄区|史|台儿庄大战','邹城|济宁·邹城|史|孟子故里','微山湖|济宁·微山县|吃|湖鲜','景芝镇|潍坊·安丘|喝|景芝白酒','寿光|潍坊·寿光|吃|蔬菜之乡','高密|潍坊·高密|史|莫言的故乡','周村|淄博·周村区|吃|周村烧饼','临淄|淄博·临淄区|史|齐国故都','东阿|聊城·东阿县|产|阿胶','刘公岛|威海|史|甲午海战','成山头|威海·荣成|景|天尽头','梁山|济宁·梁山县|史|水浒传','阳谷|聊城·阳谷县|史|景阳冈武松打虎','沂蒙山|临沂|史|红嫂、沂蒙精神','黄河入海口|东营|景|黄河奔流入海','烟台|烟台|喝|张裕葡萄酒']},
+{id:'henan',name:'河南',abbr:'豫',
+ cities:[['郑州',['巩义','荥阳','新密','新郑','登封']],['开封',[]],['洛阳',[]],['平顶山',['舞钢','汝州']],['安阳',['林州']],['鹤壁',[]],['新乡',['卫辉','辉县']],['焦作',['沁阳','孟州']],['濮阳',[]],['许昌',['禹州','长葛']],['漯河',[]],['三门峡',['义马','灵宝']],['南阳',['邓州']],['商丘',['永城']],['信阳',[]],['周口',['项城']],['驻马店',[]],['济源示范区',[],'g']],
+ places:['少林寺|郑州·登封|景|天下功夫出少林','龙门石窟|洛阳|景|佛教石窟艺术宝库','殷墟|安阳|史|甲骨文出土地','清明上河园|开封|景|再现宋代风貌','云台山|焦作·修武县|景|红石峡、瀑布','红旗渠|安阳·林州|史|人工天河','白马寺|洛阳|景|佛教祖庭','老君山|洛阳·栾川县|景|道教名山','杜康村|洛阳·汝阳县|喝|杜康酒','宝丰|平顶山·宝丰县|喝|宝丰酒','鹿邑|周口·鹿邑县|史|老子故里、宋河酒','卧龙岗|南阳|史|诸葛亮躬耕地','新郑|郑州·新郑|史|黄帝故里、大枣','陈家沟|焦作·温县|史|太极拳发源地','禹州|许昌·禹州|产|钧瓷','汝州|平顶山·汝州|产|汝瓷','芒砀山|商丘·永城|史|汉高祖斩蛇起义','灵宝|三门峡·灵宝|吃|苹果、函谷关','汤阴|安阳·汤阴县|史|岳飞故里','朱仙镇|开封·祥符区|史|岳飞、木版年画','信阳|信阳|喝|信阳毛尖','郾城|漯河·郾城区|史|郾城大捷','漯河|漯河|吃|双汇火腿肠、卫龙辣条']},
+{id:'hubei',name:'湖北',abbr:'鄂',
+ cities:[['武汉',[]],['黄石',['大冶']],['十堰',['丹江口']],['宜昌',['宜都','当阳','枝江']],['襄阳',['老河口','枣阳','宜城']],['鄂州',[]],['荆门',['钟祥','京山']],['孝感',['应城','安陆','汉川']],['荆州',['石首','洪湖','松滋']],['黄冈',['麻城','武穴']],['咸宁',['赤壁']],['随州',['广水']],['恩施州',['恩施','利川']],['省直辖县级单位',['仙桃','潜江','天门','神农架林区'],'g']],
+ places:['黄鹤楼|武汉|景|江南三大名楼','东湖|武汉|景|中国最大的城中湖之一','三峡大坝|宜昌|景|世界最大水电站','神农架|神农架林区|景|原始森林、野人传说','武当山|十堰·丹江口|景|道教名山、武当武术','赤壁|咸宁·赤壁|史|三国赤壁之战','荆州古城|荆州|史|三国必争之地','隆中|襄阳|史|诸葛亮隐居地','恩施大峡谷|恩施州·恩施|景|喀斯特峡谷','秭归|宜昌·秭归县|史|屈原故里、脐橙','红安|黄冈·红安县|史|将军县','黄梅|黄冈·黄梅县|史|五祖寺、黄梅戏','洪湖|荆州·洪湖|景|洪湖赤卫队','松滋|荆州·松滋|喝|白云边酒','枝江|宜昌·枝江|喝|枝江酒','大冶|黄石·大冶|喝|劲酒','黄石|黄石|史|铜绿山古铜矿','钟祥|荆门·钟祥|史|明显陵','随州|随州|史|曾侯乙编钟、炎帝故里','天门|天门|史|茶圣陆羽故里','仙桃|仙桃|吃|沔阳三蒸','潜江|潜江|吃|油焖大虾','孝感|孝感|吃|米酒、孝感麻糖','通山|咸宁·通山县|史|九宫山、李自成']},
+{id:'hunan',name:'湖南',abbr:'湘',
+ cities:[['长沙',['浏阳']],['株洲',['醴陵']],['湘潭',['湘乡','韶山']],['衡阳',['耒阳','常宁']],['邵阳',['武冈','邵东']],['岳阳',['汨罗','临湘']],['常德',['津市']],['张家界',[]],['益阳',['沅江']],['郴州',['资兴']],['永州',['祁阳']],['怀化',['洪江']],['娄底',['冷水江','涟源']],['湘西州',['吉首']]],
+ places:['武陵源|张家界|景|张家界国家森林公园','岳阳楼|岳阳|景|江南三大名楼','韶山|湘潭·韶山|史|毛泽东故里','凤凰古城|湘西州·凤凰县|景|吊脚楼、沱江','衡山|衡阳·南岳区|景|五岳之南岳','岳麓山|长沙|景|橘子洲头','桃花源|常德·桃源县|景|世外桃源原型','崀山|邵阳·新宁县|景|丹霞地貌','十八洞村|湘西州·花垣县|史|精准扶贫首倡地','茶峒|湘西州·花垣县|史|沈从文《边城》','王村|湘西州·永顺县|景|芙蓉镇','里耶|湘西州·龙山县|史|秦简','东江湖|郴州·资兴|景|雾漫小东江','浏阳|长沙·浏阳|产|烟花之乡','醴陵|株洲·醴陵|产|陶瓷','安化|益阳·安化县|喝|黑茶','君山|岳阳|喝|君山银针','花明楼|长沙·宁乡|史|刘少奇故里','炎陵|株洲·炎陵县|史|炎帝陵','沙洲村|郴州·汝城县|史|半条被子','桑植|张家界·桑植县|史|贺龙故里','洪江|怀化·洪江|史|古商城','新化|娄底·新化县|景|紫鹊界梯田','长沙|长沙|吃|臭豆腐、糖油粑粑']},
+{id:'guangdong',name:'广东',abbr:'粤',
+ cities:[['广州',[]],['深圳',[]],['珠海',[]],['汕头',[]],['佛山',[]],['韶关',['乐昌','南雄']],['湛江',['廉江','雷州','吴川']],['肇庆',['四会']],['江门',['台山','开平','恩平']],['茂名',['高州','化州','信宜']],['惠州',[]],['梅州',['兴宁']],['汕尾',['陆丰']],['河源',[]],['阳江',['阳春']],['清远',['英德','连州']],['东莞',[]],['中山',[]],['潮州',[]],['揭阳',['普宁']],['云浮',['罗定']]],
+ places:['丹霞山|韶关·仁化县|景|丹霞地貌命名地','开平碉楼|江门·开平|景|华侨建筑','西樵山|佛山·南海区|景|岭南名山','顺德|佛山·顺德区|吃|美食之乡','潮州|潮州|喝|功夫茶、牌坊街','凤凰镇|潮州·潮安区|喝|凤凰单丛','汕头|汕头|吃|牛肉丸','梅州|梅州|史|世界客都','罗浮山|惠州·博罗县|景|岭南第一山','七星岩|肇庆|景|喀斯特湖景','鼎湖山|肇庆·鼎湖区|景|北回归线绿洲','湖光岩|湛江·麻章区|景|火山口湖','海陵岛|阳江|景|海岛','新会|江门·新会区|吃|陈皮','翠亨村|中山|史|孙中山故居','虎门|东莞|史|虎门销烟','万绿湖|河源·东源县|景|华南最大人工湖','英德|清远·英德|喝|英德红茶','南雄|韶关·南雄|史|珠玑巷','高州|茂名·高州|吃|荔枝','普宁|揭阳·普宁|吃|普宁豆酱','雷州|湛江·雷州|史|雷州石狗','深圳|深圳|史|改革开放窗口','广州|广州|吃|早茶']},
+{id:'guangxi',name:'广西',abbr:'桂',
+ cities:[['南宁',[]],['柳州',[]],['桂林',['荔浦']],['梧州',['岑溪']],['北海',[]],['防城港',['东兴']],['钦州',[]],['贵港',['桂平']],['玉林',['北流']],['百色',['靖西','平果']],['贺州',[]],['河池',[]],['来宾',['合山']],['崇左',['凭祥']]],
+ places:['漓江|桂林|景|桂林山水甲天下','阳朔|桂林·阳朔县|景|山水、西街','龙脊梯田|桂林·龙胜县|景|梯田','涠洲岛|北海|景|火山岛','德天瀑布|崇左·大新县|景|亚洲第一大跨国瀑布','巴马|河池·巴马县|景|长寿之乡','青秀山|南宁|景|绿城名山','柳州|柳州|吃|螺蛳粉','金田村|贵港·桂平|史|太平天国金田起义','通灵大峡谷|百色·靖西|景|峡谷瀑布','友谊关|崇左·凭祥|史|中越边境雄关','百色|百色|史|百色起义','梧州|梧州|吃|龟苓膏','荔浦|桂林·荔浦|吃|荔浦芋头','恭城|桂林·恭城县|吃|恭城月柿','三江|柳州·三江县|景|程阳风雨桥、侗寨','黄姚古镇|贺州·昭平县|景|岭南古镇','东兴|防城港·东兴|景|中越口岸、京族']},
+{id:'hainan',name:'海南',abbr:'琼',
+ cities:[['海口',[]],['三亚',[]],['三沙',[]],['儋州',[]],['省直辖县级市',['五指山','文昌','琼海','万宁','东方'],'g'],['县',['定安','屯昌','澄迈','临高'],'g'],['自治县',['白沙','昌江','乐东','陵水','保亭','琼中'],'g']],
+ places:['天涯海角|三亚|景|海南标志性景点','亚龙湾|三亚|景|天下第一湾','骑楼老街|海口|景|南洋风格骑楼','文昌|文昌|史|航天发射场、文昌鸡','博鳌|琼海|景|亚洲论坛永久会址','嘉积|琼海|吃|嘉积鸭','兴隆|万宁|喝|兴隆咖啡','和乐|万宁|吃|和乐蟹','五指山|五指山|景|黎族苗族聚居地','东坡书院|儋州|史|苏东坡谪居处','呀诺达|保亭|景|热带雨林','分界洲岛|陵水|景|海岛','福山|澄迈|喝|福山咖啡','白沙|白沙|喝|白沙绿茶','棋子湾|昌江|景|海滩','永兴岛|三沙|史|三沙市政府驻地','临高|临高|吃|临高乳猪']},
+{id:'sichuan',name:'四川',abbr:'川',
+ cities:[['成都',['都江堰','彭州','邛崃','崇州','简阳']],['自贡',[]],['攀枝花',[]],['泸州',[]],['德阳',['广汉','什邡','绵竹']],['绵阳',['江油']],['广元',[]],['遂宁',[]],['内江',[]],['乐山',['峨眉山']],['南充',['阆中']],['眉山',[]],['宜宾',[]],['广安',['华蓥']],['达州',['万源']],['雅安',[]],['巴中',[]],['资阳',[]],['阿坝州',['马尔康']],['甘孜州',['康定']],['凉山州',['西昌']]],
+ places:['九寨沟|阿坝州·九寨沟县|景|童话世界','黄龙|阿坝州·松潘县|景|五彩池','峨眉山|乐山·峨眉山|景|佛教名山','乐山大佛|乐山|景|世界最大石刻坐佛','都江堰|成都·都江堰|史|两千年水利工程','青城山|成都·都江堰|景|青城天下幽','三星堆|德阳·广汉|史|古蜀文明遗址','稻城亚丁|甘孜州·稻城县|景|最后的香格里拉','康定|甘孜州·康定|景|情歌之城','泸定桥|甘孜州·泸定县|史|飞夺泸定桥','西昌|凉山州·西昌|史|卫星发射中心','阆中|南充·阆中|景|古城','宜宾|宜宾|喝|五粮液','二郎镇|泸州·古蔺县|喝|郎酒','泸州|泸州|喝|泸州老窖','绵竹|德阳·绵竹|喝|剑南春','射洪|遂宁·射洪|喝|舍得酒','自贡|自贡|景|恐龙、灯会','乐山|乐山|吃|跷脚牛肉','蒙顶山|雅安·名山区|喝|蒙顶茶','碧峰峡|雅安|景|大熊猫','汶川|阿坝州·汶川县|史|2008年地震','平乐|成都·邛崃|景|古镇','洛带|成都·龙泉驿区|景|客家古镇','安仁|成都·大邑县|史|刘氏庄园','李庄|宜宾·翠屏区|史|抗战学术中心','仪陇|南充·仪陇县|史|朱德故里','广安|广安|史|邓小平故里','剑门关|广元·剑阁县|史|蜀道天险','攀枝花|攀枝花|吃|芒果','成都|成都|吃|火锅、锦里、宽窄巷子']},
+{id:'guizhou',name:'贵州',abbr:'贵',
+ cities:[['贵阳',['清镇']],['六盘水',['盘州']],['遵义',['赤水','仁怀']],['安顺',[]],['毕节',[]],['铜仁',[]],['黔西南州',['兴义','兴仁']],['黔东南州',['凯里']],['黔南州',['都匀','福泉']]],
+ places:['茅台镇|遵义·仁怀|喝|酱香白酒','习水|遵义·习水县|喝|习酒、土城','黄果树瀑布|安顺·镇宁县|景|亚洲最大瀑布群','荔波|黔南州·荔波县|景|小七孔、大七孔','西江千户苗寨|黔东南州·雷山县|景|最大的苗寨','镇远|黔东南州·镇远县|景|古城、舞阳河','遵义|遵义|史|遵义会议','赤水|遵义·赤水|景|丹霞、竹海、四渡赤水','梵净山|铜仁|景|弥勒道场','织金洞|毕节·织金县|景|溶洞之王','百里杜鹃|毕节|景|杜鹃花海','万峰林|黔西南州·兴义|景|喀斯特峰林','凯里|黔东南州·凯里|吃|酸汤鱼','都匀|黔南州·都匀|喝|都匀毛尖','湄潭|遵义·湄潭县|喝|茶海','青岩|贵阳·花溪区|吃|古镇、豆腐果','威宁|毕节·威宁县|景|草海','天龙屯堡|安顺·平坝区|史|屯堡文化','娄山关|遵义·桐梓县|史|娄山关大捷']},
+{id:'yunnan',name:'云南',abbr:'云',
+ cities:[['昆明',['安宁']],['曲靖',['宣威']],['玉溪',['澄江']],['保山',['腾冲']],['昭通',['水富']],['丽江',[]],['普洱',[]],['临沧',[]],['楚雄州',['楚雄']],['红河州',['蒙自','个旧','开远','弥勒']],['文山州',['文山']],['西双版纳州',['景洪']],['大理州',['大理']],['德宏州',['瑞丽','芒市']],['怒江州',['泸水']],['迪庆州',['香格里拉']]],
+ places:['丽江古城|丽江|景|纳西族古城','大理古城|大理州·大理|景|风花雪月','洱海|大理州·大理|景|高原湖泊','香格里拉|迪庆州·香格里拉|景|心中的日月','玉龙雪山|丽江|景|纳西族神山','石林|昆明·石林县|景|天下第一奇观','西双版纳|西双版纳州·景洪|景|傣族泼水节、热带雨林','和顺|保山·腾冲|景|侨乡古镇','元阳梯田|红河州·元阳县|景|哈尼梯田','景迈山|普洱·澜沧县|喝|千年古茶林','易武|西双版纳州·勐腊县|喝|普洱茶古镇','勐海|西双版纳州·勐海县|喝|普洱茶产区','冰岛村|临沧·双江县|喝|冰岛古树茶','凤庆|临沧·凤庆县|喝|滇红','下关|大理州·大理|喝|沱茶','罗平|曲靖·罗平县|景|油菜花海','建水|红河州·建水县|景|古城、紫陶','蒙自|红河州·蒙自|吃|过桥米线','弥勒|红河州·弥勒|喝|葡萄酒','澄江|玉溪·澄江|史|抚仙湖、帽天山化石','瑞丽|德宏州·瑞丽|景|边境口岸、珠宝','泸沽湖|丽江·宁蒗县|景|女儿国','沙溪|大理州·剑川县|景|茶马古道古镇','宣威|曲靖·宣威|吃|宣威火腿','昆明|昆明|史|西南联大','楚雄|楚雄州·楚雄|吃|野生菌、彝族火把节','个旧|红河州·个旧|史|锡都']},
+{id:'xizang',name:'西藏',abbr:'藏',
+ cities:[['拉萨',[]],['日喀则',[]],['昌都',[]],['林芝',[]],['山南',[]],['那曲',[]],['阿里地区',[]]],
+ places:['布达拉宫|拉萨|景|雪域圣地的标志','大昭寺|拉萨|景|藏传佛教圣地','八廓街|拉萨|景|转经老街','纳木错|拉萨·当雄县|景|天湖','羊卓雍错|山南·浪卡子县|景|圣湖','珠穆朗玛峰|日喀则·定日县|景|世界第一高峰','扎什伦布寺|日喀则|景|班禅驻锡地','江孜|日喀则·江孜县|史|宗山抗英','雅鲁藏布大峡谷|林芝|景|世界最深大峡谷','墨脱|林芝·墨脱县|史|最晚通公路的县','林芝|林芝|景|桃花节、西藏江南','昌都|昌都|史|卡若遗址','雍布拉康|山南·乃东区|史|西藏第一座宫殿','冈仁波齐|阿里地区·普兰县|景|神山','古格王朝遗址|阿里地区·札达县|史|消失的王国','那曲|那曲|景|赛马节']},
+{id:'shaanxi',name:'陕西',abbr:'陕',
+ cities:[['西安',[]],['铜川',[]],['宝鸡',[]],['咸阳',['兴平','彬州']],['渭南',['韩城','华阴']],['延安',[]],['汉中',[]],['榆林',['神木']],['安康',[]],['商洛',[]],['杨凌示范区',[],'g']],
+ places:['兵马俑|西安·临潼区|史|世界第八大奇迹','华清池|西安·临潼区|史|西安事变、贵妃出浴','大雁塔|西安|景|唐代佛塔','华山|渭南·华阴|景|自古华山一条路','宝塔山|延安|史|革命圣地','黄帝陵|延安·黄陵县|史|中华民族始祖陵','法门寺|宝鸡·扶风县|史|佛指舍利','岐山|宝鸡·岐山县|吃|臊子面','凤翔|宝鸡·凤翔区|喝|西凤酒','乾陵|咸阳·乾县|史|武则天与唐高宗合葬墓','袁家村|咸阳·礼泉县|吃|关中民俗小吃','米脂|榆林·米脂县|史|李自成、米脂婆姨','佳县|榆林·佳县|景|白云山','韩城|渭南·韩城|史|司马迁故里','洛川|延安·洛川县|吃|苹果','大荔|渭南·大荔县|吃|冬枣','蓝田|西安·蓝田县|史|蓝田猿人','汉中|汉中|吃|热米皮','留坝|汉中·留坝县|史|张良庙','太白山|宝鸡·太白县|景|秦岭主峰','金丝峡|商洛·商南县|景|峡谷','周至|西安·周至县|景|楼观台']},
+{id:'gansu',name:'甘肃',abbr:'甘',
+ cities:[['兰州',[]],['嘉峪关',[]],['金昌',[]],['白银',[]],['天水',[]],['武威',[]],['张掖',[]],['平凉',['华亭']],['酒泉',['玉门','敦煌']],['庆阳',[]],['定西',[]],['陇南',[]],['临夏州',['临夏']],['甘南州',['合作']]],
+ places:['莫高窟|酒泉·敦煌|景|敦煌壁画','鸣沙山月牙泉|酒泉·敦煌|景|沙漠中的泉','嘉峪关|嘉峪关|景|天下雄关','麦积山|天水·麦积区|景|东方雕塑馆','拉卜楞寺|甘南州·夏河县|景|藏传佛教六大寺院之一','张掖丹霞|张掖|景|七彩丹霞','崆峒山|平凉·崆峒区|景|道教名山','兰州|兰州|吃|牛肉面','炳灵寺|临夏州·永靖县|景|石窟','玉门|酒泉·玉门|史|石油摇篮、玉门关','会宁|白银·会宁县|史|红军三大主力会师','华池|庆阳·华池县|史|南梁革命根据地','武威|武威|史|铜奔马','山丹|张掖·山丹县|景|焉支山、军马场','岷县|定西·岷县|产|当归','陇西|定西·陇西县|产|药都','秦安|天水·秦安县|史|大地湾遗址','扎尕那|甘南州·迭部县|景|藏族山村','郎木寺|甘南州·碌曲县|景|小江南','徽县|陇南·徽县|喝|金徽酒','武都|陇南·武都区|吃|油橄榄','天水|天水|吃|麻辣烫、伏羲庙']},
+{id:'qinghai',name:'青海',abbr:'青',
+ cities:[['西宁',[]],['海东',[]],['海北州',[]],['黄南州',[]],['海南州',[]],['果洛州',[]],['玉树州',['玉树']],['海西州',['德令哈','格尔木','茫崖']]],
+ places:['青海湖|海南州·共和县|景|中国最大的湖','茶卡盐湖|海西州·乌兰县|景|天空之镜','塔尔寺|西宁·湟中区|景|格鲁派六大寺院之一','三江源|玉树州|景|长江黄河澜沧江发源地','可可西里|海西州|景|藏羚羊家园','格尔木|海西州·格尔木|景|昆仑山口','德令哈|海西州·德令哈|史|海子诗歌','祁连|海北州·祁连县|景|卓尔山','门源|海北州·门源县|景|油菜花海','互助|海东·互助县|喝|青稞酒、土族','循化|海东·循化县|史|撒拉族聚居地','化隆|海东·化隆县|吃|牛肉拉面','乐都|海东·乐都区|史|瞿昙寺','同仁|黄南州·同仁县|景|热贡唐卡','玉树|玉树州·玉树|史|文成公主庙','贵德|海南州·贵德县|景|黄河清','龙羊峡|海南州·共和县|景|黄河第一坝','玛多|果洛州·玛多县|景|黄河源','冷湖|海西州|景|火星小镇','翡翠湖|海西州·大柴旦|景|盐湖']},
+{id:'ningxia',name:'宁夏',abbr:'宁',
+ cities:[['银川',['灵武']],['石嘴山',[]],['吴忠',['青铜峡']],['固原',[]],['中卫',[]]],
+ places:['沙坡头|中卫|景|大漠黄河','西夏王陵|银川|史|神秘的西夏帝陵','镇北堡|银川·西夏区|景|西部影城','贺兰山|银川|景|岩画、葡萄酒产区','六盘山|固原|史|红军长征','须弥山|固原·原州区|景|石窟','沙湖|石嘴山·平罗县|景|塞上江南','青铜峡|吴忠·青铜峡|景|一百零八塔','灵武|银川·灵武|史|水洞沟遗址、长枣','中宁|中卫·中宁县|吃|枸杞','盐池|吴忠·盐池县|吃|滩羊','闽宁镇|银川·永宁县|史|东西部协作样本']},
+{id:'xinjiang',name:'新疆',abbr:'新',
+ cities:[['乌鲁木齐',[]],['克拉玛依',[]],['吐鲁番',[]],['哈密',[]],['昌吉州',['昌吉','阜康']],['博尔塔拉州',['博乐','阿拉山口']],['巴音郭楞州',['库尔勒']],['阿克苏地区',['阿克苏','库车']],['克孜勒苏州',['阿图什']],['喀什地区',['喀什']],['和田地区',['和田']],['伊犁州',['伊宁','奎屯','霍尔果斯']],['塔城地区',['塔城','乌苏','沙湾']],['阿勒泰地区',['阿勒泰']],['新疆生产建设兵团',['石河子','五家渠','阿拉尔','图木舒克','北屯','铁门关','双河','可克达拉','昆玉','胡杨河','新星','白杨'],'g']],
+ places:['天山天池|昌吉州·阜康|景|高山湖泊','喀纳斯|阿勒泰地区·布尔津县|景|湖怪传说、图瓦人','禾木|阿勒泰地区·布尔津县|景|童话村落','赛里木湖|博尔塔拉州·博乐|景|大西洋最后一滴眼泪','那拉提|伊犁州·新源县|景|空中草原','吐鲁番|吐鲁番|吃|葡萄、火焰山、坎儿井','库车|阿克苏地区·库车|史|龟兹古国','喀什古城|喀什地区·喀什|景|千年古城','塔什库尔干|喀什地区·塔什库尔干县|景|帕米尔高原','和田|和田地区·和田|产|和田玉','楼兰|巴音郭楞州·若羌县|史|消失的古国','库尔勒|巴音郭楞州·库尔勒|吃|香梨','阿克苏|阿克苏地区·阿克苏|吃|冰糖心苹果','哈密|哈密|吃|哈密瓜','霍城|伊犁州·霍城县|景|薰衣草','霍尔果斯|伊犁州·霍尔果斯|景|口岸','克拉玛依|克拉玛依|史|黑油山、石油城','石河子|新疆生产建设兵团·石河子|史|军垦第一城','伊犁|伊犁州|喝|伊力特','巴音布鲁克|巴音郭楞州·和静县|景|九曲十八弯、天鹅','可可托海|阿勒泰地区·富蕴县|景|矿坑与峡谷','乌尔禾|克拉玛依|景|魔鬼城','阿图什|克孜勒苏州·阿图什|吃|无花果','沙湾|塔城地区·沙湾|吃|沙湾大盘鸡']}
+];
+
+
+</script>
+<script>
+(function () {
+  var TAGS = ['吃', '喝', '景', '史', '产'];
+  var TCLS = { '吃': 'chi', '喝': 'he', '景': 'jing', '史': 'shi', '产': 'chan', '地级': 'city', '县级': 'city' };
+  var TDESC = { '吃': '美食、特产小吃', '喝': '名酒名茶', '景': '景点名胜', '史': '历史故事、红色、名人', '产': '特色产业、工艺' };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function tag(t) { return '<span class="tag ' + TCLS[t] + '">' + esc(t) + '</span>'; }
+
+  var PROVS = GEO.map(function (p) {
+    var groups = p.cities.map(function (c) { return { name: c[0], subs: c[1] || [], g: c[2] === 'g' }; });
+    var clSet = {};
+    groups.forEach(function (g) { g.subs.forEach(function (s) { clSet[s] = g.name; }); });
+    var cityNames = {};
+    groups.forEach(function (g) { if (!g.g) cityNames[g.name] = true; });
+    var places = p.places.map(function (s) {
+      var a = s.split('|'), w = a[1].split('·');
+      return { kind: 'place', name: a[0], where: a[1], city: w[0], tag: a[2], why: a[3], pid: p.id, pname: p.name, isCL: !p.muni && !!clSet[a[0]], key: p.id + '|place|' + a[0] };
+    });
+    var placeNames = {};
+    places.forEach(function (x) { placeNames[x.name] = true; });
+    var cls = [];
+    if (!p.muni) groups.forEach(function (g) { g.subs.forEach(function (s) { if (!placeNames[s]) cls.push({ kind: 'cl', name: s, where: g.name, city: g.name, tag: '县级', why: '', pid: p.id, pname: p.name, isCL: true, inCity: !g.g, key: p.id + '|cl|' + s }); }); });
+    return { id: p.id, name: p.name, abbr: p.abbr, muni: !!p.muni, groups: groups, places: places, cls: cls, cityNames: cityNames };
+  });
+  var BYID = {}; PROVS.forEach(function (p) { BYID[p.id] = p; });
+  var ALLITEMS = [];
+  PROVS.forEach(function (p) { p.places.forEach(function (x) { ALLITEMS.push(x); }); p.cls.forEach(function (x) { ALLITEMS.push(x); }); });
+
+  var totals = { prov: PROVS.length, pref: 0, cl: 0, places: 0 };
+  PROVS.forEach(function (p) { p.groups.forEach(function (g) { if (!g.g) totals.pref++; if (!p.muni) totals.cl += g.subs.length; }); totals.places += p.places.length; });
+
+  var stats = {};
+  try { stats = JSON.parse(localStorage.getItem('geo-stats-v1') || '{}') || {}; } catch (e) { stats = {}; }
+  function save() { try { localStorage.setItem('geo-stats-v1', JSON.stringify(stats)); } catch (e) {} }
+  function st(k) { return stats[k] || (stats[k] = { c: 0, w: 0 }); }
+  function mastered(k) { var s = stats[k]; return !!s && (s.c - s.w) >= 2; }
+  function progress(p) { var n = 0, t = 0; p.places.concat(p.cls).forEach(function (x) { t++; if (mastered(x.key)) n++; }); return t ? n / t : 0; }
+
+  var S = {
+    tab: 'learn',
+    learn: { pid: 'sichuan', hide: false, rev: {}, tag: 'all' },
+    quiz: { phase: 'setup', scope: 'all', picked: {}, tags: { '吃': true, '喝': true, '景': true, '史': true, '产': true, '县级': true }, mode: 'mix', count: 10, list: [], i: 0, ok: 0, streak: 0, wrongs: [], q: null },
+    dir: { tag: 'all', q: '' }
+  };
+
+  /* ---------- Learn ---------- */
+  function renderLearn() {
+    var L = S.learn, p = BYID[L.pid], h = '';
+    h += '<section class="card"><h2>按省份认识全国的地名</h2><p class="muted" style="margin:0">先看这个省有哪些地级市、县级市，再认识它出名的镇、村、县和景点。点「遮住名字自测」可以自己考自己。</p>';
+    h += '<div class="cover"><div><b>' + totals.prov + '</b>省级区划</div><div><b>' + totals.pref + '</b>地级行政区</div><div><b>' + totals.cl + '</b>县级市等</div><div><b>' + totals.places + '</b>出名的地方</div></div></section>';
+
+    h += '<section class="card"><h2>选一个省</h2><div class="chips">';
+    PROVS.forEach(function (q) {
+      var pct = Math.round(progress(q) * 100);
+      h += '<button class="chip" data-a="lprov" data-v="' + q.id + '" aria-pressed="' + (q.id === L.pid) + '">' + esc(q.name) + '<i class="bar" style="width:' + pct + '%"></i></button>';
+    });
+    h += '</div></section>';
+
+    var prefCount = 0, clCount = 0;
+    p.groups.forEach(function (g) { if (!g.g) prefCount++; if (!p.muni) clCount += g.subs.length; });
+    h += '<section class="card"><div class="row"><h2 style="margin:0">' + esc(p.name) + (p.abbr ? '（' + esc(p.abbr) + '）' : '') + '</h2><button class="btn small ghost" data-a="lhide">' + (L.hide ? '显示名字' : '遮住名字自测') + '</button></div>';
+    h += '<p class="muted" style="margin:0 0 4px">' + (p.muni ? '直辖市，下设区、县' : prefCount + ' 个地级行政区，' + clCount + ' 个县级市等') + '，' + p.places.length + ' 处出名的地方</p>';
+    h += '<h2 style="margin:12px 0 0">' + (p.muni ? '区、县' : '地级市和下辖的县级市') + '</h2><div class="groups">';
+    p.groups.forEach(function (g, gi) {
+      h += '<div class="grp"><h3>' + esc(g.name) + '</h3><div class="subs">';
+      if (!g.subs.length) h += '<span class="none">没有县级市（以区、县为主）</span>';
+      g.subs.forEach(function (s) {
+        var key = p.id + '|sub|' + s, hidden = L.hide && !L.rev[key];
+        h += '<button class="sub' + (hidden ? ' blur' : '') + '" data-a="lrev" data-v="' + esc(key) + '"><span class="t">' + esc(s) + '</span></button>';
+      });
+      h += '</div></div>';
+    });
+    h += '</div></section>';
+
+    h += '<section class="card"><h2>出名的地方</h2><div class="seg">';
+    h += '<button data-a="ltag" data-v="all" aria-pressed="' + (L.tag === 'all') + '">全部</button>';
+    TAGS.forEach(function (t) { h += '<button data-a="ltag" data-v="' + t + '" aria-pressed="' + (L.tag === t) + '">' + t + '</button>'; });
+    h += '</div><p class="muted" style="margin:8px 0 0">' + (L.tag === 'all' ? '吃＝美食特产，喝＝名酒名茶，景＝景点，史＝历史故事与红色，产＝特色产业' : TDESC[L.tag]) + '</p>';
+    h += '<div class="places">';
+    p.places.forEach(function (x) {
+      if (L.tag !== 'all' && x.tag !== L.tag) return;
+      var hidden = L.hide && !L.rev[x.key];
+      h += '<button class="pl' + (hidden ? ' blur' : '') + '" data-a="lrev" data-v="' + esc(x.key) + '">' + tag(x.tag) + (x.isCL ? '<span class="badge-cl">县级市</span>' : '');
+      h += '<div class="nm"><span class="t">' + esc(x.name) + '</span></div><div class="wh">' + esc(x.where.replace('·', ' · ')) + '</div><div class="why">' + esc(x.why) + '</div></button>';
+    });
+    h += '</div></section>';
+    return h;
+  }
+
+  /* ---------- Quiz ---------- */
+  function tagOn(x) { return x.kind === 'cl' ? S.quiz.tags['县级'] : S.quiz.tags[x.tag]; }
+  function pool() {
+    var Q = S.quiz;
+    return ALLITEMS.filter(function (x) { return tagOn(x) && (Q.scope === 'all' || Q.picked[x.pid]); });
+  }
+  function weighted(list, n) {
+    var arr = list.map(function (i) { var s = stats[i.key] || { c: 0, w: 0 }; return { i: i, w: Math.max(0.3, 1 + 2 * s.w - 0.5 * s.c) * (0.6 + Math.random()) }; });
+    arr.sort(function (a, b) { return b.w - a.w; });
+    return arr.slice(0, Math.min(n, arr.length)).map(function (x) { return x.i; });
+  }
+  function trivialCity(x) { return x.name.indexOf(x.city) > -1 || x.city.indexOf(x.name) > -1; }
+  function canCity(x) { var p = BYID[x.pid]; return !p.muni && p.cityNames[x.city] && !trivialCity(x) && (x.kind === 'cl' ? x.inCity : x.where.indexOf('·') > -1); }
+  function trivialProv(x) { return x.name.indexOf(x.pname) > -1; }
+
+  function uniq(arr, keyFn) { var seen = {}, out = []; arr.forEach(function (x) { var k = keyFn(x); if (!seen[k]) { seen[k] = 1; out.push(x); } }); return out; }
+  function makeQ(item, mode) {
+    var kinds = [];
+    if ((mode === 'mix' || mode === 'prov') && !trivialProv(item)) kinds.push('prov');
+    if ((mode === 'mix' || mode === 'city') && canCity(item)) kinds.push('city');
+    if (item.kind === 'place' && item.why) {
+      if (mode === 'mix' || mode === 'why2name') kinds.push('why2name');
+      if (mode === 'mix' || mode === 'name2why') kinds.push('name2why');
+    }
+    if (!kinds.length) kinds.push('prov');
+    var kind = kinds[Math.floor(Math.random() * kinds.length)];
+    var opts = [], answer, p = BYID[item.pid];
+    if (kind === 'prov') {
+      var others = shuffle(PROVS.filter(function (x) { return x.id !== item.pid; })).slice(0, 3);
+      opts = shuffle(others.map(function (x) { return { v: x.name, label: x.name }; }).concat([{ v: item.pname, label: item.pname }]));
+      answer = item.pname;
+    } else if (kind === 'city') {
+      var same = Object.keys(p.cityNames).filter(function (n) { return n !== item.city; });
+      var picks = shuffle(same).slice(0, 3);
+      if (picks.length < 3) {
+        var more = [];
+        PROVS.forEach(function (q) { if (q.id !== p.id && !q.muni) Object.keys(q.cityNames).forEach(function (n) { more.push(n); }); });
+        shuffle(more).forEach(function (n) { if (picks.length < 3 && picks.indexOf(n) < 0 && n !== item.city) picks.push(n); });
+      }
+      opts = shuffle(picks.map(function (n) { return { v: n, label: n }; }).concat([{ v: item.city, label: item.city }]));
+      answer = item.city;
+    } else if (kind === 'why2name') {
+      var cand = ALLITEMS.filter(function (x) { return x.kind === 'place' && x !== item && x.tag === item.tag && x.name !== item.name; });
+      var sameP = shuffle(cand.filter(function (x) { return x.pid === item.pid; }));
+      var rest = shuffle(cand.filter(function (x) { return x.pid !== item.pid; }));
+      var pk = uniq(sameP.slice(0, 2).concat(rest), function (x) { return x.name; }).slice(0, 3);
+      opts = shuffle(pk.map(function (x) { return { v: x.name, label: x.name }; }).concat([{ v: item.name, label: item.name }]));
+      answer = item.name;
+    } else {
+      var cand2 = ALLITEMS.filter(function (x) { return x.kind === 'place' && x.why && x.tag === item.tag && x.why !== item.why; });
+      var pk2 = uniq(shuffle(cand2), function (x) { return x.why; }).slice(0, 3);
+      opts = shuffle(pk2.map(function (x) { return { v: x.why, label: x.why }; }).concat([{ v: item.why, label: item.why }]));
+      answer = item.why;
+    }
+    return { item: item, kind: kind, opts: opts, answer: answer, done: false, choice: null };
+  }
+  function startQuiz(list) {
+    var Q = S.quiz;
+    Q.list = list; Q.i = 0; Q.ok = 0; Q.streak = 0; Q.wrongs = []; Q.phase = 'play';
+    Q.q = makeQ(list[0], Q.mode);
+  }
+  function answer(v) {
+    var Q = S.quiz, q = Q.q;
+    if (!q || q.done) return;
+    q.done = true; q.choice = v;
+    var s = st(q.item.key);
+    if (v === q.answer) { s.c++; Q.ok++; Q.streak++; } else { s.w++; Q.streak = 0; if (Q.wrongs.indexOf(q.item) < 0) Q.wrongs.push(q.item); }
+    save();
+  }
+  function nextQ() {
+    var Q = S.quiz;
+    if (Q.i + 1 >= Q.list.length) { Q.phase = 'result'; return; }
+    Q.i++; Q.q = makeQ(Q.list[Q.i], Q.mode);
+  }
+  function factLine(x) {
+    return '<b>' + esc(x.name) + '</b>：' + esc(x.pname) + (x.where ? ' · ' + esc(x.where.replace('·', ' · ')) : '') + (x.why ? '，' + esc(x.why) : '');
+  }
+
+  function renderQuiz() {
+    var Q = S.quiz, h = '';
+    if (Q.phase === 'setup') {
+      var pl = pool();
+      h += '<section class="card"><h2>开始一轮测验</h2>';
+      h += '<div class="field"><div class="lab">内容</div><div class="seg">';
+      TAGS.concat(['县级']).forEach(function (t) { h += '<button data-a="qtag" data-v="' + t + '" aria-pressed="' + !!Q.tags[t] + '">' + (t === '县级' ? '县级市' : t) + '</button>'; });
+      h += '</div></div>';
+      h += '<div class="field"><div class="lab">范围</div><div class="seg">';
+      h += '<button data-a="qscope" data-v="all" aria-pressed="' + (Q.scope === 'all') + '">全国</button><button data-a="qscope" data-v="pick" aria-pressed="' + (Q.scope === 'pick') + '">自选省份</button></div>';
+      if (Q.scope === 'pick') {
+        h += '<div class="chips" style="margin-top:10px">';
+        PROVS.forEach(function (q) { h += '<button class="chip" data-a="qpick" data-v="' + q.id + '" aria-pressed="' + !!Q.picked[q.id] + '">' + esc(q.name) + '</button>'; });
+        h += '</div>';
+      }
+      h += '</div><div class="field"><div class="lab">题型</div><div class="seg">';
+      [['mix', '混合'], ['prov', '在哪个省'], ['city', '属于哪个市'], ['why2name', '看由来选地名'], ['name2why', '看地名选由来']].forEach(function (m) {
+        h += '<button data-a="qmode" data-v="' + m[0] + '" aria-pressed="' + (Q.mode === m[0]) + '">' + m[1] + '</button>';
+      });
+      h += '</div></div><div class="field"><div class="lab">题数</div><div class="seg">';
+      [10, 20, 40].forEach(function (n) { h += '<button data-a="qcount" data-v="' + n + '" aria-pressed="' + (Q.count === n) + '">' + n + ' 题</button>'; });
+      h += '</div></div><p class="muted">当前范围共 ' + pl.length + ' 条。答错的条目会更容易再次出现；电脑上按 1–4 键作答，Enter 下一题。</p>';
+      h += '<button class="btn" data-a="qstart"' + (pl.length >= 4 ? '' : ' disabled') + '>开始</button>';
+      if (pl.length < 4) h += ' <span class="muted">至少要有 4 条内容</span>';
+      return h + '</section>';
+    }
+    if (Q.phase === 'play') {
+      var q = Q.q, it = q.item;
+      h += '<section class="card"><div class="qhead"><span>第 ' + (Q.i + 1) + ' / ' + Q.list.length + ' 题 · 连对 ' + Q.streak + '</span><button class="btn small ghost" data-a="qquit">退出</button></div>';
+      h += '<div class="progress"><i style="width:' + Math.round(Q.i / Q.list.length * 100) + '%"></i></div><div class="qbox">';
+      if (q.kind === 'why2name') {
+        h += tag(it.tag) + '<div class="qwhy">' + esc(it.why) + '</div><div class="qask">' + esc(it.pname) + (it.where ? '，位于 ' + esc(it.where.replace('·', ' · ')) + '，' : '，') + '下面哪个地方？</div>';
+      } else if (q.kind === 'name2why') {
+        h += tag(it.tag) + '<div class="qname">' + esc(it.name) + '</div><div class="qask">' + esc(it.pname) + (it.where ? ' · ' + esc(it.where.replace('·', ' · ')) : '') + '。它因为什么出名？</div>';
+      } else {
+        h += (it.kind === 'cl' ? tag('县级') : tag(it.tag)) + '<div class="qname">' + esc(it.name) + '</div>';
+        if (it.why) h += '<div class="muted">' + esc(it.why) + '</div>';
+        h += '<div class="qask">' + (q.kind === 'prov' ? '它在哪个省（直辖市、自治区）？' : '它属于哪个地级行政区？（' + esc(it.pname) + '）') + '</div>';
+      }
+      h += '</div><div class="opts">';
+      q.opts.forEach(function (o) {
+        var cls = 'opt';
+        if (q.done) { if (o.v === q.answer) cls += ' ok'; else if (o.v === q.choice) cls += ' no'; }
+        h += '<button class="' + cls + '" data-a="qans" data-v="' + esc(o.v) + '"' + (q.done ? ' disabled' : '') + '>' + esc(o.label) + '</button>';
+      });
+      h += '</div>';
+      if (q.done) {
+        var right = q.choice === q.answer;
+        h += '<div class="fb ' + (right ? 'ok' : 'no') + '"><div class="t">' + (right ? '答对了' : '正确答案：' + esc(q.answer)) + '</div><div>' + factLine(it) + '</div></div>';
+        h += '<div style="margin-top:14px;text-align:right"><button class="btn" data-a="qnext">' + (Q.i + 1 >= Q.list.length ? '看结果' : '下一题') + '</button></div>';
+      }
+      return h + '</section>';
+    }
+    var total = Q.list.length, acc = total ? Math.round(Q.ok / total * 100) : 0;
+    h += '<section class="card"><h2>本轮结果</h2><div class="stats"><div><b>' + Q.ok + '/' + total + '</b>答对</div><div><b>' + acc + '%</b>正确率</div><div><b>' + Q.wrongs.length + '</b>错题</div></div>';
+    if (Q.wrongs.length) {
+      h += '<div class="muted">需要再看一眼：</div><ul class="wrong-list">';
+      Q.wrongs.forEach(function (x) { h += '<li>' + factLine(x) + '</li>'; });
+      h += '</ul>';
+    } else h += '<p>全对，换成更大的范围试试。</p>';
+    h += '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-a="qagain">再来一轮</button>';
+    if (Q.wrongs.length) h += '<button class="btn ghost" data-a="qwrong">只练错题</button>';
+    return h + '<button class="btn ghost" data-a="qsetup">修改设置</button></div></section>';
+  }
+
+  /* ---------- Directory ---------- */
+  function dirRows(p) {
+    var rows = [];
+    p.groups.forEach(function (g) {
+      if (!g.g) rows.push({ name: g.name, tag: '地级', where: '', why: p.muni ? '' : '地级行政区' });
+      if (p.muni) g.subs.forEach(function (s) { rows.push({ name: s, tag: '县级', where: p.name, why: '区县' }); });
+    });
+    p.places.forEach(function (x) { rows.push({ name: x.name, tag: x.tag, where: x.where.replace('·', ' · '), why: x.why, cl: x.isCL }); });
+    p.cls.forEach(function (x) { rows.push({ name: x.name, tag: '县级', where: x.where, why: x.inCity ? '县级市' : '省直辖等县级单位' }); });
+    return rows;
+  }
+  function renderDir() {
+    var D = S.dir, h = '';
+    h += '<section class="card"><h2>速查：搜地名、由来或省份</h2>';
+    h += '<input class="search" data-a="dsearch" type="search" placeholder="例如：景阳冈、遵义、黄酒" value="' + esc(D.q) + '" aria-label="搜索">';
+    h += '<div class="seg"><button data-a="dtag" data-v="all" aria-pressed="' + (D.tag === 'all') + '">全部</button>';
+    TAGS.concat(['地级', '县级']).forEach(function (t) { h += '<button data-a="dtag" data-v="' + t + '" aria-pressed="' + (D.tag === t) + '">' + (t === '县级' ? '县级市' : t === '地级' ? '地级市' : t) + '</button>'; });
+    h += '</div>';
+    var q = D.q.trim(), count = 0, body = '';
+    PROVS.forEach(function (p) {
+      var list = dirRows(p).filter(function (r) {
+        if (D.tag !== 'all' && r.tag !== D.tag) return false;
+        if (!q) return true;
+        return (r.name + r.where + r.why + p.name).indexOf(q) > -1;
+      });
+      if (!list.length) return;
+      count += list.length;
+      body += '<div class="dir-prov"><h3>' + esc(p.name) + '（' + list.length + '）</h3><div class="dir-list">';
+      list.forEach(function (r) {
+        body += '<div class="dir-item">' + tag(r.tag) + '<span><b>' + esc(r.name) + '</b>' + (r.where ? ' <span class="wh">' + esc(r.where) + '</span>' : '') + (r.why ? '　' + esc(r.why) : '') + '</span></div>';
+      });
+      body += '</div></div>';
+    });
+    return h + '<p class="muted" style="margin:10px 0 0">共 ' + count + ' 条</p>' + body + '</section>';
+  }
+
+  var app = document.getElementById('app');
+  function render() {
+    var h = S.tab === 'learn' ? renderLearn() : S.tab === 'quiz' ? renderQuiz() : renderDir();
+    var a = document.activeElement, had = a && a.getAttribute && a.getAttribute('data-a') === 'dsearch', pos = had ? a.selectionStart : 0;
+    app.innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-v') === S.tab ? 'true' : 'false'); });
+    if (had) { var el = app.querySelector('[data-a=dsearch]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!t || t.tagName === 'INPUT') return;
+    var a = t.getAttribute('data-a'), v = t.getAttribute('data-v'), Q = S.quiz, L = S.learn;
+    switch (a) {
+      case 'tab': S.tab = v; break;
+      case 'lprov': L.pid = v; L.rev = {}; break;
+      case 'lhide': L.hide = !L.hide; L.rev = {}; break;
+      case 'lrev': if (L.hide) L.rev[v] = !L.rev[v]; break;
+      case 'ltag': L.tag = v; break;
+      case 'qtag': Q.tags[v] = !Q.tags[v]; break;
+      case 'qscope': Q.scope = v; break;
+      case 'qpick': Q.picked[v] = !Q.picked[v]; break;
+      case 'qmode': Q.mode = v; break;
+      case 'qcount': Q.count = parseInt(v, 10); break;
+      case 'qstart': case 'qagain': var pl = pool(); if (pl.length >= 4) startQuiz(shuffle(weighted(pl, Q.count))); break;
+      case 'qwrong': startQuiz(shuffle(Q.wrongs.slice())); break;
+      case 'qsetup': case 'qquit': Q.phase = 'setup'; break;
+      case 'qans': answer(v); break;
+      case 'qnext': nextQ(); break;
+      case 'dtag': S.dir.tag = v; break;
+    }
+    render();
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-a') === 'dsearch') { S.dir.q = t.value; render(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (S.tab !== 'quiz' || S.quiz.phase !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var q = S.quiz.q;
+    if (!q) return;
+    if (e.key === 'Enter' && q.done) { nextQ(); render(); e.preventDefault(); return; }
+    if (!q.done && /^[1-4]$/.test(e.key)) { var o = q.opts[parseInt(e.key, 10) - 1]; if (o) { answer(o.v); render(); } }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

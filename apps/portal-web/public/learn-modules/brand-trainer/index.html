@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全国名牌速记 · 烟酒吃喝方言</title>
+<style>
+  :root {
+    --bg: #edf3f0;
+    --card: #ffffff;
+    --ink: #14302a;
+    --muted: #5a7068;
+    --line: #cfddd7;
+    --chip: #dde9e4;
+    --pine: #0f5b4b;
+    --seal: #d1372c;
+    --good: #12855a;
+    --good-bg: #d9f3e7;
+    --bad: #c93a30;
+    --bad-bg: #fde3e0;
+    --yan: #3d5a80;
+    --jiu: #b97a06;
+    --shi: #d1372c;
+    --hua: #7a4fc1;
+    --yan-bg: #e3eaf4;
+    --jiu-bg: #fbeccb;
+    --shi-bg: #fbdcd8;
+    --hua-bg: #ece3f8;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1a17; --card: #15272a; --ink: #e5f1ec; --muted: #9bb3aa; --line: #2a4540; --chip: #1f3632;
+      --pine: #2fae93; --seal: #ef5a4d; --good: #55d6a0; --good-bg: #123a2c; --bad: #ff8a80; --bad-bg: #40191a;
+      --yan: #8fb0dd; --jiu: #f0b84a; --shi: #ff8a7d; --hua: #b89cf0;
+      --yan-bg: #1d2a3d; --jiu-bg: #3a2d10; --shi-bg: #3c1f1c; --hua-bg: #2b2140;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1a17; --card: #15272a; --ink: #e5f1ec; --muted: #9bb3aa; --line: #2a4540; --chip: #1f3632;
+    --pine: #2fae93; --seal: #ef5a4d; --good: #55d6a0; --good-bg: #123a2c; --bad: #ff8a80; --bad-bg: #40191a;
+    --yan: #8fb0dd; --jiu: #f0b84a; --shi: #ff8a7d; --hua: #b89cf0;
+    --yan-bg: #1d2a3d; --jiu-bg: #3a2d10; --shi-bg: #3c1f1c; --hua-bg: #2b2140;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-text-size-adjust: 100%;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 14px 14px 40px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #3a7bd5; outline-offset: 2px; }
+  .sym { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .ti { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0.18em; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .seal { background: var(--seal); color: #fff; font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", serif; font-size: 22px; line-height: 1; padding: 7px 6px; border-radius: 6px; writing-mode: vertical-rl; letter-spacing: 2px; transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .brand h1 { margin: 0; font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", serif; font-weight: 400; font-size: 26px; letter-spacing: 1px; }
+  .tabs { display: flex; gap: 4px; background: var(--chip); padding: 4px; border-radius: 999px; }
+  .tabs button { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font-size: 15px; color: var(--muted); }
+  .tabs button[aria-selected="true"] { background: var(--pine); color: #fff; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .lg { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; font-size: 14px; }
+  .lg .ti { font-size: 22px; }
+  .t-yan { color: var(--yan); background: var(--yan-bg); }
+  .t-jiu { color: var(--jiu); background: var(--jiu-bg); }
+  .t-shi { color: var(--shi); background: var(--shi-bg); }
+  .t-hua { color: var(--hua); background: var(--hua-bg); }
+  .lg b { color: var(--ink); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { position: relative; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 6px 11px 9px; font-size: 14px; overflow: hidden; }
+  .chip[aria-pressed="true"] { background: var(--pine); color: #fff; border-color: var(--pine); }
+  .chip .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--good); }
+  .chip[aria-pressed="true"] .bar { background: #ffd54a; }
+
+  .montage { font-size: 26px; letter-spacing: 2px; line-height: 1.4; margin-bottom: 8px; word-break: break-all; }
+  .story { font-size: 17px; line-height: 2.2; }
+  .story .c { font-weight: 700; border-bottom: 3px solid var(--seal); }
+  .it { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 4px; border-radius: 8px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+  .it i { font-style: normal; font-size: 1.05em; }
+  .it.yan { background: var(--yan-bg); color: var(--yan); }
+  .it.jiu { background: var(--jiu-bg); color: var(--jiu); }
+  .it.shi { background: var(--shi-bg); color: var(--shi); }
+  .it.hua { background: var(--hua-bg); color: var(--hua); }
+  .gl { font-size: 12px; color: var(--muted); margin-left: 2px; }
+
+  .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+  .pc { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--card); }
+  .pc h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .pc h3::before { content: ""; width: 6px; height: 16px; background: var(--seal); border-radius: 2px; }
+  .tile { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; text-align: left; border-radius: 10px; padding: 6px 8px; margin-bottom: 5px; }
+  .tile .em { font-size: 24px; line-height: 1; }
+  .tile .nm { flex: 1; font-size: 14px; font-weight: 600; }
+  .tile .nm small { display: block; font-weight: 400; font-size: 12px; opacity: .85; }
+  .tile.blur .nm .txt { filter: blur(6px); user-select: none; }
+  .tile .ti { font-size: 16px; opacity: .8; }
+
+  .btn { border: 2px solid var(--ink); background: #ffd54a; color: #2a2100; border-radius: 999px; padding: 9px 22px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.ghost { background: var(--card); color: var(--ink); }
+  .btn.small { padding: 5px 14px; font-size: 14px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: #fff; }
+  .seg button .ti { margin-right: 3px; }
+  .field { margin: 14px 0; }
+  .field > .lab { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+
+  .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .progress { height: 6px; border-radius: 6px; background: var(--chip); overflow: hidden; margin-bottom: 16px; }
+  .progress i { display: block; height: 100%; background: var(--pine); }
+  .qbox { text-align: center; padding: 6px 0; }
+  .qem { font-size: 56px; line-height: 1.1; }
+  .qname { font-size: 28px; font-weight: 700; margin: 6px 0 2px; }
+  .qtag { display: inline-flex; gap: 5px; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 13px; }
+  .qask { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .opt { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 8px; font-size: 18px; font-weight: 700; }
+  .opt:disabled { cursor: default; }
+  .opt.ok { border-color: var(--good); background: var(--good-bg); }
+  .opt.no { border-color: var(--bad); background: var(--bad-bg); }
+  .fb { margin-top: 16px; border-radius: 14px; padding: 12px 14px; }
+  .fb.ok { background: var(--good-bg); }
+  .fb.no { background: var(--bad-bg); }
+  .fb .t { font-weight: 700; margin-bottom: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 12px 0; }
+  .stats div { background: var(--chip); border-radius: 12px; padding: 10px 4px; }
+  .stats b { display: block; font-size: 24px; }
+  .wrong-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .wrong-list li { background: var(--chip); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+
+  .search { width: 100%; font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); margin-bottom: 10px; }
+  .dir-prov { margin-top: 14px; }
+  .dir-prov h3 { font-size: 15px; margin: 0 0 6px; }
+  .dir-list { display: grid; gap: 4px; }
+  .dir-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; font-size: 14px; }
+  .dir-item .em { font-size: 20px; }
+  .dir-item b { min-width: 3.4em; }
+  select { font: inherit; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  .foot { margin-top: 18px; font-size: 12px; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .progress i { transition: width .25s ease; } }
+</style>
+</head>
+<body>
+<svg class="sym" aria-hidden="true" focusable="false">
+  <symbol id="i-yan" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 6h10V4H7v4z"/><rect x="9" y="11" width="6" height="6" rx="1" opacity=".45"/></symbol>
+  <symbol id="i-jiu" viewBox="0 0 24 24"><path d="M10 2h4v3l1.3 2.4c.5 1 .7 2 .7 3.1V21a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10.5c0-1.1.2-2.1.7-3.1L10 5V2z"/><rect x="9.6" y="12" width="4.8" height="5" fill="#fff" opacity=".65"/></symbol>
+  <symbol id="i-shi" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 3.5c-1 1.2 1 2 0 3.5M12 2.5c-1 1.2 1 2.4 0 4M16 3.5c-1 1.2 1 2 0 3.5" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-hua" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="seal">名产</span><h1>全国名牌速记</h1></div>
+    <nav class="tabs" role="tablist" aria-label="功能切换">
+      <button role="tab" data-a="tab" data-v="learn" aria-selected="true">学习</button>
+      <button role="tab" data-a="tab" data-v="quiz" aria-selected="false">测验</button>
+      <button role="tab" data-a="tab" data-v="dir" aria-selected="false">速查</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <p class="foot">只收录我有把握的知名品牌、特产和方言，不是每座城市都有条目。品牌归属以总部或主要产区为准，个别说法可能有争议，以厂家官方信息为准。练习记录只保存在你自己的浏览器里。</p>
+</div>
+
+<script>
+var DATA = [
+ {id:'zxs', name:'直辖市', note:'品牌归属以总部或主要产区所在地为准。',
+  story:'[北京]胡同口，伙计一声{话|得嘞=好嘞、行}，端上{食|全聚德烤鸭|🦆}，配一瓶{食|北冰洋汽水|🥤}，桌上摆着{酒|红星二锅头|🍶}和{酒|牛栏山|🍶}，饭后来杯{酒|燕京啤酒|🍺}。[天津]人先咬一口{食|狗不理包子|🥟}，再啃{食|十八街麻花|🥨}，夸一句真{话|哏儿=有趣、逗}，举杯{酒|王朝葡萄酒|🍷}。[上海]的小孩含着{食|大白兔奶糖|🍬}，老板抽着{烟|中华|🚬}，用{话|侬=你}称呼客人。[重庆]翻滚着{食|重庆火锅|🍲}，再来碗{食|小面|🍜}，举起{酒|江小白|🍶}和{酒|重庆啤酒|🍺}，点一支{烟|天子|🚬}，大喊{话|雄起=加油}，边吃边{话|摆龙门阵=聊天}。'},
+ {id:'hebei', name:'河北', note:'',
+  story:'[石家庄]夜市里，孩子捧着{食|君乐宝|🥛}，大人点一支{烟|钻石|🚬}。[保定]的{食|驴肉火烧|🥙}配一口{酒|刘伶醉|🍶}。[沧州]的{食|金丝小枣|🌰}甜到心里。[承德]避暑山庄边，杏仁味的{食|承德露露|🥤}冰凉，再倒一盅{酒|山庄老酒|🍶}。[张家口]沙城葡萄架下抿{酒|长城葡萄酒|🍷}。[邯郸]丛台边飘着{酒|丛台酒|🍶}。[衡水]学霸刷题嚼着{食|六个核桃|🥜}，放学后来口{酒|衡水老白干|🍶}。[邢台]夜宵来碗{食|今麦郎|🍜}。[唐山]早点掰开{食|棋子烧饼|🥯}。'},
+ {id:'shanxi', name:'山西', note:'',
+  story:'[太原]清晨先喝碗{食|头脑|🍲}，再蘸{食|东湖陈醋|🥫}。[大同]刀削面旁边摆着{食|刀削面|🍜}和一盘{食|大同黄花|🌼}。[晋中]平遥古城里切一盘{食|平遥牛肉|🥩}。[吕梁]杏花村里一口{酒|汾酒|🍶}，再添一杯{酒|竹叶青|🍶}。'},
+ {id:'neimeng', name:'内蒙古', note:'',
+  story:'[呼和浩特]清晨一句{话|赛白努=你好（蒙古语）}，捧起{食|伊利|🥛}，又来一盒{食|蒙牛|🥛}，再配一笼{食|烧卖|🥟}。[呼伦贝尔]草原上喝{食|奶茶|🍵}。[锡林郭勒]篝火边烤{食|羊肉|🍖}。[赤峰]宁城的{酒|宁城老窖|🍶}，[巴彦淖尔]河套的{酒|河套王|🍶}，一起敬远方的客人。'},
+ {id:'liaoning', name:'辽宁', note:'',
+  story:'[沈阳]冷风里有人问{话|你瞅啥=你看什么}，你答{话|咋整=怎么办}，先整一瓶{酒|雪花啤酒|🍺}，配{食|老边饺子|🥟}，再摆上{酒|老龙口|🍶}。[大连]海边{酒|棒棰岛啤酒|🍺}配{食|铁板鱿鱼|🦑}。[丹东]的{食|丹东草莓|🍓}红透了。[盘锦]的{食|盘锦大米|🍚}煮着{食|盘锦河蟹|🦀}。[鞍山]海城的{食|海城馅饼|🥧}烙得金黄。[锦州]路边{食|锦州烧烤|🍢}冒着烟。'},
+ {id:'jilin', name:'吉林', note:'长白山烟出自吉林烟草工业，总部在长春。',
+  story:'[长春]街头有人喊{话|哎呀妈呀=表示惊讶}，点一支{烟|长白山|🚬}。[延边]冷面{食|延边冷面|🍜}配{食|辣白菜|🥬}。[通化]葡萄园酿{酒|通化葡萄酒|🍷}。[白山]的{食|人参|🌿}炖鸡。[松原]查干湖冬捕上来{食|查干湖鱼|🐟}。[四平]掰开{食|李连贵熏肉大饼|🥙}。'},
+ {id:'heilongjiang', name:'黑龙江', note:'',
+  story:'[哈尔滨]冰雕前，冻得大喊{话|贼拉冷=特别冷}，来根{食|马迭尔冰棍|🍦}，切一盘{食|哈尔滨红肠|🌭}，开一瓶{酒|哈尔滨啤酒|🍺}，点一支{烟|哈尔滨|🚬}，再盛一碗{食|五常大米|🍚}。[齐齐哈尔]的{食|飞鹤奶粉|🥛}，配上{食|齐齐哈尔烤肉|🍖}。[佳木斯]的{食|大马哈鱼|🐟}跃出江面。[牡丹江]东宁的{食|黑木耳|🍄}。[大兴安岭]林间采{食|蓝莓|🫐}。'},
+ {id:'jiangsu', name:'江苏', note:'苏烟由江苏中烟出品，卷烟厂在徐州；南京烟出自南京卷烟厂。',
+  story:'[南京]梧桐道上，惊叹{话|乖乖隆的咚=表示惊讶}，点一支{烟|南京|🚬}，来碗{食|鸭血粉丝汤|🍲}，切盘{食|盐水鸭|🦆}。[徐州]的{烟|苏烟|🚬}飘着{食|地锅鸡|🍗}香。[苏州]的姑娘说话很{话|嗲=柔软好听、会撒娇}，桌上摆着{食|松鼠鳜鱼|🐟}。[无锡]的{食|酱排骨|🍖}甜，配{酒|惠泉啤酒|🍺}。[扬州]的{食|扬州炒饭|🍚}，旁边是{食|富春包子|🥟}。[镇江]蘸{食|镇江香醋|🥫}配{食|肴肉|🥩}。[淮安]的{酒|今世缘|🍶}，[连云港]的{酒|汤沟酒|🍶}，[宿迁]的{酒|洋河|🍶}与{酒|双沟|🍶}并肩。'},
+ {id:'zhejiang', name:'浙江', note:'',
+  story:'[杭州]西湖边，点一支{烟|利群|🚬}，泡杯{食|西湖龙井|🍵}，夹块{食|东坡肉|🍖}，配{食|西湖醋鱼|🐟}，孩子抱着{食|娃哈哈|🥤}，路边买{食|农夫山泉|💧}。[宁波]人说{话|阿拉=我们}，吃{食|宁波汤圆|🍡}。[绍兴]温{酒|绍兴黄酒|🍶}，开一坛{酒|女儿红|🍶}，嚼{食|茴香豆|🫘}。[嘉兴]剥{食|五芳斋粽子|🍙}。[金华]挂着{食|金华火腿|🍖}。[温州]端来{食|温州鱼丸|🍥}。'},
+ {id:'anhui', name:'安徽', note:'',
+  story:'[合肥]的人点一支{烟|黄山|🚬}，嗑着{食|洽洽瓜子|🌻}，吃着{食|老乡鸡|🐔}，直夸{话|真得味=有意思、够味}。[芜湖]的{食|三只松鼠|🐿️}蹦出来。[亳州]的{酒|古井贡酒|🍶}，[淮北]的{酒|口子窖|🍶}，[阜阳]的{酒|金种子|🍶}，[六安]的{酒|迎驾贡酒|🍶}和{食|六安瓜片|🍵}，[宣城]的{酒|宣酒|🍶}，一路喝过去。[黄山]上泡{食|黄山毛峰|🍵}，端来{食|臭鳜鱼|🐟}。'},
+ {id:'fujian', name:'福建', note:'七匹狼烟出自福建中烟，总部在厦门。',
+  story:'[泉州]的工厂里，孩子拆开{食|达利园|🍰}，抓起{食|盼盼|🍪}，舔着{食|亲亲|🍬}，大人泡{食|安溪铁观音|🍵}，哼着{话|爱拼才会赢=闽南语名歌}，来碗{食|面线糊|🥣}。[福州]端上{食|佛跳墙|🍲}。[厦门]抽{烟|七匹狼|🚬}，吃{食|沙茶面|🍜}，说声{话|歹势=不好意思}。[南平]武夷山{食|大红袍|🍵}。[三明]{食|沙县小吃|🥟}开满全国。[宁德]捞{食|大黄鱼|🐟}。'},
+ {id:'jiangxi', name:'江西', note:'',
+  story:'[南昌]的人点一支{烟|金圣|🚬}，喝{食|瓦罐汤|🍲}，拌{食|南昌拌粉|🍜}，互相叫{话|老表=江西人之间的称呼}。[宜春]樟树的{酒|四特酒|🍶}。[赣州]的{食|赣南脐橙|🍊}黄了。'},
+ {id:'shandong', name:'山东', note:'',
+  story:'[济南]把子肉{食|把子肉|🍖}配{酒|趵突泉啤酒|🍺}，抽{烟|泰山|🚬}。[青岛]{酒|青岛啤酒|🍺}倒进塑料袋，边喝边{话|啦呱=聊天}。[烟台]{酒|张裕|🍷}红，{食|烟台苹果|🍎}脆。[济宁]孔府里{酒|孔府家酒|🍶}。[潍坊]{酒|景芝|🍶}，{食|潍县萝卜|🥕}。[淄博]{酒|扳倒井|🍶}配{食|淄博烧烤|🍢}。[聊城]{食|东阿阿胶|🟤}。[德州]{食|德州扒鸡|🐔}。[枣庄]{食|枣庄辣子鸡|🍗}。[临沂]{食|沂蒙煎饼|🥞}。[日照]{食|日照绿茶|🍵}。[滨州]{食|沾化冬枣|🍒}。[山东]乡亲见面先说{话|俺=我}，夸你一句{话|稀罕=喜欢}。'},
+ {id:'henan', name:'河南', note:'',
+  story:'[郑州]人抽{烟|黄金叶|🚬}，喝{食|胡辣汤|🥣}，下{食|烩面|🍜}，拿{食|思念汤圆|🍡}和{食|三全水饺|🥟}，问一句{话|中=行}，说一句{话|得劲=舒服、带劲}，叫{话|恁=你、你们}。[漯河]的{食|双汇|🌭}配{食|卫龙辣条|🌶️}。[洛阳]的{酒|杜康|🍶}配{食|洛阳水席|🍲}。[开封]咬一口{食|灌汤包|🥟}。[三门峡]的{酒|仰韶|🍶}，[周口]的{酒|宋河|🍶}，[商丘]的{酒|张弓|🍶}，[平顶山]的{酒|宝丰|🍶}。[信阳]泡{食|信阳毛尖|🍵}。[焦作]挖{食|铁棍山药|🍠}。'},
+ {id:'hubei', name:'湖北', note:'',
+  story:'[武汉]清晨一句{话|过早=吃早饭}，先点一支{烟|黄鹤楼|🚬}，嗦{食|热干面|🍜}，啃{食|周黑鸭|🦆}，再来{食|精武鸭脖|🦆}。[宜昌]{酒|稻花香|🍶}配{酒|枝江|🍶}。[荆州]{酒|白云边|🍶}配{食|荆州鱼糕|🐟}。[黄石]{酒|劲酒|🍶}。[襄阳]{食|襄阳牛肉面|🍜}。[潜江]{食|小龙虾|🦞}。[恩施]{食|恩施富硒茶|🍵}。'},
+ {id:'hunan', name:'湖南', note:'',
+  story:'[长沙]人点一支{烟|芙蓉王|🚬}，再来一支{烟|白沙|🚬}，端着{食|茶颜悦色|🧋}，啃{食|火宫殿臭豆腐|🍢}，咬{食|糖油粑粑|🍡}，配{食|绝味鸭脖|🦆}，倒杯{酒|浏阳河|🍶}，嘴里说着{话|霸蛮=拼劲、不服输}。[湘潭]嚼{食|口味王槟榔|🥥}。[湘西]{酒|酒鬼酒|🍶}配{食|湘西腊肉|🥓}。[益阳]{食|安化黑茶|🍵}。[岳阳]{食|君山银针|🍵}。[常德]{食|常德米粉|🍜}。[衡阳]{食|衡阳鱼粉|🍜}。[永州]{食|永州血鸭|🦆}。'},
+ {id:'guangdong', name:'广东', note:'',
+  story:'[广州]清晨点一支{烟|红双喜|🚬}，喝{食|王老吉|🥤}，开{酒|珠江啤酒|🍺}，朋友喊一声{话|靓仔=帅哥}，说{话|唔该=谢谢、麻烦你}，夸一句{话|猴赛雷=好犀利、很厉害}。[佛山]的{食|海天酱油|🥫}，{食|顺德双皮奶|🍮}，{酒|九江双蒸|🍶}。[东莞]的{食|加多宝|🥤}。[汕头]的{食|潮汕牛肉丸|🍖}。[江门]的{食|新会陈皮|🍊}。[肇庆]的{食|裹蒸粽|🍙}。[惠州]的{食|东江盐焗鸡|🐔}。[湛江]的{食|湛江生蚝|🦪}。'},
+ {id:'guangxi', name:'广西', note:'',
+  story:'[南宁]人点一支{烟|真龙|🚬}，嗦{食|老友粉|🍜}，叫{话|老友=朋友}。[柳州]的{食|螺蛳粉|🍜}臭得香。[桂林]的{食|桂林米粉|🍜}配{酒|三花酒|🍶}。[梧州]{食|龟苓膏|🍮}。[百色]{食|百色芒果|🥭}。[钦州]{食|钦州大蚝|🦪}。'},
+ {id:'hainan', name:'海南', note:'',
+  story:'[海口]街边泡{食|老爸茶|🍵}，端上{食|海南鸡饭|🍗}。[琼海]{食|嘉积鸭|🦆}。[五指山]{酒|山兰米酒|🍶}。'},
+ {id:'sichuan', name:'四川', note:'',
+  story:'[成都]人点一支{烟|娇子|🚬}，再点一支{烟|宽窄|🚬}，倒杯{酒|水井坊|🍶}，涮{食|成都火锅|🍲}，嗦{食|担担面|🍜}，夹{食|麻婆豆腐|🍲}，嘴里说着{话|巴适得很=舒服极了}，又说{话|安逸=舒服}，笑{话|瓜娃子=傻孩子}。[宜宾]{酒|五粮液|🍶}。[泸州]{酒|泸州老窖|🍶}与{酒|郎酒|🍶}。[德阳]{酒|剑南春|🍶}。[遂宁]{酒|舍得|🍶}。[乐山]{食|跷脚牛肉|🍲}。[自贡]{食|冷吃兔|🐰}。[雅安]{食|蒙顶山茶|🍵}。[眉山]{食|东坡肘子|🍖}。[达州]{食|灯影牛肉|🥩}。[攀枝花]{食|攀枝花芒果|🥭}。'},
+ {id:'guizhou', name:'贵州', note:'',
+  story:'[遵义]的{酒|茅台|🍶}，{酒|习酒|🍶}，{酒|董酒|🍶}，都从这里出发。[贵阳]人点一支{烟|贵烟|🚬}，再点{烟|黄果树|🚬}，舀一勺{食|老干妈|🌶️}，嗦{食|肠旺面|🍜}，答一声{话|要得=好的、行}。[黔东南]{食|酸汤鱼|🐟}。[六盘水]{食|猕猴桃|🥝}。[黔南]{食|都匀毛尖|🍵}。'},
+ {id:'yunnan', name:'云南', note:'',
+  story:'[昆明]人点一支{烟|云烟|🚬}，咬{食|鲜花饼|🌸}，问一句{话|咋个=怎么}。[玉溪]点{烟|玉溪|🚬}，再点{烟|红塔山|🚬}。[红河]蒙自的{食|过桥米线|🍜}。[大理]{食|乳扇|🧀}配{食|下关沱茶|🍵}。[普洱]{食|普洱茶|🍵}。[保山]{食|保山咖啡|☕}。[楚雄]{食|野生菌|🍄}。[西双版纳]{食|菠萝饭|🍍}。[昭通]{食|昭通苹果|🍎}。'},
+ {id:'xizang', name:'西藏', note:'',
+  story:'[拉萨]客人到来，一句{话|扎西德勒=吉祥如意}，捧上{食|酥油茶|🍵}，斟满{酒|青稞酒|🍶}，递来{食|5100冰川矿泉水|💧}。[林芝]{食|松茸|🍄}。'},
+ {id:'shaanxi', name:'陕西', note:'',
+  story:'[西安]人咬{食|肉夹馍|🥙}，泡{食|羊肉泡馍|🍲}，拿{食|凉皮|🥗}，配{食|冰峰|🥤}，夸一句{话|嫽扎咧=好极了}，自称{话|额=我}。[宝鸡]{酒|西凤酒|🍶}配{食|臊子面|🍜}。[延安]点{烟|延安|🚬}。[汉中]{食|热米皮|🥗}。[商洛]{食|核桃|🥜}。'},
+ {id:'gansu', name:'甘肃', note:'',
+  story:'[兰州]清晨{食|兰州牛肉面|🍜}，一支{烟|兰州|🚬}，配{食|兰州百合|🌷}，喊小孩{话|尕=小}。[陇南]{酒|金徽酒|🍶}配{食|油橄榄|🫒}。[天水]{食|天水麻辣烫|🍢}。[定西]{食|定西土豆|🥔}。'},
+ {id:'qinghai', name:'青海', note:'',
+  story:'[西宁]抓一把{食|手抓羊肉|🍖}，配一杯{食|青海老酸奶|🥛}，点一支{烟|国宾|🚬}。[海东]互助的{酒|互助青稞酒|🍶}。[玉树]采{食|虫草|🌿}。'},
+ {id:'ningxia', name:'宁夏', note:'',
+  story:'[银川]{酒|贺兰山葡萄酒|🍷}配{食|八宝茶|🍵}。[吴忠]盐池的{食|滩羊|🐑}。[中卫]中宁的{食|枸杞|🍒}。'},
+ {id:'xinjiang', name:'新疆', note:'',
+  story:'[乌鲁木齐]大巴扎，一句{话|亚克西=好极了}，再喊{话|巴扎=集市}，抽{烟|雪莲|🚬}，端来{食|大盘鸡|🍗}和{食|烤包子|🥟}。[巴音郭楞]库尔勒的{食|库尔勒香梨|🍐}。[吐鲁番]{食|葡萄干|🍇}。[哈密]{食|哈密瓜|🍈}。[阿克苏]{食|冰糖心苹果|🍎}。[喀什]{食|馕|🫓}。[伊犁]{酒|伊力特|🍶}。[和田]{食|和田大枣|🍒}。'}
+];
+
+
+</script>
+<script>
+(function () {
+  var TYPES = ['烟', '酒', '食', '话'];
+  var TCLS = { '烟': 'yan', '酒': 'jiu', '食': 'shi', '话': 'hua' };
+  var TLAB = { '烟': '名烟', '酒': '名酒', '食': '吃喝', '话': '方言' };
+  var TDESC = { '烟': '全国知名香烟品牌', '酒': '白酒、啤酒、葡萄酒、黄酒', '食': '食品、饮料、特产、小吃', '话': '方言口头禅与问候语' };
+  var DEFEMO = { '烟': '🚬', '酒': '🍶', '食': '🍽️', '话': '🗣️' };
+
+  function icon(t) { return '<svg class="ti" aria-hidden="true"><use href="#i-' + TCLS[t] + '"></use></svg>'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function tokenHTML(text) {
+    return text.replace(/\[([^\]]+)\]|\{([^}]+)\}/g, function (m, city, tok) {
+      if (city) return '<span class="c">' + esc(city) + '</span>';
+      var p = tok.split('|'), type = p[0], nm = p[1], emo = p[2] || DEFEMO[type], gl = '';
+      var eq = nm.indexOf('=');
+      if (eq > -1) { gl = nm.slice(eq + 1); nm = nm.slice(0, eq); }
+      return '<span class="it ' + TCLS[type] + '"><i>' + emo + '</i>' + esc(nm) + '</span>' + (gl ? '<span class="gl">（' + esc(gl) + '）</span>' : '');
+    });
+  }
+
+  var PROVS = DATA.map(function (p) {
+    var places = [], pm = {}, items = [], cur = null;
+    var clauses = p.story.match(/[^，；。]+[，；。]?/g) || [];
+    clauses.forEach(function (cl) {
+      var re = /\[([^\]]+)\]|\{([^}]+)\}/g, m;
+      while ((m = re.exec(cl))) {
+        if (m[1]) { cur = m[1]; if (!pm[cur]) { pm[cur] = { name: cur, items: [] }; places.push(pm[cur]); } }
+        else {
+          var parts = m[2].split('|'), type = parts[0], nm = parts[1], emo = parts[2] || DEFEMO[type], gloss = '';
+          var eq = nm.indexOf('=');
+          if (eq > -1) { gloss = nm.slice(eq + 1); nm = nm.slice(0, eq); }
+          var it = { type: type, name: nm, gloss: gloss, emoji: emo, place: cur, pid: p.id, pname: p.name, clause: cl.replace(/[，；。]$/, ''), key: p.id + '|' + cur + '|' + type + '|' + nm };
+          pm[cur].items.push(it); items.push(it);
+        }
+      }
+    });
+    return { id: p.id, name: p.name, note: p.note || '', story: p.story, places: places, items: items };
+  });
+  var BYID = {}; PROVS.forEach(function (p) { BYID[p.id] = p; });
+  var ALL = []; PROVS.forEach(function (p) { p.items.forEach(function (i) { ALL.push(i); }); });
+
+  var stats = {};
+  try { stats = JSON.parse(localStorage.getItem('brand-stats-v1') || '{}') || {}; } catch (e) { stats = {}; }
+  function save() { try { localStorage.setItem('brand-stats-v1', JSON.stringify(stats)); } catch (e) {} }
+  function st(k) { return stats[k] || (stats[k] = { c: 0, w: 0 }); }
+  function mastered(k) { var s = stats[k]; return !!s && (s.c - s.w) >= 2; }
+  function progress(p) { var n = 0; p.items.forEach(function (i) { if (mastered(i.key)) n++; }); return n; }
+  function trivial(i) { return i.name.indexOf(i.place) > -1 || i.place.indexOf(i.name) > -1; }
+
+  var S = {
+    tab: 'learn',
+    learn: { pid: 'sichuan', hide: false, rev: {} },
+    quiz: { phase: 'setup', scope: 'all', picked: {}, types: { '烟': true, '酒': true, '食': true, '话': true }, mode: 'mix', count: 10, list: [], i: 0, ok: 0, streak: 0, wrongs: [], q: null },
+    dir: { type: 'all', q: '' }
+  };
+
+  /* ---------- Learn ---------- */
+  function renderLearn() {
+    var L = S.learn, p = BYID[L.pid], h = '';
+    h += '<section class="card"><h2>四种记忆标签</h2><div class="legend">';
+    TYPES.forEach(function (t) { h += '<div class="lg t-' + TCLS[t] + '">' + icon(t) + '<span><b>' + TLAB[t] + '</b><br><span class="muted">' + TDESC[t] + '</span></span></div>'; });
+    h += '</div><p class="muted" style="margin:10px 0 0">读每个省的故事：城市名下面有红线，后面跟着的彩色小标签就是它的名牌。图标和 emoji 是你的画面线索。</p></section>';
+
+    h += '<section class="card"><h2>选一个省</h2><div class="chips">';
+    PROVS.forEach(function (q) {
+      var pct = Math.round(progress(q) / q.items.length * 100);
+      h += '<button class="chip" data-a="lprov" data-v="' + q.id + '" aria-pressed="' + (q.id === L.pid) + '">' + esc(q.name) + '<i class="bar" style="width:' + pct + '%"></i></button>';
+    });
+    h += '</div></section>';
+
+    h += '<section class="card"><div class="row"><h2 style="margin:0">' + esc(p.name) + ' · ' + p.places.length + ' 处 · ' + p.items.length + ' 条</h2></div>';
+    var mont = ''; p.items.forEach(function (i) { mont += i.emoji; });
+    h += '<div class="montage" aria-hidden="true">' + mont + '</div>';
+    h += '<div class="story">' + tokenHTML(p.story) + '</div>';
+    if (p.note) h += '<p class="muted" style="margin:8px 0 0">' + esc(p.note) + '</p>';
+    h += '</section>';
+
+    h += '<section class="card"><div class="row"><h2 style="margin:0">看图回忆</h2><button class="btn small ghost" data-a="lhide">' + (L.hide ? '显示名字' : '遮住名字自测') + '</button></div>';
+    h += '<p class="muted" style="margin:0">' + (L.hide ? '只看图标和 emoji，先在心里说出名字，再点一下核对。方言会显示意思，请想出那句话。' : '每个地点一张卡片，点「遮住名字自测」可以自己考自己。') + '</p>';
+    h += '<div class="places">';
+    p.places.forEach(function (pl) {
+      h += '<div class="pc"><h3>' + esc(pl.name) + '</h3>';
+      pl.items.forEach(function (i) {
+        var hidden = L.hide && !L.rev[i.key];
+        var label = '<span class="txt">' + esc(i.name) + '</span>';
+        var sub = '';
+        if (i.gloss) sub = '<small>' + (i.type === '话' && hidden ? '意思：' : '') + esc(i.gloss) + '</small>';
+        h += '<button class="tile t-' + TCLS[i.type] + (hidden ? ' blur' : '') + '" data-a="lrev" data-v="' + esc(i.key) + '"><span class="em">' + i.emoji + '</span><span class="nm">' + label + sub + '</span>' + icon(i.type) + '</button>';
+      });
+      h += '</div>';
+    });
+    h += '</div></section>';
+    return h;
+  }
+
+  /* ---------- Quiz ---------- */
+  function pool() {
+    var Q = S.quiz;
+    return ALL.filter(function (i) { return Q.types[i.type] && (Q.scope === 'all' || Q.picked[i.pid]); });
+  }
+  function weighted(list, n) {
+    var arr = list.map(function (i) { var s = stats[i.key] || { c: 0, w: 0 }; return { i: i, w: Math.max(0.3, 1 + 2 * s.w - 0.5 * s.c) * (0.6 + Math.random()) }; });
+    arr.sort(function (a, b) { return b.w - a.w; });
+    return arr.slice(0, Math.min(n, arr.length)).map(function (x) { return x.i; });
+  }
+  function uniqPlaces(list) { var seen = {}, out = []; list.forEach(function (i) { var k = i.pid + '|' + i.place; if (!seen[k]) { seen[k] = 1; out.push(i); } }); return out; }
+
+  function makeQ(item, mode) {
+    var kinds = [];
+    if (mode === 'mix' || mode === 'b2p') if (!trivial(item)) kinds.push('b2p');
+    if (mode === 'mix' || mode === 'p2b') kinds.push('p2b');
+    if (mode === 'mix' || mode === 'b2prov') if (!trivial(item)) kinds.push('b2prov');
+    if (!kinds.length) kinds.push('p2b');
+    var kind = kinds[Math.floor(Math.random() * kinds.length)];
+    var opts = [], answer;
+    if (kind === 'b2p') {
+      var sameProv = uniqPlaces(ALL.filter(function (x) { return x.pid === item.pid && x.place !== item.place; }));
+      var other = uniqPlaces(ALL.filter(function (x) { return x.pid !== item.pid; }));
+      var picks = shuffle(sameProv).slice(0, 2).concat(shuffle(other)).filter(function (x, i, a) { return a.findIndex(function (y) { return y.place === x.place; }) === i && x.place !== item.place; }).slice(0, 3);
+      opts = shuffle(picks.map(function (x) { return { v: x.place, label: x.place }; }).concat([{ v: item.place, label: item.place }]));
+      answer = item.place;
+    } else if (kind === 'p2b') {
+      var cand = ALL.filter(function (x) { return x.type === item.type && x.place !== item.place && x.name !== item.name; });
+      var picks2 = shuffle(cand).filter(function (x, i, a) { return a.findIndex(function (y) { return y.name === x.name; }) === i; }).slice(0, 3);
+      opts = shuffle(picks2.map(function (x) { return { v: x.name, label: x.name }; }).concat([{ v: item.name, label: item.name }]));
+      answer = item.name;
+    } else {
+      var others = shuffle(PROVS.filter(function (x) { return x.id !== item.pid; })).slice(0, 3);
+      opts = shuffle(others.map(function (x) { return { v: x.name, label: x.name }; }).concat([{ v: item.pname, label: item.pname }]));
+      answer = item.pname;
+    }
+    return { item: item, kind: kind, opts: opts, answer: answer, done: false, choice: null };
+  }
+  function startQuiz(list) {
+    var Q = S.quiz;
+    Q.list = list; Q.i = 0; Q.ok = 0; Q.streak = 0; Q.wrongs = []; Q.phase = 'play';
+    Q.q = makeQ(list[0], Q.mode);
+  }
+  function answer(v) {
+    var Q = S.quiz, q = Q.q;
+    if (!q || q.done) return;
+    q.done = true; q.choice = v;
+    var s = st(q.item.key);
+    if (v === q.answer) { s.c++; Q.ok++; Q.streak++; } else { s.w++; Q.streak = 0; if (Q.wrongs.indexOf(q.item) < 0) Q.wrongs.push(q.item); }
+    save();
+  }
+  function nextQ() {
+    var Q = S.quiz;
+    if (Q.i + 1 >= Q.list.length) { Q.phase = 'result'; return; }
+    Q.i++; Q.q = makeQ(Q.list[Q.i], Q.mode);
+  }
+  function itemChip(i) {
+    return '<span class="it ' + TCLS[i.type] + '"><i>' + i.emoji + '</i>' + esc(i.name) + '</span>' + (i.gloss ? '<span class="gl">（' + esc(i.gloss) + '）</span>' : '');
+  }
+
+  function renderQuiz() {
+    var Q = S.quiz, h = '';
+    if (Q.phase === 'setup') {
+      var pl = pool();
+      h += '<section class="card"><h2>开始一轮测验</h2>';
+      h += '<div class="field"><div class="lab">内容</div><div class="seg">';
+      TYPES.forEach(function (t) { h += '<button data-a="qtype" data-v="' + t + '" aria-pressed="' + !!Q.types[t] + '">' + icon(t) + TLAB[t] + '</button>'; });
+      h += '</div></div>';
+      h += '<div class="field"><div class="lab">范围</div><div class="seg">';
+      h += '<button data-a="qscope" data-v="all" aria-pressed="' + (Q.scope === 'all') + '">全国</button><button data-a="qscope" data-v="pick" aria-pressed="' + (Q.scope === 'pick') + '">自选省份</button></div>';
+      if (Q.scope === 'pick') {
+        h += '<div class="chips" style="margin-top:10px">';
+        PROVS.forEach(function (p) { h += '<button class="chip" data-a="qpick" data-v="' + p.id + '" aria-pressed="' + !!Q.picked[p.id] + '">' + esc(p.name) + '</button>'; });
+        h += '</div>';
+      }
+      h += '</div>';
+      h += '<div class="field"><div class="lab">题型</div><div class="seg">';
+      [['mix', '混合'], ['b2p', '看名牌猜城市'], ['p2b', '看城市选名牌'], ['b2prov', '看名牌猜省份']].forEach(function (m) {
+        h += '<button data-a="qmode" data-v="' + m[0] + '" aria-pressed="' + (Q.mode === m[0]) + '">' + m[1] + '</button>';
+      });
+      h += '</div></div>';
+      h += '<div class="field"><div class="lab">题数</div><div class="seg">';
+      [10, 20, 40].forEach(function (n) { h += '<button data-a="qcount" data-v="' + n + '" aria-pressed="' + (Q.count === n) + '">' + n + ' 题</button>'; });
+      h += '</div></div>';
+      h += '<p class="muted">当前范围共 ' + pl.length + ' 条。答错的条目会更容易再次出现。</p>';
+      h += '<button class="btn" data-a="qstart"' + (pl.length >= 4 ? '' : ' disabled') + '>开始</button>';
+      if (pl.length < 4) h += ' <span class="muted">至少要有 4 条内容</span>';
+      h += '</section>';
+      return h;
+    }
+    if (Q.phase === 'play') {
+      var q = Q.q, it = q.item;
+      h += '<section class="card"><div class="qhead"><span>第 ' + (Q.i + 1) + ' / ' + Q.list.length + ' 题 · 连对 ' + Q.streak + '</span><button class="btn small ghost" data-a="qquit">退出</button></div>';
+      h += '<div class="progress"><i style="width:' + Math.round(Q.i / Q.list.length * 100) + '%"></i></div><div class="qbox">';
+      if (q.kind === 'p2b') {
+        h += '<div class="qem" aria-hidden="true">📍</div><div class="qname">' + esc(it.place) + '</div>';
+        h += '<span class="qtag t-' + TCLS[it.type] + '">' + icon(it.type) + TLAB[it.type] + '</span>';
+        h += '<div class="qask">' + (it.type === '话' ? '哪一句是这里的方言？' : '下面哪个是这里的' + TLAB[it.type] + '？') + '</div>';
+      } else {
+        h += '<div class="qem" aria-hidden="true">' + it.emoji + '</div><div class="qname">' + esc(it.name) + '</div>';
+        h += '<span class="qtag t-' + TCLS[it.type] + '">' + icon(it.type) + TLAB[it.type] + '</span>';
+        if (it.gloss && it.type === '话') h += '<div class="qsub muted">意思：' + esc(it.gloss) + '</div>';
+        h += '<div class="qask">' + (q.kind === 'b2p' ? '它来自哪座城市？' : '它出自哪个省？') + '</div>';
+      }
+      h += '</div><div class="opts">';
+      q.opts.forEach(function (o) {
+        var cls = 'opt';
+        if (q.done) { if (o.v === q.answer) cls += ' ok'; else if (o.v === q.choice) cls += ' no'; }
+        h += '<button class="' + cls + '" data-a="qans" data-v="' + esc(o.v) + '"' + (q.done ? ' disabled' : '') + '>' + esc(o.label) + '</button>';
+      });
+      h += '</div>';
+      if (q.done) {
+        var right = q.choice === q.answer;
+        h += '<div class="fb ' + (right ? 'ok' : 'no') + '"><div class="t">' + (right ? '答对了' : '正确答案：' + esc(q.answer)) + '</div>';
+        h += '<div>' + tokenHTML(it.clause) + '</div></div>';
+        h += '<div style="margin-top:14px;text-align:right"><button class="btn" data-a="qnext">' + (Q.i + 1 >= Q.list.length ? '看结果' : '下一题') + '</button></div>';
+      }
+      h += '</section>';
+      return h;
+    }
+    var total = Q.list.length, acc = total ? Math.round(Q.ok / total * 100) : 0;
+    h += '<section class="card"><h2>本轮结果</h2><div class="stats"><div><b>' + Q.ok + '/' + total + '</b>答对</div><div><b>' + acc + '%</b>正确率</div><div><b>' + Q.wrongs.length + '</b>错题</div></div>';
+    if (Q.wrongs.length) {
+      h += '<div class="muted">需要再看一眼：</div><ul class="wrong-list">';
+      Q.wrongs.forEach(function (i) { h += '<li><b>' + esc(i.pname) + ' · ' + esc(i.place) + '</b>　' + itemChip(i) + '</li>'; });
+      h += '</ul>';
+    } else h += '<p>全对，换成更大的范围试试。</p>';
+    h += '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-a="qagain">再来一轮</button>';
+    if (Q.wrongs.length) h += '<button class="btn ghost" data-a="qwrong">只练错题</button>';
+    h += '<button class="btn ghost" data-a="qsetup">修改设置</button></div></section>';
+    return h;
+  }
+
+  /* ---------- Directory ---------- */
+  function renderDir() {
+    var D = S.dir, h = '';
+    h += '<section class="card"><h2>速查：搜名牌、城市或省份</h2>';
+    h += '<input class="search" data-a="dsearch" type="search" placeholder="例如：茅台、成都、巴适" value="' + esc(D.q) + '" aria-label="搜索">';
+    h += '<div class="seg"><button data-a="dtype" data-v="all" aria-pressed="' + (D.type === 'all') + '">全部</button>';
+    TYPES.forEach(function (t) { h += '<button data-a="dtype" data-v="' + t + '" aria-pressed="' + (D.type === t) + '">' + icon(t) + TLAB[t] + '</button>'; });
+    h += '</div>';
+    var q = D.q.trim(), count = 0, body = '';
+    PROVS.forEach(function (p) {
+      var list = p.items.filter(function (i) {
+        if (D.type !== 'all' && i.type !== D.type) return false;
+        if (!q) return true;
+        return (i.name + i.place + i.pname + i.gloss).indexOf(q) > -1;
+      });
+      if (!list.length) return;
+      count += list.length;
+      body += '<div class="dir-prov"><h3>' + esc(p.name) + '</h3><div class="dir-list">';
+      list.forEach(function (i) {
+        body += '<div class="dir-item t-' + TCLS[i.type] + '"><span class="em">' + i.emoji + '</span><b style="color:var(--ink)">' + esc(i.place) + '</b><span style="color:var(--ink)">' + esc(i.name) + (i.gloss ? '<span class="gl">（' + esc(i.gloss) + '）</span>' : '') + '</span></div>';
+      });
+      body += '</div></div>';
+    });
+    h += '<p class="muted" style="margin:10px 0 0">共 ' + count + ' 条</p>' + body + '</section>';
+    return h;
+  }
+
+  var app = document.getElementById('app');
+  function render() {
+    var h = S.tab === 'learn' ? renderLearn() : S.tab === 'quiz' ? renderQuiz() : renderDir();
+    var active = document.activeElement, hadSearch = active && active.getAttribute && active.getAttribute('data-a') === 'dsearch';
+    var pos = hadSearch ? active.selectionStart : 0;
+    app.innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-v') === S.tab ? 'true' : 'false'); });
+    if (hadSearch) { var el = app.querySelector('[data-a=dsearch]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!t || t.tagName === 'INPUT') return;
+    var a = t.getAttribute('data-a'), v = t.getAttribute('data-v'), Q = S.quiz, L = S.learn;
+    switch (a) {
+      case 'tab': S.tab = v; break;
+      case 'lprov': L.pid = v; L.rev = {}; break;
+      case 'lhide': L.hide = !L.hide; L.rev = {}; break;
+      case 'lrev': if (L.hide) L.rev[v] = !L.rev[v]; break;
+      case 'qtype': Q.types[v] = !Q.types[v]; break;
+      case 'qscope': Q.scope = v; break;
+      case 'qpick': Q.picked[v] = !Q.picked[v]; break;
+      case 'qmode': Q.mode = v; break;
+      case 'qcount': Q.count = parseInt(v, 10); break;
+      case 'qstart': case 'qagain': var pl = pool(); if (pl.length >= 4) startQuiz(shuffle(weighted(pl, Q.count))); break;
+      case 'qwrong': startQuiz(shuffle(Q.wrongs.slice())); break;
+      case 'qsetup': case 'qquit': Q.phase = 'setup'; break;
+      case 'qans': answer(v); break;
+      case 'qnext': nextQ(); break;
+      case 'dtype': S.dir.type = v; break;
+    }
+    render();
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-a') === 'dsearch') { S.dir.q = t.value; render(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (S.tab !== 'quiz' || S.quiz.phase !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var q = S.quiz.q;
+    if (!q) return;
+    if (e.key === 'Enter' && q.done) { nextQ(); render(); e.preventDefault(); return; }
+    if (!q.done && /^[1-4]$/.test(e.key)) { var o = q.opts[parseInt(e.key, 10) - 1]; if (o) { answer(o.v); render(); } }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

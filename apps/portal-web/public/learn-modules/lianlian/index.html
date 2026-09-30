@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>省份名牌连连看</title>
+<style>
+  :root {
+    --bg: #edf3f0; --card: #ffffff; --ink: #14302a; --muted: #5a7068; --line: #cfddd7; --chip: #dde9e4;
+    --pine: #0f5b4b; --seal: #d1372c; --good: #12855a; --good-bg: #d9f3e7; --bad: #c93a30; --bad-bg: #fde3e0;
+    --yan: #3d5a80; --jiu: #b97a06; --shi: #d1372c; --hua: #7a4fc1;
+    --yan-bg: #e3eaf4; --jiu-bg: #fbeccb; --shi-bg: #fbdcd8; --hua-bg: #ece3f8;
+    --prov-bg: #0f5b4b; --prov-ink: #ffffff; --plate: #1a3ab0;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1a17; --card: #15272a; --ink: #e5f1ec; --muted: #9bb3aa; --line: #2a4540; --chip: #1f3632;
+      --pine: #2fae93; --seal: #ef5a4d; --good: #55d6a0; --good-bg: #123a2c; --bad: #ff8a80; --bad-bg: #40191a;
+      --yan: #8fb0dd; --jiu: #f0b84a; --shi: #ff8a7d; --hua: #b89cf0;
+      --yan-bg: #1d2a3d; --jiu-bg: #3a2d10; --shi-bg: #3c1f1c; --hua-bg: #2b2140;
+      --prov-bg: #1f7a68; --plate: #2a52d6;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1a17; --card: #15272a; --ink: #e5f1ec; --muted: #9bb3aa; --line: #2a4540; --chip: #1f3632;
+    --pine: #2fae93; --seal: #ef5a4d; --good: #55d6a0; --good-bg: #123a2c; --bad: #ff8a80; --bad-bg: #40191a;
+    --yan: #8fb0dd; --jiu: #f0b84a; --shi: #ff8a7d; --hua: #b89cf0;
+    --yan-bg: #1d2a3d; --jiu-bg: #3a2d10; --shi-bg: #3c1f1c; --hua-bg: #2b2140;
+    --prov-bg: #1f7a68; --plate: #2a52d6;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-text-size-adjust: 100%;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 14px 12px 40px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #3a7bd5; outline-offset: 2px; }
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .seal { background: var(--seal); color: #fff; font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", serif; font-size: 22px; line-height: 1; padding: 7px 6px; border-radius: 6px; writing-mode: vertical-rl; letter-spacing: 2px; transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  h1 { margin: 0; font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", serif; font-weight: 400; font-size: 26px; letter-spacing: 1px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .btn { border: 2px solid var(--ink); background: #ffd54a; color: #2a2100; border-radius: 999px; padding: 9px 22px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.ghost { background: var(--card); color: var(--ink); }
+  .btn.small { padding: 5px 14px; font-size: 14px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: #fff; }
+  .field { margin: 14px 0; }
+  .field > .lab { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+
+  .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .hud .stat { font-size: 14px; color: var(--muted); }
+  .hud .stat b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+  .tools { display: flex; gap: 6px; }
+
+  .boardwrap { position: relative; background: var(--chip); border-radius: 14px; padding: 4px; }
+  .board { position: relative; display: grid; }
+  .cell { position: relative; }
+  .tile { margin: 3px; border: 2px solid transparent; border-radius: 10px; padding: 2px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 13px; line-height: 1.15; text-align: center; font-weight: 700; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.18); width: calc(100% - 6px); height: calc(100% - 6px); }
+  .tile .em { font-size: 20px; line-height: 1; }
+  .tile .nm { word-break: break-all; }
+  .tile.prov { background: var(--prov-bg); color: var(--prov-ink); font-size: 15px; }
+  .tile.prov .ab { font-size: 11px; background: var(--plate); border: 1px solid #fff; border-radius: 4px; padding: 0 5px; line-height: 1.4; }
+  .tile.t-yan { background: var(--yan-bg); color: var(--yan); }
+  .tile.t-jiu { background: var(--jiu-bg); color: var(--jiu); }
+  .tile.t-shi { background: var(--shi-bg); color: var(--shi); }
+  .tile.t-hua { background: var(--hua-bg); color: var(--hua); }
+  .tile.sel { border-color: #ffd54a; box-shadow: 0 0 0 3px rgba(255,213,74,.55); transform: translateY(-1px); }
+  .tile.hint { border-color: #fff; box-shadow: 0 0 0 3px var(--seal); }
+  .tile.bad { border-color: var(--bad); }
+  svg.path { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
+  svg.path polyline { fill: none; stroke: var(--seal); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  svg.path circle { fill: var(--seal); }
+
+  .last { margin-top: 12px; min-height: 48px; border-radius: 12px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
+  .last.ok { background: var(--good-bg); border-color: var(--good); }
+  .last.no { background: var(--bad-bg); border-color: var(--bad); }
+  .stats3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin: 12px 0; }
+  .stats3 div { background: var(--chip); border-radius: 12px; padding: 10px 4px; font-size: 13px; }
+  .stats3 b { display: block; font-size: 22px; }
+  .pairs { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+  .pairs li { background: var(--chip); border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+  .foot { margin-top: 16px; font-size: 12px; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile { transition: transform .12s ease, box-shadow .12s ease; }
+    .tile.hint { animation: pulse .8s ease-in-out 2; }
+    @keyframes pulse { 50% { transform: scale(1.06); } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="seal">名产</span><h1>省份名牌连连看</h1></header>
+  <main id="app"></main>
+  <p class="foot">题库来自「全国名牌速记」，只收有把握的条目，品牌归属以总部或主要产区为准。最好成绩只保存在你自己的浏览器里。</p>
+</div>
+<script>
+var DATA = [
+ {id:'zxs', name:'直辖市', note:'品牌归属以总部或主要产区所在地为准。',
+  story:'[北京]胡同口，伙计一声{话|得嘞=好嘞、行}，端上{食|全聚德烤鸭|🦆}，配一瓶{食|北冰洋汽水|🥤}，桌上摆着{酒|红星二锅头|🍶}和{酒|牛栏山|🍶}，饭后来杯{酒|燕京啤酒|🍺}。[天津]人先咬一口{食|狗不理包子|🥟}，再啃{食|十八街麻花|🥨}，夸一句真{话|哏儿=有趣、逗}，举杯{酒|王朝葡萄酒|🍷}。[上海]的小孩含着{食|大白兔奶糖|🍬}，老板抽着{烟|中华|🚬}，用{话|侬=你}称呼客人。[重庆]翻滚着{食|重庆火锅|🍲}，再来碗{食|小面|🍜}，举起{酒|江小白|🍶}和{酒|重庆啤酒|🍺}，点一支{烟|天子|🚬}，大喊{话|雄起=加油}，边吃边{话|摆龙门阵=聊天}。'},
+ {id:'hebei', name:'河北', note:'',
+  story:'[石家庄]夜市里，孩子捧着{食|君乐宝|🥛}，大人点一支{烟|钻石|🚬}。[保定]的{食|驴肉火烧|🥙}配一口{酒|刘伶醉|🍶}。[沧州]的{食|金丝小枣|🌰}甜到心里。[承德]避暑山庄边，杏仁味的{食|承德露露|🥤}冰凉，再倒一盅{酒|山庄老酒|🍶}。[张家口]沙城葡萄架下抿{酒|长城葡萄酒|🍷}。[邯郸]丛台边飘着{酒|丛台酒|🍶}。[衡水]学霸刷题嚼着{食|六个核桃|🥜}，放学后来口{酒|衡水老白干|🍶}。[邢台]夜宵来碗{食|今麦郎|🍜}。[唐山]早点掰开{食|棋子烧饼|🥯}。'},
+ {id:'shanxi', name:'山西', note:'',
+  story:'[太原]清晨先喝碗{食|头脑|🍲}，再蘸{食|东湖陈醋|🥫}。[大同]刀削面旁边摆着{食|刀削面|🍜}和一盘{食|大同黄花|🌼}。[晋中]平遥古城里切一盘{食|平遥牛肉|🥩}。[吕梁]杏花村里一口{酒|汾酒|🍶}，再添一杯{酒|竹叶青|🍶}。'},
+ {id:'neimeng', name:'内蒙古', note:'',
+  story:'[呼和浩特]清晨一句{话|赛白努=你好（蒙古语）}，捧起{食|伊利|🥛}，又来一盒{食|蒙牛|🥛}，再配一笼{食|烧卖|🥟}。[呼伦贝尔]草原上喝{食|奶茶|🍵}。[锡林郭勒]篝火边烤{食|羊肉|🍖}。[赤峰]宁城的{酒|宁城老窖|🍶}，[巴彦淖尔]河套的{酒|河套王|🍶}，一起敬远方的客人。'},
+ {id:'liaoning', name:'辽宁', note:'',
+  story:'[沈阳]冷风里有人问{话|你瞅啥=你看什么}，你答{话|咋整=怎么办}，先整一瓶{酒|雪花啤酒|🍺}，配{食|老边饺子|🥟}，再摆上{酒|老龙口|🍶}。[大连]海边{酒|棒棰岛啤酒|🍺}配{食|铁板鱿鱼|🦑}。[丹东]的{食|丹东草莓|🍓}红透了。[盘锦]的{食|盘锦大米|🍚}煮着{食|盘锦河蟹|🦀}。[鞍山]海城的{食|海城馅饼|🥧}烙得金黄。[锦州]路边{食|锦州烧烤|🍢}冒着烟。'},
+ {id:'jilin', name:'吉林', note:'长白山烟出自吉林烟草工业，总部在长春。',
+  story:'[长春]街头有人喊{话|哎呀妈呀=表示惊讶}，点一支{烟|长白山|🚬}。[延边]冷面{食|延边冷面|🍜}配{食|辣白菜|🥬}。[通化]葡萄园酿{酒|通化葡萄酒|🍷}。[白山]的{食|人参|🌿}炖鸡。[松原]查干湖冬捕上来{食|查干湖鱼|🐟}。[四平]掰开{食|李连贵熏肉大饼|🥙}。'},
+ {id:'heilongjiang', name:'黑龙江', note:'',
+  story:'[哈尔滨]冰雕前，冻得大喊{话|贼拉冷=特别冷}，来根{食|马迭尔冰棍|🍦}，切一盘{食|哈尔滨红肠|🌭}，开一瓶{酒|哈尔滨啤酒|🍺}，点一支{烟|哈尔滨|🚬}，再盛一碗{食|五常大米|🍚}。[齐齐哈尔]的{食|飞鹤奶粉|🥛}，配上{食|齐齐哈尔烤肉|🍖}。[佳木斯]的{食|大马哈鱼|🐟}跃出江面。[牡丹江]东宁的{食|黑木耳|🍄}。[大兴安岭]林间采{食|蓝莓|🫐}。'},
+ {id:'jiangsu', name:'江苏', note:'苏烟由江苏中烟出品，卷烟厂在徐州；南京烟出自南京卷烟厂。',
+  story:'[南京]梧桐道上，惊叹{话|乖乖隆的咚=表示惊讶}，点一支{烟|南京|🚬}，来碗{食|鸭血粉丝汤|🍲}，切盘{食|盐水鸭|🦆}。[徐州]的{烟|苏烟|🚬}飘着{食|地锅鸡|🍗}香。[苏州]的姑娘说话很{话|嗲=柔软好听、会撒娇}，桌上摆着{食|松鼠鳜鱼|🐟}。[无锡]的{食|酱排骨|🍖}甜，配{酒|惠泉啤酒|🍺}。[扬州]的{食|扬州炒饭|🍚}，旁边是{食|富春包子|🥟}。[镇江]蘸{食|镇江香醋|🥫}配{食|肴肉|🥩}。[淮安]的{酒|今世缘|🍶}，[连云港]的{酒|汤沟酒|🍶}，[宿迁]的{酒|洋河|🍶}与{酒|双沟|🍶}并肩。'},
+ {id:'zhejiang', name:'浙江', note:'',
+  story:'[杭州]西湖边，点一支{烟|利群|🚬}，泡杯{食|西湖龙井|🍵}，夹块{食|东坡肉|🍖}，配{食|西湖醋鱼|🐟}，孩子抱着{食|娃哈哈|🥤}，路边买{食|农夫山泉|💧}。[宁波]人说{话|阿拉=我们}，吃{食|宁波汤圆|🍡}。[绍兴]温{酒|绍兴黄酒|🍶}，开一坛{酒|女儿红|🍶}，嚼{食|茴香豆|🫘}。[嘉兴]剥{食|五芳斋粽子|🍙}。[金华]挂着{食|金华火腿|🍖}。[温州]端来{食|温州鱼丸|🍥}。'},
+ {id:'anhui', name:'安徽', note:'',
+  story:'[合肥]的人点一支{烟|黄山|🚬}，嗑着{食|洽洽瓜子|🌻}，吃着{食|老乡鸡|🐔}，直夸{话|真得味=有意思、够味}。[芜湖]的{食|三只松鼠|🐿️}蹦出来。[亳州]的{酒|古井贡酒|🍶}，[淮北]的{酒|口子窖|🍶}，[阜阳]的{酒|金种子|🍶}，[六安]的{酒|迎驾贡酒|🍶}和{食|六安瓜片|🍵}，[宣城]的{酒|宣酒|🍶}，一路喝过去。[黄山]上泡{食|黄山毛峰|🍵}，端来{食|臭鳜鱼|🐟}。'},
+ {id:'fujian', name:'福建', note:'七匹狼烟出自福建中烟，总部在厦门。',
+  story:'[泉州]的工厂里，孩子拆开{食|达利园|🍰}，抓起{食|盼盼|🍪}，舔着{食|亲亲|🍬}，大人泡{食|安溪铁观音|🍵}，哼着{话|爱拼才会赢=闽南语名歌}，来碗{食|面线糊|🥣}。[福州]端上{食|佛跳墙|🍲}。[厦门]抽{烟|七匹狼|🚬}，吃{食|沙茶面|🍜}，说声{话|歹势=不好意思}。[南平]武夷山{食|大红袍|🍵}。[三明]{食|沙县小吃|🥟}开满全国。[宁德]捞{食|大黄鱼|🐟}。'},
+ {id:'jiangxi', name:'江西', note:'',
+  story:'[南昌]的人点一支{烟|金圣|🚬}，喝{食|瓦罐汤|🍲}，拌{食|南昌拌粉|🍜}，互相叫{话|老表=江西人之间的称呼}。[宜春]樟树的{酒|四特酒|🍶}。[赣州]的{食|赣南脐橙|🍊}黄了。'},
+ {id:'shandong', name:'山东', note:'',
+  story:'[济南]把子肉{食|把子肉|🍖}配{酒|趵突泉啤酒|🍺}，抽{烟|泰山|🚬}。[青岛]{酒|青岛啤酒|🍺}倒进塑料袋，边喝边{话|啦呱=聊天}。[烟台]{酒|张裕|🍷}红，{食|烟台苹果|🍎}脆。[济宁]孔府里{酒|孔府家酒|🍶}。[潍坊]{酒|景芝|🍶}，{食|潍县萝卜|🥕}。[淄博]{酒|扳倒井|🍶}配{食|淄博烧烤|🍢}。[聊城]{食|东阿阿胶|🟤}。[德州]{食|德州扒鸡|🐔}。[枣庄]{食|枣庄辣子鸡|🍗}。[临沂]{食|沂蒙煎饼|🥞}。[日照]{食|日照绿茶|🍵}。[滨州]{食|沾化冬枣|🍒}。[山东]乡亲见面先说{话|俺=我}，夸你一句{话|稀罕=喜欢}。'},
+ {id:'henan', name:'河南', note:'',
+  story:'[郑州]人抽{烟|黄金叶|🚬}，喝{食|胡辣汤|🥣}，下{食|烩面|🍜}，拿{食|思念汤圆|🍡}和{食|三全水饺|🥟}，问一句{话|中=行}，说一句{话|得劲=舒服、带劲}，叫{话|恁=你、你们}。[漯河]的{食|双汇|🌭}配{食|卫龙辣条|🌶️}。[洛阳]的{酒|杜康|🍶}配{食|洛阳水席|🍲}。[开封]咬一口{食|灌汤包|🥟}。[三门峡]的{酒|仰韶|🍶}，[周口]的{酒|宋河|🍶}，[商丘]的{酒|张弓|🍶}，[平顶山]的{酒|宝丰|🍶}。[信阳]泡{食|信阳毛尖|🍵}。[焦作]挖{食|铁棍山药|🍠}。'},
+ {id:'hubei', name:'湖北', note:'',
+  story:'[武汉]清晨一句{话|过早=吃早饭}，先点一支{烟|黄鹤楼|🚬}，嗦{食|热干面|🍜}，啃{食|周黑鸭|🦆}，再来{食|精武鸭脖|🦆}。[宜昌]{酒|稻花香|🍶}配{酒|枝江|🍶}。[荆州]{酒|白云边|🍶}配{食|荆州鱼糕|🐟}。[黄石]{酒|劲酒|🍶}。[襄阳]{食|襄阳牛肉面|🍜}。[潜江]{食|小龙虾|🦞}。[恩施]{食|恩施富硒茶|🍵}。'},
+ {id:'hunan', name:'湖南', note:'',
+  story:'[长沙]人点一支{烟|芙蓉王|🚬}，再来一支{烟|白沙|🚬}，端着{食|茶颜悦色|🧋}，啃{食|火宫殿臭豆腐|🍢}，咬{食|糖油粑粑|🍡}，配{食|绝味鸭脖|🦆}，倒杯{酒|浏阳河|🍶}，嘴里说着{话|霸蛮=拼劲、不服输}。[湘潭]嚼{食|口味王槟榔|🥥}。[湘西]{酒|酒鬼酒|🍶}配{食|湘西腊肉|🥓}。[益阳]{食|安化黑茶|🍵}。[岳阳]{食|君山银针|🍵}。[常德]{食|常德米粉|🍜}。[衡阳]{食|衡阳鱼粉|🍜}。[永州]{食|永州血鸭|🦆}。'},
+ {id:'guangdong', name:'广东', note:'',
+  story:'[广州]清晨点一支{烟|红双喜|🚬}，喝{食|王老吉|🥤}，开{酒|珠江啤酒|🍺}，朋友喊一声{话|靓仔=帅哥}，说{话|唔该=谢谢、麻烦你}，夸一句{话|猴赛雷=好犀利、很厉害}。[佛山]的{食|海天酱油|🥫}，{食|顺德双皮奶|🍮}，{酒|九江双蒸|🍶}。[东莞]的{食|加多宝|🥤}。[汕头]的{食|潮汕牛肉丸|🍖}。[江门]的{食|新会陈皮|🍊}。[肇庆]的{食|裹蒸粽|🍙}。[惠州]的{食|东江盐焗鸡|🐔}。[湛江]的{食|湛江生蚝|🦪}。'},
+ {id:'guangxi', name:'广西', note:'',
+  story:'[南宁]人点一支{烟|真龙|🚬}，嗦{食|老友粉|🍜}，叫{话|老友=朋友}。[柳州]的{食|螺蛳粉|🍜}臭得香。[桂林]的{食|桂林米粉|🍜}配{酒|三花酒|🍶}。[梧州]{食|龟苓膏|🍮}。[百色]{食|百色芒果|🥭}。[钦州]{食|钦州大蚝|🦪}。'},
+ {id:'hainan', name:'海南', note:'',
+  story:'[海口]街边泡{食|老爸茶|🍵}，端上{食|海南鸡饭|🍗}。[琼海]{食|嘉积鸭|🦆}。[五指山]{酒|山兰米酒|🍶}。'},
+ {id:'sichuan', name:'四川', note:'',
+  story:'[成都]人点一支{烟|娇子|🚬}，再点一支{烟|宽窄|🚬}，倒杯{酒|水井坊|🍶}，涮{食|成都火锅|🍲}，嗦{食|担担面|🍜}，夹{食|麻婆豆腐|🍲}，嘴里说着{话|巴适得很=舒服极了}，又说{话|安逸=舒服}，笑{话|瓜娃子=傻孩子}。[宜宾]{酒|五粮液|🍶}。[泸州]{酒|泸州老窖|🍶}与{酒|郎酒|🍶}。[德阳]{酒|剑南春|🍶}。[遂宁]{酒|舍得|🍶}。[乐山]{食|跷脚牛肉|🍲}。[自贡]{食|冷吃兔|🐰}。[雅安]{食|蒙顶山茶|🍵}。[眉山]{食|东坡肘子|🍖}。[达州]{食|灯影牛肉|🥩}。[攀枝花]{食|攀枝花芒果|🥭}。'},
+ {id:'guizhou', name:'贵州', note:'',
+  story:'[遵义]的{酒|茅台|🍶}，{酒|习酒|🍶}，{酒|董酒|🍶}，都从这里出发。[贵阳]人点一支{烟|贵烟|🚬}，再点{烟|黄果树|🚬}，舀一勺{食|老干妈|🌶️}，嗦{食|肠旺面|🍜}，答一声{话|要得=好的、行}。[黔东南]{食|酸汤鱼|🐟}。[六盘水]{食|猕猴桃|🥝}。[黔南]{食|都匀毛尖|🍵}。'},
+ {id:'yunnan', name:'云南', note:'',
+  story:'[昆明]人点一支{烟|云烟|🚬}，咬{食|鲜花饼|🌸}，问一句{话|咋个=怎么}。[玉溪]点{烟|玉溪|🚬}，再点{烟|红塔山|🚬}。[红河]蒙自的{食|过桥米线|🍜}。[大理]{食|乳扇|🧀}配{食|下关沱茶|🍵}。[普洱]{食|普洱茶|🍵}。[保山]{食|保山咖啡|☕}。[楚雄]{食|野生菌|🍄}。[西双版纳]{食|菠萝饭|🍍}。[昭通]{食|昭通苹果|🍎}。'},
+ {id:'xizang', name:'西藏', note:'',
+  story:'[拉萨]客人到来，一句{话|扎西德勒=吉祥如意}，捧上{食|酥油茶|🍵}，斟满{酒|青稞酒|🍶}，递来{食|5100冰川矿泉水|💧}。[林芝]{食|松茸|🍄}。'},
+ {id:'shaanxi', name:'陕西', note:'',
+  story:'[西安]人咬{食|肉夹馍|🥙}，泡{食|羊肉泡馍|🍲}，拿{食|凉皮|🥗}，配{食|冰峰|🥤}，夸一句{话|嫽扎咧=好极了}，自称{话|额=我}。[宝鸡]{酒|西凤酒|🍶}配{食|臊子面|🍜}。[延安]点{烟|延安|🚬}。[汉中]{食|热米皮|🥗}。[商洛]{食|核桃|🥜}。'},
+ {id:'gansu', name:'甘肃', note:'',
+  story:'[兰州]清晨{食|兰州牛肉面|🍜}，一支{烟|兰州|🚬}，配{食|兰州百合|🌷}，喊小孩{话|尕=小}。[陇南]{酒|金徽酒|🍶}配{食|油橄榄|🫒}。[天水]{食|天水麻辣烫|🍢}。[定西]{食|定西土豆|🥔}。'},
+ {id:'qinghai', name:'青海', note:'',
+  story:'[西宁]抓一把{食|手抓羊肉|🍖}，配一杯{食|青海老酸奶|🥛}，点一支{烟|国宾|🚬}。[海东]互助的{酒|互助青稞酒|🍶}。[玉树]采{食|虫草|🌿}。'},
+ {id:'ningxia', name:'宁夏', note:'',
+  story:'[银川]{酒|贺兰山葡萄酒|🍷}配{食|八宝茶|🍵}。[吴忠]盐池的{食|滩羊|🐑}。[中卫]中宁的{食|枸杞|🍒}。'},
+ {id:'xinjiang', name:'新疆', note:'',
+  story:'[乌鲁木齐]大巴扎，一句{话|亚克西=好极了}，再喊{话|巴扎=集市}，抽{烟|雪莲|🚬}，端来{食|大盘鸡|🍗}和{食|烤包子|🥟}。[巴音郭楞]库尔勒的{食|库尔勒香梨|🍐}。[吐鲁番]{食|葡萄干|🍇}。[哈密]{食|哈密瓜|🍈}。[阿克苏]{食|冰糖心苹果|🍎}。[喀什]{食|馕|🫓}。[伊犁]{酒|伊力特|🍶}。[和田]{食|和田大枣|🍒}。'}
+];
+
+
+</script>
+<script>
+(function () {
+  var TCLS = { '烟': 'yan', '酒': 'jiu', '食': 'shi', '话': 'hua' };
+  var TLAB = { '烟': '名烟', '酒': '名酒', '食': '吃喝', '话': '方言' };
+  var DEFEMO = { '烟': '🚬', '酒': '🍶', '食': '🍽️', '话': '🗣️' };
+  var ABBR = { hebei: '冀', shanxi: '晋', neimeng: '蒙', liaoning: '辽', jilin: '吉', heilongjiang: '黑', jiangsu: '苏', zhejiang: '浙', anhui: '皖', fujian: '闽', jiangxi: '赣', shandong: '鲁', henan: '豫', hubei: '鄂', hunan: '湘', guangdong: '粤', guangxi: '桂', hainan: '琼', sichuan: '川', guizhou: '贵', yunnan: '云', xizang: '藏', shaanxi: '陕', gansu: '甘', qinghai: '青', ningxia: '宁', xinjiang: '新' };
+  var ABBR_CITY = { '北京': '京', '天津': '津', '上海': '沪', '重庆': '渝' };
+  var DIFF = {
+    easy: { label: '入门', rows: 4, cols: 4, pairs: 8 },
+    std: { label: '标准', rows: 4, cols: 6, pairs: 12 },
+    hard: { label: '挑战', rows: 6, cols: 6, pairs: 18 }
+  };
+  var TH = 66, RING_H = 18, RING_W = 0.35;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  var ALL = [];
+  DATA.forEach(function (p) {
+    var cur = null;
+    (p.story.match(/[^，；。]+[，；。]?/g) || []).forEach(function (cl) {
+      var re = /\[([^\]]+)\]|\{([^}]+)\}/g, m;
+      while ((m = re.exec(cl))) {
+        if (m[1]) cur = m[1];
+        else {
+          var parts = m[2].split('|'), nm = parts[1], gloss = '', eq = nm.indexOf('=');
+          if (eq > -1) { gloss = nm.slice(eq + 1); nm = nm.slice(0, eq); }
+          ALL.push({ type: parts[0], name: nm, gloss: gloss, emoji: parts[2] || DEFEMO[parts[0]], place: cur, pid: p.id, pname: p.name });
+        }
+      }
+    });
+  });
+  function keyOf(i) { return i.pid === 'zxs' ? 'zxs|' + i.place : i.pid; }
+  function labelOf(i) { return i.pid === 'zxs' ? i.place : i.pname; }
+  function abbrOf(i) { return i.pid === 'zxs' ? ABBR_CITY[i.place] : ABBR[i.pid]; }
+
+  var best = {};
+  try { best = JSON.parse(localStorage.getItem('lianlian-best-v1') || '{}') || {}; } catch (e) { best = {}; }
+  function saveBest() { try { localStorage.setItem('lianlian-best-v1', JSON.stringify(best)); } catch (e) {} }
+
+  /* ---------- path finding: at most two turns ---------- */
+  function lineClear(g, r1, c1, r2, c2) {
+    var a, b, k;
+    if (r1 === r2) { a = Math.min(c1, c2) + 1; b = Math.max(c1, c2); for (k = a; k < b; k++) if (g[r1][k]) return false; return true; }
+    if (c1 === c2) { a = Math.min(r1, r2) + 1; b = Math.max(r1, r2); for (k = a; k < b; k++) if (g[k][c1]) return false; return true; }
+    return false;
+  }
+  function connect(g, R, C, a, b) {
+    if (lineClear(g, a.r, a.c, b.r, b.c)) return [a, b];
+    var p1 = { r: a.r, c: b.c }, p2 = { r: b.r, c: a.c };
+    if (!g[p1.r][p1.c] && lineClear(g, a.r, a.c, p1.r, p1.c) && lineClear(g, p1.r, p1.c, b.r, b.c)) return [a, p1, b];
+    if (!g[p2.r][p2.c] && lineClear(g, a.r, a.c, p2.r, p2.c) && lineClear(g, p2.r, p2.c, b.r, b.c)) return [a, p2, b];
+    var c, r, q1, q2;
+    for (c = 0; c < C; c++) {
+      if (c === a.c || c === b.c) continue;
+      q1 = { r: a.r, c: c }; q2 = { r: b.r, c: c };
+      if (!g[q1.r][q1.c] && !g[q2.r][q2.c] && lineClear(g, a.r, a.c, q1.r, q1.c) && lineClear(g, q1.r, q1.c, q2.r, q2.c) && lineClear(g, q2.r, q2.c, b.r, b.c)) return [a, q1, q2, b];
+    }
+    for (r = 0; r < R; r++) {
+      if (r === a.r || r === b.r) continue;
+      q1 = { r: r, c: a.c }; q2 = { r: r, c: b.c };
+      if (!g[q1.r][q1.c] && !g[q2.r][q2.c] && lineClear(g, a.r, a.c, q1.r, q1.c) && lineClear(g, q1.r, q1.c, q2.r, q2.c) && lineClear(g, q2.r, q2.c, b.r, b.c)) return [a, q1, q2, b];
+    }
+    return null;
+  }
+
+  var S = { phase: 'setup', diff: 'std', types: { '烟': true, '酒': true, '食': true, '话': true }, msg: '' };
+  var G = null, timerId = null, lock = false;
+
+  function pairPool() {
+    var groups = {};
+    ALL.forEach(function (i) {
+      if (!S.types[i.type]) return;
+      if (i.name.length > 7) return;
+      var lab = labelOf(i);
+      if (i.name.indexOf(i.place) > -1 || i.name.indexOf(lab) > -1) return;
+      (groups[keyOf(i)] = groups[keyOf(i)] || []).push(i);
+    });
+    return groups;
+  }
+  function pos(g, R, C, pred) {
+    var out = [];
+    for (var r = 1; r < R - 1; r++) for (var c = 1; c < C - 1; c++) if (g[r][c] && (!pred || pred(g[r][c]))) out.push({ r: r, c: c });
+    return out;
+  }
+  function findMove() {
+    var tiles = pos(G.g, G.R, G.C);
+    for (var i = 0; i < tiles.length; i++) for (var j = i + 1; j < tiles.length; j++) {
+      var a = G.g[tiles[i].r][tiles[i].c], b = G.g[tiles[j].r][tiles[j].c];
+      if (a.key === b.key && a.kind !== b.kind && connect(G.g, G.R, G.C, tiles[i], tiles[j])) return [tiles[i], tiles[j]];
+    }
+    return null;
+  }
+  function placeTiles(list) {
+    var R = G.R, C = G.C, g = [], r, c;
+    for (r = 0; r < R; r++) { g.push([]); for (c = 0; c < C; c++) g[r].push(null); }
+    var cells = [];
+    for (r = 1; r < R - 1; r++) for (c = 1; c < C - 1; c++) cells.push({ r: r, c: c });
+    cells = shuffle(cells);
+    list.forEach(function (t, i) { g[cells[i].r][cells[i].c] = t; });
+    G.g = g;
+  }
+  function reshuffleRemaining() {
+    var tiles = pos(G.g, G.R, G.C).map(function (p) { return G.g[p.r][p.c]; });
+    for (var n = 0; n < 200; n++) { placeTiles(shuffle(tiles)); if (findMove()) return true; }
+    return false;
+  }
+  function startGame() {
+    var d = DIFF[S.diff], groups = pairPool(), keys = shuffle(Object.keys(groups));
+    var n = Math.min(d.pairs, keys.length);
+    if (n < 4) { S.msg = '可选内容太少，请多选几种类型'; return; }
+    var tiles = [], pairs = [];
+    keys.slice(0, n).forEach(function (k, idx) {
+      var it = groups[k][Math.floor(Math.random() * groups[k].length)];
+      tiles.push({ id: 'p' + idx, kind: 'prov', key: k, label: labelOf(it), abbr: abbrOf(it) });
+      tiles.push({ id: 'b' + idx, kind: 'brand', key: k, label: it.name, emoji: it.emoji, type: it.type, item: it });
+      pairs.push(it);
+    });
+    var rows = d.rows, cols = d.cols;
+    while (rows * cols < tiles.length) { cols++; }
+    G = { R: rows + 2, C: cols + 2, rows: rows, cols: cols, g: null, sel: null, path: null, hint: null, mistakes: 0, hints: 0, shuffles: 3, pairsTotal: n, done: [], t0: Date.now(), penalty: 0, end: 0, last: null, lastCls: '', tiles: tiles };
+    var ok = false;
+    for (var tries = 0; tries < 200 && !ok; tries++) { placeTiles(shuffle(tiles)); ok = !!findMove(); }
+    S.phase = 'play'; S.msg = '';
+    startTimer();
+  }
+  function startTimer() {
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(function () {
+      var el = document.getElementById('timer');
+      if (el && G && !G.end) el.textContent = fmt(elapsed());
+    }, 250);
+  }
+  function elapsed() { return (G.end || Date.now()) - G.t0 + G.penalty; }
+  function fmt(ms) { var s = Math.floor(ms / 1000); var m = Math.floor(s / 60); s = s % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+
+  function clickTile(r, c) {
+    if (lock || !G || G.end) return;
+    var t = G.g[r][c];
+    if (!t) return;
+    G.hint = null;
+    if (!G.sel) { G.sel = { r: r, c: c }; render(); return; }
+    if (G.sel.r === r && G.sel.c === c) { G.sel = null; render(); return; }
+    var a = G.g[G.sel.r][G.sel.c], b = t, pa = G.sel, pb = { r: r, c: c };
+    if (a.key !== b.key || a.kind === b.kind) {
+      G.mistakes++; G.sel = null;
+      G.last = '不是一对：' + esc(a.label) + ' 和 ' + esc(b.label) + ' 不属于同一个省份。'; G.lastCls = 'no';
+      render(); return;
+    }
+    var path = connect(G.g, G.R, G.C, pa, pb);
+    if (!path) {
+      G.sel = null;
+      G.last = '配对正确，但线连不通：要在两个拐弯以内、只经过空位。先消掉挡路的牌。'; G.lastCls = 'no';
+      render(); return;
+    }
+    var prov = a.kind === 'prov' ? a : b, brand = a.kind === 'brand' ? a : b;
+    G.path = path; G.sel = pa; G.pair2 = pb; lock = true;
+    render();
+    setTimeout(function () {
+      G.g[pa.r][pa.c] = null; G.g[pb.r][pb.c] = null;
+      G.path = null; G.sel = null; lock = false;
+      var it = brand.item;
+      G.done.push(it);
+      G.last = '✅ ' + it.emoji + ' ' + esc(it.name) + (it.gloss ? '（' + esc(it.gloss) + '）' : '') + ' → ' + esc(it.pname === '直辖市' ? it.place : it.pname + ' · ' + it.place);
+      G.lastCls = 'ok';
+      if (!pos(G.g, G.R, G.C).length) {
+        G.end = Date.now(); S.phase = 'win';
+        var k = S.diff, t = elapsed();
+        if (!best[k] || t < best[k]) { best[k] = t; G.newBest = true; saveBest(); }
+      } else if (!findMove()) {
+        if (reshuffleRemaining()) G.last += '<br>没有能连的牌了，已自动洗牌。';
+      }
+      render();
+    }, 380);
+  }
+  function hint() {
+    if (!G || G.end || lock) return;
+    var m = findMove();
+    if (!m) return;
+    G.hints++; G.penalty += 5000; G.sel = null;
+    G.hint = m; G.last = '提示：亮红框的两块可以连（用时 +5 秒）。'; G.lastCls = '';
+    render();
+  }
+  function doShuffle() {
+    if (!G || G.end || lock || G.shuffles <= 0) return;
+    G.shuffles--; G.sel = null; G.hint = null;
+    reshuffleRemaining();
+    G.last = '已重新洗牌，还剩 ' + G.shuffles + ' 次。'; G.lastCls = '';
+    render();
+  }
+
+  /* ---------- render ---------- */
+  function colCenter(c) { var C = G.C; if (c === 0) return RING_W * 100 / 2; if (c === C - 1) return RING_W * 100 + (C - 2) * 100 + RING_W * 100 / 2; return RING_W * 100 + (c - 1) * 100 + 50; }
+  function rowCenter(r) { var R = G.R; if (r === 0) return RING_H / 2; if (r === R - 1) return RING_H + (R - 2) * TH + RING_H / 2; return RING_H + (r - 1) * TH + TH / 2; }
+
+  function renderSetup() {
+    var h = '<section class="card"><h2>怎么玩</h2><p class="muted" style="margin:0">点一个省份，再点它对应的名牌，两块之间能用不超过 2 个拐弯的线连起来就消除。线只能走空位，棋盘外圈也能走。消掉所有牌就赢。</p></section>';
+    h += '<section class="card"><h2>开始一局</h2><div class="field"><div class="lab">难度</div><div class="seg">';
+    Object.keys(DIFF).forEach(function (k) {
+      var d = DIFF[k];
+      h += '<button data-a="diff" data-v="' + k + '" aria-pressed="' + (S.diff === k) + '">' + d.label + ' · ' + d.pairs + ' 对' + (best[k] ? ' · 最好 ' + fmt(best[k]) : '') + '</button>';
+    });
+    h += '</div></div><div class="field"><div class="lab">名牌类型</div><div class="seg">';
+    ['烟', '酒', '食', '话'].forEach(function (t) { h += '<button data-a="type" data-v="' + t + '" aria-pressed="' + !!S.types[t] + '">' + TLAB[t] + '</button>'; });
+    h += '</div></div>';
+    if (S.msg) h += '<p class="muted" style="color:var(--bad)">' + esc(S.msg) + '</p>';
+    h += '<button class="btn" data-a="start">开始</button></section>';
+    return h;
+  }
+  function renderPlay() {
+    var h = '<div class="hud"><span class="stat">用时 <b id="timer">' + fmt(elapsed()) + '</b></span><span class="stat">已消 <b>' + G.done.length + '</b>/' + G.pairsTotal + '</span><span class="stat">失误 <b>' + G.mistakes + '</b></span>';
+    h += '<span class="tools"><button class="btn small ghost" data-a="hint">提示</button><button class="btn small ghost" data-a="shuffle"' + (G.shuffles ? '' : ' disabled') + '>洗牌 ' + G.shuffles + '</button><button class="btn small ghost" data-a="quit">退出</button></span></div>';
+    var cols = '0.35fr repeat(' + G.cols + ', 1fr) 0.35fr', rows = RING_H + 'px repeat(' + G.rows + ', ' + TH + 'px) ' + RING_H + 'px';
+    h += '<div class="boardwrap"><div class="board" style="grid-template-columns:' + cols + ';grid-template-rows:' + rows + '">';
+    for (var r = 0; r < G.R; r++) for (var c = 0; c < G.C; c++) {
+      var t = G.g[r][c], inner = r > 0 && r < G.R - 1 && c > 0 && c < G.C - 1;
+      if (!t || !inner) { h += '<div class="cell"></div>'; continue; }
+      var cls = 'tile ' + (t.kind === 'prov' ? 'prov' : 't-' + TCLS[t.type]);
+      if (G.sel && G.sel.r === r && G.sel.c === c) cls += ' sel';
+      if (G.pair2 && lock && G.pair2.r === r && G.pair2.c === c) cls += ' sel';
+      if (G.hint && ((G.hint[0].r === r && G.hint[0].c === c) || (G.hint[1].r === r && G.hint[1].c === c))) cls += ' hint';
+      var inside = t.kind === 'prov' ? '<span class="nm">' + esc(t.label) + '</span><span class="ab">' + esc(t.abbr || '') + '</span>' : '<span class="em">' + t.emoji + '</span><span class="nm">' + esc(t.label) + '</span>';
+      h += '<div class="cell"><button class="' + cls + '" data-a="tile" data-r="' + r + '" data-c="' + c + '" data-k="' + esc(t.key) + '" data-kind="' + t.kind + '" aria-label="' + esc(t.label) + '">' + inside + '</button></div>';
+    }
+    h += '</div>';
+    if (G.path) {
+      var W = RING_W * 100 * 2 + (G.C - 2) * 100, H = RING_H * 2 + (G.R - 2) * TH;
+      var pts = G.path.map(function (p) { return colCenter(p.c).toFixed(1) + ',' + rowCenter(p.r).toFixed(1); }).join(' ');
+      h += '<svg class="path" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"></polyline></svg>';
+    }
+    h += '</div>';
+    h += '<div class="last ' + G.lastCls + '">' + (G.last || '选一个省份，再选它的名牌。') + '</div>';
+    return h;
+  }
+  function renderWin() {
+    var t = elapsed(), h = '<section class="card"><h2>全部连完' + (G.newBest ? '，新纪录' : '') + '</h2>';
+    h += '<div class="stats3"><div><b>' + fmt(t) + '</b>用时</div><div><b>' + G.mistakes + '</b>失误</div><div><b>' + G.hints + '</b>提示</div><div><b>' + (best[S.diff] ? fmt(best[S.diff]) : '--') + '</b>最好</div></div>';
+    h += '<div class="muted">这一局配过的对：</div><ul class="pairs">';
+    G.done.forEach(function (it) { h += '<li>' + it.emoji + ' ' + esc(it.name) + ' → <b>' + esc(it.pid === 'zxs' ? it.place : it.pname) + '</b>' + (it.pid === 'zxs' ? '' : ' · ' + esc(it.place)) + '</li>'; });
+    h += '</ul><div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-a="start">再来一局</button><button class="btn ghost" data-a="quit">修改设置</button></div></section>';
+    return h;
+  }
+  var app = document.getElementById('app');
+  function render() { app.innerHTML = S.phase === 'setup' ? renderSetup() : S.phase === 'play' ? renderPlay() : renderWin(); }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-a'), v = t.getAttribute('data-v');
+    switch (a) {
+      case 'diff': S.diff = v; break;
+      case 'type': S.types[v] = !S.types[v]; break;
+      case 'start': startGame(); break;
+      case 'quit': S.phase = 'setup'; if (timerId) clearInterval(timerId); G = null; lock = false; break;
+      case 'hint': hint(); return;
+      case 'shuffle': doShuffle(); return;
+      case 'tile': clickTile(parseInt(t.getAttribute('data-r'), 10), parseInt(t.getAttribute('data-c'), 10)); return;
+    }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
