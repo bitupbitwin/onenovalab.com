@@ -15,8 +15,10 @@ import { messages } from '@/messages/zh-CN';
  *   3. 「原样移植」意味着源文件一个字节都不改 —— 改了就不叫原样。
  *
  * sandbox 只给 allow-scripts，不给 allow-same-origin：
- * 模块经实测不使用 localStorage / cookie / postMessage，
- * 因此可以跑在不透明源里 —— 脚本能执行，但碰不到主站的任何东西。
+ * 模块跑在不透明源里 —— 脚本能执行，但碰不到主站的任何东西。
+ * 部分模块用 localStorage 记进度，但都包了 try/catch：在沙箱里读写失败会静默跳过，
+ * 模块照常可用，只是进度不跨刷新保存。
+ * allowPopups 的模块额外允许在新标签页打开外链（如百花谱跳转图片搜索）。
  *
  * 布局走 (module) 路由组，不套 SiteShell：模块占满整屏，页面本身不滚动，
  * 滚动条只有模块自己那一条。
@@ -85,7 +87,11 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
         id="module"
         src={found.entry}
         title={`${found.title} — ${messages.learn.frameLabel}`}
-        sandbox="allow-scripts"
+        sandbox={
+          'allowPopups' in found && found.allowPopups
+            ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
+            : 'allow-scripts'
+        }
         className="min-h-0 w-full flex-1 border-0"
       />
     </>

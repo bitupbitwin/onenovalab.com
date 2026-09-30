@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>百花谱</title>
+<style>
+:root {
+  --bg:#EEF1EA; --surface:#FBFCF8; --plate:#E3E9DD; --ink:#1E2B24; --muted:#66776C;
+  --accent:#B12E66; --accent-ink:#FFFFFF; --leaf:#2E6B4E; --line:#D3DACD;
+  --good:#2E7D4F; --good-bg:#DDEFE3; --bad:#B63A2B; --bad-bg:#F6DEDA;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#101713; --surface:#18221C; --plate:#0D1410; --ink:#E6EDE6; --muted:#8FA095;
+    --accent:#E27AA6; --accent-ink:#1A0B12; --leaf:#6FBF93; --line:#2A3A30;
+    --good:#7FD1A0; --good-bg:#16301F; --bad:#F08A7C; --bad-bg:#3A1C18;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#101713; --surface:#18221C; --plate:#0D1410; --ink:#E6EDE6; --muted:#8FA095;
+  --accent:#E27AA6; --accent-ink:#1A0B12; --leaf:#6FBF93; --line:#2A3A30;
+  --good:#7FD1A0; --good-bg:#16301F; --bad:#F08A7C; --bad-bg:#3A1C18;
+}
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.55; }
+#app { max-width:480px; margin:0 auto; padding:20px 18px 40px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+h1 { font-family:var(--serif); font-weight:900; font-size:34px; margin:6px 0 2px; letter-spacing:.04em; }
+.sub { color:var(--muted); margin:0 0 18px; font-size:14px; }
+.bar { height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+.bar > i { display:block; height:100%; background:var(--leaf); border-radius:99px; transition:width .3s; }
+.stat { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin:8px 0 18px; }
+.stat b { color:var(--ink); font-size:15px; }
+.btn { display:block; width:100%; border:0; border-radius:14px; padding:15px 16px; font-weight:700; font-size:16px; background:var(--accent); color:var(--accent-ink); text-align:center; }
+.btn.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--line); font-weight:600; }
+.btn + .btn { margin-top:10px; }
+.btn[disabled] { opacity:.45; }
+.row { display:flex; gap:10px; }
+.row > * { flex:1; }
+.sets { margin-top:22px; display:flex; flex-direction:column; gap:10px; }
+.set { text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; width:100%; }
+.set .t { display:flex; justify-content:space-between; align-items:baseline; font-family:var(--serif); font-weight:600; font-size:17px; }
+.set .t small { font-family:var(--sans); font-weight:400; color:var(--muted); font-size:13px; }
+.strip { display:flex; gap:2px; margin-top:6px; }
+.strip svg { flex:none; }
+.top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.back { border:0; background:transparent; color:var(--muted); font-size:15px; padding:6px 2px; }
+.cnt { color:var(--muted); font-size:14px; }
+.plate { background:var(--plate); border-radius:24px; display:flex; justify-content:center; padding:22px 0 14px; }
+.name { font-family:var(--serif); font-weight:900; font-size:40px; text-align:center; margin:16px 0 4px; letter-spacing:.06em; }
+.chips { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+.chip { font-size:12px; padding:2px 10px; border-radius:99px; background:var(--plate); color:var(--muted); }
+.block { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:10px; }
+.block .k { font-size:12px; color:var(--muted); margin-bottom:2px; }
+.hook { color:var(--accent); font-weight:600; font-family:var(--serif); font-size:17px; }
+.link { display:inline-block; margin-top:12px; color:var(--leaf); font-size:14px; text-decoration:underline; }
+.q { font-family:var(--serif); font-weight:600; font-size:19px; margin:14px 0 12px; text-align:center; }
+.qname { font-family:var(--serif); font-weight:900; font-size:44px; text-align:center; margin:18px 0 6px; }
+.opts { display:flex; flex-direction:column; gap:9px; margin-top:12px; }
+.opt { text-align:left; background:var(--surface); border:1.5px solid var(--line); border-radius:12px; padding:13px 14px; font-size:16px; }
+.opt.name { font-family:var(--serif); font-weight:600; font-size:20px; text-align:center; margin:0; letter-spacing:.05em; }
+.opt.good { border-color:var(--good); background:var(--good-bg); }
+.opt.bad { border-color:var(--bad); background:var(--bad-bg); }
+.fb { margin-top:14px; }
+.fb .ok { color:var(--good); font-weight:700; }
+.fb .no { color:var(--bad); font-weight:700; }
+.weak { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 18px; }
+.weak span { font-family:var(--serif); font-weight:600; background:var(--bad-bg); color:var(--bad); padding:4px 12px; border-radius:99px; }
+.big { font-family:var(--serif); font-weight:900; font-size:54px; text-align:center; margin:18px 0 4px; }
+.center { text-align:center; color:var(--muted); }
+.toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:99px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; max-width:88%; text-align:center; }
+.toast.on { opacity:1; }
+@media (prefers-reduced-motion: reduce) { .bar > i, .toast { transition:none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const SETS = ["春 · 木本花","春 · 草本花","春夏 · 灌木与藤","夏 · 水边与烈日","夏 · 草本花","秋 · 桂菊之季","冬 · 雪中花","花店常见花","阳台与室内","路边野花"];
+const TYPE_NAME = { f:"圆瓣花", l:"细长瓣花", b:"杯/喇叭形", c:"小花成簇", s:"穗状/串状" };
+
+// [name, petals, petalColor, centerColor, type(f/l/b/c/s), feature, hook]
+const F = [
+["樱花",5,"#F8C8D8","#C2185B","f","5片粉白花瓣，顶端有小缺口，成簇开放，先花后叶","樱花瓣尖缺一口，像被咬过"],
+["桃花",5,"#F48FB1","#E8557F","f","5片圆瓣，粉红，花梗极短，紧贴枝条，先花后叶","桃花贴着枝，瓣圆像桃尖"],
+["梨花",5,"#F7F7F2","#B03060","f","5片白色圆瓣，花蕊深红，成簇长在枝头","梨花白，花心一点红"],
+["杏花",5,"#FAD9D5","#E0605A","f","5片淡粉圆瓣，红褐色花萼向后翻折，比桃花更淡","杏花萼片往后翻，红托白粉"],
+["海棠",5,"#F06292","#FFD54F","f","粉红花苞，开后渐淡，花梗细长，成簇下垂","海棠花梗长，像挂着小红灯"],
+["玉兰",9,"#F5ECF4","#E8D5A0","b","大如酒杯的白色花，9片厚花被，无叶先开，立在光枝上","玉兰像白酒杯立在光枝头"],
+["迎春花",6,"#FFD600","#F9A825","f","黄色6瓣，绿色细枝下垂，早春最先开","迎春六瓣黄，最先报春"],
+["连翘",4,"#FFEB3B","#F9A825","l","4片细长黄瓣，开满枝头，无叶，像黄色风铃","连翘四瓣，迎春六瓣，数瓣分清"],
+["紫荆",5,"#AD3F8C","#7B1FA2","c","紫红小花紧贴枝干成簇，老枝上也冒花，像小蝴蝶","紫荆花开在枝干上"],
+["紫藤",5,"#9575CD","#FFF59D","s","紫色蝶形花成串下垂，像葡萄或紫色瀑布","紫藤挂串串，像紫葡萄"],
+
+["郁金香",6,"#E53935","#212121","b","杯状，6片花瓣，单朵挺立在茎顶，颜色多样","郁金香像红酒杯"],
+["风信子",6,"#5C6BC0","#9FA8DA","s","密密的小钟形花围成一根花柱，香气浓","风信子像花穗棒，满是小钟"],
+["水仙",6,"#FFFFFF","#FFC107","f","白色6瓣，中央有黄色杯状副冠，叶扁长像蒜苗","水仙白瓣黄杯，金盏银台"],
+["油菜花",4,"#FFEB3B","#FBC02D","c","小黄花4瓣，十字形，成片开放像金色毯子","油菜花十字形，四瓣黄"],
+["三色堇",5,"#7E57C2","#FFD54F","f","一朵花有紫、黄、白三色，中央有深色斑纹，像猫脸","三色堇脸上三种色，像猫脸"],
+["勿忘我",5,"#64B5F6","#FFEE58","c","蓝色小花5瓣，中心一点黄，成簇，花小如米粒","勿忘我：蓝花黄点别忘了"],
+["紫罗兰",4,"#8E24AA","#FFF176","s","紫色4瓣小花排成穗状，气味香","紫罗兰穗状，紫色四瓣"],
+["雏菊",20,"#FFFFFF","#FFC107","l","白色细瓣围着黄色花心，小巧，像缩小的菊花","雏菊白瓣黄心，像荷包蛋"],
+["石竹",5,"#EC407A","#F8BBD0","f","花瓣边缘像锯齿，粉红，叶细长如竹","石竹瓣边锯齿，叶像小竹"],
+["虞美人",4,"#EF5350","#212121","b","4片薄如纸的红瓣，有褶皱，花心黑，茎有细毛","虞美人红瓣薄如纸，心黑"],
+
+["牡丹",15,"#E91E63","#FFC107","f","花大如碗，层层叠叠，长在木质灌木枝上，叶片分裂","牡丹是木头上开的大碗花"],
+["芍药",10,"#F8BBD0","#FFC107","f","花像牡丹但略小，茎是草质，冬天地上部分枯掉","芍药是草，冬天枯，牡丹是木"],
+["杜鹃",5,"#E91E63","#FFF59D","b","漏斗状喇叭花，成簇开，上方花瓣有深色斑点","杜鹃喇叭花，上瓣带斑点"],
+["丁香",4,"#B39DDB","#E1BEE7","c","淡紫色4瓣小花，密成圆锥形花序，香气浓","丁香四瓣，紫色一大串"],
+["绣球",4,"#7986CB","#C5CAE9","c","球形大花序，由许多4瓣小花组成，颜色会随土壤变","绣球像大花球，颜色会变"],
+["木槿",5,"#BA68C8","#B71C1C","b","喇叭状大花，中心深红，朝开暮谢","木槿朝开暮落，心是深红"],
+["蔷薇",5,"#F48FB1","#FFEB3B","c","小朵5瓣，成簇开，枝蔓多刺，爱爬墙","蔷薇爬墙，小花成簇"],
+["月季",30,"#E53935","#FFC107","f","花型丰满，四季都开，叶面光滑，刺大而稀","月季月月开，叶光滑"],
+["玫瑰",30,"#B71C1C","#FFC107","f","叶面起皱，刺又密又小，一年主要开一季，香味更浓","玫瑰叶皱刺密，香味浓"],
+["含笑",6,"#FFF9C4","#8D6E63","b","乳白小花，半开像在笑，有香蕉般的甜香","含笑半开，带香蕉味"],
+
+["荷花",20,"#F48FB1","#FFEB3B","f","花和叶都挺出水面，粉白大花，中央是莲蓬","荷花挺出水，睡莲躺水上"],
+["睡莲",20,"#CE93D8","#FFEB3B","l","花贴着水面漂浮，叶圆形有一道缺口，花瓣尖","睡莲睡在水上，叶有缺口"],
+["向日葵",40,"#FFC107","#5D4037","l","黄色大花瓣，深褐色大花盘，花盘朝向太阳","向日葵黄瓣褐心像太阳"],
+["栀子花",6,"#FFFFFF","#FFF59D","f","白色6瓣，叶深绿发亮，香气浓郁","栀子白，香到远"],
+["茉莉",5,"#FFFFFF","#FFF59D","c","白色小花5瓣，成簇，香气清甜，可泡茶","茉莉小白花，能泡茶"],
+["石榴花",6,"#E64A19","#FFC107","b","橙红色皱瓣，厚实的花萼像个小罐子","石榴花像小红罐"],
+["凌霄",5,"#FF7043","#FFC107","b","橙红喇叭形花，成串开，攀爬在墙上","凌霄爬墙，橙红喇叭成串"],
+["紫薇",6,"#CE93D8","#FFEB3B","c","花瓣边缘皱如纸，成圆锥花序，树皮光滑","紫薇花瓣皱边，树皮光滑"],
+["夹竹桃",5,"#F06292","#FFF59D","f","叶像竹叶，花像桃花，5瓣粉红，全株有毒","夹竹桃叶像竹花像桃，有毒"],
+["合欢",30,"#F8BBD0","#FFFFFF","c","粉色绒毛状花丝，像小扇子，叶片晚上会合拢","合欢像粉色小绒扇"],
+
+["百合",6,"#FFFFFF","#FF7043","b","大喇叭花，6片花瓣外翻，花蕊多，香气浓","百合喇叭，瓣外翻"],
+["薰衣草",5,"#7E57C2","#B39DDB","s","紫色小花排成细穗，叶银灰细长，气味清香","薰衣草紫色花穗像麦穗"],
+["矢车菊",12,"#3F51B5","#7986CB","l","蓝色花，外缘花瓣像小漏斗向四周散开","矢车菊蓝，像小喇叭发散"],
+["太阳花",5,"#FF5722","#FFEB3B","f","花小而艳，叶像肉质小针，见阳光才开","太阳花见光开，叶肥厚"],
+["凤仙花",5,"#EC407A","#FFEB3B","b","花形如小凤凰，果实一碰就弹开，可染指甲","凤仙花，碰一碰果子会炸"],
+["鸡冠花",1,"#D32F2F","#FFC107","s","花序像鸡冠，红色，厚实如绒","鸡冠花像鸡冠，红红厚厚"],
+["牵牛花",5,"#5C6BC0","#FFFFFF","b","蓝紫色喇叭，藤蔓缠绕，早晨开、中午谢","牵牛花是早起的喇叭"],
+["金鸡菊",8,"#FFC107","#B71C1C","l","黄色花瓣，端部有齿，花心橙红，路边常见","金鸡菊黄瓣齿边"],
+["蜀葵",5,"#EC407A","#FFF59D","s","茎很高，花沿茎从下向上依次开，大朵皱瓣","蜀葵像长高的花柱"],
+["马蹄莲",1,"#FFFFFF","#FFC107","b","白色佛焰苞像马蹄，中间是黄色花序棒","马蹄莲，白马蹄裹黄柱"],
+
+["桂花",4,"#FFB300","#FFE082","c","小而密的4瓣黄色小花，藏在叶腋，香飘很远","桂花藏叶间，香气远"],
+["菊花",40,"#FFC107","#F57F17","l","细长花瓣层层叠叠，颜色多，叶有裂，秋天开","菊花细瓣满满，秋天主角"],
+["波斯菊",8,"#F06292","#FFEB3B","f","8片薄瓣，顶端有齿，叶细如丝，风一吹就摇摆","波斯菊叶如丝，瓣如纸"],
+["大丽花",40,"#E53935","#FFC107","f","重瓣大花，花瓣层层排列呈球形，茎粗壮","大丽花像圆圆的大球"],
+["彼岸花",6,"#D32F2F","#D32F2F","l","红色细长花瓣向外卷，花蕊长长伸出，开花时没有叶","彼岸花红爪子，花叶不相见"],
+["千日红",1,"#8E24AA","#FFEB3B","c","紫红色圆球小花，摸起来干干的，可做干花","千日红小圆球，干了不褪色"],
+["万寿菊",20,"#FF9800","#F57F17","f","橙黄重瓣像绒球，有特殊气味，叶片羽状分裂","万寿菊橙黄球，有气味"],
+["一串红",4,"#E53935","#B71C1C","s","红色唇形花一节节排开，像红鞭炮","一串红像一串红鞭炮"],
+["紫菀",20,"#9575CD","#FFEB3B","l","淡紫细瓣，黄色花心，像小菊花，秋天成簇","紫菀是紫色小菊"],
+["木芙蓉",5,"#F8BBD0","#FFC107","f","早晨白、中午粉、晚上红，叶像手掌","木芙蓉一天三变脸"],
+
+["梅花",5,"#F8BBD0","#FFC107","f","5片圆瓣，粉白红色，暗香浮动，先花后叶，枝干苍劲","梅花五瓣圆，冬天开，暗香来"],
+["腊梅",12,"#FFD54F","#8D6E63","b","蜡质黄瓣，半透明，小而密，冬天开，香气浓","腊梅蜡质瓣，黄亮亮"],
+["山茶",12,"#E53935","#FFC107","f","叶厚深绿，红色重瓣，花朵端庄，凋谢时整朵掉落","山茶整朵落"],
+["茶梅",6,"#F48FB1","#FFC107","f","比山茶小，花瓣会一片片掉落，冬春开","茶梅瓣瓣落，山茶整朵落"],
+["仙客来",5,"#EC407A","#F8BBD0","l","花瓣向上反卷像兔耳，叶心形带银色斑纹","仙客来像竖起的兔耳"],
+["蟹爪兰",5,"#E91E63","#FFC107","b","茎节扁平像蟹爪，冬天开粉红色花","蟹爪兰茎像蟹爪"],
+["一品红",6,"#D32F2F","#FFEB3B","f","红色的不是花瓣而是苞叶，中心是黄色小花，圣诞时开","一品红，红的是叶，圣诞红"],
+["报春花",5,"#F06292","#FFEB3B","f","小花5瓣，花瓣顶端有缺口，冬末春初开","报春花，冬末报春"],
+["瓜叶菊",20,"#3F51B5","#FFFFFF","l","叶片像瓜叶，花像小菊花，色彩艳丽","瓜叶菊，叶大花密"],
+["蝴蝶兰",5,"#F8BBD0","#FFEB3B","b","花形像蝴蝶展翅，花枝弯曲，花期很长","蝴蝶兰像一队蝴蝶"],
+
+["康乃馨",30,"#F06292","#FFFFFF","f","花瓣边缘有波浪锯齿，香气淡，母亲节常用","康乃馨皱边，送妈妈"],
+["满天星",5,"#FFFFFF","#FFF59D","c","细小的白花成云雾状，花梗纤细","满天星像星星云雾"],
+["洋桔梗",5,"#B39DDB","#FFF59D","b","花瓣薄如绸，像缩小版玫瑰，颜色多","洋桔梗薄如绸，像小玫瑰"],
+["非洲菊",30,"#FF7043","#5D4037","l","大头花，花瓣长而舒展，颜色艳，又叫扶郎花","非洲菊像大太阳"],
+["天堂鸟",3,"#FF9800","#3F51B5","s","形如鸟头，橙色花瓣配蓝紫色舌状，花苞像鸟喙","天堂鸟像鸟头，橙羽蓝舌"],
+["红掌",1,"#D32F2F","#FFEB3B","b","心形红色佛焰苞，像手掌，中间是黄色花序棒","红掌像红色心形手掌"],
+["六出花",6,"#FF7043","#FFEB3B","b","花瓣上有深色条纹斑，颜色艳丽，又叫水仙百合","六出花瓣有条纹"],
+["飞燕草",5,"#5C6BC0","#FFFFFF","s","蓝紫色，花序高长，像燕子飞，叶片深裂","飞燕草像燕子飞"],
+["铁线莲",6,"#7E57C2","#FFEB3B","f","花大瓣尖，是缠绕攀爬的藤本，花蕊如丝","铁线莲是爬藤大花"],
+["银莲花",6,"#FFFFFF","#212121","f","花瓣白或蓝，中心深色，像风中摇曳","银莲花白瓣黑心"],
+
+["兰花",3,"#AED581","#FFEB3B","b","叶细长如剑，花小而雅，幽香，不艳","兰花幽香，叶如剑"],
+["君子兰",6,"#FF7043","#FFEB3B","b","叶宽厚如带状，花橙红，成伞形花序","君子兰叶厚像带，花成伞"],
+["长寿花",4,"#F06292","#FFEB3B","c","肉质叶，小花4瓣成团，花期很长","长寿花肉叶，小花成团"],
+["天竺葵",5,"#E53935","#F8BBD0","c","圆形花序，叶圆有锯齿，有特殊气味","天竺葵叶圆有味"],
+["四季海棠",4,"#F06292","#FFEB3B","f","红粉小花，叶肉质光亮，一年四季都开","四季海棠叶亮花小"],
+["矮牵牛",5,"#BA68C8","#FFF59D","b","喇叭形，颜色多，垂吊或直立，像小号牵牛","矮牵牛像小牵牛"],
+["长春花",5,"#EC407A","#FFFFFF","f","5片圆瓣，中心有白色，像小风车，叶亮","长春花像小风车"],
+["非洲紫罗兰",5,"#7E57C2","#FFEB3B","f","叶圆且有绒毛，花小紫色，可长期开花","非洲紫罗兰叶毛茸茸"],
+["倒挂金钟",4,"#E91E63","#7B1FA2","b","花像吊钟，红色萼片配紫色花瓣，向下悬挂","倒挂金钟像吊着的小灯笼"],
+["朱顶红",6,"#E53935","#FFEB3B","b","大喇叭花，红色，花茎粗壮，长在球根上","朱顶红大喇叭，红球根"],
+
+["蒲公英",20,"#FFEB3B","#FBC02D","l","黄色头状花，后变成白色绒球，风一吹就飞","蒲公英先黄后白，风来飞走"],
+["紫花地丁",5,"#7E57C2","#FFF59D","f","小紫花5瓣，贴地生长，叶心形，春天开","紫花地丁贴地，小紫花"],
+["二月兰",4,"#9575CD","#FFF59D","c","淡紫4瓣，十字形，二月前后成片开","二月兰，十字形，二月开"],
+["紫云英",5,"#EC407A","#FFF59D","c","紫红小花成伞形，常成片开像红云","紫云英像红色云朵"],
+["酢浆草",5,"#F06292","#FFEB3B","f","三片心形叶，小花5瓣粉色，叶夜里会合拢","酢浆草，三叶心，花小粉"],
+["打碗花",5,"#F8BBD0","#FFFFFF","b","粉白色喇叭形，缠绕生长，像小牵牛","打碗花像粉色小喇叭"],
+["荠菜花",4,"#FFFFFF","#FFF59D","c","极小的白花4瓣，十字形，成穗，果实三角形","荠菜花小白十字，果实三角"],
+["野菊",20,"#FFEB3B","#F9A825","l","小黄菊，花径约1到2厘米，秋天在路边开","野菊是路边的小黄菊"],
+["蓟",1,"#BA68C8","#8E24AA","c","紫色刷子状花序，叶有刺，摸会扎手","蓟花紫刷子，叶带刺"],
+["益母草",5,"#CE93D8","#F8BBD0","s","粉紫小花一轮轮长在方形茎的节上，叶分裂","益母草方茎，花一轮轮"]
+];
+
+function glyph(f, size) {
+  const n = f[1], c = f[2], m = f[3], t = f[4];
+  const s = 'stroke="rgba(30,43,36,.3)" stroke-width="1"';
+  let g = '';
+  if (t === 'f' || t === 'l') {
+    const cnt = t === 'f' ? Math.min(n, 12) : Math.min(Math.max(n, 14), 24);
+    const rx = t === 'f' ? 14 : 4.6, ry = t === 'f' ? 22 : 25, cy = t === 'f' ? 28 : 27;
+    for (let i = 0; i < cnt; i++) {
+      g += '<ellipse cx="50" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + c + '" ' + s + ' transform="rotate(' + (360 / cnt * i).toFixed(1) + ' 50 50)"/>';
+    }
+    g += '<circle cx="50" cy="50" r="' + (t === 'f' ? 8 : 11) + '" fill="' + m + '" ' + s + '/>';
+  } else if (t === 'b') {
+    g += '<path d="M50 80 L50 97" stroke="#2E6B4E" stroke-width="3"/>';
+    g += '<path d="M24 26 Q50 12 76 26 L64 70 Q50 84 36 70 Z" fill="' + c + '" ' + s + '/>';
+    g += '<ellipse cx="50" cy="26" rx="26" ry="8" fill="' + m + '" opacity=".85" ' + s + '/>';
+  } else if (t === 'c') {
+    const pts = [[50, 50]];
+    for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; pts.push([50 + 27 * Math.cos(a), 50 + 27 * Math.sin(a)]); }
+    pts.forEach(function (p) {
+      g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="13" fill="' + c + '" ' + s + '/>';
+      g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="' + m + '"/>';
+    });
+  } else {
+    g += '<path d="M50 4 L50 98" stroke="#2E6B4E" stroke-width="3"/>';
+    for (let k = 0; k < 9; k++) {
+      g += '<circle cx="' + (50 + (k % 2 ? -10 : 10)) + '" cy="' + (14 + k * 10) + '" r="' + (9.5 - k * 0.55).toFixed(1) + '" fill="' + c + '" ' + s + '/>';
+    }
+  }
+  return '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true">' + g + '</svg>';
+}
+
+const DAY = 86400000;
+const INTERVALS = [0, 1, 2, 4, 8, 16];
+const KEY = 'baihuapu-v1';
+let store = load();
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
+  return { cards: {} };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function card(i) { return store.cards[i] || null; }
+function markSeen(i) { if (!card(i)) { store.cards[i] = { b: 0, d: Date.now() }; save(); } }
+function isDue(i) { const c = card(i); return !!c && c.d <= Date.now(); }
+function setIdx(s) { return Array.from({ length: 10 }, function (_, k) { return s * 10 + k; }); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2200); }
+const app = document.getElementById('app');
+function imgLink(i) { return '<a class="link" target="_blank" rel="noopener" href="https://image.baidu.com/search/index?tn=baiduimage&word=' + encodeURIComponent(F[i][0] + ' 花') + '">看真实照片</a>'; }
+
+function stats() {
+  let seen = 0, master = 0, due = 0;
+  for (let i = 0; i < F.length; i++) { const c = card(i); if (c) { seen++; if (c.b >= 4) master++; if (c.d <= Date.now()) due++; } }
+  return { seen: seen, master: master, due: due };
+}
+
+function home() {
+  const st = stats();
+  const nextSet = (function () { for (let s = 0; s < 10; s++) { if (setIdx(s).some(function (i) { return !card(i); })) return s; } return 0; })();
+  let h = '<h1>百花谱</h1><p class="sub">100种常见花，按季节和场景分成10组，每组10种</p>';
+  h += '<div class="bar"><i style="width:' + st.master + '%"></i></div>';
+  h += '<div class="stat"><span>已见过 <b>' + st.seen + '</b></span><span>已掌握 <b>' + st.master + '</b> / 100</span><span>待复习 <b>' + st.due + '</b></span></div>';
+  if (st.due > 0) h += '<button class="btn" id="rev">复习到期的花（' + Math.min(st.due, 15) + '题）</button>';
+  h += '<button class="btn' + (st.due > 0 ? ' ghost' : '') + '" id="nxt">' + (st.seen === 0 ? '开始学第1组' : '学下一组：' + SETS[nextSet]) + '</button>';
+  if (st.seen >= 5) h += '<button class="btn ghost" id="rnd">随机测验已见过的花</button>';
+  h += '<div class="sets">';
+  for (let s = 0; s < 10; s++) {
+    const idx = setIdx(s);
+    const mast = idx.filter(function (i) { const c = card(i); return c && c.b >= 4; }).length;
+    h += '<button class="set" data-set="' + s + '"><div class="t"><span>' + SETS[s] + '</span><small>掌握 ' + mast + '/10</small></div><div class="strip">' + idx.map(function (i) { return glyph(F[i], 28); }).join('') + '</div></button>';
+  }
+  h += '</div>';
+  app.innerHTML = h;
+  const rev = document.getElementById('rev'); if (rev) rev.onclick = startReview;
+  document.getElementById('nxt').onclick = function () { startStudy(nextSet); };
+  const rnd = document.getElementById('rnd'); if (rnd) rnd.onclick = startRandom;
+  app.querySelectorAll('.set').forEach(function (b) { b.onclick = function () { startStudy(+b.dataset.set); }; });
+  window.scrollTo(0, 0);
+}
+
+let sy = { set: 0, pos: 0 };
+function startStudy(s) { sy = { set: s, pos: 0 }; study(); }
+function study() {
+  const idx = setIdx(sy.set);
+  if (sy.pos >= idx.length) {
+    app.innerHTML = '<div class="top"><button class="back" id="bk">返回</button></div><div class="big">看完了</div><p class="center">' + SETS[sy.set] + ' 的10种花都看过一遍。<br>马上测验一下，记得更牢。</p><div style="height:18px"></div><button class="btn" id="go">马上测验</button><button class="btn ghost" id="again">再看一遍</button>';
+    document.getElementById('bk').onclick = home;
+    document.getElementById('go').onclick = function () { startQuiz(idx, 'set'); };
+    document.getElementById('again').onclick = function () { sy.pos = 0; study(); };
+    window.scrollTo(0, 0);
+    return;
+  }
+  const i = idx[sy.pos], f = F[i];
+  markSeen(i);
+  let h = '<div class="top"><button class="back" id="bk">返回</button><span class="cnt">' + SETS[sy.set] + '　' + (sy.pos + 1) + '/10</span></div>';
+  h += '<div class="plate">' + glyph(f, 190) + '</div>';
+  h += '<div class="name">' + f[0] + '</div>';
+  h += '<div class="chips"><span class="chip">' + TYPE_NAME[f[4]] + '</span><span class="chip">' + SETS[Math.floor(i / 10)] + '</span></div>';
+  h += '<div class="block"><div class="k">怎么认</div>' + f[5] + '</div>';
+  h += '<div class="block"><div class="k">口诀</div><div class="hook">' + f[6] + '</div></div>';
+  h += imgLink(i);
+  h += '<div style="height:16px"></div><div class="row"><button class="btn ghost" id="pv"' + (sy.pos === 0 ? ' disabled' : '') + '>上一种</button><button class="btn" id="nx">认识了</button></div>';
+  app.innerHTML = h;
+  document.getElementById('bk').onclick = home;
+  document.getElementById('pv').onclick = function () { if (sy.pos > 0) { sy.pos--; study(); } };
+  document.getElementById('nx').onclick = function () { sy.pos++; study(); };
+  window.scrollTo(0, 0);
+}
+
+function startReview() {
+  const due = [];
+  for (let i = 0; i < F.length; i++) if (isDue(i)) due.push(i);
+  if (!due.length) { toast('今天没有到期的，去学新的一组吧'); return; }
+  startQuiz(shuffle(due).slice(0, 15), 'review');
+}
+function startRandom() {
+  const seen = [];
+  for (let i = 0; i < F.length; i++) if (card(i)) seen.push(i);
+  startQuiz(shuffle(seen).slice(0, 15), 'random');
+}
+
+let qz = null;
+function startQuiz(list, mode) {
+  qz = { queue: shuffle(list).map(function (i) { return { i: i, kind: Math.random() < 0.5 ? 'A' : 'B' }; }), pos: 0, wrong: new Set(), ok: 0, total: 0, weak: [], mode: mode, locked: false };
+  quiz();
+}
+function distractors(i, pool) {
+  const t = F[i][4], s = Math.floor(i / 10);
+  const cand = pool.filter(function (j) { return j !== i; }).map(function (j) {
+    return { j: j, sc: (F[j][4] === t ? 2 : 0) + (Math.floor(j / 10) === s ? 1 : 0) + Math.random() * 1.5 };
+  });
+  cand.sort(function (a, b) { return b.sc - a.sc; });
+  return cand.slice(0, 3).map(function (x) { return x.j; });
+}
+function quiz() {
+  if (qz.pos >= qz.queue.length) return summary();
+  const q = qz.queue[qz.pos], i = q.i, f = F[i];
+  const all = F.map(function (_, k) { return k; });
+  const opts = shuffle([i].concat(distractors(i, all)));
+  qz.locked = false;
+  let h = '<div class="top"><button class="back" id="bk">退出</button><span class="cnt">' + (qz.pos + 1) + '/' + qz.queue.length + '</span></div>';
+  h += '<div class="bar"><i style="width:' + (qz.pos / qz.queue.length * 100) + '%"></i></div>';
+  if (q.kind === 'A') {
+    h += '<div class="plate" style="margin-top:14px">' + glyph(f, 150) + '</div><div class="q">' + f[5] + '</div><div class="opts">';
+    opts.forEach(function (j) { h += '<button class="opt name" data-j="' + j + '">' + F[j][0] + '</button>'; });
+  } else {
+    h += '<div class="qname">' + f[0] + '</div><div class="q">哪一条描述的是它？</div><div class="opts">';
+    opts.forEach(function (j) { h += '<button class="opt" data-j="' + j + '">' + F[j][5] + '</button>'; });
+  }
+  h += '</div><div class="fb" id="fb"></div>';
+  app.innerHTML = h;
+  document.getElementById('bk').onclick = home;
+  app.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { answer(+b.dataset.j, i, q); }; });
+  window.scrollTo(0, 0);
+}
+function answer(j, i, q) {
+  if (qz.locked) return;
+  qz.locked = true;
+  const right = j === i;
+  app.querySelectorAll('.opt').forEach(function (b) {
+    const v = +b.dataset.j;
+    if (v === i) b.classList.add('good'); else if (v === j) b.classList.add('bad');
+  });
+  const c = card(i) || { b: 0, d: Date.now() };
+  if (right) {
+    if (!qz.wrong.has(i)) c.b = Math.min(5, c.b + 1); else c.b = Math.max(c.b, 1);
+    c.d = Date.now() + INTERVALS[c.b] * DAY;
+    qz.ok++;
+  } else {
+    c.b = 0; c.d = Date.now();
+    qz.wrong.add(i);
+    if (qz.weak.indexOf(F[i][0]) < 0) qz.weak.push(F[i][0]);
+    qz.queue.splice(Math.min(qz.pos + 4, qz.queue.length), 0, { i: i, kind: q.kind === 'A' ? 'B' : 'A' });
+  }
+  qz.total++;
+  store.cards[i] = c;
+  save();
+  const f = F[i];
+  let h = '<div class="' + (right ? 'ok' : 'no') + '">' + (right ? '答对了' : '答错了，正确答案是：' + f[0]) + '</div>';
+  h += '<div class="block"><div class="k">' + f[0] + '</div>' + f[5] + '<div class="hook" style="margin-top:6px">' + f[6] + '</div></div>';
+  h += imgLink(i) + '<div style="height:14px"></div><button class="btn" id="nq">下一题</button>';
+  const fb = document.getElementById('fb');
+  fb.innerHTML = h;
+  document.getElementById('nq').onclick = function () { qz.pos++; quiz(); };
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function summary() {
+  const pct = qz.total ? Math.round(qz.ok / qz.total * 100) : 0;
+  let h = '<div class="top"><button class="back" id="bk">返回</button></div><div class="big">' + pct + '%</div><p class="center">答对 ' + qz.ok + ' / ' + qz.total + ' 题</p>';
+  if (qz.weak.length) h += '<div class="center" style="margin-top:14px">需要再看看：</div><div class="weak" style="justify-content:center">' + qz.weak.map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>';
+  else h += '<p class="center">这一轮全对，很稳。</p>';
+  h += '<button class="btn" id="hm">回到首页</button>';
+  app.innerHTML = h;
+  document.getElementById('bk').onclick = home;
+  document.getElementById('hm').onclick = home;
+  window.scrollTo(0, 0);
+}
+home();
+</script>
+</body>
+</html>
