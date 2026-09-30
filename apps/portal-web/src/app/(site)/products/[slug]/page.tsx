@@ -6,6 +6,7 @@ import {
   allProducts,
   containerName,
   downloadHrefOf,
+  externalOf,
   findProduct,
   isLive,
   toolHrefOf,
@@ -52,6 +53,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
   const live = isLive(product);
   const tool = toolHrefOf(product);
   const download = downloadHrefOf(product);
+  const external = externalOf(product);
   const media = mediaFor(product.slug);
   const host = new URL(clientEnv.NEXT_PUBLIC_SITE_URL).host;
 
@@ -129,6 +131,23 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
           >
             {messages.productCard.download}
           </Link>
+        </section>
+      ) : external ? (
+        <section className="border-line bg-surface mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
+          <p className="text-muted text-sm">
+            {messages.products.externalNotice
+              .replace('{name}', external.name)
+              .replace('{host}', new URL(external.href).host)}
+          </p>
+          <a
+            href={external.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
+          >
+            {messages.productCard.goExternal.replace('{name}', external.name)}
+            <span aria-hidden="true">↗</span>
+          </a>
         </section>
       ) : (
         <p className="border-line text-muted mt-10 rounded-[var(--radius-lg)] border border-dashed p-8 text-sm">

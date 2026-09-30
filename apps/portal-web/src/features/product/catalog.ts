@@ -57,6 +57,13 @@ export function toolHrefOf(product: CatalogProduct): string | undefined {
   return 'toolHref' in product ? product.toolHref : undefined;
 }
 
+/** 站外推荐：由第三方网站提供，只给链接，在新标签页打开 */
+export function externalOf(product: CatalogProduct): { href: string; name: string } | undefined {
+  return 'externalHref' in product && 'externalName' in product
+    ? { href: product.externalHref, name: product.externalName }
+    : undefined;
+}
+
 /** 下载页入口。只有已上架安装包的产品才有这个字段 */
 export function downloadHrefOf(product: CatalogProduct): string | undefined {
   return 'downloadHref' in product ? product.downloadHref : undefined;

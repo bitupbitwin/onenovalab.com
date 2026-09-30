@@ -3,6 +3,7 @@ import { messages } from '@/messages/zh-CN';
 import {
   containerName,
   downloadHrefOf,
+  externalOf,
   isLive,
   toolHrefOf,
   type CatalogProduct,
@@ -23,6 +24,7 @@ export function ProductCard({ product, container }: { product: CatalogProduct; c
   // 其余情况（在线工具、全部）仍优先在线使用
   const preferDownload = container !== undefined && container !== 'online' && download !== undefined;
   const tool = preferDownload ? undefined : toolHrefOf(product);
+  const external = externalOf(product);
 
   return (
     <article className="border-line bg-surface on-lift on-corner flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-6">
@@ -57,14 +59,24 @@ export function ProductCard({ product, container }: { product: CatalogProduct; c
           >
             {messages.productCard.useNow}
           </Link>
+        ) : download ? (
+          <Link
+            href={download}
+            className="bg-impact text-impact-contrast on-impact-target inline-flex h-8 items-center rounded-[var(--radius-md)] px-3 text-[0.8125rem] font-semibold"
+          >
+            {messages.productCard.download}
+          </Link>
         ) : (
-          download && (
-            <Link
-              href={download}
-              className="bg-impact text-impact-contrast on-impact-target inline-flex h-8 items-center rounded-[var(--radius-md)] px-3 text-[0.8125rem] font-semibold"
+          external && (
+            <a
+              href={external.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-impact text-impact-contrast on-impact-target inline-flex h-8 items-center gap-1 rounded-[var(--radius-md)] px-3 text-[0.8125rem] font-semibold"
             >
-              {messages.productCard.download}
-            </Link>
+              {messages.productCard.goExternal.replace('{name}', external.name)}
+              <span aria-hidden="true">↗</span>
+            </a>
           )
         )}
         <Link

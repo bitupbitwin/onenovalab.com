@@ -503,6 +503,8 @@ export const messages = {
     statusPlanned: '准备中',
     useNow: '立即使用',
     download: '前往下载',
+    /* 站外推荐：按钮写明去哪个网站，不冒充本站产品 */
+    goExternal: '前往 {name}',
     solves: '解决什么问题',
   },
 
@@ -578,8 +580,11 @@ export const messages = {
       displayName: '每日脉搏',
       containers: ['online'],
       problem: '资讯太多，没时间逐条看。',
-      blurb: '每日资讯与信息摘要。',
-      status: 'planned',
+      blurb: 'AI 行业每日精选与 AI 日报：先扫摘要，再点开感兴趣的内容。目前由第三方站点 AIHOT 提供，非本站出品。',
+      status: 'live',
+      // 站外推荐：只放链接、新标签页打开，不嵌入也不转载对方内容
+      externalHref: 'https://aihot.news/',
+      externalName: 'AIHOT',
     },
     {
       slug: 'ai-model-hub',
@@ -730,6 +735,8 @@ export const messages = {
     runInBrowser: '在浏览器里直接运行，不需要安装。',
     installLocally: '下载安装包，在你自己的电脑上运行。下载页提供版本号、体积与 SHA-256 校验值。',
     plannedNotice: '这个产品还没有上线。上线后这里会显示版本号、体积与 SHA-256 校验值。',
+    externalNotice:
+      '这是站外推荐，内容由第三方网站 {name}（{host}）提供，不是 OneNova Lab 出品。点击后在新标签页打开，本站不会向对方传递你的任何信息。',
   },
 
   downloads: {
