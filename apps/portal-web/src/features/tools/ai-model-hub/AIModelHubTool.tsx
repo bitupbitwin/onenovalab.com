@@ -2,7 +2,15 @@
 
 import { useMemo, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
-import { DATA_AS_OF, MODEL_ENTRIES, type ModelEntry, type SourceLink } from './providers';
+import {
+  DATA_AS_OF,
+  hasOpenWeights,
+  matchesMultimodal,
+  matchesOpenness,
+  MODEL_ENTRIES,
+  type ModelEntry,
+  type SourceLink,
+} from './providers';
 import {
   allVisibleExpanded,
   collapseAllVisible,
@@ -37,8 +45,8 @@ export function AIModelHubTool() {
     const q = query.trim().toLowerCase();
     return MODEL_ENTRIES.filter((e) => {
       if (region !== 'all' && e.region !== region) return false;
-      if (openness !== 'all' && e.openness !== openness) return false;
-      if (multimodal !== 'all' && e.multimodal !== multimodal) return false;
+      if (openness !== 'all' && !matchesOpenness(e, openness)) return false;
+      if (multimodal !== 'all' && !matchesMultimodal(e, multimodal)) return false;
       if (!q) return true;
       return (
         e.provider.toLowerCase().includes(q) ||
@@ -159,8 +167,8 @@ function EntryCard({
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
           <Tag text={entry.region} />
-          <Tag text={entry.openness} tone={entry.openness === '开源' ? 'brand' : undefined} />
-          {entry.multimodal === '是' && <Tag text={t.multimodalTag} />}
+          <Tag text={entry.openness} tone={hasOpenWeights(entry) ? 'brand' : undefined} />
+          {matchesMultimodal(entry, '是') && <Tag text={t.multimodalTag} />}
         </div>
       </div>
 

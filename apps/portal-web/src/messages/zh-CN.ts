@@ -234,7 +234,7 @@ export const messages = {
       slug: 'ai-model-hub',
       eyebrow: '不用记，能查就行',
       title: 'AI 模型中心',
-      subtitle: '33 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
+      subtitle: '39 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
       privacy: '纯静态数据，不调用任何外部接口。',
 
       searchLabel: '搜索',
@@ -592,7 +592,7 @@ export const messages = {
       displayName: 'AI 模型中心',
       containers: ['online'],
       problem: '模型太多、变化太快，选型时不知道该信哪份资料。',
-      blurb: '33 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
+      blurb: '39 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
       status: 'live',
       toolHref: '/tools/ai-model-hub',
     },
