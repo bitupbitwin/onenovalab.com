@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "provider": "深度求索",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=deepseek-ai&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "阿里云",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=Qwen&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "月之暗面",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=moonshotai&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "智谱AI",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=zai-org&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "MiniMax",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=MiniMaxAI&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "小米",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=XiaomiMiMo&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "Meta",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=meta-models&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "Google",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=google&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "Mistral AI",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=mistralai&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "NVIDIA",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=nvidia&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "蚂蚁集团",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=inclusionAI&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "Lightricks",
+      "kind": "hf-models",
+      "label": "官方组织最新模型",
+      "url": "https://huggingface.co/api/models?author=Lightricks&sort=createdAt&direction=-1&limit=5"
+    },
+    {
+      "provider": "Lightricks",
+      "kind": "github-releases",
+      "label": "官方仓库发布记录",
+      "url": "https://api.github.com/repos/Lightricks/LTX-2/releases?per_page=5"
+    },
+    {
+      "provider": "蚂蚁集团",
+      "kind": "github-tags",
+      "label": "官方仓库版本标签",
+      "url": "https://api.github.com/repos/inclusionAI/Ling/tags?per_page=5"
+    },
+    { "provider": "OpenAI", "kind": "rss", "label": "官方新闻订阅", "url": "https://openai.com/news/rss.xml" }
+  ],
+  "excludeUrls": []
+}

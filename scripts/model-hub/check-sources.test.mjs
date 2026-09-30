@@ -1,0 +1,497 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  normalizeHtml,
+  hashText,
+  snapshotSource,
+  fetchSource,
+  scanSources,
+  generateReport,
+  encodeStateBody,
+  decodeStateBody,
+  createGithubStore,
+  persistScan,
+  main,
+  shanghaiDate,
+} from "./check-sources.mjs";
+import { parseProviders, buildWatchlist, loadWatchlist, PROVIDERS_FILE, EXTRA_SOURCES_FILE } from "./watchlist.mjs";
+
+const originalFetch = globalThis.fetch;
+before(() => {
+  globalThis.fetch = () => {
+    throw new Error("测试禁止真实联网，必须注入网络替身。");
+  };
+});
+after(() => {
+  globalThis.fetch = originalFetch;
+});
+const now = new Date("2026-09-30T17:30:00Z");
+const html =
+  "<main><h1>官方模型中心</h1><p>模型 Alpha 支持输入与输出；每百万 token 输入 $2 / 输出 $8，上下文 128000。</p></main>";
+function source(name = "甲厂商", path = "models", kind = "html") {
+  return { url: `https://official.example/${path}`, providers: [name], kind, label: "官方来源" };
+}
+function respond(body = html, status = 200) {
+  return new Response(body, { status });
+}
+const offline = async () => respond();
+
+test("归一化去除脚本、样式、导航、页脚、时间和随机标识，保留型号、日期及价格", () => {
+  const noisy = `${html}<script>const csrf='xxx';</script><style>body{}</style><nav>随机菜单</nav><footer>浏览量 123</footer>
+    <!-- 缓存 --> <input name="csrf" value="abc"><span id="random-123"> </span>
+    2026-09-30T08:09:10.123Z csrf_token=abcdef request_id=123abc
+    123e4567-e89b-12d3-a456-426614174000`;
+  assert.equal(normalizeHtml(noisy), normalizeHtml(html));
+  assert.match(normalizeHtml(html), /输入 \$2 \/ 输出 \$8/);
+  assert.match(normalizeHtml("<p>Alpha-3.5 发布于 2026-09-30，价格 0.8 元。</p>"), /Alpha-3.5 发布于 2026-09-30/);
+});
+
+test("哈希忽略空白、属性及动态模板，实体表示相同内容时稳定", () => {
+  const first = '<main id="a"><h1>模型 A &amp; B</h1><p>输入 &#36;2 / 输出 $8</p></main>';
+  const second = '<main id="b">\n<h1> 模型 A & B </h1>  <p class="x">输入 $2 / 输出 $8</p></main>';
+  assert.equal(hashText(normalizeHtml(first)), hashText(normalizeHtml(second)));
+  assert.notEqual(hashText(normalizeHtml(first)), hashText(normalizeHtml(first.replace("$8", "$9"))));
+});
+
+test("JSON 仅比较模型 id 与创建时间，忽略下载量、点赞数和返回顺序", () => {
+  const s = source("甲厂商", "api", "hf-models");
+  const first = [
+    { id: "org/A", createdAt: "2026-09-29T00:00:00Z", downloads: 1 },
+    { id: "org/B", createdAt: "2026-09-30T00:00:00Z" },
+  ];
+  const second = [
+    { ...first[1], likes: 20 },
+    { ...first[0], downloads: 1000 },
+  ];
+  assert.equal(snapshotSource(s, JSON.stringify(first)).hash, snapshotSource(s, JSON.stringify(second)).hash);
+  assert.throws(() => snapshotSource(s, '{"error":"访问拒绝"}'), /列表/);
+  assert.throws(() => snapshotSource(s, '[{"id":"org/A"}]'), /创建时间/);
+});
+
+test("支持 GitHub releases、tags、通用 JSON 和 RSS/Atom 的关键字段", () => {
+  const releases = snapshotSource(
+    source("甲厂商", "releases", "github-releases"),
+    JSON.stringify([
+      { tag_name: "v1", published_at: "2026-09-30", name: "发布", body: "新模型", assets: [{ downloads: 100 }] },
+    ]),
+  );
+  assert.equal(releases.items[0].id, "v1");
+  const tags = snapshotSource(source("甲厂商", "tags", "github-tags"), '[{"name":"v1","commit":{"sha":"abc"}}]');
+  assert.equal(tags.items[0].sha, "abc");
+  const custom = { ...source("甲厂商", "json", "json"), fields: ["id", "model.price"] };
+  assert.equal(snapshotSource(custom, '[{"id":"a","model":{"price":2},"noise":3}]').items[0]["model.price"], 2);
+  assert.throws(() => snapshotSource(custom, '[{"id":"a"}]'), /关键字段/);
+  const rss =
+    "<rss><channel><lastBuildDate>动态时间</lastBuildDate><item><guid>模型甲</guid><title><![CDATA[新模型 A & B]]></title><pubDate>2026-09-30</pubDate><description>新能力</description></item></channel></rss>";
+  assert.equal(snapshotSource(source("甲厂商", "feed", "rss"), rss).items[0].id, "模型甲");
+  assert.equal(
+    snapshotSource(source("甲厂商", "feed", "rss"), rss).hash,
+    snapshotSource(source("甲厂商", "feed", "rss"), rss.replace("动态时间", "另一个时间")).hash,
+  );
+  const atom =
+    '<feed><entry><title>新模型</title><link href="https://official.example/new"/><updated>2026-09-30</updated></entry></feed>';
+  assert.equal(snapshotSource(source("甲厂商", "feed", "rss"), atom).items[0].id, "https://official.example/new");
+  assert.throws(() => snapshotSource(source("甲厂商", "feed", "rss"), html), /RSS/);
+});
+
+test("首次运行只建立基线，不发布报告；同样内容无变化", async () => {
+  const sources = [source(), source("乙厂商", "price")];
+  const first = await scanSources(sources, null, { fetchImpl: offline, now });
+  assert.equal(first.baselines, 2);
+  assert.equal(first.changed.length, 0);
+  const calls = [];
+  await persistScan(
+    { publishReport: async () => calls.push("报告"), writeState: async () => calls.push("状态") },
+    first,
+    shanghaiDate(now),
+  );
+  assert.deepEqual(calls, ["状态"]);
+  const second = await scanSources(sources, first.state, { fetchImpl: offline, now });
+  assert.equal(second.unchanged, 2);
+  assert.equal(second.baselines, 0);
+});
+
+test("结构化变化摘要列出新模型，移出最新列表不误称为删除", async () => {
+  const s = source("甲厂商", "api", "hf-models");
+  const previous = { version: 1, sources: { [s.url]: snapshotSource(s, '[{"id":"org/A","createdAt":"2026-09-29"}]') } };
+  const scan = await scanSources([s], previous, {
+    fetchImpl: async () => respond('[{"id":"org/B","createdAt":"2026-09-30"}]'),
+  });
+  assert.equal(scan.changed.length, 1);
+  assert.match(scan.changed[0].summary, /新出现的条目：org\/B/);
+  assert.match(scan.changed[0].summary, /不代表模型被删除/);
+});
+
+test("网页价格变化会报告简短差异", async () => {
+  const s = source();
+  const baseline = await scanSources([s], null, { fetchImpl: offline });
+  const scan = await scanSources([s], baseline.state, { fetchImpl: async () => respond(html.replace("$8", "$9")) });
+  assert.equal(scan.changed.length, 1);
+  assert.match(scan.changed[0].summary, /9/);
+});
+
+test("失败不算变化，保留旧基线；新来源失败后首次恢复只建基线", async () => {
+  const s = source();
+  const previous = await scanSources([s], null, { fetchImpl: offline });
+  const failed = await scanSources([s], previous.state, { fetchImpl: async () => respond("", 403) });
+  assert.equal(failed.failed.length, 1);
+  assert.equal(failed.changed.length, 0);
+  assert.deepEqual(failed.state.sources[s.url], previous.state.sources[s.url]);
+  const firstFail = await scanSources([s], null, { fetchImpl: async () => respond("", 403) });
+  const recovered = await scanSources([s], firstFail.state, { fetchImpl: offline });
+  assert.equal(recovered.baselines, 1);
+  assert.equal(recovered.changed.length, 0);
+});
+
+test("只有来源失败超过一半才返回非零；恰好一半和单个失败均可完成", async () => {
+  const sources = [source("甲", "1"), source("乙", "2"), source("丙", "3"), source("丁", "4")];
+  for (const count of [1, 2, 3]) {
+    const scan = await scanSources(sources, null, {
+      fetchImpl: async (url) => (Number(new URL(url).pathname.slice(1)) <= count ? respond("", 403) : respond()),
+    });
+    assert.equal(scan.failed.length, count);
+    assert.equal(scan.exitCode, count > 2 ? 1 : 0);
+  }
+});
+
+test("最多四路并发，每个失败 URL 最多重试一次，带正常 User-Agent", async () => {
+  let active = 0;
+  let maximum = 0;
+  const attempts = new Map();
+  const sources = Array.from({ length: 9 }, (_, index) => source("甲", String(index)));
+  const scan = await scanSources(sources, null, {
+    fetchImpl: async (url, options) => {
+      assert.match(options.headers["User-Agent"], /OneNovaLab/);
+      assert.equal(options.signal instanceof AbortSignal, true);
+      active++;
+      maximum = Math.max(maximum, active);
+      attempts.set(url, (attempts.get(url) ?? 0) + 1);
+      await new Promise((done) => setTimeout(done, 5));
+      active--;
+      return respond("", 503);
+    },
+  });
+  assert.equal(maximum, 4);
+  assert.equal(scan.failed.length, 9);
+  assert.deepEqual([...attempts.values()], Array(9).fill(2));
+});
+
+test("超时包含响应正文阶段，不会无限等待，预算耗尽也会保留旧状态", async () => {
+  let attempts = 0;
+  await assert.rejects(
+    fetchSource(source(), {
+      timeoutMs: 5,
+      fetchImpl: async () => {
+        attempts++;
+        return { ok: true, text: () => new Promise(() => {}) };
+      },
+    }),
+    /超时/,
+  );
+  assert.equal(attempts, 2);
+  const s = source();
+  const initial = await scanSources([s], null, { fetchImpl: offline });
+  const budget = await scanSources([s], initial.state, {
+    budgetMs: 0,
+    fetchImpl: () => assert.fail("预算耗尽后不能发请求"),
+  });
+  assert.match(budget.failed[0].error, /预算耗尽/);
+  assert.deepEqual(budget.state.sources[s.url], initial.state.sources[s.url]);
+});
+
+test("200 人机验证、空网页、无效 JSON 和缺失字段计为失败", async () => {
+  for (const body of [
+    "<html><script>动态应用</script></html>",
+    "<h1>Just a moment</h1><p>Verify you are human before viewing official models.</p>",
+  ]) {
+    const scan = await scanSources([source()], null, { fetchImpl: async () => respond(body) });
+    assert.equal(scan.failed.length, 1);
+    assert.deepEqual(scan.state.sources, {});
+  }
+  await assert.rejects(
+    fetchSource(source("甲", "api", "hf-models"), { fetchImpl: async () => respond("无法解析") }),
+    /JSON/,
+  );
+});
+
+test("新增来源及解析类型调整只建立基线，移出清单的旧状态被清理", async () => {
+  const s = source();
+  const previous = await scanSources([s, source("旧厂商", "old")], null, { fetchImpl: offline });
+  const changedKind = { ...s, kind: "hf-models" };
+  const next = await scanSources([changedKind], previous.state, { fetchImpl: async () => respond("[]") });
+  assert.equal(next.baselines, 1);
+  assert.equal(next.changed.length, 0);
+  assert.equal(Object.keys(next.state.sources).length, 1);
+});
+
+test("报告按厂商归类，优先结构化信号，包含失败、北京时间与安全文本", async () => {
+  const initial = await scanSources([source()], null, { fetchImpl: offline });
+  const scan = {
+    ...initial,
+    changed: [
+      { ...source("乙厂商", "page"), summary: "新文本 <script> @someone" },
+      { ...source("甲厂商", "api", "hf-models"), summary: "新模型 org/B" },
+    ],
+    failed: [{ ...source("丙厂商", "fail"), error: "HTTP 403" }],
+  };
+  const report = generateReport(scan, shanghaiDate(now));
+  assert.equal(report.title, "AI 模型中心：2 家厂商官方页面有变化（2026-10-01）");
+  assert.match(report.body, /## 甲厂商/);
+  assert.match(report.body, /结构化信号/);
+  assert.match(report.body, /HTTP 403/);
+  assert.match(report.body, /尚未确认模型或价格更新/);
+  assert.ok(!report.body.includes("@someone"));
+  assert.ok(!report.body.includes("<script>"));
+  const updated = generateReport(
+    { ...scan, changed: [{ ...source("丁厂商", "new"), summary: "新变化" }] },
+    "2026-10-01",
+    report.body,
+  );
+  assert.match(updated.title, /3 家厂商/);
+  assert.match(updated.body, /org\/B/);
+});
+
+test("状态代码块可往返，压缩节选后仍保留完整哈希，拒绝坏状态", async () => {
+  const scan = await scanSources([source()], null, { fetchImpl: offline, now });
+  assert.deepEqual(decodeStateBody(encodeStateBody(scan.state)), scan.state);
+  const many = { version: 1, sources: {} };
+  for (let index = 0; index < 180; index++)
+    many.sources[`https://official.example/${index}`] = {
+      kind: "html",
+      hash: hashText(String(index)),
+      text: "内容".repeat(150),
+    };
+  const body = encodeStateBody(many);
+  assert.ok(body.length <= 60_000);
+  assert.equal(decodeStateBody(body).sources["https://official.example/0"].hash, hashText("0"));
+  assert.throws(() => decodeStateBody("```json\n{}\n```"), /标记缺失/);
+  await assert.rejects(
+    scanSources([source()], { version: 1, sources: { bad: { hash: "错误" } } }, { fetchImpl: offline }),
+    /状态/,
+  );
+});
+
+test("报告失败不能前移基线；报告成功先发布再写状态，无变化不调用报告接口", async () => {
+  const scan = await scanSources([source()], null, { fetchImpl: offline });
+  scan.changed = [{ ...source(), summary: "新变化" }];
+  let wrote = false;
+  await assert.rejects(
+    persistScan(
+      {
+        publishReport: async () => {
+          throw new Error("写报告失败");
+        },
+        writeState: async () => {
+          wrote = true;
+        },
+      },
+      scan,
+      "2026-10-01",
+    ),
+    /写报告失败/,
+  );
+  assert.equal(wrote, false);
+  const order = [];
+  await persistScan(
+    { publishReport: async () => order.push("报告"), writeState: async () => order.push("状态") },
+    scan,
+    "2026-10-01",
+  );
+  assert.deepEqual(order, ["报告", "状态"]);
+});
+
+function githubMock(seed = []) {
+  const issues = structuredClone(seed);
+  const labels = new Set();
+  const calls = [];
+  let nextNumber = 200;
+  return {
+    issues,
+    calls,
+    fetchImpl: async (raw, options) => {
+      const url = new URL(raw);
+      const path = url.pathname.replace("/repos/owner/repo", "");
+      const method = options.method;
+      const payload = options.body ? JSON.parse(options.body) : null;
+      calls.push({ path, method, payload, page: url.searchParams.get("page") });
+      assert.equal(url.origin, "https://api.github.com");
+      assert.equal(options.headers.Authorization, "Bearer 测试令牌");
+      if (path.startsWith("/labels/") && method === "GET")
+        return respond(JSON.stringify({ name: path.slice(8) }), labels.has(path.slice(8)) ? 200 : 404);
+      if (path === "/labels" && method === "POST") {
+        labels.add(payload.name);
+        return respond(JSON.stringify(payload), 201);
+      }
+      if (path === "/issues" && method === "GET") {
+        const matching = issues.filter((issue) => issue.labels.includes(url.searchParams.get("labels")));
+        const page = Number(url.searchParams.get("page"));
+        return respond(JSON.stringify(matching.slice((page - 1) * 100, page * 100)));
+      }
+      if (path === "/issues" && method === "POST") {
+        const issue = { ...payload, number: nextNumber++, state: "open" };
+        issues.push(issue);
+        return respond(JSON.stringify(issue), 201);
+      }
+      if (/^\/issues\/\d+$/.test(path) && method === "PATCH") {
+        const issue = issues.find((item) => item.number === Number(path.split("/").at(-1)));
+        Object.assign(issue, payload);
+        return respond(JSON.stringify(issue));
+      }
+      assert.fail(`未预期的 GitHub 模拟请求：${method} ${path}`);
+    },
+  };
+}
+
+test("GitHub 状态 Issue 首次创建一次并复用，关闭后重开；无变化仅更新状态", async () => {
+  const mock = githubMock();
+  const store = createGithubStore({ repository: "owner/repo", token: "测试令牌", fetchImpl: mock.fetchImpl });
+  assert.equal(await store.readState(), null);
+  const scan = await scanSources([source()], null, { fetchImpl: offline });
+  await persistScan(store, scan, "2026-10-01");
+  assert.equal(mock.issues.length, 1);
+  assert.deepEqual(mock.issues[0].labels, ["model-hub-watch-state"]);
+  mock.issues[0].state = "closed";
+  assert.deepEqual(await store.readState(), scan.state);
+  await persistScan(store, scan, "2026-10-01");
+  assert.equal(mock.issues.length, 1);
+  assert.equal(mock.issues[0].state, "open");
+});
+
+test("同一天报告更新已有 Issue 并累计，跨天创建新报告；报告查询忽略 PR", async () => {
+  const mock = githubMock();
+  const store = createGithubStore({ repository: "owner/repo", token: "测试令牌", fetchImpl: mock.fetchImpl });
+  const initial = await scanSources([source()], null, { fetchImpl: offline });
+  const scan = { ...initial, changed: [{ ...source(), summary: "新变化" }] };
+  await store.publishReport(scan, "2026-10-01");
+  const number = mock.issues[0].number;
+  mock.issues[0].state = "closed";
+  await store.publishReport({ ...scan, changed: [{ ...source("乙厂商", "new"), summary: "新模型 B" }] }, "2026-10-01");
+  assert.equal(mock.issues.length, 1);
+  assert.equal(mock.issues[0].number, number);
+  assert.equal(mock.issues[0].state, "open");
+  assert.match(mock.issues[0].title, /2 家厂商/);
+  await store.publishReport(scan, "2026-10-02");
+  assert.equal(mock.issues.length, 2);
+});
+
+test("Issue 查询有分页，忽略 PR，拒绝重复状态和坏状态以免丢失基线", async () => {
+  const state = { version: 1, sources: {} };
+  const prs = Array.from({ length: 100 }, (_, index) => ({
+    number: index,
+    pull_request: {},
+    labels: ["model-hub-watch-state"],
+  }));
+  const saved = { number: 101, labels: ["model-hub-watch-state"], body: encodeStateBody(state) };
+  const mock = githubMock([...prs, saved]);
+  const store = createGithubStore({ repository: "owner/repo", token: "测试令牌", fetchImpl: mock.fetchImpl });
+  assert.deepEqual(await store.readState(), state);
+  assert.ok(mock.calls.some((call) => call.page === "2"));
+  mock.issues.push({ ...saved, number: 102 });
+  await assert.rejects(store.readState(), /多个状态/);
+  const bad = githubMock([{ ...saved, body: "错误内容" }]);
+  await assert.rejects(
+    createGithubStore({ repository: "owner/repo", token: "测试令牌", fetchImpl: bad.fetchImpl }).readState(),
+    /标记缺失/,
+  );
+});
+
+test("令牌仅用于 GitHub 仓库 API，不发送到第三方来源", async () => {
+  for (const url of [
+    "https://api.github.com/repos/owner/repo/tags",
+    "https://huggingface.co/api/models",
+    "https://api.github.com.example/repos/owner/repo/tags",
+  ]) {
+    await fetchSource(
+      { ...source("甲", "api", "hf-models"), url },
+      {
+        githubToken: "测试令牌",
+        fetchImpl: async (_, options) => {
+          assert.equal(
+            options.headers.Authorization,
+            url.startsWith("https://api.github.com/") ? "Bearer 测试令牌" : undefined,
+          );
+          return respond("[]");
+        },
+      },
+    );
+  }
+});
+
+test("dry-run 只使用临时文件和模拟来源，不读取或写入 Issue，二次运行可比较", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "model-watch-test-"));
+  const stateFile = join(directory, "state.json");
+  const logs = [];
+  const dependencies = { sources: [source()], now, log: (line) => logs.push(line), fetchImpl: offline };
+  try {
+    assert.equal(await main(["--dry-run", "--state-file", stateFile], dependencies), 0);
+    assert.ok(JSON.parse(await readFile(stateFile, "utf8")).sources[source().url]);
+    assert.ok(logs.some((line) => line.includes("不创建报告 Issue")));
+    logs.length = 0;
+    assert.equal(
+      await main(["--dry-run", "--state-file", stateFile], {
+        ...dependencies,
+        fetchImpl: async () => respond(html.replace("$8", "$9")),
+      }),
+      0,
+    );
+    assert.ok(logs.some((line) => line.includes("1 家厂商官方页面有变化")));
+    await assert.rejects(
+      main(["--dry-run", "--state-file", join(process.cwd(), "state.json")], dependencies),
+      /不能写入仓库/,
+    );
+    await assert.rejects(main(["--state-file", stateFile], dependencies), /仅能与/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("解析只接受字面量，覆盖转义、注释、空价格清单，禁止执行代码", () => {
+  const text = `export const MODEL_ENTRIES: readonly ModelEntry[] = [
+    { provider: '厂商\\u7532', officialUrl: 'https://official.example', /* 注释 */ sources: [{url:'https://official.example/models', label:'模型'}], pricingSources: [], model: '型号\\'甲' },
+  ]; export const DATA_AS_OF = '2026-09';`;
+  const entries = parseProviders(text);
+  assert.equal(entries[0].provider, "厂商甲");
+  assert.equal(entries[0].model, "型号'甲");
+  assert.equal(buildWatchlist(entries).length, 2);
+  assert.throws(() => parseProviders(text.replace("'型号\\'甲'", "process.exit(1)")), /禁止执行/);
+  assert.throws(() => parseProviders("export const MODEL_ENTRIES = [];"), /为空/);
+});
+
+test("清单完整覆盖当前厂商、去重、补充覆盖与排除，不修改数据文件", async () => {
+  const sources = await loadWatchlist();
+  const providerText = await readFile(PROVIDERS_FILE, "utf8");
+  const expectedProviders = [...providerText.matchAll(/\bprovider:\s*'([^']+)'/g)].map((match) => match[1]).sort();
+  assert.deepEqual([...new Set(sources.flatMap((s) => s.providers))].sort(), expectedProviders);
+  assert.equal(new Set(sources.map((s) => s.url)).size, sources.length);
+  const extra = JSON.parse(await readFile(EXTRA_SOURCES_FILE, "utf8"));
+  for (const configured of extra.sources.filter((item) => !extra.excludeUrls.includes(item.url))) {
+    assert.ok(sources.some((item) => item.url === configured.url && item.kind === configured.kind));
+  }
+  const entries = [
+    {
+      provider: "甲",
+      officialUrl: "https://official.example",
+      sources: [{ url: "https://official.example/api#模型" }],
+      pricingSources: [{ url: "https://official.example/api" }],
+    },
+  ];
+  const built = buildWatchlist(entries, {
+    version: 1,
+    sources: [{ provider: "甲", url: "https://official.example/api", label: "官方 API", kind: "hf-models" }],
+    excludeUrls: ["https://official.example/"],
+  });
+  assert.equal(built.length, 1);
+  assert.equal(built[0].kind, "hf-models");
+  assert.throws(
+    () =>
+      buildWatchlist(entries, {
+        version: 1,
+        sources: [{ provider: "未知", url: "https://official.example/api", label: "来源", kind: "html" }],
+        excludeUrls: [],
+      }),
+    /厂商/,
+  );
+});
