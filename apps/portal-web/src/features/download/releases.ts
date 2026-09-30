@@ -154,6 +154,16 @@ export const RELEASES: readonly Release[] = [
     sha256: '625a3eccaf97e5a37fe3c07e38365a2c714c378d4df58174e4dc2dcb7dd59bd4',
     requirements: CHROMIUM_BROWSERS,
     notes: EXTENSION_SIDELOAD,
+  },  {
+    slug: 'mortgage-planner',
+    platform: 'Android',
+    version: '1.0.1',
+    releasedAt: '2026-09-30',
+    fileName: 'MortgagePlanner-1.0.1-android.apk',
+    sizeBytes: 49337278,
+    sha256: '7362db9430ee572eb2e972d15635e173b180239f8cd14f5f8a8292b0d3295838',
+    requirements: ANDROID_7_PLUS,
+    notes: '安装后名为「房贷计算器」，计算在手机本地完成。' + ANDROID_SIDELOAD,
   },
 ];
 

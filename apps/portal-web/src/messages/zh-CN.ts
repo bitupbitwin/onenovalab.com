@@ -543,6 +543,7 @@ export const messages = {
       blurb: '房价、首付、公积金与商业贷分开算，提前还款按缩期或减额对比，逐期还款计划全列出来。',
       status: 'live',
       toolHref: '/tools/mortgage-planner',
+      downloadHref: '/downloads/mortgage-planner',
     },
     {
       slug: 'deep-question',
@@ -734,6 +735,7 @@ export const messages = {
     formLabel: '交付形态',
     runInBrowser: '在浏览器里直接运行，不需要安装。',
     installLocally: '下载安装包，在你自己的电脑上运行。下载页提供版本号、体积与 SHA-256 校验值。',
+    alsoInstallable: '也可以下载安装包离线使用。下载页提供版本号、体积与 SHA-256 校验值。',
     plannedNotice: '这个产品还没有上线。上线后这里会显示版本号、体积与 SHA-256 校验值。',
     externalNotice:
       '这是站外推荐，内容由第三方网站 {name}（{host}）提供，不是 OneNova Lab 出品。点击后在新标签页打开，本站不会向对方传递你的任何信息。',

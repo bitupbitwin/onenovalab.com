@@ -155,6 +155,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
         </p>
       )}
 
+      {/* 既能在线用又有安装包（如房贷计算器）：在线入口之外，再给下载入口 */}
+      {tool && download && (
+        <section className="border-line bg-surface mt-4 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
+          <p className="text-muted text-sm">{messages.products.alsoInstallable}</p>
+          <Link
+            href={download}
+            className="border-line text-fg inline-flex h-11 items-center rounded-[var(--radius-md)] border px-6 text-[0.9375rem] font-semibold"
+          >
+            {messages.productCard.download}
+          </Link>
+        </section>
+      )}
+
       <ProductIntroduction slug={product.slug} />
       {media && <ProductGallery media={media} />}
     </article>
