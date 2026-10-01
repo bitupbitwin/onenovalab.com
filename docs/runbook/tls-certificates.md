@@ -28,3 +28,10 @@ systemctl list-timers | grep certbot
 
 - 阿里云数字证书管理服务的「个人测试证书」，DigiCert DV，有效期 3 个月，**2026-12-27 到期**，不会自动续期。
 - 续期：在阿里云重新申请（手动 DNS 验证，火山引擎里的 `_dnsauth.dl` TXT 记录要保留），签发后到 OSS「域名管理 → 证书托管」换上新证书。
+
+## 模型世界子站 models.onenovalab.com（阿里云免费证书）
+
+- 2026-10-02 签发，阿里云「个人测试证书」，DigiCert DV，**2026-12-29 到期**，不会自动续期。
+- Bucket `onenovalab-models`（华东 2，公共读，静态网站托管）。CNAME 指向阿里云分配的 Bucket 专属域名 `onenovalab-models.cn-shanghai.taihangpfm.cn`；新建的 Bucket 控制台要求用这个地址，旧的 `*.oss-cn-shanghai.aliyuncs.com` 虽然也能访问，但控制台会显示「未生效」。
+- 续期：阿里云重新申请（手动 DNS 验证，主机记录 `_dnsauth.models`），签发后到 OSS「域名管理 → 证书托管」换上新证书。
+- 建议与 dl.onenovalab.com 一起在 12 月中旬续期。
