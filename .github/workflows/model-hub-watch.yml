@@ -1,0 +1,34 @@
+name: AI 模型中心每日官方来源检测
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # 北京时间每天 09:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  # 所有分支的手动运行与定时运行共享状态，必须串行，不能取消正在写状态的任务。
+  group: model-hub-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: 检测官方来源并更新报告
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 读取仓库
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: 设置 Node 版本
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: 检测官方来源
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/model-hub/check-sources.mjs
