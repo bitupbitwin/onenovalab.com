@@ -654,7 +654,8 @@ test("两次内容不同或二次回到基线均记为页面不稳定，保留�
     assert.equal(scan.failed.length, 0);
     assert.equal(scan.unchanged, 0);
     assert.equal(scan.exitCode, 0);
-    assert.deepEqual(scan.state.sources[s.url], initial.state.sources[s.url]);
+    // 基线内容不前移，只累计连续不稳定次数
+    assert.deepEqual(scan.state.sources[s.url], { ...initial.state.sources[s.url], unstableCount: 1 });
     const writes = [];
     await persistScan(
       { publishReport: async () => assert.fail("仅不稳定不能发布报告"), writeState: async () => writes.push("状态") },
@@ -669,6 +670,141 @@ test("两次内容不同或二次回到基线均记为页面不稳定，保留�
     assert.match(report.body, /## 本次页面不稳定/);
     assert.match(report.body, /两次内容不一致/);
     assert.match(report.title, /1 家厂商/);
+  }
+});
+
+test("连续 2 次不稳定即发布报告请人工核对；恢复稳定清零，抓取失败保留计数", async () => {
+  const s = source();
+  const initial = await scanSources([s], null, { fetchImpl: offline });
+  const flapping = () => {
+    let calls = 0;
+    return async () => respond(calls++ % 2 === 0 ? html.replace("$8", "$9") : html.replace("$8", "$10"));
+  };
+  const first = await scanSources([s], initial.state, { fetchImpl: flapping() });
+  assert.equal(first.unstable[0].unstableCount, 1);
+  assert.equal(first.persistentUnstable.length, 0);
+
+  const second = await scanSources([s], first.state, { fetchImpl: flapping() });
+  assert.equal(second.unstable[0].unstableCount, 2);
+  assert.equal(second.persistentUnstable.length, 1);
+  assert.equal(second.state.sources[s.url].hash, initial.state.sources[s.url].hash);
+  const calls = [];
+  await persistScan(
+    { publishReport: async () => calls.push("报告"), writeState: async () => calls.push("状态") },
+    second,
+    "2026-10-01",
+  );
+  assert.deepEqual(calls, ["报告", "状态"]);
+  const report = generateReport(second, "2026-10-01");
+  assert.match(report.title, /1 个官方来源持续不稳定，需人工核对/);
+  assert.match(report.body, /## 持续不稳定，需人工核对/);
+  assert.match(report.body, /连续 2 次/);
+
+  // 有变化时标题同时提示需人工核对的来源
+  const mixed = generateReport({ ...second, changed: [{ ...source("乙", "changed"), summary: "稳定变化" }] }, "2026-10-01");
+  assert.match(mixed.title, /1 家厂商官方页面有变化，另有 1 个来源需人工核对/);
+
+  // 抓取失败：保留计数
+  const failed = await scanSources([s], second.state, { fetchImpl: async () => respond("", 500) });
+  assert.equal(failed.state.sources[s.url].unstableCount, 2);
+  // 恢复为与基线一致：清零
+  const stable = await scanSources([s], failed.state, { fetchImpl: offline });
+  assert.equal(stable.unchanged, 1);
+  assert.equal(stable.state.sources[s.url].unstableCount, undefined);
+});
+
+test("A/B 页面：每个版本最多报告一次，回到已知版本不算变化也不复抓", async () => {
+  const s = source();
+  const v1 = html;
+  const v2 = html.replace("模型 Alpha", "模型 Alpha 新标签");
+  const v3 = html.replace("$8", "$12");
+  const initial = await scanSources([s], null, { fetchImpl: async () => respond(v1) });
+  const toV2 = await scanSources([s], initial.state, { fetchImpl: async () => respond(v2) });
+  assert.equal(toV2.changed.length, 1);
+  assert.equal(toV2.state.sources[s.url].variants.length, 1);
+
+  let calls = 0;
+  const backToV1 = await scanSources([s], toV2.state, {
+    fetchImpl: async () => {
+      calls++;
+      return respond(v1);
+    },
+  });
+  assert.equal(backToV1.changed.length, 0);
+  assert.equal(backToV1.unchanged, 1);
+  assert.equal(calls, 1, "已知版本不需要二次确认");
+  assert.equal(backToV1.state.sources[s.url].hash, toV2.state.sources[s.url].hash, "基线与版本记忆沿用");
+  assert.deepEqual(backToV1.state.sources[s.url].variants, toV2.state.sources[s.url].variants);
+
+  // 内容与基线一致时，版本记忆不能丢
+  const same = await scanSources([s], backToV1.state, { fetchImpl: async () => respond(v2) });
+  assert.deepEqual(same.state.sources[s.url].variants, toV2.state.sources[s.url].variants);
+
+  // 真正的新版本仍然报告，并提示可能是 A/B
+  const toV3 = await scanSources([s], same.state, { fetchImpl: async () => respond(v3) });
+  assert.equal(toV3.changed.length, 1);
+  assert.match(toV3.changed[0].summary, /可能是 A\/B 测试/);
+  assert.equal(toV3.state.sources[s.url].variants.length, 2);
+});
+
+test("不稳定阶段见到的版本不记忆：灰度上线完成后仍报告变化", async () => {
+  const s = source();
+  const before = html;
+  const after = html.replace("$8", "$6");
+  const initial = await scanSources([s], null, { fetchImpl: async () => respond(before) });
+  let calls = 0;
+  const rollout = await scanSources([s], initial.state, {
+    fetchImpl: async () => respond(calls++ === 0 ? after : before),
+  });
+  assert.equal(rollout.unstable.length, 1);
+  assert.equal(rollout.state.sources[s.url].variants, undefined);
+  const done = await scanSources([s], rollout.state, { fetchImpl: async () => respond(after) });
+  assert.equal(done.changed.length, 1, "灰度完成后的新版本不能被漏报");
+  assert.equal(done.state.sources[s.url].unstableCount, undefined);
+});
+
+test("版本记忆最多 8 个，格式错误的状态被拒绝", async () => {
+  const s = source();
+  let state = (await scanSources([s], null, { fetchImpl: async () => respond(html) })).state;
+  for (let i = 0; i < 12; i++)
+    state = (await scanSources([s], state, { fetchImpl: async () => respond(html.replace("$8", `$${20 + i}`)) })).state;
+  assert.equal(state.sources[s.url].variants.length, 8);
+  for (const bad of ["abc", ["xyz"], Array.from({ length: 9 }, () => "a".repeat(64))]) {
+    const broken = structuredClone(state);
+    broken.sources[s.url].variants = bad;
+    await assert.rejects(scanSources([s], broken, { fetchImpl: offline }), /无效/);
+  }
+});
+
+test("旧状态没有不稳定计数时照常使用，计数格式错误则拒绝", async () => {
+  const s = source();
+  const initial = await scanSources([s], null, { fetchImpl: offline });
+  const legacy = structuredClone(initial.state);
+  delete legacy.sources[s.url].unstableCount;
+  const scan = await scanSources([s], legacy, { fetchImpl: offline });
+  assert.equal(scan.baselines, 0);
+  assert.equal(scan.unchanged, 1);
+  for (const bad of [-1, 1.5, "2"]) {
+    const broken = structuredClone(initial.state);
+    broken.sources[s.url].unstableCount = bad;
+    await assert.rejects(scanSources([s], broken, { fetchImpl: offline }), /无效/);
+  }
+});
+
+test("对外抓取固定英文 Accept-Language，GitHub API 不带", async () => {
+  for (const url of ["https://ai.google.dev/gemini-api/docs/pricing", "https://huggingface.co/api/models", "https://api.github.com/repos/owner/repo/tags"]) {
+    await fetchSource(
+      { ...source("甲", "x", url.includes("/docs/") ? "html" : "hf-models"), url },
+      {
+        fetchImpl: async (_, options) => {
+          assert.equal(
+            options.headers["Accept-Language"],
+            url.startsWith("https://api.github.com/") ? undefined : "en-US,en;q=0.9",
+          );
+          return respond(url.includes("/docs/") ? html : "[]");
+        },
+      },
+    );
   }
 });
 

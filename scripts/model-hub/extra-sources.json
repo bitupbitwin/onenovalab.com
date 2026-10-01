@@ -89,7 +89,14 @@
       "label": "官方仓库版本标签",
       "url": "https://api.github.com/repos/inclusionAI/Ling/tags?per_page=5"
     },
-    { "provider": "OpenAI", "kind": "rss", "label": "官方新闻订阅", "url": "https://openai.com/news/rss.xml" }
+    {
+      "provider": "OpenAI",
+      "kind": "rss",
+      "label": "官方新闻订阅",
+      "url": "https://openai.com/news/rss.xml"
+    }
   ],
-  "excludeUrls": []
+  "excludeUrls": [
+    "https://developer.volcengine.com/articles/7665633658704298010"
+  ]
 }

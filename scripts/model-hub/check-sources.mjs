@@ -6,6 +6,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadWatchlist, compileIdPattern } from "./watchlist.mjs";
 
 const USER_AGENT = "OneNovaLab-ModelHubWatch/1.0 (+https://github.com/bitupbitwin/onenovalab.com)";
+export const ACCEPT_LANGUAGE = "en-US,en;q=0.9";
+/** 连续不稳定达到此次数时，即使没有「有变化」也要发报告请人工核对 */
+export const UNSTABLE_REPORT_THRESHOLD = 2;
+/** 每个来源最多记住几个曾确认的历史版本（A/B 测试） */
+export const MAX_VARIANTS = 8;
 const STATE_LABEL = "model-hub-watch-state";
 const REPORT_LABEL = "model-hub-watch";
 const STATE_MARKER = "<!-- model-hub-watch-state:v1 -->";
@@ -206,6 +211,9 @@ export async function fetchSource(
     "User-Agent": USER_AGENT,
     Accept: source.kind === "html" ? "text/html,text/plain;q=0.9" : "application/json,application/xml,text/xml;q=0.9",
   };
+  // 不声明语言时 ai.google.dev 等会随机返回德语、葡萄牙语等版本（实测 6 次抓到 5 个版本），
+  // 被误判为内容变化；固定英文后 6 次完全一致。
+  if (url.origin !== "https://api.github.com") headers["Accept-Language"] = ACCEPT_LANGUAGE;
   if (githubToken && url.origin === "https://api.github.com" && url.pathname.startsWith("/repos/"))
     headers.Authorization = `Bearer ${githubToken}`;
   let lastError;
@@ -261,6 +269,13 @@ export function validateState(state) {
       !/^[0-9a-f]{64}$/.test(snapshot.hash) ||
       typeof snapshot.kind !== "string" ||
       (snapshot.text !== undefined && typeof snapshot.text !== "string") ||
+      (snapshot.variants !== undefined &&
+        (!Array.isArray(snapshot.variants) ||
+          snapshot.variants.length > MAX_VARIANTS ||
+          snapshot.variants.some((hash) => !/^[0-9a-f]{64}$/.test(hash)))) ||
+      // 旧状态没有此字段，视为 0，向后兼容
+      (snapshot.unstableCount !== undefined &&
+        (!Number.isInteger(snapshot.unstableCount) || snapshot.unstableCount < 0)) ||
       (snapshot.items !== undefined &&
         (!Array.isArray(snapshot.items) || snapshot.items.some((item) => !item || typeof item !== "object")))
     ) {
@@ -301,23 +316,51 @@ export async function scanSources(sources, previous = null, options = {}) {
         const snapshot = await fetchWithinBudget(source);
         // 新增来源、首次成功和解析类型调整均先建立基线，不能制造模型变化。
         const baseline = !old || old.kind !== snapshot.kind || old.policy !== snapshot.policy;
+        // A/B 测试页面会在几个版本间切换（实测 claude.com/pricing 2 分钟内 3 个版本），
+        // 曾确认过的版本都算无变化；基线回到其中任一版本时，沿用原基线与版本记忆。
+        const knownVariants = baseline ? [] : (old.variants ?? []);
+        if (!baseline && old.hash !== snapshot.hash && knownVariants.includes(snapshot.hash)) {
+          const kept = { ...old };
+          delete kept.unstableCount;
+          state.sources[source.url] = kept;
+          results[index] = { ...source, status: "unchanged", baseline: false, summary: "", knownVariant: true };
+          continue;
+        }
         if (!baseline && old.hash !== snapshot.hash) {
           if (deadline - clock() <= confirmDelayMs)
             throw new Error("时间预算不足，变化无法完成二次确认，已保留原基线。");
           await sleep(confirmDelayMs);
           const confirmed = await fetchWithinBudget(source);
           if (snapshot.hash !== confirmed.hash) {
-            state.sources[source.url] = old;
-            results[index] = { ...source, status: "unstable", error: "间隔 30 秒的两次内容不一致，已保留原基线。" };
+            // 保留原基线，但累计连续不稳定次数：持续不稳定的页面也可能藏着真实变化，不能永远沉默
+            const unstableCount = (old.unstableCount ?? 0) + 1;
+            state.sources[source.url] = { ...old, unstableCount };
+            results[index] = {
+              ...source,
+              status: "unstable",
+              unstableCount,
+              error: `间隔 30 秒的两次内容不一致，已保留原基线（连续 ${unstableCount} 次）。`,
+            };
             continue;
           }
         }
-        state.sources[source.url] = snapshot;
+        // 新快照不带 unstableCount：内容稳定（无变化或确认有变化）即清零。
+        // 确认有变化时把旧基线记入版本记忆，A/B 页面每个版本最多误报一次；
+        // 不稳定阶段见到的版本不记忆，避免灰度上线中途见过的新版本在完全上线后被漏报。
+        const variants = baseline
+          ? []
+          : old.hash === snapshot.hash
+            ? knownVariants
+            : [...new Set([...knownVariants, old.hash])].filter((hash) => hash !== snapshot.hash).slice(-MAX_VARIANTS);
+        state.sources[source.url] = variants.length ? { ...snapshot, variants } : snapshot;
         results[index] = {
           ...source,
           status: baseline || old.hash === snapshot.hash ? "unchanged" : "changed",
           baseline,
-          summary: baseline || old.hash === snapshot.hash ? "" : summarizeDifference(old, snapshot),
+          summary:
+            baseline || old.hash === snapshot.hash
+              ? ""
+              : `${knownVariants.length ? "该页面曾出现多个版本，可能是 A/B 测试；" : ""}${summarizeDifference(old, snapshot)}`,
         };
       } catch (error) {
         if (old) state.sources[source.url] = old;
@@ -329,12 +372,14 @@ export async function scanSources(sources, previous = null, options = {}) {
   const changed = results.filter((result) => result.status === "changed");
   const failed = results.filter((result) => result.status === "failed");
   const unstable = results.filter((result) => result.status === "unstable");
+  const persistentUnstable = unstable.filter((result) => result.unstableCount >= UNSTABLE_REPORT_THRESHOLD);
   return {
     state,
     results,
     changed,
     failed,
     unstable,
+    persistentUnstable,
     total: sources.length,
     unchanged: results.filter((result) => result.status === "unchanged").length,
     baselines: results.filter((result) => result.baseline).length,
@@ -417,11 +462,16 @@ export function generateReport(scan, date, previousBody = "") {
     (a, b) => Number(a.kind === "html") - Number(b.kind === "html") || a.url.localeCompare(b.url),
   );
   const providers = [...new Set(changes.flatMap((source) => source.providers))].sort();
-  const title = `AI 模型中心：${providers.length} 家厂商官方页面有变化（${date}）`;
+  const persistent = scan.persistentUnstable ?? [];
+  const title = providers.length
+    ? `AI 模型中心：${providers.length} 家厂商官方页面有变化${persistent.length ? `，另有 ${persistent.length} 个来源需人工核对` : ""}（${date}）`
+    : `AI 模型中心：${persistent.length} 个官方来源持续不稳定，需人工核对（${date}）`;
   function render() {
     const lines = [
       marker,
-      "检测发现官方来源内容变化，尚未确认模型或价格更新。请按官方页面核实后再改数据。",
+      providers.length
+        ? "检测发现官方来源内容变化，尚未确认模型或价格更新。请按官方页面核实后再改数据。"
+        : "没有确认的变化，但有来源连续多次内容不稳定，可能藏着真实更新，请人工打开核对。",
       "",
       `北京时间：${date}；本次检测 ${scan.total} 个来源，有变化 ${scan.changed.length} 个、抓取失败 ${scan.failed.length} 个、页面不稳定 ${(scan.unstable ?? []).length} 个、无变化 ${scan.unchanged} 个（含新基线 ${scan.baselines} 个）。`,
       "",
@@ -436,6 +486,14 @@ export function generateReport(scan, date, previousBody = "") {
           `  - ${markdown(source.summary || "内容哈希有变化，请核对官方来源。")}`,
         );
       }
+      lines.push("");
+    }
+    if (persistent.length) {
+      lines.push("## 持续不稳定，需人工核对", "");
+      for (const source of persistent)
+        lines.push(
+          `- ${markdown(source.providers.join("、"))}：${link(source.url)}；连续 ${source.unstableCount} 次两次抓取不一致，原基线未前移`,
+        );
       lines.push("");
     }
     lines.push("## 本次抓取失败", "");
@@ -548,7 +606,7 @@ export function createGithubStore({
 export async function persistScan(store, scan, date) {
   // 先校验容量、发布报告，再前移基线；报告失败时下次仍能发现相同变化。
   encodeStateBody(scan.state);
-  if (scan.changed.length) await store.publishReport(scan, date);
+  if (scan.changed.length || (scan.persistentUnstable ?? []).length) await store.publishReport(scan, date);
   await store.writeState(scan.state);
 }
 
@@ -622,7 +680,9 @@ export async function main(argv = process.argv.slice(2), dependencies = {}) {
   log(
     `检测摘要：${scan.total} 个来源；有变化 ${scan.changed.length}；抓取失败 ${scan.failed.length}；页面不稳定 ${scan.unstable.length}；无变化 ${scan.unchanged}；新基线 ${scan.baselines}。`,
   );
-  if (!scan.changed.length) log("本次没有可报告的变化，不创建报告 Issue。");
+  if (!scan.changed.length && !scan.persistentUnstable.length) log("本次没有可报告的变化，不创建报告 Issue。");
+  else if (!scan.changed.length)
+    log(`没有确认的变化，但 ${scan.persistentUnstable.length} 个来源连续不稳定，将创建报告请人工核对。`);
   await persistScan(store, scan, shanghaiDate(now));
   if (scan.exitCode) log("超过一半的来源抓取失败，本次以非零退出码结束，请检查网络与来源可用性。");
   return scan.exitCode;
