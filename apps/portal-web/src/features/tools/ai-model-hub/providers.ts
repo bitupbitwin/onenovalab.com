@@ -324,7 +324,7 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
   {
     provider: 'Amazon',
     region: '国外',
-    officialUrl: 'https://aws.amazon.com/bedrock/nova/',
+    officialUrl: 'https://aws.amazon.com/nova/',
     model: 'Nova 2 Pro / Nova 2 Lite / Nova 2 Sonic',
     openness: '闭源',
     multimodal: '是',
