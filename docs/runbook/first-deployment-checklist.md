@@ -942,7 +942,7 @@ cd /opt/onenovalab && bash scripts/rollback-deployment.sh
 | 跳过阶段 5 备份 | 无回滚基点 |
 | `nginx -t` 未过就 reload | 直接打挂线上 |
 | 用 `restart` 代替 `reload` 切换 Nginx | 断开现有连接 |
-| 删除或覆盖 `/etc/letsencrypt` 下的证书 | 当前证书无自动续期兜底 |
+| 删除或覆盖 `/etc/letsencrypt` 下的证书 | 自动续期依赖其中的续期配置（见 tls-certificates.md） |
 | 删除 ACME TXT 记录 | 自动续期方案验证前保持 `pending-cleanup` |
 | 给 PostgreSQL 映射宿主端口 | 数据库不得对公网开放 |
 | 用 `latest` 作为生产版本 | `deploy.sh` 会拒绝 |
