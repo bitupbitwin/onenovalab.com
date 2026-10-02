@@ -3,10 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clientEnv } from "@/lib/env";
 import { renderReport } from "./report-render";
 
+// [方法, 名称, 回答的问题, 成本标签]
 const METHODS = [
-  ["structure-scanner", "方向与形态节点分析"],
-  ["trading-agents", "过往涨跌原因分析（调用大模型）"],
-  ["stock-analysis", "核心归因分析"],
+  ["structure-scanner", "方向与形态节点分析", "方向还吵吗？什么时候算清楚？清楚后往哪走？", "纯规则 · 不调用大模型"],
+  ["trading-agents", "过往涨跌原因分析", "为什么涨、为什么跌？多空各有什么理由？", "调用大模型 · 可能产生费用"],
+  ["stock-analysis", "核心归因分析", "这次异动的证据是什么？哪些是事实、哪些只是解释？", "纯规则 · 不调用大模型"],
 ] as const;
 const ERRORS: Record<string, string> = {
   owner_unconfigured: "私有访问密码尚未配置，请按部署清单在服务器完成初始化。",
@@ -71,7 +72,8 @@ export function StockWorkbench() {
   const [error, setError] = useState("");
   const [queue, setQueue] = useState<Queue | null>(null);
   const [busy, setBusy] = useState(false);
-  const [method, setMethod] = useState<string>("structure-scanner");
+  // 登录后先选模块；null 表示还在选择页
+  const [method, setMethod] = useState<string | null>(null);
   const [ticker, setTicker] = useState("");
   const [date, setDate] = useState("");
   const [paid, setPaid] = useState(false);
@@ -187,6 +189,7 @@ export function StockWorkbench() {
                   setSession({ configured: true, authenticated: false });
                   setQueue(null);
                   setReport(null);
+                  setMethod(null);
                 } catch (e) {
                   setError((e as Error).message);
                 }
@@ -196,90 +199,113 @@ export function StockWorkbench() {
               退出登录
             </button>
           </div>
-          <form
-            className="mt-4 grid gap-4 sm:grid-cols-2"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              setError("");
-              const signature = JSON.stringify([method, ticker, date, paid]);
-              if (pending.current?.signature !== signature) pending.current = { signature, id: crypto.randomUUID() };
-              try {
-                await request("/jobs", { requestId: pending.current.id, method, ticker, date, confirmPaid: paid });
-                pending.current = null;
-                await refresh();
-              } catch (e) {
-                setError((e as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <label className="flex flex-col gap-2 text-sm sm:col-span-2">
-              分析方法
-              <select
-                value={method}
-                onChange={(e) => setMethod(e.target.value)}
-                className="border-line rounded border px-3 py-2"
-              >
-                {METHODS.map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                    {queue && !queue.methods.includes(key) ? " · 未配置" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-2 text-sm">
-              A 股代码
-              <input
-                required
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                placeholder="例如 600519"
-                value={ticker}
-                onChange={(e) => setTicker(e.target.value)}
-                className="border-line rounded border px-3 py-2"
-              />
-            </label>
-            <label className="flex flex-col gap-2 text-sm">
-              截止日期
-              <input
-                required
-                type="date"
-                min="2000-01-01"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="border-line rounded border px-3 py-2"
-              />
-            </label>
-            {method === "trading-agents" && (
-              <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} required />
-                我确认使用服务器配置的大模型 API，可能产生费用；每天最多 2 个此类任务。
-              </label>
-            )}
-            <p className="text-muted text-xs sm:col-span-2">
-              截止日期可能不是交易日，报告中的实际行情日期和缺失项需要逐项查看。数据源中断或受限时可能无法完成分析。
-            </p>
-            <button
-              type="submit"
-              disabled={busy || !queue?.workerOnline || !queue.capacityAvailable || !queue.methods.includes(method)}
-              className="bg-impact text-impact-contrast rounded px-4 py-2 disabled:opacity-50"
-            >
-              {busy ? "提交中…" : "生成新报告"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                void refresh();
+          {method === null && (
+            <div className="mt-5">
+              <p className="text-sm font-semibold">选择分析模块</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                {METHODS.map(([key, label, question, cost]) => {
+                  // 工作程序在线时才知道哪些方法已配置；离线时照常可进，提交按钮会禁用
+                  const unconfigured = !!queue?.workerOnline && !queue.methods.includes(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      disabled={unconfigured}
+                      onClick={() => {
+                        setMethod(key);
+                        setPaid(false);
+                        setError("");
+                      }}
+                      className="border-line hover:border-brand-figure flex flex-col items-start gap-2 rounded-[var(--radius-md)] border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span className="font-semibold">{label}</span>
+                      <span className="text-muted text-sm">{question}</span>
+                      <span className="text-muted mt-auto text-xs">{unconfigured ? "服务器尚未配置" : cost}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {method !== null && (
+            <form
+              className="mt-4 grid gap-4 sm:grid-cols-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                setError("");
+                const signature = JSON.stringify([method, ticker, date, paid]);
+                if (pending.current?.signature !== signature) pending.current = { signature, id: crypto.randomUUID() };
+                try {
+                  await request("/jobs", { requestId: pending.current.id, method, ticker, date, confirmPaid: paid });
+                  pending.current = null;
+                  await refresh();
+                } catch (e) {
+                  setError((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
               }}
-              className="border-line rounded border px-4 py-2"
             >
-              刷新任务
-            </button>
-          </form>
+              <div className="flex flex-wrap items-center gap-3 text-sm sm:col-span-2">
+                <p>
+                  当前模块：<span className="font-semibold">{METHODS.find((m) => m[0] === method)?.[1]}</span>
+                </p>
+                <button type="button" onClick={() => setMethod(null)} className="text-brand underline">
+                  切换模块
+                </button>
+              </div>
+              <label className="flex flex-col gap-2 text-sm">
+                A 股代码
+                <input
+                  required
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  placeholder="例如 600519"
+                  value={ticker}
+                  onChange={(e) => setTicker(e.target.value)}
+                  className="border-line rounded border px-3 py-2"
+                />
+              </label>
+              <label className="flex flex-col gap-2 text-sm">
+                截止日期
+                <input
+                  required
+                  type="date"
+                  min="2000-01-01"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="border-line rounded border px-3 py-2"
+                />
+              </label>
+              {method === "trading-agents" && (
+                <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                  <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} required />
+                  我确认使用服务器配置的大模型 API，可能产生费用；每天最多 2 个此类任务。
+                </label>
+              )}
+              <p className="text-muted text-xs sm:col-span-2">
+                截止日期可能不是交易日，报告中的实际行情日期和缺失项需要逐项查看。数据源中断或受限时可能无法完成分析。
+              </p>
+              <button
+                type="submit"
+                disabled={busy || !queue?.workerOnline || !queue.capacityAvailable || !queue.methods.includes(method)}
+                className="bg-impact text-impact-contrast rounded px-4 py-2 disabled:opacity-50"
+              >
+                {busy ? "提交中…" : "生成新报告"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void refresh();
+                }}
+                className="border-line rounded border px-4 py-2"
+              >
+                刷新任务
+              </button>
+            </form>
+          )}
           <h3 className="mt-7 font-semibold">最近任务</h3>
           {queue?.jobs.length === 0 && <p className="text-muted mt-2 text-sm">还没有任务。</p>}
           <ul className="mt-3 flex flex-col gap-3">
