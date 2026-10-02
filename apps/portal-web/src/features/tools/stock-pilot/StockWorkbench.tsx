@@ -10,6 +10,7 @@ const METHODS = [
 const ERRORS: Record<string, string> = {
   owner_unconfigured: "私有访问密码尚未配置，请按部署清单在服务器完成初始化。",
   invalid_password: "密码不正确。",
+  login_locked: "全站密码错误次数过多，登录已暂停 1 小时，请稍后再试。",
   worker_offline: "分析工作程序离线或尚未启动，请查看部署清单。",
   capacity_busy: "服务器当前可用资源不足，暂不领取新任务。可稍后重试或扩容。",
   method_unconfigured: "该方法尚未配置；大模型方法需要在服务器配置供应商、模型及密钥。",
@@ -57,7 +58,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 429) throw new Error("请求过于频繁，请稍后重试。");
+    if (response.status === 429) throw new Error(ERRORS[data?.error] ?? "请求过于频繁，请稍后重试。");
     if (response.status === 401 && !data?.error) throw new Error("登录已过期，请重新登录。");
     throw new Error(ERRORS[data?.error] ?? "服务暂不可用，请稍后重试；任务可能已被接收，可刷新任务列表确认。");
   }
@@ -150,7 +151,7 @@ export function StockWorkbench() {
             type="password"
             autoComplete="current-password"
             required
-            minLength={12}
+            minLength={6}
             maxLength={256}
             value={password}
             onChange={(e) => setPassword(e.target.value)}

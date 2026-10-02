@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""负责人在 Workbench 运行；密码与工作令牌不输出，只写受限的服务器配置文件。"""
+"""负责人在 Workbench 运行；密码与工作令牌不输出，只写受限的服务器配置文件。
+
+已配置时默认保留原密码；加 --reset-password 可改密码（工作令牌不变），之后须重建 API。"""
 from pathlib import Path
 import base64
 import datetime
@@ -9,6 +11,7 @@ import os
 import re
 import secrets
 import shutil
+import sys
 
 root = Path('/opt/onenovalab')
 api = root / 'env/api.env'
@@ -22,12 +25,14 @@ text = api.read_text(encoding='utf-8')
 match = re.search(r"^STOCK_WORKER_TOKEN='?([a-f0-9]{64})'?$", text, re.M)
 token = match[1] if match else secrets.token_hex(32)
 hash_match = re.search(r"^STOCK_OWNER_PASSWORD_HASH='([^']+)'$", text, re.M)
-if hash_match and hash_match[1].startswith('$pbkdf2-sha256$i=600000$'):
+reset = '--reset-password' in sys.argv[1:]
+if hash_match and hash_match[1].startswith('$pbkdf2-sha256$i=600000$') and not reset:
     encoded = hash_match[1]
     print('保留已配置的私有访问密码。')
 else:
-    password = getpass.getpass('设置工作台私有访问密码（12–256 字符，不会回显）：')
-    if not 12 <= len(password) <= 256:
+    # 至少 6 位（可为纯数字）；API 端有全站错误次数锁定，见 StockLoginGuard。
+    password = getpass.getpass('设置工作台私有访问密码（6–256 字符，可为 6 位数字，不会回显）：')
+    if not 6 <= len(password) <= 256:
         raise SystemExit('密码长度不符合要求，未修改文件。')
     if password != getpass.getpass('再次输入密码：'):
         raise SystemExit('两次输入不一致，未修改文件。')

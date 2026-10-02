@@ -18,11 +18,13 @@ public static class StockEndpoints
     public const string RequestLimit = "stock-requests";
     private static readonly SemaphoreSlim LoginGate = new(1, 1);
     private const string Prefix = "/v1/stock";
+    public const int MinPasswordLength = 6;
     public static string Stamp(IConfiguration c) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(c["STOCK_OWNER_PASSWORD_HASH"] ?? "")));
     public static bool Configured(IConfiguration c) => (c["STOCK_OWNER_PASSWORD_HASH"] ?? "").StartsWith("$pbkdf2-sha256$i=600000$", StringComparison.Ordinal);
     public static void AddStock(this IServiceCollection services, IWebHostEnvironment env)
     {
         services.AddScoped<StockJobStore>();
+        services.AddSingleton(_ => new StockLoginGuard());
         // One API instance with a read-only root filesystem: restart requires signing in again.
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
         services.AddAuthentication(Scheme).AddCookie(Scheme, o =>
@@ -60,18 +62,20 @@ public static class StockEndpoints
     {
         var root = app.MapGroup(Prefix);
         root.MapGet("/session", (HttpContext h, IConfiguration c) => Results.Ok(new { configured=Configured(c), authenticated=h.User.Identity?.IsAuthenticated == true }));
-        root.MapPost("/login", async (LoginRequest input, HttpContext h, IConfiguration c, Pbkdf2PasswordHasher hasher) =>
+        root.MapPost("/login", async (LoginRequest input, HttpContext h, IConfiguration c, Pbkdf2PasswordHasher hasher, StockLoginGuard guard) =>
         {
             if (!Configured(c)) return Error("owner_unconfigured", 503);
+            if (guard.IsLocked()) return Error("login_locked", 429);
             bool valid = false;
-            if (input.Password is { Length: >= 12 and <= 256 })
+            if (input.Password is { Length: >= MinPasswordLength and <= 256 })
             {
                 if (!await LoginGate.WaitAsync(0)) return Error("login_busy",429);
                 try { valid = hasher.Verify(input.Password, c["STOCK_OWNER_PASSWORD_HASH"]!, out _); }
                 catch (Exception e) when (e is FormatException or ArgumentException) { return Error("owner_unconfigured", 503); }
                 finally { LoginGate.Release(); }
             }
-            if (!valid) return Error("invalid_password", 401);
+            if (!valid) { guard.RecordFailure(); return Error("invalid_password", 401); }
+            guard.RecordSuccess();
             var identity = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,"owner"), new Claim("stock-stamp",Stamp(c))], Scheme);
             await h.SignInAsync(Scheme,new ClaimsPrincipal(identity)); return Results.Ok(new { authenticated=true });
         }).RequireRateLimiting(LoginLimit);

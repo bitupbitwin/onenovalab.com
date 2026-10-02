@@ -58,6 +58,35 @@ bash /opt/onenovalab/scripts/start-stock.sh
 
 打开网站 /tools/stock-pilot，登录私有工作台。约 10 秒内应显示工作程序在线，两个纯规则方法可选。以一只股票、一个截止日期提交任务；完成后打开报告并下载。选择的是历史截止日也会重新运行引擎，不是返回预置样例。
 
+## 修改私有访问密码
+
+密码至少 6 位，可以是 6 位数字。API 对全站累计错误次数加锁：任意来源一小时内输错 10 次，登录暂停 1 小时（StockLoginGuard，状态在 API 进程内存中）。负责人自己被锁时，重建 API 即可立即解锁。
+
+服务器上的 scripts/configure-stock.py 可能是旧版（要求 12 位、已配置时只保留原密码），所以下面的代码块不依赖它。在 Workbench root 终端整块粘贴执行，按提示输入两遍新密码（不回显）：
+
+```bash
+cd /opt/onenovalab && python3 - <<'ONENOVA_PIN' && docker compose --env-file "$([ -f .env ] && echo .env || echo env/.env)" up -d --no-deps --force-recreate api
+import base64, datetime, getpass, hashlib, os, re, secrets, shutil
+from pathlib import Path
+api = Path('/opt/onenovalab/env/api.env')
+password = getpass.getpass('新的私有访问密码（至少 6 位，不会显示）：')
+if not 6 <= len(password) <= 256: raise SystemExit('长度不符合要求，未修改。')
+if password != getpass.getpass('再输入一次：'): raise SystemExit('两次输入不一致，未修改。')
+salt = secrets.token_bytes(16)
+digest = hashlib.pbkdf2_hmac('sha256', password.encode(), salt, 600000)
+line = "STOCK_OWNER_PASSWORD_HASH='$pbkdf2-sha256$i=600000$" + base64.b64encode(salt).decode() + '$' + base64.b64encode(digest).decode() + "'"
+text = api.read_text(encoding='utf-8')
+if not re.search(r'^STOCK_OWNER_PASSWORD_HASH=', text, re.M): raise SystemExit('api.env 中没有 STOCK_OWNER_PASSWORD_HASH，请改用首次初始化流程。')
+os.umask(0o077)
+backup = api.with_name('api.env.pin-backup-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
+shutil.copyfile(api, backup); os.chmod(backup, 0o600)
+api.write_text(re.sub(r'^STOCK_OWNER_PASSWORD_HASH=.*$', lambda _: line, text, flags=re.M), encoding='utf-8'); os.chmod(api, 0o600)
+print('密码已更新，正在重启 API……')
+ONENOVA_PIN
+```
+
+完成后打开 /tools/stock-pilot 用新密码登录。旧的登录会话随密码变更失效。工作器令牌不变，无须重启 stock-worker。新版 configure-stock.py 也支持 `--reset-password`，效果相同，但之后仍须重建 API。
+
 ## 大模型方法
 
 在服务器编辑 /opt/onenovalab/env/stock-worker.env，明确填写以下非密钥配置并填入供应商要求的密钥：
