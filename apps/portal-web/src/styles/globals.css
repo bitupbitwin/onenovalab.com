@@ -221,4 +221,230 @@
     border-top: 1px solid var(--on-color-border);
     margin: 2em 0;
   }
+
+  /*
+   * 股票分析报告：renderReport 把 Markdown 切成报告头、卡片和页脚，
+   * 「标签：值」列表成为数据方块，「问题？答案」列表成为问答卡片。
+   */
+  .on-report {
+    display: grid;
+    /* minmax(0, 1fr)：宽表格只在自己的容器里横向滚动，不撑宽整页 */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .on-report-head > * + *,
+  .on-report-card > * + * {
+    margin-top: 0.875rem;
+  }
+
+  .on-report h1 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .on-report-head blockquote {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-md);
+    background-color: var(--on-color-bg-subtle);
+    color: var(--on-color-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .on-report-card {
+    padding: 1rem;
+    border: 1px solid var(--on-color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--on-color-surface);
+  }
+
+  @media (min-width: 640px) {
+    .on-report-card {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+
+  .on-report h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .on-report h2::before {
+    content: '';
+    flex: none;
+    width: 4px;
+    height: 1.1em;
+    border-radius: var(--radius-full);
+    background-color: var(--on-color-brand);
+  }
+
+  .on-report h3 {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .on-report h4 {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .on-report strong {
+    font-weight: 600;
+  }
+
+  .on-report a {
+    color: var(--on-color-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .on-report ul,
+  .on-report ol {
+    padding-left: 1.25em;
+  }
+
+  .on-report ul {
+    list-style: disc;
+  }
+
+  .on-report ol {
+    list-style: decimal;
+  }
+
+  .on-report li + li {
+    margin-top: 0.3em;
+  }
+
+  .on-report li::marker {
+    color: var(--on-color-text-muted);
+  }
+
+  .on-report-card blockquote {
+    border-left: 3px solid var(--on-color-border-strong);
+    padding-left: 0.875rem;
+    color: var(--on-color-text-muted);
+  }
+
+  .on-report code {
+    font-family: var(--font-mono);
+    font-size: 0.8125em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+    background-color: var(--on-color-bg-subtle);
+  }
+
+  .on-report-qa {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .on-report-qa > div {
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-md);
+    background-color: var(--on-color-bg-subtle);
+  }
+
+  .on-report-q {
+    margin-bottom: 0.25rem;
+    color: var(--on-color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* 手机 2 列、平板 3 列、电脑 4 列：仪表盘的 8 项正好排满两行 */
+  .on-report-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 640px) {
+    .on-report-tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .on-report-tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .on-report-tiles > div {
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--on-color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--on-color-bg);
+  }
+
+  .on-report-tiles dt {
+    color: var(--on-color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .on-report-tiles dd {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .on-report-tiles dd strong {
+    display: block;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+
+  .on-report-table {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--on-color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .on-report table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .on-report th,
+  .on-report td {
+    padding: 0.5em 0.75em;
+    border-bottom: 1px solid var(--on-color-border);
+    vertical-align: top;
+  }
+
+  /* 表格里 ---: 等对齐写法由 align 属性生效，其余靠左 */
+  .on-report th:not([align]),
+  .on-report td:not([align]) {
+    text-align: left;
+  }
+
+  .on-report tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .on-report th {
+    background-color: var(--on-color-bg-subtle);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .on-report-foot {
+    padding: 0 0.25rem;
+    color: var(--on-color-text-muted);
+    font-size: 0.8125rem;
+  }
 }

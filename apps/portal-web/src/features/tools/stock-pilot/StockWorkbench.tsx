@@ -1,6 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clientEnv } from "@/lib/env";
+import { renderReport } from "./report-render";
 
 const METHODS = [
   ["structure-scanner", "方向与形态节点分析"],
@@ -75,6 +76,8 @@ export function StockWorkbench() {
   const [date, setDate] = useState("");
   const [paid, setPaid] = useState(false);
   const [report, setReport] = useState<{ text: string; name: string } | null>(null);
+  // 报告正文经 renderReport 转义原始 HTML 后排版成卡片
+  const reportHtml = useMemo(() => (report ? renderReport(report.text) : ""), [report]);
   const pending = useRef<{ signature: string; id: string } | null>(null);
   const refresh = useCallback(async () => {
     try {
@@ -327,7 +330,7 @@ export function StockWorkbench() {
           {report && (
             <section className="mt-6" aria-label="本次生成的报告">
               <div className="flex flex-wrap items-center gap-4">
-                <h3 className="font-semibold">报告原文</h3>
+                <h3 className="font-semibold">报告</h3>
                 <button type="button" onClick={download} className="text-brand underline">
                   下载 Markdown
                 </button>
@@ -335,9 +338,7 @@ export function StockWorkbench() {
                   关闭
                 </button>
               </div>
-              <pre className="border-line mt-3 max-h-[40rem] overflow-auto rounded border p-4 text-sm break-words whitespace-pre-wrap">
-                {report.text}
-              </pre>
+              <article className="on-report mt-3" dangerouslySetInnerHTML={{ __html: reportHtml }} />
             </section>
           )}
         </>

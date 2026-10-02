@@ -2,14 +2,15 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StockDisclaimer } from '@/features/tools/stock-pilot/StockPilotOverview';
-import { readPublicFile, renderMarkdown } from '@/features/tools/stock-pilot/markdown';
+import { readPublicFile } from '@/features/tools/stock-pilot/markdown';
+import { renderReport } from '@/features/tools/stock-pilot/report-render';
 import { findReport, STOCK_METHODS } from '@/features/tools/stock-pilot/reports';
 import { messages } from '@/messages/zh-CN';
 
 /**
  * 股票分析样例报告阅读页。
  *
- * 全部在构建期预渲染：Markdown 读自 public/，经 renderMarkdown 转义原始 HTML 后输出。
+ * 全部在构建期预渲染：Markdown 读自 public/，经 renderReport 转义原始 HTML 并排版成卡片后输出。
  * 下载按钮直接指向 public/ 下的原文件（几 KB 到几十 KB，由站点直接提供即可）。
  */
 
@@ -46,7 +47,7 @@ export default async function StockReportPage({ params }: { params: Promise<Para
 
   const { method, report } = found;
   const t = messages.tools.stockPilot;
-  const html = renderMarkdown(readPublicFile(report.markdown));
+  const html = renderReport(readPublicFile(report.markdown));
 
   return (
     <section className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
@@ -88,7 +89,7 @@ export default async function StockReportPage({ params }: { params: Promise<Para
       </div>
 
       <article
-        className="on-prose border-line mt-10 border-t pt-8"
+        className="on-report border-line mt-10 border-t pt-8"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </section>
