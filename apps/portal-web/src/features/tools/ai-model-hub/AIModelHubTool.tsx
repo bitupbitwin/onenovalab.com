@@ -58,6 +58,19 @@ export function AIModelHubTool() {
 
   return (
     <div className="flex flex-col gap-6">
+      <p className="border-line bg-surface text-muted rounded-[var(--radius-md)] border px-4 py-3 text-sm">
+        {t.worldPrompt}{' '}
+        <a
+          href={t.worldHref}
+          target="_blank"
+          rel="noopener"
+          className="text-brand font-medium hover:underline"
+        >
+          {t.worldLink}
+          <span aria-hidden="true"> ↗</span>
+        </a>
+      </p>
+
       {/* 筛选 */}
       <div className="flex flex-col gap-4">
         <label className="flex max-w-md flex-col gap-1.5">

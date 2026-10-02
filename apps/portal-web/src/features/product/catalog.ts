@@ -58,9 +58,16 @@ export function toolHrefOf(product: CatalogProduct): string | undefined {
 }
 
 /** 站外推荐：由第三方网站提供，只给链接，在新标签页打开 */
-export function externalOf(product: CatalogProduct): { href: string; name: string } | undefined {
+export function externalOf(
+  product: CatalogProduct,
+): { href: string; name: string; ownSubsite: boolean } | undefined {
   return 'externalHref' in product && 'externalName' in product
-    ? { href: product.externalHref, name: product.externalName }
+    ? {
+        href: product.externalHref,
+        name: product.externalName,
+        // 自有子站（如 models.onenovalab.com）也走独立域名、新标签页打开，但不能标成「非本站出品」
+        ownSubsite: 'ownSubsite' in product && product.ownSubsite === true,
+      }
     : undefined;
 }
 

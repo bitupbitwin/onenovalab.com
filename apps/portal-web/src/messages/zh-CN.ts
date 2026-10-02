@@ -236,6 +236,10 @@ export const messages = {
       title: 'AI 模型中心',
       subtitle: '39 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
       privacy: '纯静态数据，不调用任何外部接口。',
+      /* 与子站分工：这里管订阅价、命令行与插件，模型世界管评测、排行与时间线 */
+      worldPrompt: '想看 600 多个模型的评测成绩、排行榜和发布时间线？',
+      worldLink: '去 AI 模型世界',
+      worldHref: 'https://models.onenovalab.com/',
 
       searchLabel: '搜索',
       searchHint: '厂商、模型名或能力关键词',
@@ -505,6 +509,7 @@ export const messages = {
     download: '前往下载',
     /* 站外推荐：按钮写明去哪个网站，不冒充本站产品 */
     goExternal: '前往 {name}',
+    openSubsite: '立即使用',
     solves: '解决什么问题',
   },
 
@@ -596,6 +601,18 @@ export const messages = {
       blurb: '39 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
       status: 'live',
       toolHref: '/tools/ai-model-hub',
+    },
+    {
+      slug: 'ai-model-world',
+      name: 'AIModelWorld',
+      displayName: 'AI 模型世界',
+      containers: ['online'],
+      problem: '新模型天天发布，想知道谁最聪明、谁最会写代码、谁最划算。',
+      blurb: '600 多个模型的第三方评测成绩、排行榜与发布时间线，每天自动同步。基于开源项目 ai-model-world 改造的独立子站。',
+      status: 'live',
+      externalHref: 'https://models.onenovalab.com/',
+      externalName: 'AI 模型世界',
+      ownSubsite: true,
     },
     {
       slug: 'shanghai-map',
@@ -739,6 +756,8 @@ export const messages = {
     plannedNotice: '这个产品还没有上线。上线后这里会显示版本号、体积与 SHA-256 校验值。',
     externalNotice:
       '这是站外推荐，内容由第三方网站 {name}（{host}）提供，不是 OneNova Lab 出品。点击后在新标签页打开，本站不会向对方传递你的任何信息。',
+    subsiteNotice:
+      'OneNova Lab 的独立子站（{host}），基于程序员鱼皮的开源项目 ai-model-world（MIT 协议）改造。评测数据来自 Epoch AI、LiveBench、models.dev 等公开来源，每天自动同步两次。',
   },
 
   downloads: {

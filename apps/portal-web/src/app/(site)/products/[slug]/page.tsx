@@ -135,7 +135,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
       ) : external ? (
         <section className="border-line bg-surface mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
           <p className="text-muted text-sm">
-            {messages.products.externalNotice
+            {(external.ownSubsite ? messages.products.subsiteNotice : messages.products.externalNotice)
               .replace('{name}', external.name)
               .replace('{host}', new URL(external.href).host)}
           </p>
@@ -145,7 +145,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
             rel="noopener noreferrer"
             className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
           >
-            {messages.productCard.goExternal.replace('{name}', external.name)}
+            {external.ownSubsite
+              ? messages.productCard.openSubsite
+              : messages.productCard.goExternal.replace('{name}', external.name)}
             <span aria-hidden="true">↗</span>
           </a>
         </section>

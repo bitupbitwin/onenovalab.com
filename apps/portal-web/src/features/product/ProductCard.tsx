@@ -74,7 +74,9 @@ export function ProductCard({ product, container }: { product: CatalogProduct; c
               rel="noopener noreferrer"
               className="bg-impact text-impact-contrast on-impact-target inline-flex h-8 items-center gap-1 rounded-[var(--radius-md)] px-3 text-[0.8125rem] font-semibold"
             >
-              {messages.productCard.goExternal.replace('{name}', external.name)}
+              {external.ownSubsite
+                ? messages.productCard.openSubsite
+                : messages.productCard.goExternal.replace('{name}', external.name)}
               <span aria-hidden="true">↗</span>
             </a>
           )
