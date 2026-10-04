@@ -993,10 +993,12 @@ export const messages = {
       slug: 'plate-trainer',
       name: '车牌',
       title: '车牌字母速记',
-      blurb: '用「字母桩」把全国车牌代码串成小故事：看到鲁 A、粤 B 就知道是哪座城市。',
-      meta: '28 组 · 学习 / 测验 / 默写',
+      blurb:
+        '把全国车牌代码串成完整故事，点击关键词看城市与字母的关系；支持学习、测验、默写和速查。',
+      meta: 'V3 · 28 组故事 · 347 条记忆',
       entry: '/learn-modules/plate-trainer/index.html',
       persistProgress: true,
+      allowPopups: true,
     },
     {
       slug: 'brand-trainer',
