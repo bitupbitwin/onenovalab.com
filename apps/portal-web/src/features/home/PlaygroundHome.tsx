@@ -47,7 +47,7 @@ function Action({ href, children }: { href: string; children: React.ReactNode })
 export function PlaygroundHome() {
   const mortgage = findProduct('mortgage-planner');
   const question = findProduct('deep-question');
-  const pet = findProduct('pet-forge-web');
+  const parents = findProduct('fresh-parents');
   const utilitySlugs = [
     'stock-pilot',
     'daily-pulse',
@@ -110,8 +110,8 @@ export function PlaygroundHome() {
             <Icon name="sparkle" />
             <span>{text.floatAI}</span>
           </div>
-          <div className="on-home-float on-home-float-pet" aria-hidden="true">
-            <Art name="pet" />
+          <div className="on-home-float on-home-float-parents" aria-hidden="true">
+            <Art name="parents" />
           </div>
           <span className="on-home-hero-star" aria-hidden="true">
             <Icon name="sparkle" />
@@ -182,21 +182,21 @@ export function PlaygroundHome() {
                 </div>
               </article>
             )}
-            {pet && (
-              <article className="on-home-pet">
+            {parents && (
+              <article className="on-home-parents">
                 <div>
                   <p className="on-home-kicker">
                     <Icon name="heart" />
-                    {text.pet.kicker}
+                    {text.parents.kicker}
                   </p>
-                  <h3>{pet.displayName}</h3>
-                  <p className="on-home-product-description">{text.pet.body}</p>
-                  <Action href={toolHrefOf(pet) ?? '/products/pet-forge-web'}>
-                    {text.pet.action}
+                  <h3>{parents.displayName}</h3>
+                  <p className="on-home-product-description">{text.parents.body}</p>
+                  <Action href={toolHrefOf(parents) ?? '/products/fresh-parents'}>
+                    {text.parents.action}
                   </Action>
                 </div>
-                <Art name="pet" />
-                <Icon name="sparkle" className="on-home-pet-star" />
+                <Art name="parents" />
+                <Icon name="sparkle" className="on-home-parents-star" />
               </article>
             )}
           </div>

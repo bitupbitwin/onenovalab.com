@@ -79,7 +79,7 @@ export function PlaygroundImage({
   name,
   className = '',
 }: {
-  name: 'pet' | 'flower' | 'pid' | 'geography';
+  name: 'parents' | 'flower' | 'pid' | 'geography';
   className?: string;
 }) {
   return (

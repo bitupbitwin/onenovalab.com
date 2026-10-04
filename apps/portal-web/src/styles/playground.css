@@ -311,7 +311,7 @@
   transform: rotate(11deg);
   color: var(--on-color-home-lilac-ink);
 }
-.on-home-float-pet {
+.on-home-float-parents {
   right: 52px;
   bottom: 51px;
   width: 207px;
@@ -521,7 +521,7 @@
   color: var(--on-color-home-sage-ink) !important;
 }
 .on-home-question,
-.on-home-pet {
+.on-home-parents {
   display: grid;
   grid-template-columns: 1fr 221px;
   gap: 15px;
@@ -540,11 +540,11 @@
   color: var(--on-color-home-peach-ink);
 }
 .on-home-question h3,
-.on-home-pet h3 {
+.on-home-parents h3 {
   font-size: 28px;
 }
 .on-home-question .on-home-product-description,
-.on-home-pet .on-home-product-description {
+.on-home-parents .on-home-product-description {
   font-size: 15px;
 }
 .on-home-question-paper {
@@ -588,21 +588,21 @@
   margin-top: 7px;
   width: 70%;
 }
-.on-home-pet {
+.on-home-parents {
   background: var(--on-color-home-lilac);
   border-radius: 42px 8px 42px 42px;
   grid-template-columns: 1fr 230px;
 }
-.on-home-pet .on-home-kicker,
-.on-home-pet .on-home-link {
+.on-home-parents .on-home-kicker,
+.on-home-parents .on-home-link {
   color: var(--on-color-home-lilac-ink);
 }
-.on-home-pet > .on-home-art {
+.on-home-parents > .on-home-art {
   width: 230px;
   height: 245px;
   transform: rotate(-9deg);
 }
-.on-home-pet-star {
+.on-home-parents-star {
   position: absolute;
   right: 41px;
   top: 33px;
@@ -993,19 +993,19 @@
   .on-home-float-flower {
     left: 40px;
   }
-  .on-home-float-pet {
+  .on-home-float-parents {
     right: 40px;
   }
   .on-home-hero-star {
     left: 200px;
   }
   .on-home-question,
-  .on-home-pet {
+  .on-home-parents {
     grid-template-columns: 1fr 155px;
     padding: 25px;
     gap: 12px;
   }
-  .on-home-pet > .on-home-art {
+  .on-home-parents > .on-home-art {
     width: 155px;
     height: 190px;
   }
@@ -1016,7 +1016,7 @@
     font-size: 15px;
   }
   .on-home-question h3,
-  .on-home-pet h3 {
+  .on-home-parents h3 {
     font-size: 24px;
   }
   .on-home-mortgage h3 {
@@ -1070,7 +1070,7 @@
   .on-home-float-flower {
     bottom: 75px;
   }
-  .on-home-float-pet {
+  .on-home-float-parents {
     bottom: 68px;
   }
   .on-home-squiggle {
@@ -1098,12 +1098,12 @@
     margin-top: 24px;
   }
   .on-home-question,
-  .on-home-pet {
+  .on-home-parents {
     grid-template-columns: 1fr 245px;
     min-height: 310px;
     padding: 32px;
   }
-  .on-home-pet > .on-home-art {
+  .on-home-parents > .on-home-art {
     width: 245px;
     height: 243px;
   }
@@ -1235,7 +1235,7 @@
     bottom: 67px;
     padding: 7px;
   }
-  .on-home-float-pet {
+  .on-home-float-parents {
     width: 121px;
     height: 128px;
     right: 32px;
@@ -1327,7 +1327,7 @@
     text-align: center;
   }
   .on-home-question,
-  .on-home-pet {
+  .on-home-parents {
     padding: 25px;
     grid-template-columns: 1fr 128px;
     gap: 12px;
@@ -1335,11 +1335,11 @@
     border-radius: 30px 30px 30px 8px;
   }
   .on-home-question h3,
-  .on-home-pet h3 {
+  .on-home-parents h3 {
     font-size: 23px;
   }
   .on-home-question .on-home-product-description,
-  .on-home-pet .on-home-product-description {
+  .on-home-parents .on-home-product-description {
     font-size: 13px;
   }
   .on-home-link {
@@ -1363,15 +1363,15 @@
     padding: 3px 5px;
     margin-top: 12px;
   }
-  .on-home-pet {
+  .on-home-parents {
     border-radius: 30px 8px 30px 30px;
   }
-  .on-home-pet > .on-home-art {
+  .on-home-parents > .on-home-art {
     width: 138px;
     height: 165px;
     max-width: none;
   }
-  .on-home-pet-star {
+  .on-home-parents-star {
     right: 22px;
     top: 20px;
     width: 17px;
@@ -1548,11 +1548,11 @@
     display: none;
   }
   .on-home-question,
-  .on-home-pet {
+  .on-home-parents {
     grid-template-columns: 1fr 110px;
     padding: 20px;
   }
-  .on-home-pet > .on-home-art {
+  .on-home-parents > .on-home-art {
     width: 120px;
   }
   .on-home-mortgage {

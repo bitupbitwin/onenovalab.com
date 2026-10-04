@@ -96,7 +96,7 @@ export const messages = {
     floatAI: '探索 AI 的可能',
     chips: [
       { label: '算一笔账', href: '/tools/mortgage-planner' },
-      { label: '做点创作', href: '/tools/pet-forge-web' },
+      { label: '学做爸妈', href: '/tools/fresh-parents' },
       { label: '了解 AI', href: '/tools/ai-model-hub' },
       { label: '学点新东西', href: '/learn' },
     ],
@@ -118,10 +118,10 @@ export const messages = {
       example: '如果答案恰好相反，问题还成立吗？',
       principle: '视角倒置',
     },
-    pet: {
-      kicker: '一点个人趣味',
-      body: '一张照片，一个想法，变成你的卡通小伙伴。',
-      action: '进入工坊',
+    parents: {
+      kicker: '一起学做爸妈',
+      body: '育儿知识，先练一练。看解析、做自测，心里更有底。',
+      action: '开始练习',
     },
     preview: {
       label: '界面示意',
