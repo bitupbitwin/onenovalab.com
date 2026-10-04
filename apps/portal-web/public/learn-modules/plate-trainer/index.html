@@ -7154,7 +7154,12 @@ var DATA = [
     }
     return { c: c, type: type, opts: opts, answer: type === 'c2l' ? c.letter : c.key, done: false, choice: null };
   }
+  var quizAdvanceTimer = null;
+  function cancelQuizAdvance() {
+    if (quizAdvanceTimer !== null) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+  }
   function startQuiz(list) {
+    cancelQuizAdvance();
     var Q = S.quiz;
     Q.list = list; Q.i = 0; Q.ok = 0; Q.streak = 0; Q.wrongs = [];
     Q.phase = 'play';
@@ -7168,8 +7173,17 @@ var DATA = [
     var s = st(q.c.key);
     if (right) { s.c++; Q.ok++; Q.streak++; } else { s.w++; Q.streak = 0; if (Q.wrongs.indexOf(q.c) < 0) Q.wrongs.push(q.c); }
     saveStats();
+    if (right) {
+      cancelQuizAdvance();
+      quizAdvanceTimer = setTimeout(function () {
+        quizAdvanceTimer = null;
+        if (S.tab !== 'quiz' || Q.phase !== 'play' || Q.q !== q || dialog.open) return;
+        nextQ(); render();
+      }, 700);
+    }
   }
   function nextQ() {
+    cancelQuizAdvance();
     var Q = S.quiz;
     if (Q.i + 1 >= Q.list.length) { Q.phase = 'result'; return; }
     Q.i++;
@@ -7198,7 +7212,7 @@ var DATA = [
       h += '<div class="field"><div class="lab">题数</div><div class="seg">';
       [10, 20, 40].forEach(function (n) { h += '<button data-a="qcount" data-v="' + n + '" aria-pressed="' + (Q.count === n) + '">' + n + ' 题</button>'; });
       h += '</div></div>';
-      h += '<p class="muted">答错的城市会更容易再次出现。电脑上可以直接按键盘字母作答，按 Enter 进入下一题。</p>';
+      h += '<p class="muted">答对后自动进入下一题；答错时停留看解析，点击“下一题”或按 Enter 继续。电脑上也可以直接按键盘字母作答。</p>';
       h += '<button class="btn" data-a="qstart"' + (pool.length ? '' : ' disabled') + '>开始</button>';
       if (!pool.length) h += ' <span class="muted">先选至少一个省份</span>';
       h += '</section>';
@@ -7300,7 +7314,7 @@ var DATA = [
     if (a === 'expprev' || a === 'expnext') { stepExplanation(a === 'expprev' ? -1 : 1); return; }
     if (a === 'expverify') { detail.reveal = true; if (S.tab === 'learn') { L.revealed[detail.key] = true; var tileAnswer=app.querySelector('[data-a="lreveal"][data-v="'+detail.key+'"] .pl'); if(tileAnswer)tileAnswer.textContent=CITY_BY_KEY[detail.key].letter; } paintExplanation(); return; }
     switch (a) {
-      case 'tab': S.tab = v; break;
+      case 'tab': if (S.tab !== v) cancelQuizAdvance(); S.tab = v; break;
       case 'lprov': L.pid = v; L.revealed = {}; break;
       case 'lhide': L.hide = !L.hide; L.revealed = {}; break;
       case 'lreveal': if (L.hide && !L.revealed[v]) { L.revealed[v] = true; break; } openExplanation(v, t); return;
@@ -7310,7 +7324,7 @@ var DATA = [
       case 'qcount': Q.count = parseInt(v, 10); break;
       case 'qstart': case 'qagain': var pool = scopePool(); if (pool.length) startQuiz(shuffle(pickWeighted(pool, Q.count))); break;
       case 'qwrong': startQuiz(shuffle(Q.wrongs.slice())); break;
-      case 'qsetup': case 'qquit': Q.phase = 'setup'; break;
+      case 'qsetup': case 'qquit': cancelQuizAdvance(); Q.phase = 'setup'; break;
       case 'qans': answer(v); break;
       case 'qnext': nextQ(); break;
       case 'dcheck':
@@ -7387,6 +7401,7 @@ var DATA = [
     document.getElementById('exp-content').innerHTML=h;
   }
   function openExplanation(key,opener) {
+    cancelQuizAdvance();
     if(!CITY_BY_KEY[key])return;
     detail={key:key,reveal:false,opener:opener||document.activeElement};paintExplanation();
     if(!dialog.open)dialog.showModal();
