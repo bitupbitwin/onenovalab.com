@@ -52,7 +52,8 @@ export const messages = {
     enterLabs: '进入实验室',
     goToDownloads: '前往下载',
     /* 轨道图是装饰，真实入口是下方的分类卡片；这句话给屏幕阅读器 */
-    orbitAlt: 'OneNova Lab 产品形态总览：移动应用、在线工具、桌面软件、浏览器扩展、互动学习与实验产品。',
+    orbitAlt:
+      'OneNova Lab 产品形态总览：移动应用、在线工具、桌面软件、浏览器扩展、互动学习与实验产品。',
 
     /* 这三个数字全部由目录实时算出，不写死 —— 写死就会和实际不符 */
     statProducts: '个产品',
@@ -80,6 +81,112 @@ export const messages = {
     tickerPlanned: '筹备中',
   },
 
+  playground: {
+    heroEyebrow: '把生活里的小问题，变成可用的工具',
+    heroLead: '生活有问题？',
+    heroRest: '这里有',
+    heroHighlight: '小工具。',
+    heroSubtitle: '算清楚，想明白，做出来。',
+    heroDescription: '在 OneNova Lab，找一个顺手的开始。',
+    searchLabel: '搜索产品',
+    searchPlaceholder: '想解决什么？例如房贷、视频、AI',
+    searchSubmit: '发现工具',
+    heroCaption: '为真实的需要而做，也为好奇心留一扇门。',
+    floatCalc: '算得明明白白',
+    floatAI: '探索 AI 的可能',
+    chips: [
+      { label: '算一笔账', href: '/tools/mortgage-planner' },
+      { label: '做点创作', href: '/tools/pet-forge-web' },
+      { label: '了解 AI', href: '/tools/ai-model-hub' },
+      { label: '学点新东西', href: '/learn' },
+    ],
+    allProducts: '探索全部产品',
+    featuredEyebrow: '今天可以试试这些',
+    featuredTitle: '小工具，认真解决问题。',
+    featuredSubtitle: '先从这三个开始，发现不同的可能。',
+    mortgage: {
+      kicker: '财务规划 · 在线工具 / 移动应用',
+      title: '让长期的账，清楚一点。',
+      body: '组合贷与提前还款怎么比较？看看方案，也看看逐期还款计划。',
+      action: '打开计算器',
+      features: '组合贷款 · 提前还款 · 逐期计划',
+    },
+    question: {
+      kicker: '换个视角',
+      body: '一个问题的背后，还有哪些值得追问的事？',
+      action: '开始提问',
+      example: '如果答案恰好相反，问题还成立吗？',
+      principle: '视角倒置',
+    },
+    pet: {
+      kicker: '一点个人趣味',
+      body: '一张照片，一个想法，变成你的卡通小伙伴。',
+      action: '进入工坊',
+    },
+    preview: {
+      label: '界面示意',
+      title: '把每一笔还款，算清楚。',
+      tabs: ['等额本息', '等额本金'],
+      fields: ['商业贷款', '公积金贷款'],
+      values: ['自由调整', '组合计算'],
+      chart: '还款计划示意',
+    },
+    aiHub: '模型信息与官方来源，一处了解。',
+    aiWorld: '认识模型，比较能力，找到合适的选择。',
+    categoriesEyebrow: '选择一种打开方式',
+    categoriesTitle: '顺手的工具，各有形状。',
+    categoriesSubtitle: '在网页、手机、桌面与浏览器里找到它。',
+    categoryBlurbs: {
+      mobile: '随身使用的小工具',
+      online: '打开网页，立即开始',
+      desktop: '让本地处理更高效',
+      extension: '让浏览器更顺手',
+      learn: '亲手试一试，真正弄懂',
+      labs: '看看正在验证的新想法',
+    },
+    moreEyebrow: '还有这些入口',
+    moreTitle: '你的下一件顺手工具。',
+    moreSubtitle: '信息、创作、视频与浏览器，继续往下逛。',
+    moreDescriptions: {
+      'stock-pilot': '分析方法与历史样例，仅供学习研究。',
+      'daily-pulse': 'AI 资讯精选，站外推荐 AIHOT。',
+      'subtitle-studio': '字幕识别与翻译，Windows 桌面版。',
+      'image-harvester': '把浏览器里的图片处理得更顺手。',
+    },
+    openProduct: '了解产品',
+    learnEyebrow: '给好奇心的游乐场',
+    learnTitle: '知识，也可以边玩边懂。',
+    learnSubtitle: '亲手调一调、认一认、练一练，让学习有回应。',
+    learnAction: '打开互动学习',
+    learnHighlights: {
+      pid: { kind: '工程与控制', body: '调参数，看曲线，让知识真正动起来。' },
+      baihuapu: { kind: '自然与观察', body: '从一朵花开始，发现细节与美。' },
+      'geo-trainer': { kind: '记忆与探索', body: '用互动练习，把地名记得更清楚。' },
+    },
+    downloadTitle: '需要本地能力？',
+    downloadRest: '从这里开始。',
+    downloadBody: '字幕工作室、串口调试工具与更多桌面产品，集中查看下载与版本信息。',
+    downloadAction: '查看下载',
+    labsEyebrow: '实验室 · 待开放',
+    labsTitle: '下一种可能，',
+    labsRest: '正在实验室酝酿。',
+    labsBody: '一些想法仍在验证中。实验状态，清楚标注。',
+    labsAction: '进入实验室',
+  },
+
+  footer: {
+    discover: '发现',
+    laboratory: '实验室',
+    legal: '条款',
+    allProducts: '全部产品',
+    downloads: '下载中心',
+    learn: '互动学习',
+    labs: '探索实验',
+    about: '关于我们',
+    privacy: '隐私政策',
+    terms: '用户协议',
+    backToTop: '回到顶部',
+  },
   /* 六类展示容器。line 对应产品注册表 §7 的产品线 code。 */
   categories: [
     {
@@ -132,8 +239,10 @@ export const messages = {
       slug: 'stock-pilot',
       eyebrow: '三种方法，从严谨到解释',
       title: '股票分析',
-      subtitle: '方向与形态、涨跌原因、核心归因三种方法。私有工作台可提交服务器分析任务，历史样例可公开阅读。',
-      privacy: '私有任务需要登录；股票代码和截止日期在服务器处理，大模型方法会调用配置的外部 API。私有任务报告仅本人可查看，保留 30 天。',
+      subtitle:
+        '方向与形态、涨跌原因、核心归因三种方法。私有工作台可提交服务器分析任务，历史样例可公开阅读。',
+      privacy:
+        '私有任务需要登录；股票代码和截止日期在服务器处理，大模型方法会调用配置的外部 API。私有任务报告仅本人可查看，保留 30 天。',
       /* 醒目位置，不可折叠 */
       disclaimer:
         '本页内容仅供学习研究与方法演示，不构成任何投资建议。报告为历史数据的样例输出，所涉个股仅作示例，不代表推荐买入或卖出。市场有风险，投资需谨慎。',
@@ -155,7 +264,8 @@ export const messages = {
       slug: 'shanghai-map',
       eyebrow: '先搞清楚大致方位',
       title: '上海关键地点地图',
-      subtitle: '常见镇、片区、交通枢纽与景点一图看全。设置「我的位置」后，可查看各地点相对你的方向与直线距离。',
+      subtitle:
+        '常见镇、片区、交通枢纽与景点一图看全。设置「我的位置」后，可查看各地点相对你的方向与直线距离。',
       privacy: '定位只在你的浏览器里使用，不上传；底图来自天地图。',
       frameTitle: '上海关键地点互动地图',
     },
@@ -187,8 +297,7 @@ export const messages = {
       triesLeft: '免费重试剩余 {n} 次',
       reset: '重新开始',
       errPhoto: '这张照片读不出来，换一张试试。',
-      paidNote:
-        '当前为免费预览。高清版本与动作帧导出需要付费，账号与支付体系上线后开放。',
+      paidNote: '当前为免费预览。高清版本与动作帧导出需要付费，账号与支付体系上线后开放。',
     },
 
     freshParents: {
@@ -234,7 +343,8 @@ export const messages = {
       slug: 'ai-model-hub',
       eyebrow: '不用记，能查就行',
       title: 'AI 模型中心',
-      subtitle: '39 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
+      subtitle:
+        '39 家厂商的模型能力、开源状态与计价方式，可按国内/国外筛选，每条都附官方来源可一键核对。',
       privacy: '纯静态数据，不调用任何外部接口。',
       /* 与子站分工：这里管订阅价、命令行与插件，模型世界管评测、排行与时间线 */
       worldPrompt: '想看 600 多个模型的评测成绩、排行榜和发布时间线？',
@@ -556,7 +666,8 @@ export const messages = {
       displayName: '深度提问',
       containers: ['online'],
       problem: '想不出好问题，问 AI 得到的答案永远停在表面。',
-      blurb: '十种出题原则 —— 视角倒置、自指、隐藏陷阱、思想实验等 —— 把平庸的问题换成能问出东西的问题。内置 220 条题库。',
+      blurb:
+        '十种出题原则 —— 视角倒置、自指、隐藏陷阱、思想实验等 —— 把平庸的问题换成能问出东西的问题。内置 220 条题库。',
       status: 'live',
       toolHref: '/tools/deep-question',
     },
@@ -576,7 +687,8 @@ export const messages = {
       displayName: '股票分析',
       containers: ['online'],
       problem: '盯盘数据多，看不出重点。',
-      blurb: '三种分析方法与历史样例报告，另设本人登录的服务器分析工作台。仅供学习研究，不构成投资建议。',
+      blurb:
+        '三种分析方法与历史样例报告，另设本人登录的服务器分析工作台。仅供学习研究，不构成投资建议。',
       status: 'live',
       toolHref: '/tools/stock-pilot',
     },
@@ -586,7 +698,8 @@ export const messages = {
       displayName: '每日脉搏',
       containers: ['online'],
       problem: '资讯太多，没时间逐条看。',
-      blurb: 'AI 行业每日精选与 AI 日报：先扫摘要，再点开感兴趣的内容。目前由第三方站点 AIHOT 提供，非本站出品。',
+      blurb:
+        'AI 行业每日精选与 AI 日报：先扫摘要，再点开感兴趣的内容。目前由第三方站点 AIHOT 提供，非本站出品。',
       status: 'live',
       // 站外推荐：只放链接、新标签页打开，不嵌入也不转载对方内容
       externalHref: 'https://aihot.news/',
@@ -608,7 +721,8 @@ export const messages = {
       displayName: 'AI 模型世界',
       containers: ['online'],
       problem: '新模型天天发布，想知道谁最聪明、谁最会写代码、谁最划算。',
-      blurb: '600 多个模型的第三方评测成绩、排行榜与发布时间线，每天自动同步。基于开源项目 ai-model-world 改造的独立子站。',
+      blurb:
+        '600 多个模型的第三方评测成绩、排行榜与发布时间线，每天自动同步。基于开源项目 ai-model-world 改造的独立子站。',
       status: 'live',
       externalHref: 'https://models.onenovalab.com/',
       externalName: 'AI 模型世界',
@@ -630,7 +744,8 @@ export const messages = {
       displayName: '新手父母',
       containers: ['online'],
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
-      blurb: '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。',
+      blurb:
+        '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。',
       status: 'live',
       toolHref: '/tools/fresh-parents',
     },
@@ -640,7 +755,8 @@ export const messages = {
       displayName: '字幕工作室',
       containers: ['desktop'],
       problem: '字幕识别和翻译要在几个工具之间来回倒。',
-      blurb: '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
+      blurb:
+        '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
       status: 'live',
       downloadHref: '/downloads/subtitle-studio',
     },
@@ -650,7 +766,8 @@ export const messages = {
       displayName: '想法成片',
       containers: ['desktop'],
       problem: '有想法，但从脚本到成片的每一步都卡。',
-      blurb: '从想法生成脚本、画面、配音与标题，接入你自己的 AI 服务。安装后程序名为「自媒体内容工作台」。',
+      blurb:
+        '从想法生成脚本、画面、配音与标题，接入你自己的 AI 服务。安装后程序名为「自媒体内容工作台」。',
       status: 'live',
       downloadHref: '/downloads/idea-2-video',
     },
@@ -702,7 +819,8 @@ export const messages = {
       displayName: '网页图片批量抓取',
       containers: ['extension'],
       problem: '一个网页上几十张图，右键另存要点几十次。',
-      blurb: '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。详情页可看真实界面和权限说明。',
+      blurb:
+        '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。详情页可看真实界面和权限说明。',
       status: 'live',
       downloadHref: '/downloads/image-harvester',
     },
@@ -712,7 +830,8 @@ export const messages = {
       displayName: '火锅计时器',
       containers: ['mobile'],
       problem: '涮火锅各种食材熟得快慢不一，全靠猜。',
-      blurb: '多种食材独立倒计时，用光圈、声音和震动提示时间状态。Android 版可直接下载安装，安装后名为「火锅捞捞」。',
+      blurb:
+        '多种食材独立倒计时，用光圈、声音和震动提示时间状态。Android 版可直接下载安装，安装后名为「火锅捞捞」。',
       status: 'live',
       downloadHref: '/downloads/hot-pot-timer',
     },
@@ -731,13 +850,18 @@ export const messages = {
       displayName: '孕期指导',
       containers: ['mobile'],
       problem: '孕期每一阶段该注意什么，信息又多又乱。',
-      blurb: '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 版可直接下载安装，安装后名为「孕育时光」。',
+      blurb:
+        '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 版可直接下载安装，安装后名为「孕育时光」。',
       status: 'live',
       downloadHref: '/downloads/bump-guide',
     },
   ],
 
   products: {
+    searchLabel: '搜索产品',
+    searchPlaceholder: '输入产品名称或想解决的问题',
+    searchSubmit: '搜索',
+    searchReset: '清除搜索',
     title: '产品中心',
     eyebrow: '按你要用的形态选',
     subtitle: '能在线用的直接打开，需要本地处理的下载使用。',
@@ -831,7 +955,8 @@ export const messages = {
       slug: 'fra',
       name: 'FRA',
       title: 'FRA 测试学习包',
-      blurb: '频率响应分析：扫频与 Bode 图、FPGA 在测试里做了什么、三种测试模式，以及一个 PID ↔ PM/GM 交互实验台。',
+      blurb:
+        '频率响应分析：扫频与 Bode 图、FPGA 在测试里做了什么、三种测试模式，以及一个 PID ↔ PM/GM 交互实验台。',
       meta: '1 篇主文档 · 4 个动画',
       entry: '/learn-modules/fra/index.html',
     },

@@ -1,3 +1,5 @@
+> 2026-10-04 更新：公开主站外壳与首页采用 [ADR-0016](../adr/0016-public-site-pastel-playground.md) 的淡彩工具游乐场，覆盖本文相关的轨道、深色首屏和公开导航主题切换要求。其他业务模块仍遵循原有规范。
+
 # OneNova Lab UI 设计规范 V1 — Precision in Motion
 
 > **状态**：待产品负责人确认。**确认前不实施。**

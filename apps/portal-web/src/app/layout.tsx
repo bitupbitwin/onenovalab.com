@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   },
   description: messages.home.heroSubtitle,
   applicationName: messages.brand.name,
+  icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
   openGraph: {
     type: 'website',
     siteName: messages.brand.name,

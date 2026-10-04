@@ -75,3 +75,30 @@ export function externalOf(
 export function downloadHrefOf(product: CatalogProduct): string | undefined {
   return 'downloadHref' in product ? product.downloadHref : undefined;
 }
+
+/** 搜索只读取公开目录；多个关键词都匹配，空白查询保留原结果。 */
+export function searchProducts(
+  products: readonly CatalogProduct[],
+  query: string,
+): readonly CatalogProduct[] {
+  const terms = query
+    .normalize('NFKC')
+    .trim()
+    .toLocaleLowerCase('zh-CN')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!terms.length) return products;
+  return products.filter((product) => {
+    const content = [
+      product.displayName,
+      product.name,
+      product.slug,
+      product.problem,
+      product.blurb,
+    ]
+      .join(' ')
+      .normalize('NFKC')
+      .toLocaleLowerCase('zh-CN');
+    return terms.every((term) => content.includes(term));
+  });
+}

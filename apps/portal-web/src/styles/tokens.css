@@ -256,3 +256,38 @@
   background-color: var(--on-color-bg);
   color: var(--on-color-text);
 }
+
+/* ADR-0016：公开站点固定淡彩色盘；业务功能继续引用原有语义令牌。 */
+.on-site-playground {
+  color-scheme: light;
+  --on-color-bg: #fffefd;
+  --on-color-bg-subtle: #faf8f4;
+  --on-color-surface: #ffffff;
+  --on-color-border: #e4e6e5;
+  --on-color-border-strong: #8c959c;
+  --on-color-text: #3b4650;
+  --on-color-text-muted: #667179;
+  --on-color-brand: #995c45;
+  --on-color-brand-figure: #a6644d;
+  --on-color-brand-contrast: #ffffff;
+  --on-color-impact: #f4d8b5;
+  --on-color-impact-contrast: #644936;
+  --on-color-node: #a6644d;
+  --on-color-overlay: #fffefd;
+  --on-color-home-accent: #bd795e;
+  --on-color-home-footer: #f9f5ef;
+  --on-color-home-sage: #edf2e4;
+  --on-color-home-sage-ink: #566b45;
+  --on-color-home-peach: #fcece3;
+  --on-color-home-peach-ink: #93664e;
+  --on-color-home-lilac: #f1edfa;
+  --on-color-home-lilac-ink: #75608f;
+  --on-color-home-butter: #fff4d8;
+  --on-color-home-butter-ink: #8a713d;
+  --on-color-home-aqua: #e8f0ef;
+  --on-color-home-aqua-ink: #567a76;
+  --on-color-home-rose: #f9e8e9;
+  --on-color-home-rose-ink: #95666b;
+  --on-color-home-paper: #fffdf8;
+  --on-color-home-chart: #337b6f;
+}
