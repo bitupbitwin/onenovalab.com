@@ -3,11 +3,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { startSession, type SessionMode, type SessionQuestion } from './actions';
+import { BABY_PREP, HOSPITAL_BAG } from './checklists';
+import { PrepChecklist } from './PrepChecklist';
 
 const t = messages.tools.freshParents;
 
+type Tab = 'quiz' | 'bag' | 'prep';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'quiz', label: t.tabQuiz },
+  { id: 'bag', label: t.tabBag },
+  { id: 'prep', label: t.tabPrep },
+];
+
 /**
- * 新手父母：题库练习 + 模拟考试。
+ * 新手父母：题库练习 + 模拟考试，另有待产包与婴幼儿前期准备两份可勾选清单。
  *
  * 练习模式每题作答后立刻给对错与解析；考试模式答完一次性出成绩与逐题回顾。
  *
@@ -36,6 +45,16 @@ export function FreshParentsTool({
   const [revealed, setRevealed] = useState(false);
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(false);
+  // 地址带 #bag / #prep 时直接打开对应清单，方便分享
+  const [tab, setTab] = useState<Tab>('quiz');
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash === 'bag' || hash === 'prep') setTab(hash);
+  }, []);
+  function openTab(next: Tab) {
+    setTab(next);
+    window.history.replaceState(null, '', next === 'quiz' ? window.location.pathname : `#${next}`);
+  }
 
   const begin = useCallback(async () => {
     setLoading(true);
@@ -110,195 +129,222 @@ export function FreshParentsTool({
         {t.disclaimer}
       </p>
 
-      {/* 设置 */}
-      <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-5">
-        <Group legend={t.modeLabel}>
-          <Chip on={mode === 'practice'} onClick={() => setMode('practice')}>
-            {t.modePractice}
-          </Chip>
-          <Chip on={mode === 'exam'} onClick={() => setMode('exam')}>
-            {t.modeExam}
-          </Chip>
-        </Group>
-
-        <label className="flex max-w-xs flex-col gap-1.5">
-          <span className="text-sm font-medium">{t.categoryLabel}</span>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="border-line-strong bg-surface h-10 rounded-[var(--radius-sm)] border px-2 text-sm"
+      <div role="tablist" aria-label={t.tabsLabel} className="border-line flex gap-1 border-b">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            onClick={() => openTab(item.id)}
+            className={[
+              '-mb-px min-h-11 border-b-2 px-3 text-sm transition-colors sm:px-4 sm:text-[0.9375rem]',
+              tab === item.id
+                ? 'border-brand-figure text-fg font-semibold'
+                : 'text-muted hover:text-fg border-transparent',
+            ].join(' ')}
           >
-            <option value="all">
-              {t.allCategories}（{total}）
-            </option>
-            {categories.map((c) => (
-              <option key={c.name} value={c.name}>
-                {c.name}（{c.count}）
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="flex flex-col gap-1.5">
-          <p className="on-numeric text-muted break-words text-xs">
-            {t.bankMeta.replace('{total}', String(total))}
-          </p>
-          {pending > 0 && (
-            <p className="text-muted text-xs leading-relaxed">
-              {t.bankPending.replace('{pending}', String(pending))}
-            </p>
-          )}
-        </div>
+            {item.label}
+          </button>
+        ))}
       </div>
 
-      {loading && <p className="text-muted text-sm">{t.loading}</p>}
+      {tab === 'bag' && <PrepChecklist list={HOSPITAL_BAG} />}
+      {tab === 'prep' && <PrepChecklist list={BABY_PREP} />}
 
-      {/* 成绩 */}
-      {finished && score && (
-        <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-6">
-          <h2 className="text-base font-semibold">{t.resultTitle}</h2>
-          <p className="on-numeric text-3xl font-bold">
-            {score.right}
-            <span className="text-muted text-lg"> / {score.total}</span>
-          </p>
-          <button
-            type="button"
-            onClick={() => void begin()}
-            className="bg-impact text-impact-contrast on-impact-target inline-flex h-10 w-fit items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold"
-          >
-            {t.restart}
-          </button>
+      {tab === 'quiz' && (
+        <>
+        {/* 设置 */}
+        <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-5">
+          <Group legend={t.modeLabel}>
+            <Chip on={mode === 'practice'} onClick={() => setMode('practice')}>
+              {t.modePractice}
+            </Chip>
+            <Chip on={mode === 'exam'} onClick={() => setMode('exam')}>
+              {t.modeExam}
+            </Chip>
+          </Group>
 
-          <ol className="border-line mt-2 flex flex-col gap-4 border-t pt-4">
-            {questions.map((q, i) => {
-              const given = answers[q.id] ?? [];
-              const ok = given.length === q.answer.length && given.every((k) => q.answer.includes(k));
-              return (
-                <li key={q.id} className="flex flex-col gap-1.5 text-sm">
-                  <span className="flex items-baseline gap-2">
-                    <span className="on-numeric text-muted break-words text-xs">{i + 1}</span>
-                    <span style={{ color: ok ? 'var(--on-color-success)' : 'var(--on-color-danger)' }}>
-                      {ok ? t.right : t.wrong}
-                    </span>
-                    <span className="flex-1">{q.question}</span>
-                  </span>
-                  <span className="on-numeric text-muted pl-6 text-xs">
-                    {t.correctAnswer}
-                    {q.answer.join('、')}
-                    {given.length > 0 && ` · ${t.yourAnswer}${given.join('、')}`}
-                  </span>
-                  <span className="text-muted pl-6 text-xs leading-relaxed">{q.explanation}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
+          <label className="flex max-w-xs flex-col gap-1.5">
+            <span className="text-sm font-medium">{t.categoryLabel}</span>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="border-line-strong bg-surface h-10 rounded-[var(--radius-sm)] border px-2 text-sm"
+            >
+              <option value="all">
+                {t.allCategories}（{total}）
+              </option>
+              {categories.map((c) => (
+                <option key={c.name} value={c.name}>
+                  {c.name}（{c.count}）
+                </option>
+              ))}
+            </select>
+          </label>
 
-      {/* 答题 */}
-      {!finished && current && (
-        <div className="border-line bg-surface flex flex-col gap-5 rounded-[var(--radius-lg)] border p-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="on-numeric text-muted break-words text-xs">
-              {index + 1} / {questions.length}
-            </span>
-            <Meta text={current.category} />
-            <Meta text={current.stage} />
-            {current.riskLevel === '高风险' || current.riskLevel === '紧急' ? (
-              <Meta text={current.riskLevel} tone="warn" />
-            ) : null}
-            <Meta
-              text={current.reviewStatus}
-              tone={current.reviewStatus === '已发布' ? 'ok' : undefined}
-            />
-          </div>
-
-          <h2 className="text-lg leading-relaxed font-medium">{current.question}</h2>
-          {isMulti && <p className="text-muted -mt-3 text-xs">{t.multiHint}</p>}
-
-          <ul className="flex flex-col gap-2">
-            {current.options.map((option) => {
-              const chosen = picked.includes(option.key);
-              const correct = current.answer.includes(option.key);
-              const showState = revealed && (chosen || correct);
-              return (
-                <li key={option.key}>
-                  <button
-                    type="button"
-                    onClick={() => toggle(option.key)}
-                    disabled={revealed}
-                    aria-pressed={chosen}
-                    className={[
-                      'flex w-full items-start gap-3 rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-colors',
-                      chosen && !revealed
-                        ? 'border-brand-figure text-fg'
-                        : 'border-line-strong text-fg hover:border-brand-figure',
-                    ].join(' ')}
-                    style={
-                      showState
-                        ? {
-                            borderColor: correct
-                              ? 'var(--on-color-success)'
-                              : 'var(--on-color-danger)',
-                          }
-                        : undefined
-                    }
-                  >
-                    <span className="on-numeric text-muted shrink-0">{option.key}</span>
-                    <span className="flex-1">{option.text}</span>
-                    {showState && (
-                      <span
-                        className="shrink-0 text-xs"
-                        style={{
-                          color: correct ? 'var(--on-color-success)' : 'var(--on-color-danger)',
-                        }}
-                      >
-                        {correct ? t.right : t.wrong}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
-          {revealed && (
-            <div className="border-line flex flex-col gap-2 border-t pt-4">
-              <p className="text-sm leading-relaxed">{current.explanation}</p>
-              <p className="on-numeric text-muted break-words text-xs">
-                {t.sourceLabel}
-                {current.source}
+          <div className="flex flex-col gap-1.5">
+            <p className="on-numeric text-muted break-words text-xs">
+              {t.bankMeta.replace('{total}', String(total))}
+            </p>
+            {pending > 0 && (
+              <p className="text-muted text-xs leading-relaxed">
+                {t.bankPending.replace('{pending}', String(pending))}
               </p>
-            </div>
-          )}
-
-          <div className="flex gap-3">
-            {!revealed ? (
-              <button
-                type="button"
-                onClick={submit}
-                disabled={picked.length === 0}
-                className="bg-impact text-impact-contrast on-impact-target inline-flex h-10 items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold disabled:opacity-50"
-              >
-                {mode === 'practice' ? t.check : t.nextQuestion}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => next()}
-                className="bg-impact text-impact-contrast on-impact-target inline-flex h-10 items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold"
-              >
-                {index + 1 >= questions.length ? t.finish : t.nextQuestion}
-              </button>
             )}
           </div>
         </div>
-      )}
 
-      {!loading && questions.length === 0 && (
-        <p className="border-line text-muted rounded-[var(--radius-lg)] border border-dashed p-10 text-center text-sm">
-          {t.empty}
-        </p>
+        {loading && <p className="text-muted text-sm">{t.loading}</p>}
+
+        {/* 成绩 */}
+        {finished && score && (
+          <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-6">
+            <h2 className="text-base font-semibold">{t.resultTitle}</h2>
+            <p className="on-numeric text-3xl font-bold">
+              {score.right}
+              <span className="text-muted text-lg"> / {score.total}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => void begin()}
+              className="bg-impact text-impact-contrast on-impact-target inline-flex h-10 w-fit items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold"
+            >
+              {t.restart}
+            </button>
+
+            <ol className="border-line mt-2 flex flex-col gap-4 border-t pt-4">
+              {questions.map((q, i) => {
+                const given = answers[q.id] ?? [];
+                const ok = given.length === q.answer.length && given.every((k) => q.answer.includes(k));
+                return (
+                  <li key={q.id} className="flex flex-col gap-1.5 text-sm">
+                    <span className="flex items-baseline gap-2">
+                      <span className="on-numeric text-muted break-words text-xs">{i + 1}</span>
+                      <span style={{ color: ok ? 'var(--on-color-success)' : 'var(--on-color-danger)' }}>
+                        {ok ? t.right : t.wrong}
+                      </span>
+                      <span className="flex-1">{q.question}</span>
+                    </span>
+                    <span className="on-numeric text-muted pl-6 text-xs">
+                      {t.correctAnswer}
+                      {q.answer.join('、')}
+                      {given.length > 0 && ` · ${t.yourAnswer}${given.join('、')}`}
+                    </span>
+                    <span className="text-muted pl-6 text-xs leading-relaxed">{q.explanation}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+
+        {/* 答题 */}
+        {!finished && current && (
+          <div className="border-line bg-surface flex flex-col gap-5 rounded-[var(--radius-lg)] border p-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="on-numeric text-muted break-words text-xs">
+                {index + 1} / {questions.length}
+              </span>
+              <Meta text={current.category} />
+              <Meta text={current.stage} />
+              {current.riskLevel === '高风险' || current.riskLevel === '紧急' ? (
+                <Meta text={current.riskLevel} tone="warn" />
+              ) : null}
+              <Meta
+                text={current.reviewStatus}
+                tone={current.reviewStatus === '已发布' ? 'ok' : undefined}
+              />
+            </div>
+
+            <h2 className="text-lg leading-relaxed font-medium">{current.question}</h2>
+            {isMulti && <p className="text-muted -mt-3 text-xs">{t.multiHint}</p>}
+
+            <ul className="flex flex-col gap-2">
+              {current.options.map((option) => {
+                const chosen = picked.includes(option.key);
+                const correct = current.answer.includes(option.key);
+                const showState = revealed && (chosen || correct);
+                return (
+                  <li key={option.key}>
+                    <button
+                      type="button"
+                      onClick={() => toggle(option.key)}
+                      disabled={revealed}
+                      aria-pressed={chosen}
+                      className={[
+                        'flex w-full items-start gap-3 rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-colors',
+                        chosen && !revealed
+                          ? 'border-brand-figure text-fg'
+                          : 'border-line-strong text-fg hover:border-brand-figure',
+                      ].join(' ')}
+                      style={
+                        showState
+                          ? {
+                              borderColor: correct
+                                ? 'var(--on-color-success)'
+                                : 'var(--on-color-danger)',
+                            }
+                          : undefined
+                      }
+                    >
+                      <span className="on-numeric text-muted shrink-0">{option.key}</span>
+                      <span className="flex-1">{option.text}</span>
+                      {showState && (
+                        <span
+                          className="shrink-0 text-xs"
+                          style={{
+                            color: correct ? 'var(--on-color-success)' : 'var(--on-color-danger)',
+                          }}
+                        >
+                          {correct ? t.right : t.wrong}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {revealed && (
+              <div className="border-line flex flex-col gap-2 border-t pt-4">
+                <p className="text-sm leading-relaxed">{current.explanation}</p>
+                <p className="on-numeric text-muted break-words text-xs">
+                  {t.sourceLabel}
+                  {current.source}
+                </p>
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              {!revealed ? (
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={picked.length === 0}
+                  className="bg-impact text-impact-contrast on-impact-target inline-flex h-10 items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold disabled:opacity-50"
+                >
+                  {mode === 'practice' ? t.check : t.nextQuestion}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => next()}
+                  className="bg-impact text-impact-contrast on-impact-target inline-flex h-10 items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold"
+                >
+                  {index + 1 >= questions.length ? t.finish : t.nextQuestion}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!loading && questions.length === 0 && (
+          <p className="border-line text-muted rounded-[var(--radius-lg)] border border-dashed p-10 text-center text-sm">
+            {t.empty}
+          </p>
+        )}
+        </>
       )}
     </div>
   );

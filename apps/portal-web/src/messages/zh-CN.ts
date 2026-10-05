@@ -305,8 +305,9 @@ export const messages = {
       slug: 'fresh-parents',
       eyebrow: '刷一遍，心里有底',
       title: '新手父母',
-      subtitle: '育儿知识自测。练习模式即时看解析，考试模式一次测完看成绩。',
-      privacy: '答题记录只留在这次会话里，不上传、不留存。',
+      subtitle:
+        '育儿知识自测，外加待产包和宝宝前期准备两份清单。练习模式即时看解析，考试模式一次测完看成绩。',
+      privacy: '答题记录只留在这次会话里；清单勾选只存在你这台设备的浏览器里，不上传。',
 
       /* 育儿医疗内容，免责必须在最前面且不可折叠 */
       disclaimer:
@@ -336,6 +337,20 @@ export const messages = {
       yourAnswer: '你选的：',
       sourceLabel: '来源：',
       empty: '这个范围下没有题目，试试放宽筛选。',
+
+      /* ── 待产包 / 前期准备清单 ── */
+      tabsLabel: '新手父母功能',
+      tabQuiz: '知识自测',
+      tabBag: '待产包清单',
+      tabPrep: '前期准备清单',
+      checklistProgress: '已备 {done} / {total} 项',
+      checklistProgressLabel: '准备进度',
+      checklistOnlyTodo: '只看还没备的',
+      checklistReset: '清空勾选',
+      checklistResetConfirm: '确定清空「{title}」的全部勾选吗？',
+      checklistNote:
+        '清单由多份网友分享的待产包清单比对、去重整理而来，仅供参考。勾选只保存在这台设备的浏览器里，换设备或清理浏览器数据后会消失。',
+      checklistGroupDone: '这一组都备好了。',
     },
 
     aiModelHub: {
@@ -751,7 +766,7 @@ export const messages = {
       containers: ['online'],
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
       blurb:
-        '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。',
+        '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作；另有待产包与宝宝前期准备两份可勾选清单。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。',
       status: 'live',
       toolHref: '/tools/fresh-parents',
     },
