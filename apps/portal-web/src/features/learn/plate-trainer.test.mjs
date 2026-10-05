@@ -161,7 +161,7 @@ describe('车牌辅助记法', () => {
   it('英文首字母、字母读音与字形物件都对得上号段字母', () => {
     expect(withAux.length).toBeGreaterThan(40);
     const sound = { G: '鸡', K: '开' };
-    const shape = { E: '梳子', J: '鱼钩', K: '踢腿的人' };
+    const shape = { E: '梳子', J: '鱼钩', K: '国王' };
     for (const city of withAux) {
       const { type, word, text } = city.aux;
       expect(text, city.key).toBeTruthy();
