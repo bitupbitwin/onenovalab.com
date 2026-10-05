@@ -6,6 +6,8 @@ namespace OneNovaLab.Infrastructure.Stock;
 public sealed class StockJobStore(AppDbContext db)
 {
     public const int MaxReportBytes = 512 * 1024;
+    public const int MaxDailyJobs = 10;
+    public const int MaxDailyLlmJobs = 5;
     public static readonly string[] Methods = ["structure-scanner", "trading-agents", "stock-analysis"];
     // A transaction-scoped PostgreSQL lock serializes queue mutations across API replicas.
     private Task Lock(CancellationToken ct) => db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(7410927)", ct);
@@ -34,8 +36,8 @@ public sealed class StockJobStore(AppDbContext db)
         if (!worker.Methods.Split(',').Contains(method)) return (null, "method_unconfigured");
         if (await db.StockJobs.CountAsync(x => x.Status == "running" || x.Status == "queued", ct) >= 3) return (null, "queue_full");
         var day = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
-        if (await db.StockJobs.CountAsync(x => x.CreatedAt >= day, ct) >= 10) return (null, "daily_limit");
-        if (method == "trading-agents" && await db.StockJobs.CountAsync(x => x.CreatedAt >= day && x.Method == method, ct) >= 2) return (null, "llm_daily_limit");
+        if (await db.StockJobs.CountAsync(x => x.CreatedAt >= day, ct) >= MaxDailyJobs) return (null, "daily_limit");
+        if (method == "trading-agents" && await db.StockJobs.CountAsync(x => x.CreatedAt >= day && x.Method == method, ct) >= MaxDailyLlmJobs) return (null, "llm_daily_limit");
         var job = new StockJob { Id = Guid.NewGuid(), OwnerId = owner, RequestId = requestId, Method = method, Ticker = ticker,
             RequestedDate = date, CreatedAt = DateTimeOffset.UtcNow };
         db.StockJobs.Add(job); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return (job, null);

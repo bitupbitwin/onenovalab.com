@@ -51,3 +51,14 @@ export function formatTerm(months: number): string {
   if (rest === 0) return `${years} 年`;
   return `${years} 年 ${rest} 个月`;
 }
+
+/** 第 1 期月供按本月计：所选年月对应的期数（早于本月时小于 1） */
+export function periodOf(year: number, month: number, start: { year: number; month: number }): number {
+  return (year - start.year) * 12 + (month - start.month) + 1;
+}
+
+/** 第 atMonth 期对应的年月 */
+export function calendarOf(atMonth: number, start: { year: number; month: number }) {
+  const offset = start.month - 1 + atMonth - 1;
+  return { year: start.year + Math.floor(offset / 12), month: (offset % 12) + 1 };
+}

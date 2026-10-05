@@ -12,7 +12,7 @@ import {
   type PrepaymentMode,
   type RepaymentType,
 } from './calculator';
-import { formatCurrency, formatTerm, formatWan } from './format';
+import { calendarOf, formatCurrency, formatTerm, formatWan, periodOf } from './format';
 
 const t = messages.tools.mortgagePlanner;
 
@@ -59,7 +59,10 @@ export function MortgageCalculator() {
   const [showFlush, setShowFlush] = useState(false);
   const [pfMonthlyWan, setPfMonthlyWan] = useState('0.3');
 
-  const startYear = useMemo(() => new Date().getFullYear(), []);
+  const start = useMemo(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
+  }, []);
   const set = (key: keyof typeof DEFAULTS) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
@@ -347,10 +350,14 @@ export function MortgageCalculator() {
                   className="border-line bg-canvas flex items-center gap-3 rounded-[var(--radius-sm)] border px-3 py-2"
                 >
                   <span className="on-numeric text-xs font-medium">
-                    {startYear + Math.floor((row.atMonth - 1) / 12)}
+                    {calendarOf(row.atMonth, start).year}
                     {t.yearUnit}
-                    {((row.atMonth - 1) % 12) + 1}
+                    {calendarOf(row.atMonth, start).month}
                     {t.monthUnit}
+                    <span className="text-muted font-normal">
+                      {' '}
+                      {t.periodNo.replace('{n}', String(row.atMonth))}
+                    </span>
                   </span>
                   <span className="on-numeric text-muted flex-1 text-[0.6875rem]">
                     {row.pfAmount > 0 && `${t.pfLoan} ${formatWan(row.pfAmount)}`}
@@ -373,7 +380,7 @@ export function MortgageCalculator() {
 
           {adding && (
             <PrepaymentEditor
-              startYear={startYear}
+              start={start}
               hasPf={derived.hasPfLoan}
               hasCommercial={derived.hasCommercialLoan}
               onCancel={() => setAdding(false)}
@@ -521,7 +528,8 @@ export function MortgageCalculator() {
                     />
                   </div>
                   {flush && (
-                    <div className="mt-4 grid grid-cols-3 gap-3">
+                    <>
+                      <div className="mt-4 grid grid-cols-3 gap-3">
                       <Stat
                         label={t.flushMonthly}
                         value={formatWan(flush.monthlyFlushInterest)}
@@ -532,7 +540,14 @@ export function MortgageCalculator() {
                         value={formatWan(flush.savedByAnnual)}
                         tone="brand"
                       />
-                    </div>
+                      </div>
+                      <p className="text-muted mt-3 text-xs leading-relaxed">
+                        {t.flushTerms
+                          .replace('{monthly}', formatTerm(flush.monthlyFlushActualMonths))
+                          .replace('{annual}', formatTerm(flush.annualFlushActualMonths))}
+                        {t.flushNote}
+                      </p>
+                    </>
                   )}
                 </>
               )}
@@ -702,20 +717,20 @@ function Toggle<T extends string>({
 }
 
 function PrepaymentEditor({
-  startYear,
+  start,
   hasPf,
   hasCommercial,
   onCancel,
   onConfirm,
 }: {
-  startYear: number;
+  start: { year: number; month: number };
   hasPf: boolean;
   hasCommercial: boolean;
   onCancel: () => void;
   onConfirm: (row: Omit<PrepaymentRow, 'id'>) => void;
 }) {
-  const [year, setYear] = useState(startYear);
-  const [month, setMonth] = useState(1);
+  const [year, setYear] = useState(start.year);
+  const [month, setMonth] = useState(start.month);
   const [pf, setPf] = useState('');
   const [commercial, setCommercial] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -727,7 +742,12 @@ function PrepaymentEditor({
       setError(t.prepayNeedOne);
       return;
     }
-    onConfirm({ atMonth: (year - startYear) * 12 + month, pfAmount, commercialAmount });
+    const atMonth = periodOf(year, month, start);
+    if (atMonth < 1) {
+      setError(t.prepayBeforeStart);
+      return;
+    }
+    onConfirm({ atMonth, pfAmount, commercialAmount });
   }
 
   return (
@@ -739,10 +759,13 @@ function PrepaymentEditor({
           <span className="text-muted text-[0.6875rem]">{t.yearLabel}</span>
           <select
             value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
+            onChange={(e) => {
+              setYear(Number(e.target.value));
+              setError(null);
+            }}
             className="border-line-strong bg-surface on-numeric h-10 rounded-[var(--radius-sm)] border px-2 text-sm"
           >
-            {Array.from({ length: 31 }, (_, i) => startYear + i).map((y) => (
+            {Array.from({ length: 51 }, (_, i) => start.year + i).map((y) => (
               <option key={y} value={y}>
                 {y}
                 {t.yearUnit}
@@ -754,7 +777,10 @@ function PrepaymentEditor({
           <span className="text-muted text-[0.6875rem]">{t.monthLabel}</span>
           <select
             value={month}
-            onChange={(e) => setMonth(Number(e.target.value))}
+            onChange={(e) => {
+              setMonth(Number(e.target.value));
+              setError(null);
+            }}
             className="border-line-strong bg-surface on-numeric h-10 rounded-[var(--radius-sm)] border px-2 text-sm"
           >
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
@@ -767,6 +793,11 @@ function PrepaymentEditor({
         </label>
       </div>
 
+      <p className="text-muted text-[0.6875rem]">
+        {t.prepayPeriodHint
+          .replace('{date}', `${start.year}${t.yearUnit}${start.month}${t.monthUnit}`)
+          .replace('{n}', String(periodOf(year, month, start)))}
+      </p>
       <p className="text-muted text-[0.6875rem]">{t.prepayAmountHint}</p>
 
       {hasPf && (

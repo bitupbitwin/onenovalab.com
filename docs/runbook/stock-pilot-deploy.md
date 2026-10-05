@@ -108,7 +108,7 @@ ENVF=$([ -f .env ] && echo .env || echo env/.env)
 docker compose --env-file "$ENVF" --env-file stock-worker.image.env -f docker-compose.yml -f docker-compose.stock.yml up -d --no-deps --force-recreate stock-worker
 ```
 
-大模型任务每天最多 2 个，单任务最长 15 分钟；模型单步最多 2048 输出 token、图递归上限 48。这些限制不是精确金额预算，负责人还应在供应商控制台设置费用额度。网页提交大模型任务时须勾选可能产生费用的确认。
+大模型任务每天最多 5 个，单任务最长 15 分钟；模型单步最多 2048 输出 token、图递归上限 48。这些限制不是精确金额预算，负责人还应在供应商控制台设置费用额度。网页提交大模型任务时须勾选可能产生费用的确认。
 
 ## 故障与扩容
 

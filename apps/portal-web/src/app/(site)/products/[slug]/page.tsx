@@ -61,7 +61,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
     <article className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
       <Link
         href="/products"
-        className="text-muted hover:text-fg on-numeric inline-flex items-center gap-1 text-xs transition-colors"
+        className="border-line-strong text-fg hover:bg-subtle inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors sm:text-base"
       >
         <span aria-hidden="true">←</span>
         {messages.products.backToProducts}

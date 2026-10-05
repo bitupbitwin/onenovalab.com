@@ -476,6 +476,9 @@ export const messages = {
       yearUnit: '年',
       monthUnit: '月',
       prepayAmountHint: '提前还款金额（可只填一项）',
+      prepayPeriodHint: '以本月（{date}）为第 1 期月供，所选月份是第 {n} 期；提前还款在当期月供之后发生。',
+      prepayBeforeStart: '提前还款不能早于本月（第 1 期）',
+      periodNo: '第 {n} 期',
       pfPrepay: '公积金提前还款',
       commercialPrepay: '商业贷提前还款',
       prepayNeedOne: '至少填写一项金额',
@@ -535,6 +538,9 @@ export const messages = {
       flushMonthly: '月冲',
       flushAnnual: '年冲',
       flushSaved: '年冲比月冲省',
+      flushTerms: '月冲约 {monthly} 还清，年冲约 {annual} 还清。',
+      flushNote:
+        '月冲时公积金每月抵扣月供，本金按原计划减少，利息不变；年冲把一年的公积金一次性还本金，按缩短期限计算，期间月供需自行支付。',
 
       /* ── 校验 ── */
       errHousePrice: '请输入有效房价',

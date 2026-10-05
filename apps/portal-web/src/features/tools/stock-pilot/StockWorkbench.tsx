@@ -18,7 +18,7 @@ const ERRORS: Record<string, string> = {
   method_unconfigured: "该方法尚未配置；大模型方法需要在服务器配置供应商、模型及密钥。",
   queue_full: "队列已满，最多同时保留 3 个运行中或排队任务。",
   daily_limit: "今日已达到 10 个任务上限（UTC 日期）。",
-  llm_daily_limit: "今日已达到 2 个大模型任务上限（UTC 日期）。",
+  llm_daily_limit: "今日已达到 5 个大模型任务上限（UTC 日期）。",
   request_conflict: "请求编号已用于不同任务，请刷新页面后再提交。",
   invalid_input: "请填写六位 A 股代码和有效的截止日期。",
   paid_confirmation_required: "请先确认大模型调用可能产生费用。",
@@ -282,7 +282,7 @@ export function StockWorkbench() {
               {method === "trading-agents" && (
                 <label className="flex items-start gap-2 text-sm sm:col-span-2">
                   <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} required />
-                  我确认使用服务器配置的大模型 API，可能产生费用；每天最多 2 个此类任务。
+                  我确认使用服务器配置的大模型 API，可能产生费用；每天最多 5 个此类任务。
                 </label>
               )}
               <p className="text-muted text-xs sm:col-span-2">
