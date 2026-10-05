@@ -8,6 +8,7 @@ public sealed class StockJobStore(AppDbContext db)
     public const int MaxReportBytes = 512 * 1024;
     public const int MaxDailyJobs = 10;
     public const int MaxDailyLlmJobs = 5;
+    public const int RetentionDays = 15;
     public static readonly string[] Methods = ["structure-scanner", "trading-agents", "stock-analysis"];
     // A transaction-scoped PostgreSQL lock serializes queue mutations across API replicas.
     private Task Lock(CancellationToken ct) => db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(7410927)", ct);
@@ -21,8 +22,8 @@ public sealed class StockJobStore(AppDbContext db)
         await db.StockJobs.Where(x => x.Status == "queued" && x.CreatedAt < now.AddHours(-1))
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, "failed").SetProperty(x => x.ErrorCode, "queue_expired")
                 .SetProperty(x => x.FinishedAt, now), ct);
-        // Personal reports are retained for 30 days. Never remove an active task.
-        await db.StockJobs.Where(x => x.FinishedAt < now.AddDays(-30)).ExecuteDeleteAsync(ct);
+        // Personal reports are retained for RetentionDays. Never remove an active task.
+        await db.StockJobs.Where(x => x.FinishedAt < now.AddDays(-RetentionDays)).ExecuteDeleteAsync(ct);
     }
     public async Task<(StockJob? Job, string? Error)> Create(string owner, Guid requestId, string method, string ticker, DateOnly date, CancellationToken ct)
     {

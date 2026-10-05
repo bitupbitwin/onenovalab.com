@@ -23,7 +23,7 @@ docker build --platform linux/amd64 --provenance=false -f services/stock-worker/
 - 初期 512 MiB 内存、0.5 CPU、64 PID、128 MiB 临时目录；内存不足可能终止任务，必须在问题清单中记录真实结果。
 - 全局单任务；最多 3 个未完成任务、每天 10 个任务，其中大模型最多 5 个（UTC 日期）。
 - 15 分钟执行时限，90 秒租约；断线/崩溃不自动重新运行付费模型。
-- 单份报告最多 512 KiB，保留 30 天；只显示纯文本，下载 Markdown。
+- 单份报告最多 512 KiB，保留 15 天；只显示纯文本，下载 Markdown。
 - 大模型设置 2048 输出 token / 步与 48 层图递归上限；这不是精确金额上限。供应商费用限制由负责人在供应商控制台另行配置。
 - STEM / 本地大模型 / GPU 推理均未引入。STOCK_LLM_ENABLED=true 且显式填写供应商和模型后才开放大模型方法；相应密钥仅填写服务器 env/stock-worker.env。
 - 工作器 API 密钥与网页登录密码分开，用户密码是 PBKDF2-HMAC-SHA256 / 600000 次；Cookie 为 HttpOnly、SameSite=Strict，生产 Secure。API 容器重建后可能需要重新登录。

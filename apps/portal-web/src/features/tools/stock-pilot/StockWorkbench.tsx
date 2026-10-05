@@ -119,7 +119,7 @@ export function StockWorkbench() {
         私有分析工作台
       </h2>
       <p className="text-muted mt-2 text-sm">
-        输入 A 股代码和截止日期，在服务器生成新报告。仅本人登录后可用；任务串行执行，报告保留 30 天。
+        输入 A 股代码和截止日期，在服务器生成新报告。仅本人登录后可用；任务串行执行，报告保留 15 天。
       </p>
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-700">
