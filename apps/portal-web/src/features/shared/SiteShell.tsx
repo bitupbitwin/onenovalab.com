@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
 import { PlaygroundIcon } from '@/features/home/PlaygroundArt';
+import { MobileMenu } from './MobileMenu';
 
 const NAV_ITEMS = [
   { href: '/products', label: messages.nav.products },
@@ -38,7 +39,7 @@ const FOOTER_GROUPS = [
   },
 ];
 
-/** ADR-0016：公开站点采用固定淡色外壳，移动导航保留原生 details。 */
+/** ADR-0016：公开站点采用固定淡色外壳，移动导航保留原生 details（MobileMenu 补上点外部等关闭时机）。 */
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const showDevBanner = clientEnv.NEXT_PUBLIC_SITE_ENV !== 'production';
   return (
@@ -69,18 +70,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {messages.nav.login}
               <PlaygroundIcon name="corner" />
             </Link>
-            <details className="on-site-mobile-menu">
-              <summary aria-label={messages.nav.openMenu}>
-                <span aria-hidden="true">☰</span>
-              </summary>
-              <ul>
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href}>{item.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            <MobileMenu label={messages.nav.openMenu} items={NAV_ITEMS} />
           </div>
         </nav>
       </header>
