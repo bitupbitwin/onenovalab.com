@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findProduct } from '@/features/product/catalog';
@@ -55,13 +56,10 @@ export default async function ProductDownloadPage({ params }: { params: Promise<
 
   return (
     <article className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
-      <Link
-        href="/downloads"
-        className="text-muted hover:text-fg on-numeric inline-flex items-center gap-1 text-xs transition-colors"
-      >
+      <ButtonLink href="/downloads">
         <span aria-hidden="true">←</span>
         {messages.downloads.backToDownloads}
-      </Link>
+      </ButtonLink>
 
       <header className="mt-4 flex flex-col gap-3">
         <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MortgageCalculator } from '@/features/tools/mortgage-planner/MortgageCalculator';
@@ -59,13 +59,10 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
 
   return (
     <section className="mx-auto max-w-[var(--on-layout-wide)] px-4 py-12 sm:px-6 sm:py-16">
-      <Link
-        href={`/products/${tool.slug}`}
-        className="text-muted hover:text-fg on-numeric inline-flex items-center gap-1 text-xs transition-colors"
-      >
+      <ButtonLink href={`/products/${tool.slug}`}>
         <span aria-hidden="true">←</span>
         {messages.productCard.viewDetail}
-      </Link>
+      </ButtonLink>
 
       <div className="mt-4 flex flex-col gap-3">
         <p className="on-eyebrow on-eyebrow-cjk">{tool.eyebrow}</p>

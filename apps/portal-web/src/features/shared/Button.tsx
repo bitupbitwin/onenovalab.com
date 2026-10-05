@@ -22,18 +22,19 @@ export type ButtonSize = 'sm' | 'md';
  * px-4 在生成的 CSS 里排在 px-5 前面，所以后写的 px-4 会输，覆盖静默失效。
  */
 const BASE =
-  'on-impact-target inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] border border-transparent font-medium';
+  'on-impact-target inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] border font-medium';
 
 const SIZE: Record<ButtonSize, string> = {
   sm: 'min-h-9 px-4 text-sm',
   md: 'min-h-11 px-5 text-[0.9375rem]',
 };
 
+/* 边框颜色只在各形态里给：BASE 若带 border-transparent，会按样式表顺序盖掉描边色，描边按钮就看不见边了 */
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-impact text-impact-contrast font-semibold hover:brightness-95',
+  primary: 'bg-impact text-impact-contrast border-transparent font-semibold hover:brightness-95',
   /* 描边按钮的边界是它唯一的识别特征，必须用 line-strong（≥3:1），不能用分隔线色 */
   secondary: 'border-line-strong text-fg hover:border-brand-figure hover:text-brand',
-  ghost: 'text-brand hover:bg-brand/10',
+  ghost: 'text-brand border-transparent hover:bg-brand/10',
 };
 
 function classesFor(variant: ButtonVariant, size: ButtonSize, className?: string): string {

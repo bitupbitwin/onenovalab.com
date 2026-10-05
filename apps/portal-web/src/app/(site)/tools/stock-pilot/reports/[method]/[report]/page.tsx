@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StockDisclaimer } from '@/features/tools/stock-pilot/StockPilotOverview';
@@ -51,13 +51,10 @@ export default async function StockReportPage({ params }: { params: Promise<Para
 
   return (
     <section className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
-      <Link
-        href="/tools/stock-pilot"
-        className="text-muted hover:text-fg on-numeric inline-flex items-center gap-1 text-xs transition-colors"
-      >
+      <ButtonLink href="/tools/stock-pilot">
         <span aria-hidden="true">←</span>
         {t.backToOverview}
-      </Link>
+      </ButtonLink>
 
       <div className="mt-4 flex flex-col gap-3">
         <p className="on-eyebrow on-eyebrow-cjk">

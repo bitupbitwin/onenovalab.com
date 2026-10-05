@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { messages } from '@/messages/zh-CN';
@@ -68,13 +69,10 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
     <>
       {/* 极窄返回条：模块页没有全站导航，这是唯一的出口 */}
       <header className="border-line bg-canvas flex h-11 shrink-0 items-center gap-3 border-b px-4 sm:px-6">
-        <Link
-          href="/learn"
-          className="text-muted hover:text-fg on-numeric inline-flex shrink-0 items-center gap-1.5 text-xs transition-colors"
-        >
+        <ButtonLink href="/learn" size="sm" className="shrink-0">
           <span aria-hidden="true">←</span>
           {messages.learn.backToLearn}
-        </Link>
+        </ButtonLink>
         <span className="bg-line h-3.5 w-px shrink-0" aria-hidden="true" />
         <h1 className="on-heading-cjk truncate text-sm font-medium">{found.title}</h1>
         <Link
