@@ -233,6 +233,13 @@
   .shape-aid svg { width:96px; height:78px; flex-shrink:0; }
   .shape-aid span { display:block; font-size:16px; }
   .shape-aid small { display:block; font-size:12px; color:var(--muted); margin-top:5px; }
+  .cue-aux { font-size:10px; background:var(--plate); color:#fff; border-radius:4px; margin-left:4px; padding:1px 4px; vertical-align:middle; }
+  .aux-box { display:flex; align-items:center; gap:14px; margin-top:12px; padding:10px 14px; border:1px dashed var(--plate); border-radius:12px; background:var(--chip); }
+  .aux-box svg { width:96px; height:78px; flex-shrink:0; color:var(--plate); }
+  .aux-box .aux-word { display:block; font-size:22px; font-weight:700; color:var(--ink); letter-spacing:.5px; }
+  .aux-box .aux-word b { color:var(--plate); font-size:26px; }
+  .aux-box .aux-word small { font-size:13px; font-weight:400; color:var(--muted); margin-left:6px; letter-spacing:0; }
+  .aux-box p { margin:6px 0 0; font-size:14px; }
   @media(max-width:380px) { .peg { grid-template-columns:22px minmax(0,1fr); padding:9px 7px; } .peg .peg-hint { font-size:10px; } }
 
   .story-heading { margin:18px 0 12px; }
@@ -399,7 +406,13 @@ var DATA = [
     "recall": "北方听评剧",
     "sceneLead": "转到",
     "sceneBefore": "，坐进戏院听",
-    "sceneAfter": "方评剧，唱腔一路跟着我"
+    "sceneAfter": "方评剧，唱腔一路跟着我",
+    "aux": {
+     "type": "en",
+     "word": "Bone china",
+     "zh": "骨瓷",
+     "text": "唐山有“北方瓷都”之称，是中国骨质瓷（bone china）的重要产地。"
+    }
    },
    {
     "prefix": "冀",
@@ -453,7 +466,12 @@ var DATA = [
     "recall": "耳边听邢窑白瓷故事",
     "sceneLead": "再到",
     "sceneBefore": "，",
-    "sceneAfter": "边听着邢窑白瓷的讲解，眼前瓷器白得发亮"
+    "sceneAfter": "边听着邢窑白瓷的讲解，眼前瓷器白得发亮",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：想象一把邢窑白瓷做的梳子，白得发亮。"
+    }
    },
    {
     "prefix": "冀",
@@ -471,7 +489,13 @@ var DATA = [
     "recall": "饭桌上夹驴肉火烧",
     "sceneLead": "到",
     "sceneBefore": "时肚子叫了，坐到",
-    "sceneAfter": "桌前，把驴肉夹进火烧"
+    "sceneAfter": "桌前，把驴肉夹进火烧",
+    "aux": {
+     "type": "en",
+     "word": "Flatbread",
+     "zh": "烤饼",
+     "text": "驴肉火烧的“火烧”是一种烤饼，英文可以叫 flatbread。"
+    }
    },
    {
     "prefix": "冀",
@@ -489,7 +513,13 @@ var DATA = [
     "recall": "高山雪道滑起来",
     "sceneLead": "吃饱去",
     "sceneBefore": "，滑上",
-    "sceneAfter": "山雪道，风从耳边呼呼掠过"
+    "sceneAfter": "山雪道，风从耳边呼呼掠过",
+    "aux": {
+     "type": "en",
+     "word": "Games",
+     "zh": "冬奥会",
+     "text": "2022年北京冬奥会（Winter Olympic Games）的大部分雪上项目在张家口崇礼举行。"
+    }
    },
    {
     "prefix": "冀",
@@ -691,7 +721,12 @@ var DATA = [
     "recall": "耳边听皇城相府故事",
     "sceneLead": "走到",
     "sceneBefore": "，",
-    "sceneAfter": "边响起皇城相府的讲解，古院门一重重打开"
+    "sceneAfter": "边响起皇城相府的讲解，古院门一重重打开",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：皇城相府的梳妆台上，摆着一把老木梳。"
+    }
    },
    {
     "prefix": "晋",
@@ -727,7 +762,13 @@ var DATA = [
     "recall": "合掌望五台山",
     "sceneLead": "来到",
     "sceneBefore": "的五台山，轻轻",
-    "sceneAfter": "掌，心也跟着安静下来"
+    "sceneAfter": "掌，心也跟着安静下来",
+    "aux": {
+     "type": "en",
+     "word": "Holy mountain",
+     "zh": "圣山",
+     "text": "五台山位于忻州，是著名的佛教名山（holy mountain）。"
+    }
    },
    {
     "prefix": "晋",
@@ -763,7 +804,12 @@ var DATA = [
     "recall": "看平遥古城",
     "sceneLead": "转到",
     "sceneBefore": "，慢慢",
-    "sceneAfter": "平遥古城，脚步在旧街上放轻"
+    "sceneAfter": "平遥古城，脚步在旧街上放轻",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：推开平遥古城的城门，走进旧街。"
+    }
    },
    {
     "prefix": "晋",
@@ -864,7 +910,13 @@ var DATA = [
     "recall": "尝乌海葡萄",
     "sceneLead": "来到",
     "sceneBefore": "，先",
-    "sceneAfter": "一颗当地葡萄，甜味留在嘴里"
+    "sceneAfter": "一颗当地葡萄，甜味留在嘴里",
+    "aux": {
+     "type": "en",
+     "word": "Calligraphy",
+     "zh": "书法",
+     "text": "乌海有“中国书法城”之称，书法活动在当地很普及。"
+    }
    },
    {
     "prefix": "蒙",
@@ -882,7 +934,13 @@ var DATA = [
     "recall": "大地看红山",
     "sceneLead": "再到",
     "sceneBefore": "，在辽阔",
-    "sceneAfter": "地上寻找红山文化的印迹"
+    "sceneAfter": "地上寻找红山文化的印迹",
+    "aux": {
+     "type": "en",
+     "word": "Dragon",
+     "zh": "龙",
+     "text": "赤峰翁牛特旗出土的红山文化碧玉龙，被称为“中华第一龙”。"
+    }
    },
    {
     "prefix": "蒙",
@@ -922,7 +980,13 @@ var DATA = [
     "recall": "峰顶望阿尔山森林",
     "sceneLead": "转到",
     "sceneBefore": "，站在",
-    "sceneAfter": "顶望阿尔山森林，山色像排成了一幅画"
+    "sceneAfter": "顶望阿尔山森林，山色像排成了一幅画",
+    "aux": {
+     "type": "en",
+     "word": "Forest",
+     "zh": "森林",
+     "text": "阿尔山属兴安盟，以大片森林和火山地貌闻名。"
+    }
    },
    {
     "prefix": "蒙",
@@ -976,7 +1040,13 @@ var DATA = [
     "recall": "家常菜用土豆",
     "sceneLead": "再到",
     "sceneBefore": "，一盘土豆端上",
-    "sceneAfter": "常饭桌，吃得踏实"
+    "sceneAfter": "常饭桌，吃得踏实",
+    "aux": {
+     "type": "en",
+     "word": "Jacket potato",
+     "zh": "带皮烤土豆",
+     "text": "乌兰察布有“中国薯都”之称；jacket potato 就是带皮烤的土豆。"
+    }
    },
    {
     "prefix": "蒙",
@@ -1153,7 +1223,13 @@ var DATA = [
     "recall": "俯看鸭绿江断桥",
     "sceneLead": "随后到",
     "sceneBefore": "，",
-    "sceneAfter": "看鸭绿江断桥，江水从桥边缓缓流过"
+    "sceneAfter": "看鸭绿江断桥，江水从桥边缓缓流过",
+    "aux": {
+     "type": "en",
+     "word": "Frontier",
+     "zh": "边境",
+     "text": "丹东与朝鲜隔鸭绿江相望，是一座边境城市（frontier city）。"
+    }
    },
    {
     "prefix": "辽",
@@ -1189,7 +1265,13 @@ var DATA = [
     "recall": "海边港口看船",
     "sceneLead": "来到",
     "sceneBefore": "，",
-    "sceneAfter": "边港口停着船，汽笛一下叫醒了我"
+    "sceneAfter": "边港口停着船，汽笛一下叫醒了我",
+    "aux": {
+     "type": "en",
+     "word": "Harbor",
+     "zh": "港口",
+     "text": "营口港是辽宁重要的沿海港口。"
+    }
    },
    {
     "prefix": "辽",
@@ -1225,7 +1307,12 @@ var DATA = [
     "recall": "看白塔",
     "sceneLead": "转到",
     "sceneBefore": "，抬头",
-    "sceneAfter": "白塔，塔影落在心里"
+    "sceneAfter": "白塔，塔影落在心里",
+    "aux": {
+     "type": "shape",
+     "word": "踢腿的人",
+     "text": "K 像一个抬腿踢的人：白塔下有人抬腿踢毽子，身体和腿正好摆成 K。"
+    }
    },
    {
     "prefix": "辽",
@@ -1398,7 +1485,12 @@ var DATA = [
     "recall": "二人品葡萄酒",
     "sceneLead": "走进",
     "sceneBefore": "，",
-    "sceneAfter": "人举杯品葡萄酒，杯沿轻轻碰响"
+    "sceneAfter": "人举杯品葡萄酒，杯沿轻轻碰响",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：葡萄园的木架上三根横杆并排，像一把梳子。"
+    }
    },
    {
     "prefix": "吉",
@@ -1571,7 +1663,13 @@ var DATA = [
     "recall": "耳边听油田轰鸣",
     "sceneLead": "走进",
     "sceneBefore": "，",
-    "sceneAfter": "边仿佛响起油泵的轰鸣，油田画面随声音展开"
+    "sceneAfter": "边仿佛响起油泵的轰鸣，油田画面随声音展开",
+    "aux": {
+     "type": "en",
+     "word": "Energy",
+     "zh": "能源",
+     "text": "大庆油田是中国重要的石油能源基地。"
+    }
    },
    {
     "prefix": "黑",
@@ -1589,7 +1687,13 @@ var DATA = [
     "recall": "枫林深处看森林",
     "sceneLead": "转到",
     "sceneBefore": "，沿",
-    "sceneAfter": "林走进森林深处，脚下叶子沙沙作响"
+    "sceneAfter": "林走进森林深处，脚下叶子沙沙作响",
+    "aux": {
+     "type": "en",
+     "word": "Forest",
+     "zh": "森林",
+     "text": "伊春地处小兴安岭林区，有“林都”之称。"
+    }
    },
    {
     "prefix": "黑",
@@ -1607,7 +1711,12 @@ var DATA = [
     "recall": "观兴凯湖",
     "sceneLead": "来到",
     "sceneBefore": "，静静",
-    "sceneAfter": "兴凯湖，湖水一直望不到边"
+    "sceneAfter": "兴凯湖，湖水一直望不到边",
+    "aux": {
+     "type": "sound",
+     "word": "鸡",
+     "text": "G 读起来像“鸡”，鸡西的“鸡”直接对上 G。"
+    }
    },
    {
     "prefix": "黑",
@@ -1798,7 +1907,13 @@ var DATA = [
     "recall": "大恐龙进乐园",
     "sceneLead": "再到",
     "sceneBefore": "，乐园里的",
-    "sceneAfter": "恐龙迎面出现，吓得我笑出了声"
+    "sceneAfter": "恐龙迎面出现，吓得我笑出了声",
+    "aux": {
+     "type": "en",
+     "word": "Dinosaur",
+     "zh": "恐龙",
+     "text": "中华恐龙园位于常州，恐龙就是 dinosaur。"
+    }
    },
    {
     "prefix": "苏",
@@ -1816,7 +1931,13 @@ var DATA = [
     "recall": "二人游拙政园",
     "sceneLead": "走进",
     "sceneBefore": "，",
-    "sceneAfter": "人同游拙政园，转过亭台又见水影"
+    "sceneAfter": "人同游拙政园，转过亭台又见水影",
+    "aux": {
+     "type": "en",
+     "word": "Embroidery",
+     "zh": "刺绣",
+     "text": "苏绣是苏州代表性传统工艺，位列中国四大名绣。"
+    }
    },
    {
     "prefix": "苏",
@@ -1892,7 +2013,12 @@ var DATA = [
     "recall": "见麋鹿在湿地",
     "sceneLead": "走进",
     "sceneBefore": "湿地，突然",
-    "sceneAfter": "到麋鹿，脚步赶紧放轻"
+    "sceneAfter": "到麋鹿，脚步赶紧放轻",
+    "aux": {
+     "type": "shape",
+     "word": "鱼钩",
+     "text": "J 像一只鱼钩：盐城沿海滩涂上，渔民甩出一只鱼钩。"
+    }
    },
    {
     "prefix": "苏",
@@ -1910,7 +2036,13 @@ var DATA = [
     "recall": "看瘦西湖",
     "sceneLead": "转到",
     "sceneBefore": "，沿瘦西湖慢慢",
-    "sceneAfter": "，柳影一直陪着我"
+    "sceneAfter": "，柳影一直陪着我",
+    "aux": {
+     "type": "en",
+     "word": "Knife",
+     "zh": "刀",
+     "text": "“扬州三把刀”指厨刀、修脚刀和理发刀，是扬州传统手艺的代称。"
+    }
    },
    {
     "prefix": "苏",
@@ -2072,7 +2204,12 @@ var DATA = [
     "recall": "二人逛安吉竹海",
     "sceneLead": "转向",
     "sceneBefore": "，",
-    "sceneAfter": "人走进安吉竹海，四周都染成了绿"
+    "sceneAfter": "人走进安吉竹海，四周都染成了绿",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：安吉竹海的竹子，做成一把竹梳。"
+    }
    },
    {
     "prefix": "浙",
@@ -2126,7 +2263,13 @@ var DATA = [
     "recall": "很辣鸭头尝衢州",
     "sceneLead": "转到",
     "sceneBefore": "，咬一口鸭头，味道",
-    "sceneAfter": "辣，让我赶紧找水"
+    "sceneAfter": "辣，让我赶紧找水",
+    "aux": {
+     "type": "en",
+     "word": "Hot",
+     "zh": "辣",
+     "text": "衢州菜以辣闻名，鸭头、兔头都辣得够劲。"
+    }
    },
    {
     "prefix": "浙",
@@ -2162,7 +2305,12 @@ var DATA = [
     "recall": "看云和梯田",
     "sceneLead": "再到",
     "sceneBefore": "，站在高处",
-    "sceneAfter": "云和梯田，一层层田垄铺开"
+    "sceneAfter": "云和梯田，一层层田垄铺开",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：云和梯田是一层层开垦出来的。"
+    }
    },
    {
     "prefix": "浙",
@@ -2227,7 +2375,13 @@ var DATA = [
     "recall": "笔下铁画见芜湖",
     "sceneLead": "转到",
     "sceneBefore": "，铁画像从",
-    "sceneAfter": "下长出来，金属也能变成山水"
+    "sceneAfter": "下长出来，金属也能变成山水",
+    "aux": {
+     "type": "en",
+     "word": "Blacksmith",
+     "zh": "铁匠",
+     "text": "芜湖铁画由铁匠（blacksmith）用锤子锻打成画。"
+    }
    },
    {
     "prefix": "皖",
@@ -2285,7 +2439,12 @@ var DATA = [
     "recall": "耳边听马钢轰鸣",
     "sceneLead": "走进",
     "sceneBefore": "，",
-    "sceneAfter": "边响起马钢的轰鸣，炉火一下照亮画面"
+    "sceneAfter": "边响起马钢的轰鸣，炉火一下照亮画面",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：想象马钢炉前，锻出一把铁梳子。"
+    }
    },
    {
     "prefix": "皖",
@@ -2375,7 +2534,12 @@ var DATA = [
     "recall": "口里尝格拉条",
     "sceneLead": "来到",
     "sceneBefore": "，格拉条送进",
-    "sceneAfter": "里，筋道得还想再吃一碗"
+    "sceneAfter": "里，筋道得还想再吃一碗",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：一碗格拉条端上桌，开吃！"
+    }
    },
    {
     "prefix": "皖",
@@ -2855,7 +3019,12 @@ var DATA = [
     "recall": "看仙女湖",
     "sceneLead": "再到",
     "sceneBefore": "，停下来",
-    "sceneAfter": "仙女湖，湖光把一天放慢"
+    "sceneAfter": "仙女湖，湖光把一天放慢",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：开船游仙女湖。"
+    }
    },
    {
     "prefix": "赣",
@@ -2920,7 +3089,13 @@ var DATA = [
     "recall": "杯里青岛啤酒",
     "sceneLead": "到",
     "sceneBefore": "，端起一",
-    "sceneAfter": "啤酒，海风把泡沫吹得轻轻晃动"
+    "sceneAfter": "啤酒，海风把泡沫吹得轻轻晃动",
+    "aux": {
+     "type": "en",
+     "word": "Beer",
+     "zh": "啤酒",
+     "text": "青岛啤酒闻名全国。啤的拼音是 pí，对不上 B；英文 beer 正好补上。"
+    }
    },
    {
     "prefix": "鲁",
@@ -3322,7 +3497,13 @@ var DATA = [
     "recall": "二人看殷墟甲骨",
     "sceneLead": "再到",
     "sceneBefore": "，",
-    "sceneAfter": "人一起看殷墟甲骨，刻痕像把历史叫醒"
+    "sceneAfter": "人一起看殷墟甲骨，刻痕像把历史叫醒",
+    "aux": {
+     "type": "en",
+     "word": "Engraving",
+     "zh": "刻辞",
+     "text": "殷墟甲骨文是刻在龟甲兽骨上的文字，“刻”就是 engraving。"
+    }
    },
    {
     "prefix": "豫",
@@ -3412,7 +3593,13 @@ var DATA = [
     "recall": "看曹魏古城",
     "sceneLead": "来到",
     "sceneBefore": "，慢慢",
-    "sceneAfter": "曹魏古城，把三国故事从书里接出来"
+    "sceneAfter": "曹魏古城，把三国故事从书里接出来",
+    "aux": {
+     "type": "en",
+     "word": "Kingdom",
+     "zh": "王国",
+     "text": "许昌是三国（Three Kingdoms）时期曹魏的重要都城。"
+    }
    },
    {
     "prefix": "豫",
@@ -3610,7 +3797,13 @@ var DATA = [
     "recall": "博物馆看铜矿史",
     "sceneLead": "转到",
     "sceneBefore": "，走进",
-    "sceneAfter": "物馆读铜矿史，石头也有了故事"
+    "sceneAfter": "物馆读铜矿史，石头也有了故事",
+    "aux": {
+     "type": "en",
+     "word": "Bronze",
+     "zh": "青铜",
+     "text": "黄石铜绿山古铜矿遗址，为青铜时代（Bronze Age）提供了铜料。"
+    }
    },
    {
     "prefix": "鄂",
@@ -3628,7 +3821,13 @@ var DATA = [
     "recall": "车城十堰造汽车",
     "sceneLead": "来到",
     "sceneBefore": "，",
-    "sceneAfter": "城的汽车工业让我看见一辆车从零件慢慢成形"
+    "sceneAfter": "城的汽车工业让我看见一辆车从零件慢慢成形",
+    "aux": {
+     "type": "en",
+     "word": "Car",
+     "zh": "汽车",
+     "text": "十堰是东风汽车的发源地，素称“车城”。"
+    }
    },
    {
     "prefix": "鄂",
@@ -3668,7 +3867,13 @@ var DATA = [
     "recall": "二坝连着一条峡",
     "sceneLead": "转向",
     "sceneBefore": "，",
-    "sceneAfter": "坝连着一条峡，三峡大坝、葛洲坝和西陵峡一起展开"
+    "sceneAfter": "坝连着一条峡，三峡大坝、葛洲坝和西陵峡一起展开",
+    "aux": {
+     "type": "en",
+     "word": "Electricity",
+     "zh": "电",
+     "text": "三峡大坝和葛洲坝都是大型水电站，宜昌是“世界水电之都”。"
+    }
    },
    {
     "prefix": "鄂",
@@ -3758,7 +3963,12 @@ var DATA = [
     "recall": "口里尝孝感米酒",
     "sceneLead": "再到",
     "sceneBefore": "，米酒送进",
-    "sceneAfter": "里，甜味留在舌尖"
+    "sceneAfter": "里，甜味留在舌尖",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：开一坛孝感米酒。"
+    }
    },
    {
     "prefix": "鄂",
@@ -4000,7 +4210,12 @@ var DATA = [
     "recall": "二人同游崀山",
     "sceneLead": "转向",
     "sceneBefore": "，",
-    "sceneAfter": "人结伴游崀山，丹霞山色一直陪着我"
+    "sceneAfter": "人结伴游崀山，丹霞山色一直陪着我",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：崀山几座石峰并排立着，像一把梳子的梳齿。"
+    }
    },
    {
     "prefix": "湘",
@@ -4076,7 +4291,12 @@ var DATA = [
     "recall": "境里寻桃花源",
     "sceneLead": "来到",
     "sceneBefore": "，走进桃花源的意",
-    "sceneAfter": "，仿佛推开一扇安静的门"
+    "sceneAfter": "，仿佛推开一扇安静的门",
+    "aux": {
+     "type": "shape",
+     "word": "鱼钩",
+     "text": "J 像一只鱼钩：《桃花源记》开头的武陵渔人甩出鱼钩，常德古称武陵。"
+    }
    },
    {
     "prefix": "湘",
@@ -4094,7 +4314,12 @@ var DATA = [
     "recall": "看梅山龙宫",
     "sceneLead": "再到",
     "sceneBefore": "，去",
-    "sceneAfter": "梅山龙宫，让钟乳石把想象照亮"
+    "sceneAfter": "梅山龙宫，让钟乳石把想象照亮",
+    "aux": {
+     "type": "shape",
+     "word": "踢腿的人",
+     "text": "K 像一个抬腿踢的人：娄底新化的梅山武术弟子抬腿一踢。"
+    }
    },
    {
     "prefix": "湘",
@@ -4112,7 +4337,13 @@ var DATA = [
     "recall": "蓝雾东江湖",
     "sceneLead": "转向",
     "sceneBefore": "，东江湖升起",
-    "sceneAfter": "雾，水面像盖了一层纱"
+    "sceneAfter": "雾，水面像盖了一层纱",
+    "aux": {
+     "type": "en",
+     "word": "Lake",
+     "zh": "湖",
+     "text": "东江湖位于郴州资兴，是当地代表性湖泊。"
+    }
    },
    {
     "prefix": "湘",
@@ -4213,7 +4444,13 @@ var DATA = [
     "recall": "奔向科技城",
     "sceneLead": "转到",
     "sceneBefore": "，",
-    "sceneAfter": "向科技城，脚步像也跟着快了一拍"
+    "sceneAfter": "向科技城，脚步像也跟着快了一拍",
+    "aux": {
+     "type": "en",
+     "word": "BYD",
+     "zh": "比亚迪",
+     "text": "比亚迪（BYD）的总部位于深圳。"
+    }
    },
    {
     "prefix": "粤",
@@ -4361,7 +4598,12 @@ var DATA = [
     "recall": "看荔枝挂枝头",
     "sceneLead": "再到",
     "sceneBefore": "，抬头",
-    "sceneAfter": "枝头荔枝，果香像挂在树上"
+    "sceneAfter": "枝头荔枝，果香像挂在树上",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：茂名的荔枝开摘了。"
+    }
    },
    {
     "prefix": "粤",
@@ -4673,7 +4915,12 @@ var DATA = [
     "recall": "耳边听银滩浪声",
     "sceneLead": "转向",
     "sceneBefore": "，银滩的浪声在",
-    "sceneAfter": "边响起，海风把头发吹乱"
+    "sceneAfter": "边响起，海风把头发吹乱",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：在银滩上用梳子梳出三道沙痕。"
+    }
    },
    {
     "prefix": "桂",
@@ -4745,7 +4992,12 @@ var DATA = [
     "recall": "口里一碗玉林粉",
     "sceneLead": "来到",
     "sceneBefore": "，米粉送进",
-    "sceneAfter": "里，热汤让人又精神起来"
+    "sceneAfter": "里，热汤让人又精神起来",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：玉林米粉一上桌就开吃。"
+    }
    },
    {
     "prefix": "桂",
@@ -4817,7 +5069,13 @@ var DATA = [
     "recall": "凭海看防城港",
     "sceneLead": "再到",
     "sceneBefore": "，",
-    "sceneAfter": "海远望，港口与船影一起留在眼里"
+    "sceneAfter": "海远望，港口与船影一起留在眼里",
+    "aux": {
+     "type": "en",
+     "word": "Port",
+     "zh": "港口",
+     "text": "防城港是广西沿海的港口城市，名字里就有“港”。"
+    }
    },
    {
     "prefix": "桂",
@@ -4936,7 +5194,13 @@ var DATA = [
     "recall": "二船靠港看洋浦",
     "sceneLead": "最后到",
     "sceneBefore": "，",
-    "sceneAfter": "船靠港，港口的轮廓把海岛旅程接住"
+    "sceneAfter": "船靠港，港口的轮廓把海岛旅程接住",
+    "aux": {
+     "type": "en",
+     "word": "Export",
+     "zh": "出口",
+     "text": "洋浦是海南重要的港口与开发区，船靠港装货出口。"
+    }
    }
   ],
   "note": "琼C、琼D是覆盖多个市县的区域号段，不能简单等同为琼海、五指山。琼E对应洋浦号段；其他或新增号段需查看当前交管信息。",
@@ -5109,7 +5373,12 @@ var DATA = [
     "recall": "口里甜城尝糖味",
     "sceneLead": "来到",
     "sceneBefore": "，甜城的糖味到了",
-    "sceneAfter": "里，连赶路也像变甜了"
+    "sceneAfter": "里，连赶路也像变甜了",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：打开一包甜城的糖。"
+    }
    },
    {
     "prefix": "川",
@@ -5686,7 +5955,12 @@ var DATA = [
     "recall": "看傣家泼水节",
     "sceneLead": "来到",
     "sceneBefore": "，去",
-    "sceneAfter": "傣家泼水节，水花把笑声一并扬起"
+    "sceneAfter": "傣家泼水节，水花把笑声一并扬起",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：泼水节一开场，水花四溅。"
+    }
    },
    {
     "prefix": "云",
@@ -6054,7 +6328,13 @@ var DATA = [
     "recall": "二人登华山",
     "sceneLead": "转向",
     "sceneBefore": "华阴，",
-    "sceneAfter": "人结伴登华山，山路一路向上"
+    "sceneAfter": "人结伴登华山，山路一路向上",
+    "aux": {
+     "type": "en",
+     "word": "Edge",
+     "zh": "边缘",
+     "text": "华山以险峻闻名，长空栈道贴着悬崖边（edge）而行。"
+    }
    },
    {
     "prefix": "陕",
@@ -6144,7 +6424,13 @@ var DATA = [
     "recall": "看镇北台长城",
     "sceneLead": "再到",
     "sceneBefore": "，抬头",
-    "sceneAfter": "镇北台长城，把边关画面收进眼里"
+    "sceneAfter": "镇北台长城，把边关画面收进眼里",
+    "aux": {
+     "type": "en",
+     "word": "Keep",
+     "zh": "要塞主堡",
+     "text": "镇北台是明长城上的大型要塞，可以联想英文 keep（城堡主堡）。"
+    }
    },
    {
     "prefix": "陕",
@@ -6274,7 +6560,12 @@ var DATA = [
     "recall": "二人看麦积山佛像",
     "sceneLead": "转向",
     "sceneBefore": "，",
-    "sceneAfter": "人仰看麦积山佛像，石壁上的面容静静望来"
+    "sceneAfter": "人仰看麦积山佛像，石壁上的面容静静望来",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：麦积山崖壁上的栈道一层层横出去，像梳齿。"
+    }
    },
    {
     "prefix": "甘",
@@ -6364,7 +6655,12 @@ var DATA = [
     "recall": "看陇南橄榄树",
     "sceneLead": "再到",
     "sceneBefore": "，去",
-    "sceneAfter": "橄榄树，枝头的果实把山地添上绿色"
+    "sceneAfter": "橄榄树，枝头的果实把山地添上绿色",
+    "aux": {
+     "type": "sound",
+     "word": "开",
+     "text": "K 读起来像“开”：陇南的油橄榄开花结果。"
+    }
    },
    {
     "prefix": "甘",
@@ -6692,7 +6988,12 @@ var DATA = [
     "recall": "二人沙坡头滑沙",
     "sceneLead": "最后到",
     "sceneBefore": "，",
-    "sceneAfter": "人在沙坡头滑沙，笑声从沙坡一路滑到底"
+    "sceneAfter": "人在沙坡头滑沙，笑声从沙坡一路滑到底",
+    "aux": {
+     "type": "shape",
+     "word": "梳子",
+     "text": "E 像一把横放的三齿梳子：滑沙之后，沙坡上留下三道并排的沙痕。"
+    }
    }
   ],
   "note": "",
@@ -6891,7 +7192,13 @@ var DATA = [
     "recall": "看吐鲁番葡萄沟",
     "sceneLead": "再到",
     "sceneBefore": "，去",
-    "sceneAfter": "葡萄沟，葡萄一串串挂进故事"
+    "sceneAfter": "葡萄沟，葡萄一串串挂进故事",
+    "aux": {
+     "type": "en",
+     "word": "Karez",
+     "zh": "坎儿井",
+     "text": "坎儿井（karez）是吐鲁番著名的古代地下水利工程。"
+    }
    },
    {
     "prefix": "新",
@@ -7043,8 +7350,25 @@ var DATA = [
   var CITY_BY_KEY = {};
   ALL.forEach(function(c) { CITY_BY_KEY[c.key] = c; });
   var METHOD = { py:'中文拼音', shape:'字形联想' };
+  var AUX = { en:{tag:'英',name:'英文单词'}, sound:{tag:'音',name:'字母读音'}, shape:{tag:'形',name:'字母形状'} };
+  var AUX_COUNT = ALL.filter(function(c){return c.aux;}).length;
+  var AUX_ICON = {
+    E:'<rect x="22" y="10" width="16" height="68" rx="6" fill="currentColor"/><path d="M38 16 H88 M38 44 H80 M38 72 H88" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M38 30 H70 M38 58 H70" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/>',
+    J:'<path d="M66 2 V8" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/><circle cx="66" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M66 18 V56 Q66 78 46 78 Q28 78 28 60 L36 66" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+    K:'<circle cx="36" cy="14" r="8" fill="currentColor"/><path d="M36 26 V82 M36 50 L78 14 M36 50 L84 80" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>'
+  };
+  function auxShort(c) {
+    var x=c.aux; if(!x)return '';
+    return x.type==='en'?x.word:x.type==='sound'?c.letter+'≈'+x.word:c.letter+'像'+x.word;
+  }
+  function auxHTML(c) {
+    var x=c.aux; if(!x)return '';
+    var word=x.type==='en'?'<b>'+esc(x.word.charAt(0))+'</b>'+esc(x.word.slice(1))+'<small>'+esc(x.zh)+'</small>':x.type==='sound'?'<b>'+esc(c.letter)+'</b> ≈ “'+esc(x.word)+'”':'<b>'+esc(c.letter)+'</b> 像'+esc(x.word);
+    var icon=x.type==='shape'&&AUX_ICON[c.letter]?'<svg viewBox="0 0 112 88" role="img" aria-label="'+esc(c.letter+'像'+x.word)+'">'+AUX_ICON[c.letter]+'</svg>':'';
+    return '<section class="exp-section"><h3>辅助记法 · '+AUX[x.type].name+'</h3><div class="aux-box">'+icon+'<div><span class="aux-word">'+word+'</span><p>'+esc(x.text)+'</p></div></div></section>';
+  }
   function shortHint(c) {
-    return c.method==='py' ? c.cue.charAt(0)+' · '+c.phonetic+' → '+c.letter : (c.letter==='U'?'圆底形状 → U':'张开／尖角形状 → V');
+    return (c.method==='py' ? c.cue.charAt(0)+' · '+c.phonetic+' → '+c.letter : (c.letter==='U'?'圆底形状 → U':'张开／尖角形状 → V'))+(c.aux?' ｜ '+auxShort(c):'');
   }
   function bridgeText(c) {
     if (c.method === 'py') return '读「' + c.cue.charAt(0) + '」：' + c.phonetic + '，拼音首字母是 ' + c.letter + '，所以用它记 ' + c.prefix + c.letter + '。';
@@ -7052,7 +7376,7 @@ var DATA = [
   }
   function cueButton(c, letters) {
     var hidden=S.tab==='learn'&&S.learn.hide;
-    return '<button class="pg cue-link" data-a="explain" data-v="' + esc(c.key) + '"'+(hidden?'':' title="'+esc(shortHint(c))+'"')+' aria-label="解释' + esc(c.name + '与' + c.cue) + '">' + esc(c.cue) + (letters ? '<span class="bd">' + (hidden?'?':c.letter) + '</span>' : '') + (c.method==='shape'?'<span class="cue-method">字形</span>':'')+'</button>';
+    return '<button class="pg cue-link" data-a="explain" data-v="' + esc(c.key) + '"'+(hidden?'':' title="'+esc(shortHint(c))+'"')+' aria-label="解释' + esc(c.name + '与' + c.cue) + '">' + esc(c.cue) + (letters ? '<span class="bd">' + (hidden?'?':c.letter) + '</span>' : '') + (c.method==='shape'?'<span class="cue-method">字形</span>':'')+(c.aux?'<span class="cue-aux" title="另有'+AUX[c.aux.type].name+'辅助记法">+'+AUX[c.aux.type].tag+'</span>':'')+'</button>';
   }
   function sentenceHTML(c, letters, clickable) {
     return esc(c.sceneLead)+'<span class="c">'+esc(c.name)+'</span>'+esc(c.sceneBefore)+(clickable?cueButton(c,letters):'<mark>'+esc(c.cue)+'</mark>')+esc(c.sceneAfter);
@@ -7079,7 +7403,7 @@ var DATA = [
   }
   function renderLearn() {
     var L=S.learn, p=BYID[L.pid], h='';
-    h += '<section class="card intro-card"><div class="eyebrow">V3 · 故事版</div><h2>一段藏着答案的小故事</h2><p>'+(L.hide?'沿故事回忆城市和字母。点城市卡片核对，也可以点高亮词了解地方关系。':'每到一座城，留下一个动作、一种味道或一幅画面。大多数高亮词取第一个字的拼音开头，例如杯（bēi）→B、吃（chī）→C；U/V看字形。')+'</p><div class="intro-tags"><span>28组完整故事</span><span>347个城市画面</span><span>关键词可点击</span></div></section>';
+    h += '<section class="card intro-card"><div class="eyebrow">V3 · 故事版</div><h2>一段藏着答案的小故事</h2><p>'+(L.hide?'沿故事回忆城市和字母。点城市卡片核对，也可以点高亮词了解地方关系。':'每到一座城，留下一个动作、一种味道或一幅画面。大多数高亮词取第一个字的拼音开头，例如杯（bēi）→B、吃（chī）→C；U/V看字形。')+'</p><div class="intro-tags"><span>28组完整故事</span><span>347个城市画面</span><span>关键词可点击</span><span>'+AUX_COUNT+'条辅助记法</span></div></section>';
     h += '<section class="card"><h2>选一个省</h2><div class="chips">';
     PROVS.forEach(function(q) {
       var pct=Math.round(progress(q)/q.cities.length*100);
@@ -7096,12 +7420,12 @@ var DATA = [
     h+='<div class="section-label">城市卡片 · '+(L.hide?'点一次核对，再点看解释':'点击看解释')+'</div><div class="tiles">';
     p.cities.forEach(function(c) { var show=!L.hide||L.revealed[c.key]; h+='<button class="tile" data-a="lreveal" data-v="'+esc(c.key)+'">'+plate(c.prefix,show?c.letter:'?','sm')+'<span class="n">'+esc(c.name)+'</span><small>'+esc(c.recall)+'</small></button>'; });
     h+='</div>'+(L.hide?'':aliasHTML(p))+'</section>';
-    if(!L.hide) h+='<details class="card method-box"><summary>记法说明 · 拼音、字形与顺序</summary><p><b>340条取中文拼音：</b>杯（bēi）→B，吃（chī）→C，耳（ěr）→E。看高亮词第一个字的拼音开头，例如啤酒的啤是pí，所以青岛故事高亮的是“杯”。</p><p><b>7条U/V看字形：</b>U像圆底杯或圆底谷，V像尖角玉坠、尖底谷或张开的幼叶。它们标有“字形”，点开有小图。</p><p><b>多音字：</b>按这句话里的读音记，卡片标出所用读音，例如藏山的“藏”读cáng，漂着的“漂”读piāo。</p><p><b>字母空缺：</b>本主表没有I、O；每省还可能跳过其他字母。照上方实际顺序记，不自行填补空缺。</p><p class="muted">旅程中的动作、声音和比喻用于想象；地方特色的依据可在每条解释里查看。港澳台本地号牌制度不同，不混入这套大陆号段练习。</p></details>';
+    if(!L.hide) h+='<details class="card method-box"><summary>记法说明 · 拼音、字形与顺序</summary><p><b>340条取中文拼音：</b>杯（bēi）→B，吃（chī）→C，耳（ěr）→E。看高亮词第一个字的拼音开头，例如啤酒的啤是pí，所以青岛故事高亮的是“杯”。</p><p><b>7条U/V看字形：</b>U像圆底杯或圆底谷，V像尖角玉坠、尖底谷或张开的幼叶。它们标有“字形”，点开有小图。</p><p><b>'+AUX_COUNT+'条加了辅助记法：</b>拼音词和城市联系不够紧时，另配一种记法，高亮词旁标着“+英”“+音”“+形”。英文单词取首字母，例如青岛 Beer → B；字母读音，例如 G 读起来像“鸡”、K 像“开”；字母形状，E 像梳子、J 像鱼钩、K 像抬腿踢的人。点开解释可以看到。</p><p><b>多音字：</b>按这句话里的读音记，卡片标出所用读音，例如藏山的“藏”读cáng，漂着的“漂”读piāo。</p><p><b>字母空缺：</b>本主表没有I、O；每省还可能跳过其他字母。照上方实际顺序记，不自行填补空缺。</p><p class="muted">旅程中的动作、声音和比喻用于想象；地方特色的依据可在每条解释里查看。港澳台本地号牌制度不同，不混入这套大陆号段练习。</p></details>';
     return h;
   }
   function lookupMatches() {
     var U=S.lookup,q=U.query.trim().toLowerCase().replace(/[·.\s]/g,'');
-    return ALL.filter(function(c) { return (U.pid==='all'||c.pid===U.pid) && (!q||[c.prefix+c.letter,c.name,c.pname,c.cue,c.tail,c.recall,c.sceneBefore,c.bridge,c.phonetic,c.why].join(' ').toLowerCase().replace(/[·.\s]/g,'').indexOf(q)>-1); });
+    return ALL.filter(function(c) { return (U.pid==='all'||c.pid===U.pid) && (!q||[c.prefix+c.letter,c.name,c.pname,c.cue,c.tail,c.recall,c.sceneBefore,c.bridge,c.phonetic,c.why,c.aux?c.aux.word+' '+c.aux.text:''].join(' ').toLowerCase().replace(/[·.\s]/g,'').indexOf(q)>-1); });
   }
   function lookupRows() {
     var list=lookupMatches(),query=S.lookup.query.trim().replace(/[·.\s]/g,'').toUpperCase();
@@ -7394,7 +7718,7 @@ var DATA = [
     h+='<section class="exp-section"><h3>关键词怎样提示字母？</h3>';
     if(hidden)h+='<p class="muted">自测模式中先不显示字母桥接。读完城市关系，试着回忆字母。</p><button class="btn small" data-a="expverify">核对字母</button>';
     else h+='<p>'+esc(bridgeText(c))+'</p>'+(c.method==='shape'?shapeFigure(c):'');
-    h+='</section><div class="memory-chain" aria-label="记忆路径">'+chain+'</div><p class="muted exp-caption">这条桥接是辅助记忆设计；城市与特色的关系、字母的实际归属要分别记清。</p>';
+    h+='</section>'+(hidden?'':auxHTML(c))+'<div class="memory-chain" aria-label="记忆路径">'+chain+'</div><p class="muted exp-caption">这条桥接是辅助记忆设计；城市与特色的关系、字母的实际归属要分别记清。</p>';
     if(c.source)h+='<p class="exp-source"><a target="_blank" rel="noopener noreferrer" href="'+esc(c.source.url)+'">延伸阅读：'+esc(c.source.title)+'</a></p>';
     h+='<p class="exp-source"><a target="_blank" rel="noopener noreferrer" href="https://www.baidu.com/s?wd='+encodeURIComponent(c.name+' '+c.recall+' 官方介绍')+'">检索这条城市特色 ↗</a></p>';
     h+='<div class="exp-nav"><button class="btn small ghost" data-a="expprev"'+(pos===0?' disabled':'')+'>上一条</button><span class="muted">'+(pos+1)+' / '+p.cities.length+'</span><button class="btn small" data-a="expnext"'+(pos===p.cities.length-1?' disabled':'')+'>下一条</button></div>';

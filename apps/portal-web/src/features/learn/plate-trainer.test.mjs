@@ -61,7 +61,7 @@ function trainer() {
     click('qmode', 'c2l');
     click('qstart');
   }
-  return { app, click, keyboard, start, records, dialog };
+  return { app, click, keyboard, start, records, dialog, explanation };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -147,5 +147,41 @@ describe('车牌测验答对自动跳题', () => {
     game.keyboard('Enter');
     vi.advanceTimersByTime(5000);
     expect(game.app.innerHTML).toContain('第 3 / 4 题');
+  });
+});
+
+describe('车牌辅助记法', () => {
+  const data = (() => {
+    const context = {};
+    runInNewContext(`${scripts[0]};this.DATA=DATA;`, context);
+    return context.DATA.flatMap((province) => province.cities);
+  })();
+  const withAux = data.filter((city) => city.aux);
+
+  it('英文首字母、字母读音与字形物件都对得上号段字母', () => {
+    expect(withAux.length).toBeGreaterThan(40);
+    const sound = { G: '鸡', K: '开' };
+    const shape = { E: '梳子', J: '鱼钩', K: '踢腿的人' };
+    for (const city of withAux) {
+      const { type, word, text } = city.aux;
+      expect(text, city.key).toBeTruthy();
+      if (type === 'en') expect(word[0].toUpperCase(), city.key).toBe(city.letter);
+      else if (type === 'sound') expect(word, city.key).toBe(sound[city.letter]);
+      else expect(word, city.key).toBe(shape[city.letter]);
+    }
+  });
+
+  it('解释里展示辅助记法，遮字自测时先不展示', () => {
+    const game = trainer();
+    game.click('lprov', 'shandong');
+    expect(game.app.innerHTML).toContain('+英');
+    game.click('explain', '鲁B:青岛');
+    expect(game.explanation.innerHTML).toContain('辅助记法 · 英文单词');
+    expect(game.explanation.innerHTML).toContain('<b>B</b>eer');
+    game.click('expclose');
+    game.click('lhide');
+    game.click('explain', '鲁B:青岛');
+    expect(game.explanation.innerHTML).not.toContain('辅助记法');
+    expect(game.explanation.innerHTML).not.toContain('eer');
   });
 });
