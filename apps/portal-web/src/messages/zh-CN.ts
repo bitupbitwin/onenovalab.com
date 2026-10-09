@@ -947,7 +947,11 @@ export const messages = {
 
   learn: {
     title: 'OneNova Learn',
-    subtitle: '用仿真、测验和即时反馈学东西：从工程原理到名著、花卉和全国常识，而不是死记硬背。',
+    // 讲工程原理的 PID、FRA 都下线时，副标题不再提仿真和工程原理；恢复任一个就自动换回原句
+    subtitle:
+      isHiddenLearnModule('pid') && isHiddenLearnModule('fra')
+        ? '用测验、速记和即时反馈学东西：从名著、花卉到全国地名、车牌和名牌，而不是死记硬背。'
+        : '用仿真、测验和即时反馈学东西：从工程原理到名著、花卉和全国常识，而不是死记硬背。',
     eyebrow: '打开就能用，不用装东西',
     openModule: '进入模块',
     backToLearn: '返回学习模块',

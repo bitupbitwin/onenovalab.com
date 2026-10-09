@@ -20,6 +20,14 @@ describe('下线的学习模块', () => {
     for (const slug of slugs) expect(isHiddenLearnModule(slug)).toBe(false);
   });
 
+  it('学习页副标题不提已下线的工程原理与仿真', () => {
+    if (HIDDEN_LEARN_MODULES.includes('pid') && HIDDEN_LEARN_MODULES.includes('fra')) {
+      expect(messages.learn.subtitle).not.toMatch(/工程原理|仿真/);
+    } else {
+      expect(messages.learn.subtitle).toMatch(/工程原理/);
+    }
+  });
+
   it('静态文件目录用临时重定向挡住，指向学习列表', async () => {
     const rules = (await nextConfig.redirects?.()) ?? [];
     for (const slug of HIDDEN_LEARN_MODULES) {
