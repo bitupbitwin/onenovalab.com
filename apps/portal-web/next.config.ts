@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { HIDDEN_LEARN_MODULES } from './src/features/learn/hidden-modules';
 
 const nextConfig: NextConfig = {
   // standalone 产出只含运行时所需文件，运行镜像不含 node_modules 全量与构建工具。
@@ -14,6 +15,17 @@ const nextConfig: NextConfig = {
 
   images: {
     formats: ['image/avif', 'image/webp'],
+  },
+
+  // 下线的学习模块：静态文件在 public/ 下，从列表摘掉挡不住直达地址。
+  // Next 先处理重定向、后查 public/ 文件，所以这里能把整个目录挡住。
+  // 临时重定向（不是 308），恢复模块后浏览器不会还记着旧跳转。
+  async redirects() {
+    return HIDDEN_LEARN_MODULES.map((slug) => ({
+      source: `/learn-modules/${slug}/:path*`,
+      destination: '/learn',
+      permanent: false,
+    }));
   },
 
   experimental: {

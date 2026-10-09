@@ -4,7 +4,12 @@ import { messages } from '@/messages/zh-CN';
 import { MortgagePreview, PlaygroundIcon as Icon, PlaygroundImage as Art } from './PlaygroundArt';
 
 const text = messages.playground;
-const highlights = ['pid', 'baihuapu', 'geo-trainer'] as const;
+/* 插图跟着模块走，不按位置对应：某个模块下线后，其余卡片的插图不会错位 */
+const HIGHLIGHTS = [
+  { slug: 'pid', art: 'pid' },
+  { slug: 'baihuapu', art: 'flower' },
+  { slug: 'geo-trainer', art: 'geography' },
+] as const;
 
 function Heading({
   id,
@@ -45,6 +50,8 @@ function Action({ href, children }: { href: string; children: React.ReactNode })
 
 /** ADR-0016：淡彩首页。内容服务端渲染；搜索使用原生 GET 表单，无额外客户端包。 */
 export function PlaygroundHome() {
+  // 已下线的模块不在注册表里，精选卡片跟着少，不留空位也不出死链接
+  const featured = HIGHLIGHTS.filter(({ slug }) => messages.learnModules.some((m) => m.slug === slug));
   const mortgage = findProduct('mortgage-planner');
   const question = findProduct('deep-question');
   const parents = findProduct('fresh-parents');
@@ -295,8 +302,15 @@ export function PlaygroundHome() {
             description={text.learnSubtitle}
             learn
           />
-          <ul className="on-home-learn-grid">
-            {highlights.map((slug, i) => {
+          <ul
+            className="on-home-learn-grid"
+            style={
+              featured.length < HIGHLIGHTS.length
+                ? ({ '--learn-cols': `repeat(${featured.length}, 1fr)` } as React.CSSProperties)
+                : undefined
+            }
+          >
+            {featured.map(({ slug, art }) => {
               const lesson = messages.learnModules.find((m) => m.slug === slug);
               const copy = text.learnHighlights[slug];
               return (
@@ -304,7 +318,7 @@ export function PlaygroundHome() {
                   <li key={slug}>
                     <Link href={'/learn/' + slug} className="on-home-learn-card">
                       <div className="on-home-learn-art">
-                        <Art name={(['pid', 'flower', 'geography'] as const)[i] ?? 'pid'} />
+                        <Art name={art} />
                       </div>
                       <div className="on-home-learn-copy">
                         <small>{copy.kind}</small>
@@ -320,7 +334,7 @@ export function PlaygroundHome() {
           </ul>
           <div className="on-home-learn-more">
             {messages.learnModules
-              .filter((lesson) => !highlights.some((slug) => slug === lesson.slug))
+              .filter((lesson) => !featured.some(({ slug }) => slug === lesson.slug))
               .map((lesson) => (
                 <Link key={lesson.slug} href={'/learn/' + lesson.slug}>
                   {lesson.title}

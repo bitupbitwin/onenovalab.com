@@ -1,3 +1,5 @@
+import { isHiddenLearnModule } from '@/features/learn/hidden-modules';
+
 /**
  * 全站文案集中管理。
  *
@@ -1039,7 +1041,9 @@ export const messages = {
       entry: '/learn-modules/lianlian/index.html',
       persistProgress: true,
     },
-  ],
+    // 暂时下线的模块（见 features/learn/hidden-modules.ts）在这里统一过滤，
+    // 列表、首页、计数和 /learn/[module] 都读这一份，不会漏掉某个入口
+  ].filter((module) => !isHiddenLearnModule(module.slug)),
 
   labs: {
     title: 'OneNova Labs',

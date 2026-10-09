@@ -792,7 +792,7 @@
 }
 .on-home-learn-grid {
   display: grid;
-  grid-template-columns: 1.08fr 1fr 1fr;
+  grid-template-columns: var(--learn-cols, 1.08fr 1fr 1fr);
   gap: 25px;
 }
 .on-home-learn-card {
