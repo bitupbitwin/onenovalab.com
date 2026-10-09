@@ -68,18 +68,53 @@ check() {
     fi
 }
 
+# check_redirect <路径> <期望跳转到的站内路径>
+# 用于「下线模块的静态文件必须被挡住并跳回列表」。普通页面不允许跳转，见上面 check。
+check_redirect() {
+    local path="$1" want_path="$2" code location
+    read -r code location < <(curl -sS -o /dev/null --max-time 10 \
+        -w '%{http_code} %{redirect_url}\n' "${BASE}${path}")
+    if [ "$code" = 307 ] && [ "$location" = "${BASE}${want_path}" ]; then
+        printf '  PASS  %-32s 307 -> %s\n' "$path" "$want_path"
+    else
+        printf '  FAIL  %-32s 期望 307 跳到 %s，实际 %s %s\n' "$path" "$want_path" "$code" "$location"
+        FAILED=1
+    fi
+}
+
 printf '\n=== 页面检查 ===\n'
 check /                          200
 check /products                  200
 check /products/xcom-plus        200
 check /downloads                 200
 check /tools/mortgage-planner    200
-check /learn/pid                 200
+# 模块页样本取一个始终在线的模块；PID、FRA 等可能被「下线开关」隐藏，不能当样本
+check /learn/baihuapu            200
+check /learn                     200
 check /legal/privacy             200
 # 扫描器路径必须 404，且不得被渲染进缓存（dynamicParams = false）
 check /downloads/.env            404
 check /products/config.yaml      404
 check /tools/laravel.log         404
+
+printf '\n=== 下线学习模块检查 ===\n'
+# 开关文件（features/learn/hidden-modules.ts）是唯一事实来源：读出被下线的 slug，
+# 逐个验证模块页 404、静态文件目录被重定向挡住。开关里写错或挡不住都会让发布中止。
+HIDDEN_FILE="$(dirname "${BASH_SOURCE[0]}")/../../apps/portal-web/src/features/learn/hidden-modules.ts"
+[ -f "$HIDDEN_FILE" ] || { FAILED=1; die "找不到下线开关文件：$HIDDEN_FILE"; }
+hidden="$(sed -n "s/^export const HIDDEN_LEARN_MODULES.*= \[\(.*\)\];.*/\1/p" "$HIDDEN_FILE" | tr -d "' ")"
+IFS=',' read -ra HIDDEN_MODULES <<< "$hidden"
+if [ "${#HIDDEN_MODULES[@]}" -eq 0 ]; then
+    printf '  PASS  没有下线的学习模块\n'
+fi
+for slug in "${HIDDEN_MODULES[@]}"; do
+    [ -n "$slug" ] || continue
+    check "/learn/${slug}" 404
+    # 带文件名的地址（访问者真实会用的）和目录本身各验一次；
+    # 不能写成带结尾斜杠的目录，那会先被规范化成 308 而走不到拦截规则
+    check_redirect "/learn-modules/${slug}/index.html" /learn
+    check_redirect "/learn-modules/${slug}" /learn
+done
 
 printf '\n=== 只读文件系统检查 ===\n'
 # 运行中若有代码试图写镜像目录，Node 会报 EROFS。这类写入在生产上会静默失败，
