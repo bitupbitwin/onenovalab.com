@@ -25,6 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IClock clock) 
 
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<AiQuotaUsage> AiQuotaUsages => Set<AiQuotaUsage>();
+    public DbSet<OneNovaLab.Domain.Modules.Learn.LearnProgress> LearnProgresses => Set<OneNovaLab.Domain.Modules.Learn.LearnProgress>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

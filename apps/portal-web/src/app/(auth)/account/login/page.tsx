@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { LoginForm } from '@/features/owner/LoginForm';
 import { messages } from '@/messages/zh-CN';
 
 export const metadata: Metadata = {
@@ -8,11 +9,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * 登录页。
+ * 站长登录页（ADR-0019）。
  *
- * MVP 只开放管理员登录（ADR-0004）。公众注册入口保留位置但显示
- * 「即将开放」，不指向任何可用流程 —— 数据库的用户与身份模型已完整建好，
- * 后续开放注册不需要重构数据库。
+ * 只有站长本人登录，用来把学习进度同步到自己的服务器。本站不开放注册：
+ * 网安建议个人备案网站不存储他人账号信息，因此这里没有注册入口，也不写「即将开放」。
  */
 export default function LoginPage() {
   const { account } = messages;
@@ -28,23 +28,11 @@ export default function LoginPage() {
         {account.loginSubtitle}
       </p>
 
-      {/* 表单在 M2 接入 POST /api/v1/auth/login */}
-      <div
-        className="mt-8 rounded-[var(--radius-lg)] border border-dashed p-6 text-sm"
-        style={{ borderColor: 'var(--on-color-border)', color: 'var(--on-color-text-muted)' }}
-      >
-        登录表单将在 M2 接入。
-      </div>
+      <LoginForm />
 
-      <div
-        className="mt-6 rounded-[var(--radius-md)] border p-4"
-        style={{ borderColor: 'var(--on-color-border)' }}
-      >
-        <p className="text-sm font-medium">{account.registerNotice}</p>
-        <p className="mt-1 text-sm" style={{ color: 'var(--on-color-text-muted)' }}>
-          {account.registerNoticeBody}
-        </p>
-      </div>
+      <p className="mt-6 text-sm" style={{ color: 'var(--on-color-text-muted)' }}>
+        {account.noRegister}
+      </p>
     </div>
   );
 }

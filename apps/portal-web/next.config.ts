@@ -28,6 +28,13 @@ const nextConfig: NextConfig = {
     }));
   },
 
+  // 只在本地开发生效：把 /api 转给本机直接运行的后端（DEV_API_ORIGIN，如 http://localhost:5080），
+  // 便于联调站长登录与进度同步。生产由 Nginx 转发 /api，这里返回空表。
+  async rewrites() {
+    const devApi = process.env.NODE_ENV === 'development' ? process.env.DEV_API_ORIGIN : undefined;
+    return devApi ? [{ source: '/api/:path*', destination: `${devApi}/api/:path*` }] : [];
+  },
+
   experimental: {
     // 服务端 Action 体积上限，防止意外的大 payload 打爆内存
     serverActions: { bodySizeLimit: '2mb' },

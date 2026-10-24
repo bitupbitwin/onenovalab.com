@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ProgressSync, SyncStatus, SyncedFrame } from '@/features/owner/ProgressSync';
 import { messages } from '@/messages/zh-CN';
 
 /**
@@ -67,8 +68,11 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
     notFound();
   }
 
+  // 站长登录后同步进度（ADR-0019）；没有 progressKeys 的模块 ProgressSync 什么都不做
+  const progressKeys = ('progressKeys' in found && found.progressKeys) || [];
+
   return (
-    <>
+    <ProgressSync slug={found.slug} keys={progressKeys}>
       {/* 极窄返回条：模块页没有全站导航，这是唯一的出口 */}
       <header className="border-line bg-canvas flex h-11 shrink-0 items-center gap-3 border-b px-4 sm:px-6">
         <ButtonLink href="/learn" size="sm" className="shrink-0">
@@ -94,15 +98,17 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
             {messages.productCard.originCurated}
           </span>
         )}
+        <span className="ml-auto" />
+        <SyncStatus />
         <Link
           href="/"
-          className="text-muted hover:text-fg ml-auto shrink-0 text-xs font-semibold tracking-tight transition-colors"
+          className="text-muted hover:text-fg shrink-0 text-xs font-semibold tracking-tight transition-colors"
         >
           {messages.brand.name}
         </Link>
       </header>
 
-      <iframe
+      <SyncedFrame
         id="module"
         src={found.entry}
         title={`${found.title} — ${messages.learn.frameLabel}`}
@@ -115,6 +121,6 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
           .join(' ')}
         className="min-h-0 w-full flex-1 border-0"
       />
-    </>
+    </ProgressSync>
   );
 }

@@ -22,6 +22,36 @@ namespace OneNovaLab.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("OneNovaLab.Domain.Modules.Learn.LearnProgress", b =>
+                {
+                    b.Property<string>("ModuleSlug")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("module_slug");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ModuleSlug")
+                        .HasName("pk_learn_progress");
+
+                    b.ToTable("learn_progress", "content");
+                });
+
             modelBuilder.Entity("OneNovaLab.Domain.Modules.Ops.AiQuotaUsage", b =>
                 {
                     b.Property<DateOnly>("Day")

@@ -1181,6 +1181,8 @@ export const messages = {
    * 路径特意不叫 /learn/*，避免与 App Router 的 /learn 路由冲突。
    *
    * scenes 与产品目录同义（ADR-0017）：模块也按人生场景出现在产品中心。
+   * progressKeys：模块写进 localStorage 的进度键，站长登录后按这些键同步到服务器（ADR-0019）。
+   *   只有 persistProgress 的模块才有；模块改了存储键必须同步改这里，否则进度不会同步。
    * 第三方作品额外给 origin 与 credit，页面上写明原作与「非官方」。
    */
   learnModules: [
@@ -1212,6 +1214,7 @@ export const messages = {
       entry: '/learn-modules/mingzhu-stories/index.html',
       scenes: ['learning'],
       persistProgress: true,
+      progressKeys: ['mingzhu-v1'],
     },
     {
       slug: 'baihuapu',
@@ -1222,6 +1225,7 @@ export const messages = {
       entry: '/learn-modules/baihuapu/index.html',
       scenes: ['learning'],
       persistProgress: true,
+      progressKeys: ['baihuapu-v1'],
       // 每种花可跳到百度图片看实拍，需要在新标签页打开链接
       allowPopups: true,
     },
@@ -1234,6 +1238,7 @@ export const messages = {
       entry: '/learn-modules/geo-trainer/index.html',
       scenes: ['learning'],
       persistProgress: true,
+      progressKeys: ['geo-stats-v1'],
     },
     {
       slug: 'plate-trainer',
@@ -1245,6 +1250,7 @@ export const messages = {
       entry: '/learn-modules/plate-trainer/index.html',
       scenes: ['learning'],
       persistProgress: true,
+      progressKeys: ['plate-stats-v1'],
       allowPopups: true,
     },
     {
@@ -1256,6 +1262,7 @@ export const messages = {
       entry: '/learn-modules/brand-trainer/index.html',
       scenes: ['learning'],
       persistProgress: true,
+      progressKeys: ['brand-stats-v1'],
     },
     {
       slug: 'lianlian',
@@ -1266,6 +1273,7 @@ export const messages = {
       entry: '/learn-modules/lianlian/index.html',
       scenes: ['learning'],
       persistProgress: true,
+      progressKeys: ['lianlian-best-v1'],
     },
     {
       slug: 'dopa-drill',
@@ -1279,6 +1287,7 @@ export const messages = {
       // 奖杯、打卡与闯关进度存在 localStorage。第三方代码已逐文件审过：
       // 不发网络请求、不加载外部脚本、存储键都以 dopa-drill 开头（ADR-0017）
       persistProgress: true,
+      progressKeys: ['dopa-drill:v1', 'dopa-drill-lang'],
       // 设置里的原作致谢链接在新标签页打开 GitHub
       allowPopups: true,
       origin: 'curated',
@@ -1313,14 +1322,38 @@ export const messages = {
     ],
   },
 
+  /* ADR-0019：只有站长本人登录，用来同步学习进度；本站不开放注册（网安建议，不存他人信息） */
   account: {
-    loginTitle: '登录',
-    loginSubtitle: '当前仅开放管理员登录。',
-    registerNotice: '公众注册即将开放',
-    registerNoticeBody: '统一账号体系正在建设中，开放后可用于保存学习进度、订单与授权信息。',
-    emailLabel: '邮箱',
+    loginTitle: '站长登录',
+    loginSubtitle: '仅站长本人使用。登录后，学习模块的进度会同步到站长自己的服务器，换设备也能接着学。',
+    noRegister: '本站不开放注册，访客无需登录，进度照常保存在自己的浏览器里。',
     passwordLabel: '密码',
     submit: '登录',
+    submitting: '登录中…',
+    checking: '正在确认登录状态…',
+    signedIn: '已登录。打开任意学习模块，进度会自动同步。',
+    goLearn: '去学习',
+    logout: '退出登录',
+    errors: {
+      invalid_password: '密码不对。',
+      login_locked: '输错次数太多，登录已暂停一小时。',
+      login_busy: '正在处理上一次登录，请稍候再试。',
+      owner_unconfigured: '服务器还没有配置站长密码。',
+      rate_limited: '尝试太频繁，请过一会儿再试。',
+      network: '连不上服务器，请稍后再试。',
+    },
+  },
+
+  /* 学习模块页顶栏的同步状态（ADR-0019） */
+  progressSync: {
+    local: '进度只存在本机',
+    checking: '正在同步…',
+    synced: '已同步',
+    syncing: '同步中…',
+    error: '同步失败，稍后自动重试',
+    expired: '登录已过期，进度只存在本机',
+    replaced: '另一台设备有更新的进度，刷新页面即可载入',
+    loginHint: '登录后可同步',
   },
 
   common: {

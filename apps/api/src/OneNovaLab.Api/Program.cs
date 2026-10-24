@@ -3,6 +3,7 @@ using OneNovaLab.Api.Configuration;
 using OneNovaLab.Api.Endpoints.Ai;
 using OneNovaLab.Api.Endpoints.Downloads;
 using OneNovaLab.Api.Endpoints.Health;
+using OneNovaLab.Api.Endpoints.Owner;
 using OneNovaLab.Api.Endpoints.Stock;
 using OneNovaLab.Api.Middleware;
 using OneNovaLab.Infrastructure;
@@ -42,6 +43,8 @@ builder.Services.AddForwardedHeaders(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<OneNovaLab.Infrastructure.Persistence.AiQuotaStore>();
 builder.Services.AddStock(builder.Environment);
+// 站长登录与学习进度同步（ADR-0019），必须在 AddStock 之后：默认认证方案仍是股票工作台
+builder.Services.AddOwner(builder.Environment);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
@@ -63,6 +66,9 @@ builder.Services.AddRateLimiter(options =>
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit=5, Window=TimeSpan.FromMinutes(10), QueueLimit=0 }));
     options.AddPolicy(StockEndpoints.RequestLimit, context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous", _ => new FixedWindowRateLimiterOptions { PermitLimit=120, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
+    // 站长接口：认证在限流之后才发生，这里按 IP 分区；进度同步每次停顿才传一次，60 次/分钟足够
+    options.AddPolicy(OwnerEndpoints.RequestLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit=60, Window=TimeSpan.FromMinutes(1), QueueLimit=0 }));
     options.AddPolicy(DownloadEndpoints.RateLimitPolicy, context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -93,6 +99,7 @@ if (!string.IsNullOrEmpty(apiOptions.PathBase))
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 app.Use(StockEndpoints.StockHeaders);
+app.Use(OwnerEndpoints.OwnerHeaders);
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
@@ -100,6 +107,7 @@ app.UseAuthorization();
 app.MapHealthEndpoints();
 app.MapDownloadEndpoints();
 app.MapStockEndpoints();
+app.MapOwnerEndpoints();
 app.MapAiQuotaEndpoints();
 
 // API 文档仅在非生产环境暴露
