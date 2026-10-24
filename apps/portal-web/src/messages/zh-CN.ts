@@ -131,7 +131,7 @@ export const messages = {
       },
     ],
     marqueeTitle: '每个工具，都从一个真实的麻烦开始',
-    marqueeSubtitle: '鼠标移上去会停下，点开看它怎么解决。',
+    marqueeSubtitle: '停在卡片上会暂停，点开看它怎么解决。',
     /*
      * 滚动带只放站长自己做的、已上线的产品；同类只留最成熟的一个。
      * 串口调试工具保留标准版 XComPlus（原生版与它的版本关系尚未定案，注册表 N-03）。

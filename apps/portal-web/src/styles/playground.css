@@ -1854,3 +1854,75 @@
   font-size: 12.5px;
   color: var(--on-color-text-muted);
 }
+
+/* ══ 手机端首页压缩（评审第 6 点）══════════════════════════
+ * 只在手机宽度生效，电脑端一行不动：
+ *   场景卡改两列小入口（图标 + 名称 + 数量），说明与工具名收起，点进去在产品中心看；
+ *   学习模块两列；最近更新只露 3 条。 */
+@media (max-width: 767px) {
+  .on-home-updates li:nth-child(n + 4) {
+    display: none;
+  }
+  .on-home-scenes {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .on-home-scene {
+    gap: 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+  }
+  .on-home-scene > p,
+  .on-home-scene-items {
+    display: none;
+  }
+  .on-home-scene-head {
+    gap: 8px;
+    min-height: 32px;
+  }
+  .on-home-scene-head .on-scene-symbol {
+    width: 30px;
+    height: 30px;
+  }
+  .on-home-scene-head .on-scene-symbol .on-home-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .on-home-scene-head h3 {
+    font-size: 14px;
+  }
+  .on-home-scene-head small {
+    font-size: 11px;
+  }
+  .on-home-scene-head > .on-home-icon {
+    display: none;
+  }
+  .on-home-scene-next {
+    justify-content: center;
+  }
+  .on-home-scene-next h3 {
+    font-size: 14px;
+  }
+  .on-home-scene-next > a {
+    font-size: 12px;
+  }
+  .on-home-learn ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .on-home-learn li a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    height: 100%;
+    padding: 10px 12px;
+  }
+  .on-home-learn li span {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .on-home-learn li small {
+    font-size: 11px;
+    white-space: normal;
+  }
+}
