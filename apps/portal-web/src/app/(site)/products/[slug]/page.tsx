@@ -17,7 +17,6 @@ import {
 import { ProductGallery } from '@/features/product/ProductGallery';
 import { ProductIntroduction } from '@/features/product/ProductIntroduction';
 import { mediaFor } from '@/features/product/media';
-import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
 
 type Params = { slug: string };
@@ -58,7 +57,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
   const download = downloadHrefOf(product);
   const external = externalOf(product);
   const media = mediaFor(product.slug);
-  const host = new URL(clientEnv.NEXT_PUBLIC_SITE_URL).host;
 
   return (
     <article className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
@@ -72,14 +70,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
           <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">
             {product.displayName}
           </h1>
-          <StatusPill live={live} />
+          {!live && <StatusPill live={false} />}
         </div>
-        <p className="on-numeric text-muted text-sm">{product.name}</p>
 
-        <div className="flex flex-col gap-1.5">
-          <p className="on-eyebrow on-eyebrow-cjk">{messages.productCard.solves}</p>
-          <p className="max-w-2xl text-lg leading-relaxed">{product.problem}</p>
-        </div>
+        <p className="max-w-2xl text-lg leading-relaxed">{product.problem}</p>
 
         <p className="text-muted max-w-2xl">{product.blurb}</p>
 
@@ -112,74 +106,54 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
         </ul>
       </header>
 
-      {tool ? (
-        <section className="mt-10">
-          {/* 浏览器窗口容器：地址栏显示真实路径（设计规范 §7.2） */}
-          <div className="border-line bg-surface overflow-hidden rounded-[var(--radius-lg)] border">
-            <div className="border-line bg-subtle flex items-center gap-3 border-b px-4 py-2.5">
-              <span className="flex gap-1.5" aria-hidden="true">
-                <span className="bg-line size-2.5 rounded-[var(--radius-full)]" />
-                <span className="bg-line size-2.5 rounded-[var(--radius-full)]" />
-                <span className="bg-line size-2.5 rounded-[var(--radius-full)]" />
-              </span>
-              <span className="border-line bg-surface on-numeric text-muted flex-1 truncate rounded-[var(--radius-full)] border px-3 py-1 text-[0.6875rem]">
-                {host}
-                {tool}
-              </span>
-            </div>
-
-            <div className="flex flex-col items-start gap-4 p-8">
-              <p className="text-muted text-sm">{messages.products.runInBrowser}</p>
+      {tool || download || external ? (
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          {tool && (
+            <Link
+              href={tool}
+              className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
+            >
+              {messages.productCard.useNow}
+            </Link>
+          )}
+          {download &&
+            (tool ? (
+              <ButtonLink href={download}>{messages.productCard.download}</ButtonLink>
+            ) : (
               <Link
-                href={tool}
+                href={download}
                 className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
               >
-                {messages.productCard.useNow}
+                {messages.productCard.download}
               </Link>
-            </div>
-          </div>
-        </section>
-      ) : download ? (
-        <section className="border-line bg-surface mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
-          <p className="text-muted text-sm">{messages.products.installLocally}</p>
-          <Link
-            href={download}
-            className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
-          >
-            {messages.productCard.download}
-          </Link>
-        </section>
-      ) : external ? (
-        <section className="border-line bg-surface mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
-          <p className="text-muted text-sm">
-            {(external.ownSubsite ? messages.products.subsiteNotice : messages.products.externalNotice)
-              .replace('{name}', external.name)
-              .replace('{host}', new URL(external.href).host)}
-          </p>
-          <a
-            href={external.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
-          >
-            {external.ownSubsite
-              ? messages.productCard.openSubsite
-              : messages.productCard.goExternal.replace('{name}', external.name)}
-            <span aria-hidden="true">↗</span>
-          </a>
-        </section>
+            ))}
+          {!tool && !download && external && (
+            <a
+              href={external.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
+            >
+              {external.ownSubsite
+                ? messages.productCard.openSubsite
+                : messages.productCard.goExternal.replace('{name}', external.name)}
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
       ) : (
-        <p className="border-line text-muted mt-10 rounded-[var(--radius-lg)] border border-dashed p-8 text-sm">
+        <p className="border-line text-muted mt-8 rounded-[var(--radius-lg)] border border-dashed p-6 text-sm">
           {messages.products.plannedNotice}
         </p>
       )}
 
-      {/* 既能在线用又有安装包（如房贷计算器）：在线入口之外，再给下载入口 */}
-      {tool && download && (
-        <section className="border-line bg-surface mt-4 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-8">
-          <p className="text-muted text-sm">{messages.products.alsoInstallable}</p>
-          <ButtonLink href={download}>{messages.productCard.download}</ButtonLink>
-        </section>
+      {/* 站外推荐与开源改编的子站：来源与协议必须写明，这一句保留 */}
+      {!tool && !download && external && (
+        <p className="text-muted mt-3 max-w-2xl text-sm">
+          {(external.ownSubsite ? messages.products.subsiteNotice : messages.products.externalNotice)
+            .replace('{name}', external.name)
+            .replace('{host}', new URL(external.href).host)}
+        </p>
       )}
 
       <ProductIntroduction slug={product.slug} />

@@ -51,7 +51,6 @@ export function ProductGallery({ media }: { media: ProductMedia }) {
       <h2 id="product-media-heading" className="on-heading-cjk text-xl font-semibold">
         {steps ? t.stepsTitle : t.galleryTitle}
       </h2>
-      <p className="text-muted mt-1 text-sm">{t.hint}</p>
 
       <ol className={`mt-6 grid gap-5 ${steps ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
         {images.map((image, index) => (

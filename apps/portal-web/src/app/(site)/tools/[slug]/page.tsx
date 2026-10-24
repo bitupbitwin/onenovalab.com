@@ -65,7 +65,6 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
       </ButtonLink>
 
       <div className="mt-4 flex flex-col gap-3">
-        <p className="on-eyebrow on-eyebrow-cjk">{tool.eyebrow}</p>
         <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{tool.title}</h1>
         <p className="text-muted max-w-2xl text-lg">{tool.subtitle}</p>
         <p className="text-muted on-numeric max-w-2xl text-xs">{tool.privacy}</p>

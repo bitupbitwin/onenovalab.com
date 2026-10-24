@@ -1803,3 +1803,20 @@
     padding: 12px;
   }
 }
+
+/* 详情页的场景胶囊：从详情页回到同一场景的其他工具 */
+.on-scene-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 5px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--scene-bg);
+  color: var(--scene-ink);
+  border: 1px solid transparent;
+}
+.on-scene-chip:hover {
+  border-color: color-mix(in srgb, var(--scene-ink) 40%, transparent);
+}

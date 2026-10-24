@@ -455,8 +455,7 @@ export const messages = {
       privacy: '照片在你的浏览器里压缩后才上传，生成结果不在服务器留存。',
 
       notConfigured: '这个功能还在筹备中。',
-      notConfiguredDetail:
-        '图像生成服务尚未接入。流程与界面已经就绪，接入后即可使用 —— 设计见 docs/design/pet-forge-server-flow.md。',
+      notConfiguredDetail: '图像生成服务正在接入，接入后即可使用。',
 
       draftNote:
         '草稿只保存在这个标签页里，关掉就会丢。生成结果不在服务器留存，也不会被用于其他用途。',
@@ -892,8 +891,8 @@ export const messages = {
       scenes: ['life'],
       problem: '想要一只自己的桌面宠物，但不会做。',
       blurb: '上传照片，转成定妆图再转成卡通形象。照片在本机压缩后上传，生成结果不在服务器留存。',
-      status: 'live',
-      toolHref: '/tools/pet-forge-web',
+      // 2026-10-24：线上图像生成服务尚未接入（工具页显示「筹备中」），改为准备中；接入后改回 live 并加回 toolHref
+      status: 'planned',
     },
     {
       slug: 'stock-pilot',
@@ -967,7 +966,7 @@ export const messages = {
       scenes: ['family'],
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
       blurb:
-        '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作；另有待产包与宝宝前期准备两份可勾选清单。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。',
+        '育儿知识自测，覆盖新生儿护理、喂养、常见疾病和家庭急救等；另有待产包与宝宝前期准备两份可勾选清单。题目经审核后才公开，正在陆续增加。',
       status: 'live',
       toolHref: '/tools/fresh-parents',
     },
@@ -979,7 +978,7 @@ export const messages = {
       scenes: ['video'],
       problem: '字幕识别和翻译要在几个工具之间来回倒。',
       blurb:
-        '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
+        '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。',
       status: 'live',
       downloadHref: '/downloads/subtitle-studio',
     },
@@ -1026,8 +1025,8 @@ export const messages = {
       displayName: '串口调试工具（原生版）',
       containers: ['desktop'],
       scenes: ['work'],
-      problem: '同上，但要更快的启动和更低的占用。',
-      blurb: '原生版串口工具。与 XComPlus 的版本关系待定案。',
+      problem: '调串口时想要一个打开就用、几乎不占资源的轻量工具。',
+      blurb: '原生版串口工具，安装包不到 0.5 MB，启动更快、占用更低。',
       status: 'live',
       downloadHref: '/downloads/xcom-plus-native',
     },
@@ -1050,7 +1049,7 @@ export const messages = {
       scenes: ['work', 'video'],
       problem: '一个网页上几十张图，右键另存要点几十次。',
       blurb:
-        '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。详情页可看真实界面和权限说明。',
+        '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。',
       status: 'live',
       downloadHref: '/downloads/image-harvester',
     },
@@ -1120,7 +1119,7 @@ export const messages = {
     runInBrowser: '在浏览器里直接运行，不需要安装。',
     installLocally: '下载安装包，在你自己的电脑上运行。下载页提供版本号、体积与 SHA-256 校验值。',
     alsoInstallable: '也可以下载安装包离线使用。下载页提供版本号、体积与 SHA-256 校验值。',
-    plannedNotice: '这个产品还没有上线。上线后这里会显示版本号、体积与 SHA-256 校验值。',
+    plannedNotice: '还在准备中，上线后可以在这里直接使用或下载。',
     externalNotice:
       '这是站外推荐，内容由第三方网站 {name}（{host}）提供，不是 OneNova Lab 出品。点击后在新标签页打开，本站不会向对方传递你的任何信息。',
     subsiteNotice:
