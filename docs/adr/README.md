@@ -51,3 +51,4 @@
 | [0017](./0017-life-scene-classification-and-dopa-drill.md) | 产品中心改按人生场景分类，收录多帕速算 | 已接受 |
 | [0018](./0018-compact-home-sidebar-catalog-and-life-records.md) | 首页紧凑化、产品中心左侧场景栏、新增人生记录 | 已接受 |
 | [0019](./0019-owner-login-and-learn-progress-sync.md) | 站长登录与学习进度同步（不开放注册） | 已接受 |
+| [0020](./0020-learn-and-downloads-sidebar-and-slogans.md) | 学习页与下载中心改为左侧分类栏，换首页与人生记录标语 | 已接受 |

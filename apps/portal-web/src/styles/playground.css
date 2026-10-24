@@ -1695,3 +1695,111 @@
     min-height: 156px;
   }
 }
+
+/* ══ 学习页与下载中心：分组 + 紧凑小卡（ADR-0020） ═══════════════
+ * 侧栏沿用产品中心的 on-catalog-*；没有场景图标的选项用 -plain 补齐左边距。 */
+.on-catalog-option-plain {
+  padding-left: 14px;
+}
+.on-learn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.on-learn-group > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--on-color-border);
+  font-size: 16px;
+  font-weight: 800;
+}
+.on-learn-group > h2 small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--on-color-text-muted);
+}
+.on-learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.on-learn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px 12px;
+  background: var(--on-color-surface);
+  border: 1px solid var(--on-color-border);
+  border-radius: 14px;
+  transition:
+    transform var(--on-duration-base) var(--on-ease-out),
+    box-shadow var(--on-duration-base) var(--on-ease-out);
+}
+.on-learn-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--on-shadow-md);
+}
+.on-learn-meta {
+  font-size: 11px;
+  color: var(--on-color-text-muted);
+}
+.on-learn-card > strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.on-learn-blurb {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--on-color-text-muted);
+}
+.on-learn-credit {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--on-color-text-muted);
+}
+.on-learn-credit em {
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px dashed var(--on-color-border-strong);
+  border-radius: 8px;
+  font-style: normal;
+  color: var(--on-color-text);
+}
+.on-learn-open {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12.5px;
+  color: var(--on-color-brand);
+}
+.on-download-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--on-color-border);
+  font-size: 12px;
+}
+@media (max-width: 767px) {
+  .on-catalog-option-plain {
+    padding-left: 12px;
+  }
+  .on-learn-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .on-learn-card {
+    padding: 12px;
+  }
+}

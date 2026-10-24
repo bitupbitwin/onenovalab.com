@@ -86,8 +86,8 @@ export const messages = {
 
   /* ADR-0018：首页 A「紧凑首屏 + 场景速览」。计数全部由目录实时算出，不写死 */
   playground: {
-    heroTitleLead: '生活有问题？这里有',
-    heroTitleHighlight: '小工具',
+    heroTitleLead: '生活有难处？看看我',
+    heroTitleHighlight: '走过的路',
     heroTitleEnd: '。',
     heroSubtitle: '从成家、育儿到工作和爱好：一路遇到的问题，和为它们做的工具。',
     searchLabel: '搜索工具',
@@ -182,6 +182,7 @@ export const messages = {
   /* 人生记录（ADR-0018）：时间线 /life 与文章 /life/<slug>。文章正文在 features/life/articles.ts */
   life: {
     title: '人生记录',
+    heading: '一路遇到的问题，一路攒下的办法',
     subtitle: '从成家这个节点出发，记下一路遇到的问题、为它们做的工具，和踩过的坑。',
     did: '做了什么',
     wrote: '写了什么',
@@ -1128,8 +1129,11 @@ export const messages = {
 
   downloads: {
     title: '下载中心',
-    eyebrow: '装到自己机器上用',
-    subtitle: '按平台获取安装包。每个文件都提供 SHA-256 校验值 —— 没有校验值的包不会出现在这里。',
+    subtitle: '电脑软件、手机应用和浏览器扩展，选好平台直接下载。',
+    platformLabel: '平台',
+    sceneLabel: '人生场景',
+    /* 侧栏的平台分组，按交付形态归类；同时有在线版的产品照样归到它的安装形态下 */
+    platforms: { desktop: '电脑软件', mobile: '手机应用', extension: '浏览器扩展' },
     placeholder: '安装包将在后台登记后展示。',
 
     filterAll: '全部',
@@ -1160,19 +1164,19 @@ export const messages = {
     backToDownloads: '返回下载中心',
     notFound: '没有这个产品。',
     countSuffix: '个产品',
-    /* 字节不经过 ECS，这是带宽约束下的必然选择，也值得告诉用户 */
-    cdnNote: '安装包由对象存储直接提供，下载不占用站点带宽。',
   },
 
   learn: {
-    title: 'OneNova Learn',
+    title: '互动学习',
     // 讲工程原理的 PID、FRA 都下线时，副标题不再提仿真和工程原理；恢复任一个就自动换回原句
     subtitle:
       isHiddenLearnModule('pid') && isHiddenLearnModule('fra')
         ? '用测验、速记和即时反馈学东西：从名著、花卉到全国地名、车牌和名牌，而不是死记硬背。'
         : '用仿真、测验和即时反馈学东西：从工程原理到名著、花卉和全国常识，而不是死记硬背。',
-    eyebrow: '打开就能用，不用装东西',
-    openModule: '进入模块',
+    openModule: '开始学',
+    categoryLabel: '分类',
+    allLabel: '全部',
+    countSuffix: '个模块',
     backToLearn: '返回学习模块',
     /* 模块在 iframe 里独立运行，这句给屏幕阅读器 */
     frameLabel: '互动学习模块内容',
@@ -1193,6 +1197,15 @@ export const messages = {
    *   只有 persistProgress 的模块才有；模块改了存储键必须同步改这里，否则进度不会同步。
    * 第三方作品额外给 origin 与 credit，页面上写明原作与「非官方」。
    */
+  /* 学习页侧栏的分类（ADR-0020）。模块用 category 引用 code；数组顺序即展示顺序 */
+  learnCategories: [
+    { code: 'engineering', name: '工程原理' },
+    { code: 'memory', name: '全国速记' },
+    { code: 'literature', name: '名著故事' },
+    { code: 'nature', name: '自然观察' },
+    { code: 'math', name: '算术练习' },
+  ],
+
   learnModules: [
     {
       slug: 'pid',
@@ -1201,6 +1214,7 @@ export const messages = {
       blurb: '用四个真实场景理解 PID：直流电机调速、恒温箱控温、无人机定高、摄像头光学防抖。',
       meta: '10 个仿真画布 · 4 个场景',
       entry: '/learn-modules/pid/pid-tutorial.html',
+      category: 'engineering',
       scenes: ['work', 'learning'],
     },
     {
@@ -1211,6 +1225,7 @@ export const messages = {
         '频率响应分析：扫频与 Bode 图、FPGA 在测试里做了什么、三种测试模式，以及一个 PID ↔ PM/GM 交互实验台。',
       meta: '1 篇主文档 · 4 个动画',
       entry: '/learn-modules/fra/index.html',
+      category: 'engineering',
       scenes: ['work', 'learning'],
     },
     {
@@ -1220,6 +1235,7 @@ export const messages = {
       blurb: '三国演义与水浒传的经典故事，配时间线、人物与出处回目，按主题标签浏览。',
       meta: '2 部名著 · 86 个故事',
       entry: '/learn-modules/mingzhu-stories/index.html',
+      category: 'literature',
       scenes: ['learning'],
       persistProgress: true,
       progressKeys: ['mingzhu-v1'],
@@ -1231,6 +1247,7 @@ export const messages = {
       blurb: '按季节与场景认识常见花卉：看花瓣、花心与形态特征，配一句好记的口诀。',
       meta: '100 种花 · 10 组',
       entry: '/learn-modules/baihuapu/index.html',
+      category: 'nature',
       scenes: ['learning'],
       persistProgress: true,
       progressKeys: ['baihuapu-v1'],
@@ -1244,6 +1261,7 @@ export const messages = {
       blurb: '按省份认识地级市、县级市与出名的地方，学习、测验、速查三种模式。',
       meta: '31 个省级行政区',
       entry: '/learn-modules/geo-trainer/index.html',
+      category: 'memory',
       scenes: ['learning'],
       persistProgress: true,
       progressKeys: ['geo-stats-v1'],
@@ -1256,6 +1274,7 @@ export const messages = {
         '把全国车牌代码串成完整故事，点击关键词看城市与字母的关系；支持学习、测验、默写和速查。',
       meta: 'V3 · 28 组故事 · 347 条记忆',
       entry: '/learn-modules/plate-trainer/index.html',
+      category: 'memory',
       scenes: ['learning'],
       persistProgress: true,
       progressKeys: ['plate-stats-v1'],
@@ -1268,6 +1287,7 @@ export const messages = {
       blurb: '各省知名品牌、特产与方言，编进一段段城市小故事里记忆。',
       meta: '28 组 · 学习 / 测验 / 速查',
       entry: '/learn-modules/brand-trainer/index.html',
+      category: 'memory',
       scenes: ['learning'],
       persistProgress: true,
       progressKeys: ['brand-stats-v1'],
@@ -1279,6 +1299,7 @@ export const messages = {
       blurb: '把品牌和它的省份连起来：题库来自「全国名牌速记」，边玩边巩固。',
       meta: '3 档难度 · 4 类名牌',
       entry: '/learn-modules/lianlian/index.html',
+      category: 'memory',
       scenes: ['learning'],
       persistProgress: true,
       progressKeys: ['lianlian-best-v1'],
@@ -1291,6 +1312,7 @@ export const messages = {
         '小学 1–6 年级 58 项算术技能闯关：竖式、小数、分数都有，每答对一题，舞台和音乐就热闹一档。',
       meta: '58 项技能 · 1–6 年级',
       entry: '/learn-modules/dopa-drill/index.html',
+      category: 'math',
       scenes: ['family', 'learning'],
       // 奖杯、打卡与闯关进度存在 localStorage。第三方代码已逐文件审过：
       // 不发网络请求、不加载外部脚本、存储键都以 dopa-drill 开头（ADR-0017）
