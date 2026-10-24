@@ -21,6 +21,8 @@ import { messages } from '@/messages/zh-CN';
  * ⚠ allow-scripts + allow-same-origin 等于不再隔离：模块脚本能访问主站同源的
  *   localStorage，也能访问非 HttpOnly 的 cookie。只能给自己写的、不加载外部脚本的模块开。
  *   模块的存储键不能和主站的 on- 前缀冲突。
+ *   唯一例外是第三方的多帕速算（ADR-0017）：原样收录前逐文件审过，无网络请求、无外部脚本、
+ *   不碰 parent，存储键都以 dopa-drill 开头。升级它的文件时必须按 ADR 重新审一遍。
  * allowPopups 的模块额外允许在新标签页打开外链（如百花谱跳转图片搜索）。
  *
  * 布局走 (module) 路由组，不套 SiteShell：模块占满整屏，页面本身不滚动，
@@ -75,6 +77,23 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
         </ButtonLink>
         <span className="bg-line h-3.5 w-px shrink-0" aria-hidden="true" />
         <h1 className="on-heading-cjk truncate text-sm font-medium">{found.title}</h1>
+        {/* 第三方作品：窄屏放不下整句署名，至少保留「收录」标记，完整署名在悬停与学习列表页 */}
+        {'credit' in found && (
+          <span
+            className="text-muted hidden min-w-0 truncate text-[0.6875rem] sm:inline"
+            title={found.credit}
+          >
+            {found.credit}
+          </span>
+        )}
+        {'credit' in found && (
+          <span
+            className="border-line-strong text-muted shrink-0 rounded-[var(--radius-full)] border border-dashed px-2 text-[0.6875rem] sm:hidden"
+            title={found.credit}
+          >
+            {messages.productCard.originCurated}
+          </span>
+        )}
         <Link
           href="/"
           className="text-muted hover:text-fg ml-auto shrink-0 text-xs font-semibold tracking-tight transition-colors"

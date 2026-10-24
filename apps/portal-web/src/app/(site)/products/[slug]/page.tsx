@@ -2,13 +2,15 @@ import Link from 'next/link';
 import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { StatusPill } from '@/features/product/ProductCard';
+import { StatusPill } from '@/features/product/EntryCard';
+import { SceneSymbol, sceneStyle } from '@/features/product/SceneMark';
 import {
   allProducts,
   containerName,
   downloadHrefOf,
   externalOf,
   findProduct,
+  findScene,
   isLive,
   toolHrefOf,
 } from '@/features/product/catalog';
@@ -80,6 +82,23 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
         </div>
 
         <p className="text-muted max-w-2xl">{product.blurb}</p>
+
+        {/* 所在场景（ADR-0017）：从详情页回到同一类的其他工具 */}
+        <ul className="flex flex-wrap gap-2" aria-label={messages.productCard.scenesLabel}>
+          {product.scenes.map((code) => {
+            const scene = findScene(code);
+            return (
+              scene && (
+                <li key={code} style={sceneStyle(scene)}>
+                  <Link href={'/products?scene=' + code} className="on-scene-chip">
+                    <SceneSymbol scene={scene} className="on-scene-symbol-dot" />
+                    {scene.name}
+                  </Link>
+                </li>
+              )
+            );
+          })}
+        </ul>
 
         <ul className="flex flex-wrap gap-2" aria-label={messages.products.formLabel}>
           {product.containers.map((code) => (

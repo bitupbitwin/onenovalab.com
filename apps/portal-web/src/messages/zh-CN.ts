@@ -96,12 +96,8 @@ export const messages = {
     heroCaption: '为真实的需要而做，也为好奇心留一扇门。',
     floatCalc: '算得明明白白',
     floatAI: '探索 AI 的可能',
-    chips: [
-      { label: '算一笔账', href: '/tools/mortgage-planner' },
-      { label: '学做爸妈', href: '/tools/fresh-parents' },
-      { label: '了解 AI', href: '/tools/ai-model-hub' },
-      { label: '学点新东西', href: '/learn' },
-    ],
+    /* 首屏快捷入口直接取自 scenes，与产品中心的场景名保持一字不差 */
+    chipsLabel: '按场景找',
     allProducts: '探索全部产品',
     featuredEyebrow: '今天可以试试这些',
     featuredTitle: '小工具，认真解决问题。',
@@ -135,27 +131,15 @@ export const messages = {
     },
     aiHub: '模型信息与官方来源，一处了解。',
     aiWorld: '认识模型，比较能力，找到合适的选择。',
-    categoriesEyebrow: '选择一种打开方式',
-    categoriesTitle: '顺手的工具，各有形状。',
-    categoriesSubtitle: '在网页、手机、桌面与浏览器里找到它。',
-    categoryBlurbs: {
-      mobile: '随身使用的小工具',
-      online: '打开网页，立即开始',
-      desktop: '让本地处理更高效',
-      extension: '让浏览器更顺手',
-      learn: '亲手试一试，真正弄懂',
-      labs: '看看正在验证的新想法',
-    },
-    moreEyebrow: '还有这些入口',
-    moreTitle: '你的下一件顺手工具。',
-    moreSubtitle: '信息、创作、视频与浏览器，继续往下逛。',
-    moreDescriptions: {
-      'stock-pilot': '分析方法与历史样例，仅供学习研究。',
-      'daily-pulse': 'AI 资讯精选，站外推荐 AIHOT。',
-      'subtitle-studio': '字幕识别与翻译，Windows 桌面版。',
-      'image-harvester': '把浏览器里的图片处理得更顺手。',
-    },
-    openProduct: '了解产品',
+    scenesEyebrow: '按你遇到的事情找',
+    scenesTitle: '遇到什么事，就从哪里开始。',
+    scenesSubtitle: '从成家到育儿，从工作到爱好：一路遇到的问题，和为它们做的小工具。',
+    sceneCount: '{n} 项',
+    sceneMore: '还有 {n} 项',
+    /* 末尾的虚线卡：场景会继续增加，这张卡说明这一点，也兜底「全部」入口 */
+    nextTitle: '下一件事',
+    nextBody: '日子还长，新遇到的问题，会变成新的工具。',
+    nextAction: '看全部工具',
     learnEyebrow: '给好奇心的游乐场',
     learnTitle: '知识，也可以边玩边懂。',
     learnSubtitle: '亲手调一调、认一认、练一练，让学习有回应。',
@@ -232,6 +216,77 @@ export const messages = {
       nameZh: '实验产品',
       blurb: '还在验证的想法，明确标注实验状态。',
       href: '/labs',
+    },
+  ],
+
+  /*
+   * 人生场景（ADR-0017）：产品中心与首页的主分类。
+   *
+   * 场景回答「遇到了什么事」，上面的 categories 回答「怎么拿到它」——
+   * 场景是主分类，交付形态降为卡片标签与次级筛选。
+   *
+   * 命名规则：name 统一为 4 字动宾短语（访客想做的事），subtitle 一行写清里面有什么。
+   * 新增场景只需追加一条，页面不用改：
+   *   tone  取 tokens.css 的 --on-color-home-<tone> 与 -<tone>-ink 色对
+   *   icon  取 PlaygroundIcon 的字形名，缺字形时回退为星形
+   * 数组顺序即展示顺序。
+   */
+  scenes: [
+    {
+      code: 'family',
+      name: '学做爸妈',
+      subtitle: '孕期、育儿、陪孩子学',
+      note: '第一次当爸妈，边学边做的几样东西。',
+      tone: 'rose',
+      icon: 'heart',
+    },
+    {
+      code: 'ai',
+      name: '跟上 AI',
+      subtitle: '资讯、模型、用量、提问',
+      note: '每天都有新模型，想看懂它们，也想用得更好。',
+      tone: 'lilac',
+      icon: 'sparkle',
+    },
+    {
+      code: 'video',
+      name: '做个视频',
+      subtitle: '脚本、配音、字幕、成片',
+      note: '一直想做视频，先把最卡的几步变成工具。',
+      tone: 'peach',
+      icon: 'video',
+    },
+    {
+      code: 'work',
+      name: '搞定工作',
+      subtitle: '串口调试、批量抓图',
+      note: '工作里反复卡住的地方，干脆自己动手做个工具。',
+      tone: 'aqua',
+      icon: 'toolbox',
+    },
+    {
+      code: 'money',
+      name: '管好钱包',
+      subtitle: '房贷、投资、长期规划',
+      note: '买房、还贷、理财，把长期的账算明白。',
+      tone: 'sage',
+      icon: 'wallet',
+    },
+    {
+      code: 'life',
+      name: '过好日子',
+      subtitle: '认路、吃饭、通勤、小乐趣',
+      note: '生活里的小事，也值得一个顺手的工具。',
+      tone: 'butter',
+      icon: 'home',
+    },
+    {
+      code: 'learning',
+      name: '边玩边学',
+      subtitle: '名著、花草、地名、算术',
+      note: '知识也可以边玩边懂，陪自己，也陪孩子。',
+      tone: 'sky',
+      icon: 'learn',
     },
   ],
 
@@ -644,6 +699,13 @@ export const messages = {
     goExternal: '前往 {name}',
     openSubsite: '立即使用',
     solves: '解决什么问题',
+    openModule: '开始学',
+    /* 「我做的」与「我收藏的」要分清（ADR-0017）。标签必须带文字，hint 给悬停与读屏 */
+    originCurated: '收录',
+    originCuratedHint: '第三方作品，本站只做收录或推荐，不是 OneNova Lab 出品。',
+    originAdapted: '开源改编',
+    originAdaptedHint: '基于开源项目改造，详情页写明来源与协议。',
+    scenesLabel: '所在场景',
   },
 
   productMedia: {
@@ -667,6 +729,13 @@ export const messages = {
    *   一个产品只有一条记录，跨形态靠这个数组表达，不建两条记录（注册表 §7）。
    *   例：SubtitleStudio 同时有 Web 版与 Windows 版 → ['online', 'desktop']
    *
+   * scenes：所在的人生场景（ADR-0017），取 scenes 的 code。
+   *   第一个是主场景，决定「全部」视图里卡片放在哪一组；其后最多再挂两个次场景。
+   *
+   * origin（可选）：不是本站原创的条目必须标注。
+   *   'curated'  收录或站外推荐的第三方作品
+   *   'adapted'  基于开源项目改造
+   *
    * status：
    *   'live'    已经能用 —— 必须同时给出 toolHref（在线工具）或 downloadHref（下载页）
    *   'planned' 已确认要做，但还没上线。**不编版本号、不编体积、不编校验值**
@@ -677,6 +746,7 @@ export const messages = {
       name: 'MortgagePlanner',
       displayName: '房贷计算器',
       containers: ['online', 'mobile'],
+      scenes: ['money'],
       problem: '组合贷每月还多少、提前还款到底省不省，算不清楚。',
       blurb: '房价、首付、公积金与商业贷分开算，提前还款按缩期或减额对比，逐期还款计划全列出来。',
       status: 'live',
@@ -688,6 +758,7 @@ export const messages = {
       name: 'DeepQuestion',
       displayName: '深度提问',
       containers: ['online'],
+      scenes: ['ai', 'learning'],
       problem: '想不出好问题，问 AI 得到的答案永远停在表面。',
       blurb:
         '十种出题原则 —— 视角倒置、自指、隐藏陷阱、思想实验等 —— 把平庸的问题换成能问出东西的问题。内置 220 条题库。',
@@ -699,6 +770,7 @@ export const messages = {
       name: 'PetForgeWeb',
       displayName: '桌面宠物工坊',
       containers: ['online'],
+      scenes: ['life'],
       problem: '想要一只自己的桌面宠物，但不会做。',
       blurb: '上传照片，转成定妆图再转成卡通形象。照片在本机压缩后上传，生成结果不在服务器留存。',
       status: 'live',
@@ -709,6 +781,7 @@ export const messages = {
       name: 'StockPilot',
       displayName: '股票分析',
       containers: ['online'],
+      scenes: ['money'],
       problem: '盯盘数据多，看不出重点。',
       blurb:
         '三种分析方法与历史样例报告，另设本人登录的服务器分析工作台。仅供学习研究，不构成投资建议。',
@@ -720,6 +793,8 @@ export const messages = {
       name: 'DailyPulse',
       displayName: '每日脉搏',
       containers: ['online'],
+      scenes: ['ai'],
+      origin: 'curated',
       problem: '资讯太多，没时间逐条看。',
       blurb:
         'AI 行业每日精选与 AI 日报：先扫摘要，再点开感兴趣的内容。目前由第三方站点 AIHOT 提供，非本站出品。',
@@ -733,6 +808,7 @@ export const messages = {
       name: 'AIModelHub',
       displayName: 'AI 模型中心',
       containers: ['online'],
+      scenes: ['ai'],
       problem: '模型太多、变化太快，选型时不知道该信哪份资料。',
       blurb: '39 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
       status: 'live',
@@ -743,6 +819,8 @@ export const messages = {
       name: 'AIModelWorld',
       displayName: 'AI 模型世界',
       containers: ['online'],
+      scenes: ['ai'],
+      origin: 'adapted',
       problem: '新模型天天发布，想知道谁最聪明、谁最会写代码、谁最划算。',
       blurb:
         '600 多个模型的第三方评测成绩、排行榜与发布时间线，每天自动同步。基于开源项目 ai-model-world 改造的独立子站。',
@@ -756,6 +834,7 @@ export const messages = {
       name: 'ShanghaiMap',
       displayName: '上海关键地点地图',
       containers: ['online'],
+      scenes: ['life'],
       problem: '刚到上海，说起张江、川沙、虹桥，分不清在哪个方向、离自己多远。',
       blurb: '常见镇、片区、交通枢纽与景点一图看全，设置「我的位置」后显示各地点的方向与直线距离。',
       status: 'live',
@@ -766,6 +845,7 @@ export const messages = {
       name: 'FreshParents',
       displayName: '新手父母',
       containers: ['online'],
+      scenes: ['family'],
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
       blurb:
         '育儿知识练习与考试，覆盖喂养、日常照护和家庭协作；另有待产包与宝宝前期准备两份可勾选清单。仅开放已发布题目，实际可练题量见工具页；其他题目仍待专业复核。',
@@ -777,6 +857,7 @@ export const messages = {
       name: 'SubtitleStudio',
       displayName: '字幕工作室',
       containers: ['desktop'],
+      scenes: ['video'],
       problem: '字幕识别和翻译要在几个工具之间来回倒。',
       blurb:
         '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。不做 Web 版 —— 服务器带宽与内存都不足以承载视频上传和语音识别（ADR-0014）。',
@@ -788,6 +869,7 @@ export const messages = {
       name: 'Idea2Video',
       displayName: '想法成片',
       containers: ['desktop'],
+      scenes: ['video'],
       problem: '有想法，但从脚本到成片的每一步都卡。',
       blurb:
         '从想法生成脚本、画面、配音与标题，接入你自己的 AI 服务。安装后程序名为「自媒体内容工作台」。',
@@ -799,6 +881,8 @@ export const messages = {
       name: 'BatchVisionStudio',
       displayName: '批量视频生成',
       containers: ['desktop'],
+      scenes: ['video'],
+      origin: 'adapted',
       problem: '做一集 AI 短剧，剧本、角色、分镜、配音、合成要在好几个工具之间来回倒腾。',
       blurb:
         '本地 AI 短剧生成：剧本 → 角色与场景 → 分镜 → 视频合成，接入你自己的 AI 服务，素材不出本机。' +
@@ -811,6 +895,7 @@ export const messages = {
       name: 'XComPlus',
       displayName: '串口调试工具',
       containers: ['desktop'],
+      scenes: ['work'],
       problem: '调串口时，通用工具缺的正好是最常用的那几个功能。',
       blurb: '开发者串口工具，定制升级版。',
       status: 'live',
@@ -821,6 +906,7 @@ export const messages = {
       name: 'XComPlusNative',
       displayName: '串口调试工具（原生版）',
       containers: ['desktop'],
+      scenes: ['work'],
       problem: '同上，但要更快的启动和更低的占用。',
       blurb: '原生版串口工具。与 XComPlus 的版本关系待定案。',
       status: 'live',
@@ -831,6 +917,7 @@ export const messages = {
       name: 'AIUsage',
       displayName: 'AI 用量监控',
       containers: ['desktop'],
+      scenes: ['ai'],
       problem: '几个 AI 平台各用各的，月底才发现超额。',
       blurb: '多个 AI 平台的额度与用量集中在一个看板里，快到上限提前看见。',
       status: 'live',
@@ -841,6 +928,7 @@ export const messages = {
       name: 'ImageHarvester',
       displayName: '网页图片批量抓取',
       containers: ['extension'],
+      scenes: ['work', 'video'],
       problem: '一个网页上几十张图，右键另存要点几十次。',
       blurb:
         '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。详情页可看真实界面和权限说明。',
@@ -852,6 +940,7 @@ export const messages = {
       name: 'HotPotTimer',
       displayName: '火锅计时器',
       containers: ['mobile'],
+      scenes: ['life'],
       problem: '涮火锅各种食材熟得快慢不一，全靠猜。',
       blurb:
         '多种食材独立倒计时，用光圈、声音和震动提示时间状态。Android 版可直接下载安装，安装后名为「火锅捞捞」。',
@@ -863,6 +952,7 @@ export const messages = {
       name: 'RoadListen',
       displayName: '路听',
       containers: ['mobile'],
+      scenes: ['life'],
       problem: '通勤路上手不能用，但想把资料过一遍。',
       blurb: '把文档念给开车或通勤中的你听。后台播放依赖系统能力，只做手机端。',
       status: 'planned',
@@ -872,6 +962,7 @@ export const messages = {
       name: 'BumpGuide',
       displayName: '孕期指导',
       containers: ['mobile'],
+      scenes: ['family'],
       problem: '孕期每一阶段该注意什么，信息又多又乱。',
       blurb:
         '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 版可直接下载安装，安装后名为「孕育时光」。',
@@ -882,16 +973,22 @@ export const messages = {
 
   products: {
     searchLabel: '搜索产品',
-    searchPlaceholder: '输入产品名称或想解决的问题',
+    searchPlaceholder: '输入工具名称或想解决的问题',
     searchSubmit: '搜索',
     searchReset: '清除搜索',
     title: '产品中心',
-    eyebrow: '按你要用的形态选',
-    subtitle: '能在线用的直接打开，需要本地处理的下载使用。',
-    empty: '这一类下暂时还没有产品。',
+    eyebrow: '按你遇到的事情找',
+    subtitle: '从成家、育儿到工作和爱好，一路遇到的问题，在这里找对应的小工具。',
+    empty: '这里暂时还没有内容，换个场景或形态看看。',
     placeholder: '产品数据将在后台录入后展示。',
     filterAll: '全部',
-    countSuffix: '个产品',
+    countSuffix: '项',
+    sceneFilterLabel: '人生场景',
+    /* 交付形态降为次级筛选：只回答「现在能不能直接用」 */
+    formFilterLabel: '形态',
+    formAll: '不限',
+    sceneViewAll: '看这一类全部 {n} 项',
+    searchResultTitle: '搜索结果',
     /* 一个产品可以同时属于多类交付形态，所以用「出现在」而不是「属于」 */
     alsoIn: '也提供',
     backToProducts: '返回产品中心',
@@ -968,6 +1065,9 @@ export const messages = {
    *
    * entry 指向 public/learn-modules/ 下的静态文件。
    * 路径特意不叫 /learn/*，避免与 App Router 的 /learn 路由冲突。
+   *
+   * scenes 与产品目录同义（ADR-0017）：模块也按人生场景出现在产品中心。
+   * 第三方作品额外给 origin 与 credit，页面上写明原作与「非官方」。
    */
   learnModules: [
     {
@@ -977,6 +1077,7 @@ export const messages = {
       blurb: '用四个真实场景理解 PID：直流电机调速、恒温箱控温、无人机定高、摄像头光学防抖。',
       meta: '10 个仿真画布 · 4 个场景',
       entry: '/learn-modules/pid/pid-tutorial.html',
+      scenes: ['work', 'learning'],
     },
     {
       slug: 'fra',
@@ -986,6 +1087,7 @@ export const messages = {
         '频率响应分析：扫频与 Bode 图、FPGA 在测试里做了什么、三种测试模式，以及一个 PID ↔ PM/GM 交互实验台。',
       meta: '1 篇主文档 · 4 个动画',
       entry: '/learn-modules/fra/index.html',
+      scenes: ['work', 'learning'],
     },
     {
       slug: 'mingzhu-stories',
@@ -994,6 +1096,7 @@ export const messages = {
       blurb: '三国演义与水浒传的经典故事，配时间线、人物与出处回目，按主题标签浏览。',
       meta: '2 部名著 · 86 个故事',
       entry: '/learn-modules/mingzhu-stories/index.html',
+      scenes: ['learning'],
       persistProgress: true,
     },
     {
@@ -1003,6 +1106,7 @@ export const messages = {
       blurb: '按季节与场景认识常见花卉：看花瓣、花心与形态特征，配一句好记的口诀。',
       meta: '100 种花 · 10 组',
       entry: '/learn-modules/baihuapu/index.html',
+      scenes: ['learning'],
       persistProgress: true,
       // 每种花可跳到百度图片看实拍，需要在新标签页打开链接
       allowPopups: true,
@@ -1014,6 +1118,7 @@ export const messages = {
       blurb: '按省份认识地级市、县级市与出名的地方，学习、测验、速查三种模式。',
       meta: '31 个省级行政区',
       entry: '/learn-modules/geo-trainer/index.html',
+      scenes: ['learning'],
       persistProgress: true,
     },
     {
@@ -1024,6 +1129,7 @@ export const messages = {
         '把全国车牌代码串成完整故事，点击关键词看城市与字母的关系；支持学习、测验、默写和速查。',
       meta: 'V3 · 28 组故事 · 347 条记忆',
       entry: '/learn-modules/plate-trainer/index.html',
+      scenes: ['learning'],
       persistProgress: true,
       allowPopups: true,
     },
@@ -1034,6 +1140,7 @@ export const messages = {
       blurb: '各省知名品牌、特产与方言，编进一段段城市小故事里记忆。',
       meta: '28 组 · 学习 / 测验 / 速查',
       entry: '/learn-modules/brand-trainer/index.html',
+      scenes: ['learning'],
       persistProgress: true,
     },
     {
@@ -1043,10 +1150,30 @@ export const messages = {
       blurb: '把品牌和它的省份连起来：题库来自「全国名牌速记」，边玩边巩固。',
       meta: '3 档难度 · 4 类名牌',
       entry: '/learn-modules/lianlian/index.html',
+      scenes: ['learning'],
       persistProgress: true,
     },
+    {
+      slug: 'dopa-drill',
+      name: '算术',
+      title: '多帕速算',
+      blurb:
+        '小学 1–6 年级 58 项算术技能闯关：竖式、小数、分数都有，每答对一题，舞台和音乐就热闹一档。',
+      meta: '58 项技能 · 1–6 年级',
+      entry: '/learn-modules/dopa-drill/index.html',
+      scenes: ['family', 'learning'],
+      // 奖杯、打卡与闯关进度存在 localStorage。第三方代码已逐文件审过：
+      // 不发网络请求、不加载外部脚本、存储键都以 dopa-drill 开头（ADR-0017）
+      persistProgress: true,
+      // 设置里的原作致谢链接在新标签页打开 GitHub
+      allowPopups: true,
+      origin: 'curated',
+      credit:
+        '非官方中文版，原样收录。原作 gear_machine（@grmchn4ai），中文化 yuanyang749；代码 MIT 协议，角色与名称仅限非商用。',
+    },
     // 暂时下线的模块（见 features/learn/hidden-modules.ts）在这里统一过滤，
-    // 列表、首页、计数和 /learn/[module] 都读这一份，不会漏掉某个入口
+    // 列表、首页、计数和 /learn/[module] 都读这一份，不会漏掉某个入口；
+    // 产品中心的场景视图也读这一份（ADR-0017），下线模块不会出现在任何场景里
   ].filter((module) => !isHiddenLearnModule(module.slug)),
 
   labs: {

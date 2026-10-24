@@ -1,5 +1,70 @@
 import { describe, expect, it } from 'vitest';
-import { allProducts, productsIn, searchProducts } from './catalog';
+import { messages } from '@/messages/zh-CN';
+import {
+  allEntries,
+  allProducts,
+  entriesInForm,
+  entriesInScene,
+  entriesWithPrimaryScene,
+  entryFormCodes,
+  entryKey,
+  entryOrigin,
+  entryScenes,
+  productsIn,
+  searchEntries,
+  searchProducts,
+} from './catalog';
+
+const sceneCodes = messages.scenes.map((scene) => scene.code as string);
+const slugsOf = (entries: ReturnType<typeof allEntries>) => entries.map((e) => e.item.slug);
+
+describe('人生场景（ADR-0017）', () => {
+  it('场景名统一为 4 个字（不计中英文之间的空格，「跟上 AI」算 4 个）', () => {
+    for (const scene of messages.scenes) {
+      expect(scene.name.replace(/\s/g, ''), scene.code).toHaveLength(4);
+    }
+  });
+  it('场景 code 不重复', () => {
+    expect(new Set(sceneCodes).size).toBe(sceneCodes.length);
+  });
+  it('每个产品和学习模块都有 1–3 个合法场景，且不重复', () => {
+    for (const entry of allEntries()) {
+      const scenes = entryScenes(entry);
+      expect(scenes.length, entryKey(entry)).toBeGreaterThanOrEqual(1);
+      expect(scenes.length, entryKey(entry)).toBeLessThanOrEqual(3);
+      expect(new Set(scenes).size, entryKey(entry)).toBe(scenes.length);
+      for (const code of scenes) expect(sceneCodes, entryKey(entry)).toContain(code);
+    }
+  });
+  it('按主场景分组时每条恰好出现一次，没有空场景', () => {
+    const grouped = sceneCodes.flatMap((code) => slugsOf(entriesWithPrimaryScene(code)));
+    expect(grouped.sort()).toEqual(slugsOf(allEntries()).sort());
+    for (const code of sceneCodes) expect(entriesWithPrimaryScene(code).length, code).toBeGreaterThan(0);
+  });
+  it('场景视图主场景在前，次场景挂进来的在后', () => {
+    const learning = slugsOf(entriesInScene('learning'));
+    expect(learning).toContain('dopa-drill');
+    expect(learning.indexOf('mingzhu-stories')).toBeLessThan(learning.indexOf('dopa-drill'));
+    expect(slugsOf(entriesInScene('family'))[0]).not.toBe('dopa-drill');
+  });
+  it('多帕速算主场景是「学做爸妈」，标注为收录', () => {
+    const dopa = allEntries().find((e) => e.item.slug === 'dopa-drill');
+    expect(dopa && entryScenes(dopa)[0]).toBe('family');
+    expect(dopa && entryOrigin(dopa)).toBe('curated');
+  });
+  it('学习模块算作「互动学习」形态，形态筛选不含 Labs', () => {
+    expect(slugsOf(entriesInForm('learn'))).toContain('dopa-drill');
+    expect(entryFormCodes()).not.toContain('labs');
+    expect(entryFormCodes()).toContain('learn');
+  });
+  it('搜索覆盖学习模块与场景名', () => {
+    expect(slugsOf(searchEntries(allEntries(), '速算'))).toEqual(['dopa-drill']);
+    expect(slugsOf(searchEntries(allEntries(), '育儿'))).toEqual(
+      expect.arrayContaining(['fresh-parents', 'bump-guide', 'dopa-drill']),
+    );
+    expect(searchEntries(allEntries(), '  ')).toEqual(allEntries());
+  });
+});
 
 describe('公开产品搜索', () => {
   it('空白查询保留全部结果', () => {

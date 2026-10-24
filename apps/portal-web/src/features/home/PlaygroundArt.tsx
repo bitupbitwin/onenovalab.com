@@ -55,6 +55,31 @@ const glyphs: Record<string, ReactNode> = {
   chart: <path d="M3 3v18h18M6 16l4-6 4 3 6-9" />,
   heart: <path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6z" />,
   download: <path d="M12 2v13m-5-5 5 5 5-5M3 17v5h18v-5" />,
+  /* 人生场景用（ADR-0017） */
+  video: (
+    <>
+      <rect x="2" y="5" width="15" height="14" rx="3" />
+      <path d="m17 10 5-3v10l-5-3" />
+    </>
+  ),
+  toolbox: (
+    <>
+      <rect x="3" y="8" width="18" height="12" rx="2" />
+      <path d="M9 8V5h6v3M3 13h18M10 13v2h4v-2" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M16 7V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5" />
+      <circle cx="16.5" cy="13.5" r="1.3" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="M3 11 12 3l9 8" />
+      <path d="M5 9.5V20h14V9.5M10 20v-5h4v5" />
+    </>
+  ),
 };
 
 export function PlaygroundIcon({ name, className = '' }: { name: string; className?: string }) {

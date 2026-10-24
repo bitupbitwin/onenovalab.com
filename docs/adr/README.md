@@ -48,3 +48,4 @@
 | [0014](./0014-subtitle-studio-desktop-only.md) | SubtitleStudio 只做桌面版，不做 Web 版 | 已接受 |
 | [0015](./0015-admin-totp-mfa.md) | 管理员 TOTP 二次验证，与 identities 的边界 | 提议中 |
 | [0016](./0016-public-site-pastel-playground.md) | 公开主站采用淡彩工具游乐场，接入产品搜索 | 已接受 |
+| [0017](./0017-life-scene-classification-and-dopa-drill.md) | 产品中心改按人生场景分类，收录多帕速算 | 已接受 |

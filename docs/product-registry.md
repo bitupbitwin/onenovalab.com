@@ -114,6 +114,9 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 |---|---|---|---|---|---|---|
 | L1 | `PID` | `pid` | `/learn/pid` | `learn.onenovalab.com/pid` | 已有本地互动 HTML | V1 移植 |
 | L2 | `FRA` | `fra` | `/learn/fra` | `learn.onenovalab.com/fra` | 已有本地互动 HTML | V1 移植 |
+| L9 | `多帕速算` | `dopa-drill` | `/learn/dopa-drill` | — | **第三方作品原样收录**（非官方中文版，原作 gear_machine，中文化 yuanyang749；代码 MIT，角色与名称仅限非商用），见 ADR-0017 | 已上线 |
+
+> L3–L8（名著故事馆、百花谱、全国地名速记、车牌字母速记、全国名牌速记、省份名牌连连看）已上线，清单以 `messages.learnModules` 为准。
 
 **V1 移植路线**（已确认，不重写）：
 1. **阶段一**：原样移植现有 HTML/JS/CSS，接入 OneNova Learn 导航壳。
@@ -231,3 +234,22 @@ SubView                  订阅会员统计工具，不属于字幕产品线
 | `labs` | 实验产品 | OneNova Labs（当前为空） |
 
 > 一个产品归属**一条主产品线**；跨形态（如同时有桌面版和 Web 版）通过 `platforms` 位标志表达，不重复建产品记录。
+
+## 8. 人生场景（展示主分类）
+
+2026-10-24 起，产品中心与首页按**人生场景**分类，交付形态（§7）降为卡片标签与次级筛选（[ADR-0017](./adr/0017-life-scene-classification-and-dopa-drill.md)）。
+
+| code | 场景名 | 副标题 |
+|---|---|---|
+| `family` | 学做爸妈 | 孕期、育儿、陪孩子学 |
+| `ai` | 跟上 AI | 资讯、模型、用量、提问 |
+| `video` | 做个视频 | 脚本、配音、字幕、成片 |
+| `work` | 搞定工作 | 串口调试、批量抓图 |
+| `money` | 管好钱包 | 房贷、投资、长期规划 |
+| `life` | 过好日子 | 认路、吃饭、通勤、小乐趣 |
+| `learning` | 边玩边学 | 名著、花草、地名、算术 |
+
+- 场景名统一为 4 字动宾短语；新增场景先在此登记，再加到 `messages.scenes`。
+- 每个产品与 Learn 模块必须有 1–3 个场景，第一个为主场景。
+- 不是本站原创的条目必须标 `origin`：`curated`（收录 / 站外推荐）或 `adapted`（开源改编）。
+

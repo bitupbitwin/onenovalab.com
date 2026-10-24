@@ -1,5 +1,13 @@
 import Link from 'next/link';
-import { findProduct, toolHrefOf } from '@/features/product/catalog';
+import {
+  entriesInScene,
+  entryDetailHref,
+  entryKey,
+  entryTitle,
+  findProduct,
+  toolHrefOf,
+} from '@/features/product/catalog';
+import { SceneSymbol, sceneStyle } from '@/features/product/SceneMark';
 import { messages } from '@/messages/zh-CN';
 import { MortgagePreview, PlaygroundIcon as Icon, PlaygroundImage as Art } from './PlaygroundArt';
 
@@ -10,6 +18,8 @@ const HIGHLIGHTS = [
   { slug: 'baihuapu', art: 'flower' },
   { slug: 'geo-trainer', art: 'geography' },
 ] as const;
+/** 场景卡里直接列出的条目数，再多折成「还有 n 项」 */
+const SCENE_PREVIEW = 4;
 
 function Heading({
   id,
@@ -55,12 +65,6 @@ export function PlaygroundHome() {
   const mortgage = findProduct('mortgage-planner');
   const question = findProduct('deep-question');
   const parents = findProduct('fresh-parents');
-  const utilitySlugs = [
-    'stock-pilot',
-    'daily-pulse',
-    'subtitle-studio',
-    'image-harvester',
-  ] as const;
   return (
     <div className="on-home">
       <section className="on-home-hero" aria-labelledby="home-title">
@@ -98,13 +102,17 @@ export function PlaygroundHome() {
                 <Icon name="arrow" />
               </button>
             </form>
-            <div className="on-home-chips">
-              {text.chips.map((chip) => (
-                <Link key={chip.href} href={chip.href}>
-                  {chip.label}
+            <nav className="on-home-chips" aria-label={text.chipsLabel}>
+              {messages.scenes.map((scene) => (
+                <Link
+                  key={scene.code}
+                  href={'/products?scene=' + scene.code}
+                  style={sceneStyle(scene)}
+                >
+                  {scene.name}
                 </Link>
               ))}
-            </div>
+            </nav>
           </div>
           <div className="on-home-float on-home-float-calc" aria-hidden="true">
             <Icon name="chart" />
@@ -229,66 +237,54 @@ export function PlaygroundHome() {
         </div>
       </section>
 
-      <section className="on-home-section" aria-labelledby="home-categories">
+      {/* 人生场景（ADR-0017）：取代原「六类形态」与「更多工具」两段，场景增减不用改这里 */}
+      <section className="on-home-section" aria-labelledby="home-scenes">
         <div className="on-home-inner">
           <Heading
-            id="home-categories"
-            eyebrow={text.categoriesEyebrow}
-            title={text.categoriesTitle}
-            description={text.categoriesSubtitle}
+            id="home-scenes"
+            eyebrow={text.scenesEyebrow}
+            title={text.scenesTitle}
+            description={text.scenesSubtitle}
           />
-          <ul className="on-home-categories">
-            {messages.categories.map((category) => (
-              <li key={category.code}>
-                <Link
-                  href={category.href}
-                  className={'on-home-category on-home-category-' + category.code}
-                >
-                  <span className="on-home-category-symbol">
-                    <Icon name={category.code} />
-                  </span>
-                  <div>
-                    <h3>{category.nameZh}</h3>
-                    <p>{text.categoryBlurbs[category.code]}</p>
-                  </div>
-                  <Icon name="corner" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="on-home-section on-home-more" aria-labelledby="home-more">
-        <div className="on-home-inner">
-          <Heading
-            id="home-more"
-            eyebrow={text.moreEyebrow}
-            title={text.moreTitle}
-            description={text.moreSubtitle}
-          />
-          <ul className="on-home-utilities">
-            {utilitySlugs.map((slug, i) => {
-              const product = findProduct(slug);
+          <ul className="on-home-scenes">
+            {messages.scenes.map((scene) => {
+              const entries = entriesInScene(scene.code);
+              const rest = entries.length - SCENE_PREVIEW;
               return (
-                product && (
-                  <li key={slug}>
-                    <Link href={'/products/' + slug} className="on-home-utility">
-                      <span className="on-home-utility-number">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <Icon name={['chart', 'learn', 'desktop', 'extension'][i] ?? 'chart'} />
-                      <h3>{product.displayName}</h3>
-                      <p>{text.moreDescriptions[slug]}</p>
-                      <span className="on-home-link">
-                        {text.openProduct}
-                        <Icon name="corner" />
-                      </span>
-                    </Link>
-                  </li>
-                )
+                <li key={scene.code} className="on-home-scene" style={sceneStyle(scene)}>
+                  <Link href={'/products?scene=' + scene.code} className="on-home-scene-head">
+                    <SceneSymbol scene={scene} />
+                    <div>
+                      <h3>{scene.name}</h3>
+                      <small className="on-numeric">
+                        {text.sceneCount.replace('{n}', String(entries.length))}
+                      </small>
+                    </div>
+                    <Icon name="corner" />
+                  </Link>
+                  <p>{scene.note}</p>
+                  <ul className="on-home-scene-items">
+                    {entries.slice(0, SCENE_PREVIEW).map((entry) => (
+                      <li key={entryKey(entry)}>
+                        <Link href={entryDetailHref(entry)}>{entryTitle(entry)}</Link>
+                      </li>
+                    ))}
+                    {rest > 0 && (
+                      <li>
+                        <Link href={'/products?scene=' + scene.code} className="on-home-scene-rest">
+                          {text.sceneMore.replace('{n}', String(rest))}
+                        </Link>
+                      </li>
+                    )}
+                  </ul>
+                </li>
               );
             })}
+            <li className="on-home-scene on-home-scene-next">
+              <h3>{text.nextTitle}</h3>
+              <p>{text.nextBody}</p>
+              <Action href="/products">{text.nextAction}</Action>
+            </li>
           </ul>
         </div>
       </section>

@@ -37,6 +37,15 @@ export default function LearnPage() {
               </span>
               <span className="text-lg font-semibold tracking-tight">{module.title}</span>
               <span className="text-muted flex-1 text-sm">{module.blurb}</span>
+              {/* 第三方作品写明原作与「非官方」（ADR-0017） */}
+              {'credit' in module && (
+                <span className="text-muted border-line border-t pt-3 text-xs leading-relaxed">
+                  <span className="border-line-strong text-fg mr-2 rounded-[var(--radius-full)] border border-dashed px-2 py-0.5">
+                    {messages.productCard.originCurated}
+                  </span>
+                  {module.credit}
+                </span>
+              )}
               <span className="text-brand inline-flex items-center gap-1 text-sm font-medium">
                 {messages.learn.openModule}
                 <span aria-hidden="true">→</span>
