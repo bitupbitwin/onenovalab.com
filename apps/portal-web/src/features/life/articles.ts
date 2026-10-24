@@ -28,7 +28,8 @@ export const lifeArticles: readonly LifeArticle[] = [
     summary:
       '工具越做越多，以前按「手机、网页、电脑、浏览器」分，连我自己找起来都费劲。这次换了个角度：先问你遇到了什么事。',
     mentions: ['dopa-drill', 'daily-pulse'],
-    published: false,
+    // 2026-10-24 站长确认内容后发布
+    published: true,
     body: `## 以前的分法，回答的是「怎么拿到它」
 
 原来的产品中心有四个筛选：移动应用 4 个、在线工具 9 个、桌面软件 6 个、浏览器扩展 1 个。可是来的人想的不是「我要找一个桌面软件」，而是「房贷怎么算」「孕期该注意什么」。形态只有在决定「现在能不能直接用」的时候才重要。
