@@ -11,7 +11,7 @@
  *
  * 本文件被 next.config.ts 直接引用（走相对路径，那里没有 `@/` 别名），所以不要在这里 import 任何东西。
  */
-export const HIDDEN_LEARN_MODULES: readonly string[] = ['pid', 'fra'];
+export const HIDDEN_LEARN_MODULES: readonly string[] = [];
 
 export function isHiddenLearnModule(slug: string): boolean {
   return HIDDEN_LEARN_MODULES.includes(slug);

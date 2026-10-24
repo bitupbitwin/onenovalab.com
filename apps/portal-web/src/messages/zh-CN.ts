@@ -259,7 +259,7 @@ export const messages = {
     {
       code: 'work',
       name: '搞定工作',
-      subtitle: '串口调试、批量抓图',
+      subtitle: '串口调试、控制原理、批量抓图',
       note: '工作里反复卡住的地方，干脆自己动手做个工具。',
       tone: 'aqua',
       icon: 'toolbox',
