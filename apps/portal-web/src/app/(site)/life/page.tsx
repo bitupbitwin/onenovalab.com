@@ -25,7 +25,6 @@ export default function LifePage() {
   return (
     <div className="on-home-inner on-life">
       <header className="on-life-head">
-        <p className="on-home-eyebrow">{text.eyebrow}</p>
         <h1 className="on-heading-cjk">{text.title}</h1>
         <p>{text.subtitle}</p>
       </header>

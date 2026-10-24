@@ -40,7 +40,6 @@ export function PlaygroundHome() {
     <div className="on-home">
       <section className="on-home-inner on-home-hero" aria-labelledby="home-title">
         <div className="on-home-hero-main">
-          <p className="on-home-badge">{text.heroEyebrow}</p>
           <h1 id="home-title">
             {text.heroTitleLead}
             <span>{text.heroTitleHighlight}</span>
@@ -107,10 +106,7 @@ export function PlaygroundHome() {
       {/* 人生场景（ADR-0017）：场景增减不用改这里 */}
       <section className="on-home-inner on-home-section" aria-labelledby="home-scenes">
         <div className="on-home-heading">
-          <div>
-            <p className="on-home-eyebrow">{text.scenesEyebrow}</p>
-            <h2 id="home-scenes">{text.scenesTitle}</h2>
-          </div>
+          <h2 id="home-scenes">{text.scenesTitle}</h2>
           <Link href="/products">{fill(text.scenesAll, { n: entriesTotal })} →</Link>
         </div>
         <ul className="on-home-scenes">

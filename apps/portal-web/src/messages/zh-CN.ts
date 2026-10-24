@@ -86,7 +86,6 @@ export const messages = {
 
   /* ADR-0018：首页 A「紧凑首屏 + 场景速览」。计数全部由目录实时算出，不写死 */
   playground: {
-    heroEyebrow: '把生活里的小问题，变成可用的工具',
     heroTitleLead: '生活有问题？这里有',
     heroTitleHighlight: '小工具',
     heroTitleEnd: '。',
@@ -100,7 +99,6 @@ export const messages = {
     updatesTitle: '最近更新',
     updatesMore: '人生记录',
     updateSiteTag: '网站',
-    scenesEyebrow: '按你遇到的事情找',
     scenesTitle: '遇到什么事，就从哪里开始',
     scenesAll: '看全部 {n} 项',
     sceneCount: '{n} 项',
@@ -176,7 +174,6 @@ export const messages = {
   /* 人生记录（ADR-0018）：时间线 /life 与文章 /life/<slug>。文章正文在 features/life/articles.ts */
   life: {
     title: '人生记录',
-    eyebrow: '一路遇到的问题',
     subtitle: '从成家这个节点出发，记下一路遇到的问题、为它们做的工具，和踩过的坑。',
     did: '做了什么',
     wrote: '写了什么',

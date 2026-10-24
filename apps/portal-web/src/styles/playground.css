@@ -26,6 +26,11 @@
   border-bottom: 1px solid var(--on-color-border);
   background: var(--on-color-bg);
 }
+/* 页头铺满全宽，品牌靠左、登录靠右；正文仍收在 .on-home-inner 的 1240px 内 */
+.on-home-inner.on-site-nav {
+  max-width: none;
+  padding-inline: 40px;
+}
 .on-site-nav {
   height: 64px;
   display: flex;
@@ -195,13 +200,7 @@
   flex: none;
 }
 
-/* ══ 共用：眉标、场景符号 ═════════════════════════════════ */
-.on-home-eyebrow {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: var(--on-color-brand);
-}
+/* ══ 共用：场景符号 ═════════════════════════════════ */
 .on-scene-symbol {
   display: grid;
   place-items: center;
@@ -241,15 +240,6 @@
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-}
-.on-home-badge {
-  align-self: flex-start;
-  font-size: 12px;
-  color: var(--on-color-brand);
-  border: 1px solid color-mix(in srgb, var(--on-color-home-accent) 30%, transparent);
-  background: var(--on-color-home-paper);
-  border-radius: 20px;
-  padding: 3px 12px;
 }
 .on-home-hero h1 {
   font-size: 40px;
@@ -399,9 +389,6 @@
 .on-home-heading h2 {
   font-size: 24px;
   font-weight: 800;
-}
-.on-home-heading .on-home-eyebrow {
-  margin-bottom: 2px;
 }
 .on-home-heading > a {
   font-size: 13px;
@@ -1367,6 +1354,9 @@
   }
   .on-site-nav {
     height: 60px;
+  }
+  .on-home-inner.on-site-nav {
+    padding-inline: 16px;
   }
   .on-site-nav-links {
     display: none;
