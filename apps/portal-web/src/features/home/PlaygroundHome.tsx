@@ -12,6 +12,7 @@ import {
 import { SceneSymbol, sceneStyle } from '@/features/product/SceneMark';
 import { messages } from '@/messages/zh-CN';
 import { PlaygroundIcon as Icon } from './PlaygroundArt';
+import { ProductMarquee } from './ProductMarquee';
 
 const text = messages.playground;
 /** 场景卡里直接列出的条目数，再多折成「还有 n 项」 */
@@ -146,6 +147,17 @@ export function PlaygroundHome() {
             <Link href="/life">{text.nextAction} →</Link>
           </li>
         </ul>
+      </section>
+
+      {/* 产品滚动带：标题收在内容宽度里，卡片铺满整屏宽 */}
+      <section className="on-home-section on-home-marquee" aria-labelledby="home-marquee">
+        <div className="on-home-inner on-home-heading">
+          <div>
+            <h2 id="home-marquee">{text.marqueeTitle}</h2>
+            <p className="on-home-marquee-sub">{text.marqueeSubtitle}</p>
+          </div>
+        </div>
+        <ProductMarquee />
       </section>
 
       <section className="on-home-inner on-home-section" aria-labelledby="home-picks">

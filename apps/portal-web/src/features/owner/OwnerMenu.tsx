@@ -1,0 +1,123 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { PlaygroundIcon } from '@/features/home/PlaygroundArt';
+import { messages } from '@/messages/zh-CN';
+import { getSession, logout } from './api';
+
+const text = messages.account.menu;
+
+/**
+ * 页头右上角：未登录显示「登录」，站长登录后显示头像，悬停或点击展开菜单（ADR-0019）。
+ *
+ * 登录 Cookie 只发往 /api/v1/me，页面请求带不上它，服务端渲染的页头无从得知是否登录；
+ * 所以在浏览器里问一次 /api/v1/me/session。问到之前先显示「登录」，与访客看到的一致。
+ * 悬停只是便利，点击同样能开合，触屏与键盘都可用；Esc、点外部、跳转后收起。
+ */
+export function OwnerMenu({ loginLabel }: { loginLabel: string }) {
+  const [owner, setOwner] = useState(false);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pathname = usePathname();
+
+  // 页头随站点布局常驻，站内跳转不重新挂载：只在进入站点时问一次，访客不会每翻一页都打一次接口
+  useEffect(() => {
+    getSession()
+      .then((s) => setOwner(s.authenticated))
+      .catch(() => setOwner(false));
+  }, []);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      root.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  if (!owner) {
+    return (
+      <Link href="/account/login" className="on-site-login">
+        {loginLabel}
+        <PlaygroundIcon name="corner" />
+      </Link>
+    );
+  }
+
+  async function signOut() {
+    try {
+      await logout();
+    } catch {
+      // 会话已失效也算退出
+    }
+    setOpen(false);
+    setOwner(false);
+  }
+
+  // 鼠标移到菜单上时不收起；离开后稍等一下，免得斜着移过去时菜单闪没
+  const hoverOpen = () => {
+    clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  const hoverClose = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 180);
+  };
+
+  return (
+    <div ref={root} className="on-owner-menu" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
+      <button
+        type="button"
+        className="on-owner-avatar"
+        aria-label={text.label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {text.avatar}
+      </button>
+      {open && (
+        <div className="on-owner-panel" role="menu" aria-label={text.label}>
+          <div className="on-owner-head">
+            <p>
+              <strong>{text.name}</strong>
+              <span>{text.badge}</span>
+            </p>
+            <small>{text.note}</small>
+          </div>
+          <Link role="menuitem" href="/learn">
+            {text.learn}
+            <PlaygroundIcon name="learn" />
+          </Link>
+          <Link role="menuitem" href="/life">
+            {text.life}
+            <PlaygroundIcon name="home" />
+          </Link>
+          <Link role="menuitem" href="/tools/stock-pilot">
+            {text.stock}
+            <PlaygroundIcon name="chart" />
+          </Link>
+          <button type="button" role="menuitem" onClick={signOut} className="on-owner-logout">
+            {messages.account.logout}
+            <PlaygroundIcon name="arrow" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

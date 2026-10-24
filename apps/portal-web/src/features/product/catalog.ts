@@ -114,6 +114,14 @@ export function allEntries(): readonly CatalogEntry[] {
   ];
 }
 
+/** 首页滚动带：站长自己做的、已上线的产品；同类只留一个（messages.playground.marqueeSkip） */
+export function marqueeProducts(): CatalogProduct[] {
+  const skip = new Set<string>(messages.playground.marqueeSkip);
+  return allProducts().filter(
+    (p) => isLive(p) && !skip.has(p.slug) && !('origin' in p && p.origin === 'curated'),
+  );
+}
+
 /** 按 slug 找产品或学习模块；下线的学习模块不在目录里，返回 undefined */
 export function findEntry(slug: string): CatalogEntry | undefined {
   return allEntries().find((entry) => entry.item.slug === slug);

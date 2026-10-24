@@ -129,6 +129,14 @@ export const messages = {
         action: '开始练习',
       },
     ],
+    marqueeTitle: '每个工具，都从一个真实的麻烦开始',
+    marqueeSubtitle: '鼠标移上去会停下，点开看它怎么解决。',
+    /*
+     * 滚动带只放站长自己做的、已上线的产品；同类只留最成熟的一个。
+     * 串口调试工具保留标准版 XComPlus（原生版与它的版本关系尚未定案，注册表 N-03）。
+     * 站外推荐（origin: curated）不放。
+     */
+    marqueeSkip: ['xcom-plus-native'],
     learnTitle: '边玩边学 · {n} 个互动模块',
     learnAction: '打开学习',
   },
@@ -1334,6 +1342,17 @@ export const messages = {
     signedIn: '已登录。打开任意学习模块，进度会自动同步。',
     goLearn: '去学习',
     logout: '退出登录',
+    /* 页头头像菜单：登录后取代「登录」按钮 */
+    menu: {
+      label: '站长菜单',
+      avatar: '站',
+      name: '站长',
+      badge: '已登录',
+      note: '学习进度会自动同步到你的服务器',
+      learn: '学习模块',
+      life: '人生记录',
+      stock: '股票工作台',
+    },
     errors: {
       invalid_password: '密码不对。',
       login_locked: '输错次数太多，登录已暂停一小时。',
