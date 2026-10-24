@@ -51,11 +51,12 @@ export default async function ProductsPage({
   const visible = scene ? entriesInScene(scene.code, searched) : searched;
   const inScene = scene ? entriesInScene(scene.code, searchedAll) : searchedAll;
 
-  function href(next: { scene?: string; line?: string }) {
+  // 筛选链接默认保留搜索词；「清除搜索」传 keepQuery: false
+  function href(next: { scene?: string; line?: string; keepQuery?: boolean }) {
     const params = new URLSearchParams();
     if (next.scene) params.set('scene', next.scene);
     if (next.line) params.set('line', next.line);
-    if (query) params.set('q', query);
+    if (query && next.keepQuery !== false) params.set('q', query);
     return '/products' + (params.size ? '?' + params.toString() : '');
   }
 
@@ -158,7 +159,9 @@ export default async function ProductsPage({
         {query && (
           <p className="on-catalog-query">
             {text.searchResultTitle}「{query}」 · {visible.length} {text.countSuffix}
-            <Link href={href({ scene: scene?.code, line: form })}>{text.searchReset}</Link>
+            <Link href={href({ scene: scene?.code, line: form, keepQuery: false })}>
+              {text.searchReset}
+            </Link>
           </p>
         )}
 

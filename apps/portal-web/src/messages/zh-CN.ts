@@ -31,7 +31,8 @@ export const messages = {
     labs: '实验室',
     about: '关于',
     contact: '联系',
-    login: '登录',
+    // 只有站长能登录，写明白，访客不会去找注册入口，也不会以为用工具要先登录
+    login: '站长登录',
     skipToContent: '跳转到主要内容',
     openMenu: '打开导航菜单',
     closeMenu: '关闭导航菜单',
@@ -86,10 +87,10 @@ export const messages = {
 
   /* ADR-0018：首页 A「紧凑首屏 + 场景速览」。计数全部由目录实时算出，不写死 */
   playground: {
-    heroTitleLead: '生活有难处？看看我',
-    heroTitleHighlight: '走过的路',
+    heroTitleLead: '一路遇到的问题，做成',
+    heroTitleHighlight: '用得上的工具',
     heroTitleEnd: '。',
-    heroSubtitle: '从成家、育儿到工作和爱好：一路遇到的问题，和为它们做的工具。',
+    heroSubtitle: '从育儿、房贷到工作与 AI，找一个现在用得上的办法。',
     searchLabel: '搜索工具',
     searchPlaceholder: '想解决什么？例如房贷、视频、AI',
     searchSubmit: '发现工具',
@@ -186,6 +187,7 @@ export const messages = {
     subtitle: '从成家这个节点出发，记下一路遇到的问题、为它们做的工具，和踩过的坑。',
     did: '做了什么',
     wrote: '写了什么',
+    upcomingTitle: '接下来',
     alwaysTitle: '贯穿始终',
     alwaysSubtitle: '不属于某一年，一直在做的几件事。',
     scenesTitle: '按场景看',
@@ -847,6 +849,8 @@ export const messages = {
    *   一个产品只有一条记录，跨形态靠这个数组表达，不建两条记录（注册表 §7）。
    *   例：SubtitleStudio 同时有 Web 版与 Windows 版 → ['online', 'desktop']
    *
+   * keywords（可选）：访客常用的同义说法（如「提前还贷」），不显示，只参与搜索。
+   *
    * scenes：所在的人生场景（ADR-0017），取 scenes 的 code。
    *   第一个是主场景，决定「全部」视图里卡片放在哪一组；其后最多再挂两个次场景。
    *
@@ -865,6 +869,7 @@ export const messages = {
       displayName: '房贷计算器',
       containers: ['online', 'mobile'],
       scenes: ['money'],
+      keywords: '提前还贷 房贷 贷款 月供 公积金 商贷 买房 首付 利息',
       problem: '组合贷每月还多少、提前还款到底省不省，算不清楚。',
       blurb: '房价、首付、公积金与商业贷分开算，提前还款按缩期或减额对比，逐期还款计划全列出来。',
       status: 'live',
@@ -877,6 +882,7 @@ export const messages = {
       displayName: '深度提问',
       containers: ['online'],
       scenes: ['ai', 'learning'],
+      keywords: '提问 提示词 prompt 追问 思考 AI',
       problem: '想不出好问题，问 AI 得到的答案永远停在表面。',
       blurb:
         '十种出题原则 —— 视角倒置、自指、隐藏陷阱、思想实验等 —— 把平庸的问题换成能问出东西的问题。内置 220 条题库。',
@@ -889,6 +895,7 @@ export const messages = {
       displayName: '桌面宠物工坊',
       containers: ['online'],
       scenes: ['life'],
+      keywords: '桌宠 宠物 卡通 头像',
       problem: '想要一只自己的桌面宠物，但不会做。',
       blurb: '上传照片，转成定妆图再转成卡通形象。照片在本机压缩后上传，生成结果不在服务器留存。',
       // 2026-10-24：线上图像生成服务尚未接入（工具页显示「筹备中」），改为准备中；接入后改回 live 并加回 toolHref
@@ -900,6 +907,7 @@ export const messages = {
       displayName: '股票分析',
       containers: ['online'],
       scenes: ['money'],
+      keywords: '炒股 A股 股市 行情 个股 涨跌',
       problem: '盯盘数据多，看不出重点。',
       blurb:
         '三种分析方法与历史样例报告，另设本人登录的服务器分析工作台。仅供学习研究，不构成投资建议。',
@@ -912,6 +920,7 @@ export const messages = {
       displayName: '每日脉搏',
       containers: ['online'],
       scenes: ['ai'],
+      keywords: 'AI新闻 资讯 日报 新闻',
       origin: 'curated',
       problem: '资讯太多，没时间逐条看。',
       blurb:
@@ -927,6 +936,7 @@ export const messages = {
       displayName: 'AI 模型中心',
       containers: ['online'],
       scenes: ['ai'],
+      keywords: '大模型 LLM 模型对比 选型 价格 开源',
       problem: '模型太多、变化太快，选型时不知道该信哪份资料。',
       blurb: '39 家厂商的模型能力、开源状态与计价方式对照，每条都附官方来源，可一键核对。',
       status: 'live',
@@ -938,6 +948,7 @@ export const messages = {
       displayName: 'AI 模型世界',
       containers: ['online'],
       scenes: ['ai'],
+      keywords: '大模型 LLM 排行榜 评测 跑分 价格',
       origin: 'adapted',
       problem: '新模型天天发布，想知道谁最聪明、谁最会写代码、谁最划算。',
       blurb:
@@ -953,6 +964,7 @@ export const messages = {
       displayName: '上海关键地点地图',
       containers: ['online'],
       scenes: ['life'],
+      keywords: '地图 定位 方向 距离 上海',
       problem: '刚到上海，说起张江、川沙、虹桥，分不清在哪个方向、离自己多远。',
       blurb: '常见镇、片区、交通枢纽与景点一图看全，设置「我的位置」后显示各地点的方向与直线距离。',
       status: 'live',
@@ -964,6 +976,7 @@ export const messages = {
       displayName: '新手父母',
       containers: ['online'],
       scenes: ['family'],
+      keywords: '育儿 宝宝 新生儿 喂奶 待产包 新手爸妈',
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
       blurb:
         '育儿知识自测，覆盖新生儿护理、喂养、常见疾病和家庭急救等；另有待产包与宝宝前期准备两份可勾选清单。题目经审核后才公开，正在陆续增加。',
@@ -976,6 +989,7 @@ export const messages = {
       displayName: '字幕工作室',
       containers: ['desktop'],
       scenes: ['video'],
+      keywords: '字幕 翻译 语音识别 视频字幕 srt',
       problem: '字幕识别和翻译要在几个工具之间来回倒。',
       blurb:
         '字幕识别与翻译，Windows 桌面版。识别在本机完成，视频不上传。',
@@ -988,6 +1002,7 @@ export const messages = {
       displayName: '想法成片',
       containers: ['desktop'],
       scenes: ['video'],
+      keywords: '短视频 自媒体 脚本 配音 剪辑',
       problem: '有想法，但从脚本到成片的每一步都卡。',
       blurb:
         '从想法生成脚本、画面、配音与标题，接入你自己的 AI 服务。安装后程序名为「自媒体内容工作台」。',
@@ -1000,6 +1015,7 @@ export const messages = {
       displayName: '批量视频生成',
       containers: ['desktop'],
       scenes: ['video'],
+      keywords: 'AI短剧 分镜 视频生成 短剧',
       origin: 'adapted',
       problem: '做一集 AI 短剧，剧本、角色、分镜、配音、合成要在好几个工具之间来回倒腾。',
       blurb:
@@ -1014,6 +1030,7 @@ export const messages = {
       displayName: '串口调试工具',
       containers: ['desktop'],
       scenes: ['work'],
+      keywords: '串口 COM serial 单片机 调试助手',
       problem: '调串口时，通用工具缺的正好是最常用的那几个功能。',
       blurb: '开发者串口工具，定制升级版。',
       status: 'live',
@@ -1025,6 +1042,7 @@ export const messages = {
       displayName: '串口调试工具（原生版）',
       containers: ['desktop'],
       scenes: ['work'],
+      keywords: '串口 COM serial 单片机 调试助手 轻量',
       problem: '调串口时想要一个打开就用、几乎不占资源的轻量工具。',
       blurb: '原生版串口工具，安装包不到 0.5 MB，启动更快、占用更低。',
       status: 'live',
@@ -1036,6 +1054,7 @@ export const messages = {
       displayName: 'AI 用量监控',
       containers: ['desktop'],
       scenes: ['ai'],
+      keywords: '额度 token 用量 账单 订阅',
       problem: '几个 AI 平台各用各的，月底才发现超额。',
       blurb: '多个 AI 平台的额度与用量集中在一个看板里，快到上限提前看见。',
       status: 'live',
@@ -1047,6 +1066,7 @@ export const messages = {
       displayName: '网页图片批量抓取',
       containers: ['extension'],
       scenes: ['work', 'video'],
+      keywords: '下载图片 批量下载 爬图 保存图片 插件',
       problem: '一个网页上几十张图，右键另存要点几十次。',
       blurb:
         '抓取网页图片，按尺寸、格式和方向筛选，批量命名并逐张或打包保存。',
@@ -1059,6 +1079,7 @@ export const messages = {
       displayName: '火锅计时器',
       containers: ['mobile'],
       scenes: ['life'],
+      keywords: '火锅 涮菜 计时器 倒计时',
       problem: '涮火锅各种食材熟得快慢不一，全靠猜。',
       blurb:
         '多种食材独立倒计时，用光圈、声音和震动提示时间状态。Android 版可直接下载安装，安装后名为「火锅捞捞」。',
@@ -1071,6 +1092,7 @@ export const messages = {
       displayName: '路听',
       containers: ['mobile'],
       scenes: ['life'],
+      keywords: '朗读 听书 通勤 开车',
       problem: '通勤路上手不能用，但想把资料过一遍。',
       blurb: '把文档念给开车或通勤中的你听。后台播放依赖系统能力，只做手机端。',
       status: 'planned',
@@ -1081,6 +1103,7 @@ export const messages = {
       displayName: '孕期指导',
       containers: ['mobile'],
       scenes: ['family'],
+      keywords: '怀孕 孕妇 孕周 产检 胎动 宫缩',
       problem: '孕期每一阶段该注意什么，信息又多又乱。',
       blurb:
         '按孕周查看时间线，切换孕妈与准爸爸视角，记录产检事项、胎动、宫缩与待产清单。Android 版可直接下载安装，安装后名为「孕育时光」。',

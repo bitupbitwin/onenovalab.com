@@ -104,6 +104,28 @@ export function PlaygroundHome() {
         </aside>
       </section>
 
+      {/* 精选放在场景卡前面：访客先接触三个明确能用的工具，场景与滚动带作为后面的探索区 */}
+      <section className="on-home-inner on-home-section" aria-labelledby="home-picks">
+        <h2 id="home-picks" className="on-home-subtitle">
+          {text.picksTitle}
+        </h2>
+        <div className="on-home-picks">
+          {picks.map((pick) => (
+            <article key={pick.slug} style={sceneStyle(pick.scene)}>
+              <span>{pick.kicker}</span>
+              <h3>{pick.product.displayName}</h3>
+              <p>{pick.body}</p>
+              <Link
+                href={toolHrefOf(pick.product) ?? '/products/' + pick.slug}
+                className="on-impact-target"
+              >
+                {pick.action}
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* 人生场景（ADR-0017）：场景增减不用改这里 */}
       <section className="on-home-inner on-home-section" aria-labelledby="home-scenes">
         <div className="on-home-heading">
@@ -158,27 +180,6 @@ export function PlaygroundHome() {
           </div>
         </div>
         <ProductMarquee />
-      </section>
-
-      <section className="on-home-inner on-home-section" aria-labelledby="home-picks">
-        <h2 id="home-picks" className="on-home-subtitle">
-          {text.picksTitle}
-        </h2>
-        <div className="on-home-picks">
-          {picks.map((pick) => (
-            <article key={pick.slug} style={sceneStyle(pick.scene)}>
-              <span>{pick.kicker}</span>
-              <h3>{pick.product.displayName}</h3>
-              <p>{pick.body}</p>
-              <Link
-                href={toolHrefOf(pick.product) ?? '/products/' + pick.slug}
-                className="on-impact-target"
-              >
-                {pick.action}
-              </Link>
-            </article>
-          ))}
-        </div>
       </section>
 
       <section className="on-home-inner on-home-section on-home-learn" aria-labelledby="home-learn">

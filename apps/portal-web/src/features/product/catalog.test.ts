@@ -57,6 +57,14 @@ describe('人生场景（ADR-0017）', () => {
     expect(entryFormCodes()).not.toContain('labs');
     expect(entryFormCodes()).toContain('learn');
   });
+  it('同义词也能搜到：「提前还贷」找到房贷计算器，「怀孕」找到孕期指导', () => {
+    expect(slugsOf(searchEntries(allEntries(), '提前还贷'))).toContain('mortgage-planner');
+    expect(slugsOf(searchEntries(allEntries(), '怀孕'))).toContain('bump-guide');
+    expect(slugsOf(searchEntries(allEntries(), '串口'))).toEqual(
+      expect.arrayContaining(['xcom-plus', 'xcom-plus-native']),
+    );
+  });
+
   it('搜索覆盖学习模块与场景名', () => {
     expect(slugsOf(searchEntries(allEntries(), '速算'))).toEqual(['dopa-drill']);
     expect(slugsOf(searchEntries(allEntries(), '育儿'))).toEqual(

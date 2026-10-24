@@ -208,7 +208,13 @@ export function searchEntries(
   return entries.filter((entry) => {
     const own =
       entry.kind === 'product'
-        ? [entry.item.displayName, entry.item.name, entry.item.problem, entry.item.blurb]
+        ? [
+            entry.item.displayName,
+            entry.item.name,
+            entry.item.problem,
+            entry.item.blurb,
+            'keywords' in entry.item ? entry.item.keywords : '',
+          ]
         : [entry.item.title, entry.item.name, entry.item.blurb, entry.item.meta];
     const scenes = entryScenes(entry).flatMap((code) => {
       const scene = findScene(code);

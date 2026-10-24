@@ -16,11 +16,19 @@ const text = messages.life;
 /**
  * 人生记录 · 时间线（ADR-0018）。
  *
- * 节点从将来排到过去：将来的用虚线框，「现在」加粗描边。每个节点列出为它做的工具
- * 与写下的记录；没有内容的那一行不显示，不放占位。底部「贯穿始终」是不属于某一年的几件事。
+ * 「现在」排在最前、加粗描边，往下是经历过的；将来的计划收在后面一块更小的「接下来」里，
+ * 访客先认识当下。每个节点列出为它做的工具与写下的记录；没有内容的那一行不显示，不放占位。
+ * 底部「贯穿始终」是不属于某一年的几件事。
  */
 export default function LifePage() {
   const articles = visibleArticles();
+  const isCurrent = (node: (typeof messages.lifeNodes)[number]) => 'current' in node && node.current === true;
+  const isFuture = (node: (typeof messages.lifeNodes)[number]) => 'future' in node && node.future === true;
+  const timeline = [
+    ...messages.lifeNodes.filter(isCurrent),
+    ...messages.lifeNodes.filter((node) => !isCurrent(node) && !isFuture(node)),
+  ];
+  const upcoming = messages.lifeNodes.filter(isFuture).reverse();
 
   return (
     <div className="on-home-inner on-life">
@@ -32,7 +40,7 @@ export default function LifePage() {
       <div className="on-life-body">
         <div className="on-life-main">
           <ol className="on-life-line">
-            {messages.lifeNodes.map((node) => {
+            {timeline.map((node) => {
               const scene = 'scene' in node ? findScene(node.scene) : undefined;
               const records = articlesInStage(node.id);
               const hasTools = resolveEntries(node.tools).length > 0;
@@ -81,6 +89,28 @@ export default function LifePage() {
               );
             })}
           </ol>
+
+          {upcoming.length > 0 && (
+            <section className="on-life-upcoming" aria-labelledby="life-upcoming">
+              <h2 id="life-upcoming">{text.upcomingTitle}</h2>
+              <ul>
+                {upcoming.map((node) => (
+                  <li
+                    key={node.id}
+                    id={'stage-' + node.id}
+                    style={sceneStyle('scene' in node ? findScene(node.scene) : undefined)}
+                  >
+                    <span>
+                      {node.when} · {node.status}
+                    </span>
+                    <strong>{node.stage}</strong>
+                    <p>{node.problem}</p>
+                    <LifeTools slugs={node.tools} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="on-life-always" aria-labelledby="life-always">
             <h2 id="life-always">{text.alwaysTitle}</h2>

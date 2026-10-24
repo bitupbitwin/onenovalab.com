@@ -1820,3 +1820,37 @@
 .on-scene-chip:hover {
   border-color: color-mix(in srgb, var(--scene-ink) 40%, transparent);
 }
+
+/* 人生记录：将来的计划收成一排小卡，排在经历之后 */
+.on-life-upcoming {
+  margin-top: 18px;
+}
+.on-life-upcoming h2 {
+  font-size: 15px;
+  font-weight: 800;
+}
+.on-life-upcoming ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.on-life-upcoming li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px dashed var(--on-color-border-strong);
+  border-radius: 14px;
+}
+.on-life-upcoming li > span {
+  font-size: 11.5px;
+  color: var(--scene-ink, var(--on-color-text-muted));
+}
+.on-life-upcoming strong {
+  font-size: 14px;
+}
+.on-life-upcoming p {
+  font-size: 12.5px;
+  color: var(--on-color-text-muted);
+}
