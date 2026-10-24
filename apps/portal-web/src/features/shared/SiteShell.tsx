@@ -5,11 +5,12 @@ import { messages } from '@/messages/zh-CN';
 import { PlaygroundIcon } from '@/features/home/PlaygroundArt';
 import { MobileMenu } from './MobileMenu';
 
+// ADR-0018：实验室还是空的，先从主导航撤下（页面与页脚入口保留）；新增人生记录
 const NAV_ITEMS = [
   { href: '/products', label: messages.nav.products },
-  { href: '/downloads', label: messages.nav.downloads },
+  { href: '/life', label: messages.nav.life },
   { href: '/learn', label: messages.nav.learn },
-  { href: '/labs', label: messages.nav.labs },
+  { href: '/downloads', label: messages.nav.downloads },
   { href: '/about', label: messages.nav.about },
 ] as const;
 
@@ -18,6 +19,7 @@ const FOOTER_GROUPS = [
     title: messages.footer.discover,
     links: [
       { href: '/products', label: messages.footer.allProducts },
+      { href: '/life', label: messages.footer.life },
       { href: '/downloads', label: messages.footer.downloads },
       { href: '/learn', label: messages.footer.learn },
     ],

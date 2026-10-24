@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { clientEnv } from '@/lib/env';
 
-const STATIC_ROUTES = ['', '/products', '/downloads', '/learn', '/labs', '/about', '/contact'];
+const STATIC_ROUTES = ['', '/products', '/life', '/downloads', '/learn', '/labs', '/about', '/contact'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = clientEnv.NEXT_PUBLIC_SITE_URL;

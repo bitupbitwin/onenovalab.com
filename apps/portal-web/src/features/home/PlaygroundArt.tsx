@@ -1,6 +1,4 @@
-import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { messages } from '@/messages/zh-CN';
 
 const glyphs: Record<string, ReactNode> = {
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
@@ -97,87 +95,5 @@ export function PlaygroundIcon({ name, className = '' }: { name: string; classNa
     >
       {glyphs[name] ?? glyphs.sparkle}
     </svg>
-  );
-}
-
-export function PlaygroundImage({
-  name,
-  className = '',
-}: {
-  name: 'parents' | 'flower' | 'pid' | 'geography';
-  className?: string;
-}) {
-  return (
-    <Image
-      src={'/images/home/' + name + '.svg'}
-      alt=""
-      width={name === 'pid' ? 480 : 300}
-      height={250}
-      unoptimized
-      className={'on-home-art ' + className}
-    />
-  );
-}
-
-/** 示意窗口只作装饰，不含可交互控件或实际计算结果。 */
-export function MortgagePreview() {
-  const text = messages.playground.preview;
-  return (
-    <div className="on-home-window" aria-hidden="true">
-      <div className="on-home-window-bar">
-        <span className="on-home-dots">● ● ●</span>
-        <span>{messages.catalog[0].displayName}</span>
-        <span>{text.label}</span>
-      </div>
-      <div className="on-home-window-body">
-        <strong>{text.title}</strong>
-        <div className="on-home-preview-tabs">
-          {text.tabs.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </div>
-        <div className="on-home-preview-fields">
-          {text.fields.map((f, i) => (
-            <div key={f}>
-              <small>{f}</small>
-              <span>
-                {text.values[i]} <span>↗</span>
-              </span>
-            </div>
-          ))}
-        </div>
-        <p>{text.chart}</p>
-        <svg
-          className="on-home-loan-chart"
-          viewBox="0 0 500 155"
-          preserveAspectRatio="none"
-          fill="none"
-        >
-          <path
-            d="M0 125H500M0 75H500M0 25H500"
-            stroke="currentColor"
-            opacity=".15"
-            strokeDasharray="4 5"
-          />
-          <path
-            d="M0 119C90 103 137 112 200 75S352 67 500 24V155H0Z"
-            fill="currentColor"
-            opacity=".07"
-          />
-          <path
-            d="M0 119C90 103 137 112 200 75S352 67 500 24"
-            stroke="currentColor"
-            strokeWidth="3"
-          />
-          <path
-            d="M0 35C117 39 203 74 300 79S410 103 500 116"
-            stroke="currentColor"
-            opacity=".4"
-            strokeWidth="2"
-            strokeDasharray="7 5"
-          />
-        </svg>
-      </div>
-    </div>
   );
 }

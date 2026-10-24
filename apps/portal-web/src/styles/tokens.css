@@ -277,19 +277,21 @@
   --on-color-home-accent: #bd795e;
   --on-color-home-footer: #f9f5ef;
   --on-color-home-sage: #edf2e4;
-  --on-color-home-sage-ink: #566b45;
+  --on-color-home-sage-ink: #4d6140;
   --on-color-home-peach: #fcece3;
-  --on-color-home-peach-ink: #93664e;
+  --on-color-home-peach-ink: #7f553e;
   --on-color-home-lilac: #f1edfa;
-  --on-color-home-lilac-ink: #75608f;
+  --on-color-home-lilac-ink: #66507f;
   --on-color-home-butter: #fff4d8;
-  --on-color-home-butter-ink: #8a713d;
+  --on-color-home-butter-ink: #6f5a2c;
   --on-color-home-aqua: #e8f0ef;
-  --on-color-home-aqua-ink: #567a76;
+  --on-color-home-aqua-ink: #476a66;
   --on-color-home-rose: #f9e8e9;
-  --on-color-home-rose-ink: #95666b;
+  --on-color-home-rose-ink: #8a565c;
   --on-color-home-sky: #e7eef8;
   --on-color-home-sky-ink: #4e6990;
   --on-color-home-paper: #fffdf8;
+  /* 浅彩底上的次要文字：text-muted 在彩底上只有 4.2:1，这个色在七种彩底上都 ≥5:1 */
+  --on-color-home-tint-muted: #4a545c;
   --on-color-home-chart: #337b6f;
 }
