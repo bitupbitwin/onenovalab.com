@@ -1367,7 +1367,7 @@ export const messages = {
     /* 页头头像菜单：登录后取代「登录」按钮 */
     menu: {
       label: '站长菜单',
-      avatar: '站',
+      avatar: '禹',
       name: '站长',
       badge: '已登录',
       note: '学习进度会自动同步到你的服务器',
