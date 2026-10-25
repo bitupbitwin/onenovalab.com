@@ -86,6 +86,37 @@ export function applyServer(
   writeMeta(storage, slug, { version: server.version, dirty: false, modifiedAt: server.modifiedAt });
 }
 
+export type ConflictOutcome = 'stale' | 'push-local' | 'applied' | 'same';
+
+/**
+ * 上传被服务器拒绝（409：服务器那份修改时间更晚）后怎么处理。
+ *
+ * 不能直接拿服务器那份覆盖本机：上传途中本机可能又改过、比服务器那份还新；
+ * 也可能另一次上传已经成功，本机记的版本比这次 409 带回来的还新。
+ * 所以按**此刻**的本机内容和同步记录重新决定一次。
+ */
+export function resolveConflict(
+  storage: StorageLike,
+  slug: string,
+  keys: readonly string[],
+  server: ServerProgress,
+): ConflictOutcome {
+  const meta = readMeta(storage, slug);
+  if (meta.version !== undefined && meta.version > server.version) return 'stale';
+  const decision = decide(collectLocal(storage, keys), meta, server);
+  if (decision === 'push-local') {
+    // 记下服务器已到的版本；修改仍是「未上传」，由那次修改自己排的上传送出去
+    writeMeta(storage, slug, { ...meta, version: server.version });
+    return 'push-local';
+  }
+  if (decision === 'apply-server') {
+    applyServer(storage, slug, keys, server);
+    return 'applied';
+  }
+  writeMeta(storage, slug, { version: server.version, dirty: false, modifiedAt: server.modifiedAt });
+  return 'same';
+}
+
 /** 浏览器 keepalive 请求体上限 64 KB，留一点余量 */
 export function fitsKeepalive(data: ProgressData): boolean {
   return new Blob([JSON.stringify({ data })]).size < 60 * 1024;

@@ -53,6 +53,10 @@ export function PetForgeTool() {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  // 生成要等十几秒：结果回来时以最新草稿为准，而不是发请求那一刻的旧草稿
+  const draftRef = useRef<Draft>(EMPTY);
+  // 换照片、重置时加一；生成结果回来时若已换了一轮，就丢弃，不把旧草稿写回来
+  const round = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -71,13 +75,18 @@ export function PetForgeTool() {
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(DRAFT_KEY);
-      if (raw) setDraft(JSON.parse(raw) as Draft);
+      if (raw) {
+        const saved = JSON.parse(raw) as Draft;
+        draftRef.current = saved;
+        setDraft(saved);
+      }
     } catch {
       /* 草稿损坏就从头开始 */
     }
   }, []);
 
   function save(next: Draft) {
+    draftRef.current = next;
     setDraft(next);
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next));
@@ -91,6 +100,7 @@ export function PetForgeTool() {
     setError(null);
     try {
       const photo = await compress(file);
+      round.current += 1;
       save({ ...EMPTY, photo });
     } catch {
       setError(t.errPhoto);
@@ -101,6 +111,7 @@ export function PetForgeTool() {
     const source = step === 'canonical' ? draft.photo : draft.canonical;
     if (!source) return;
 
+    const started = round.current;
     setBusy(step);
     setError(null);
     try {
@@ -109,15 +120,19 @@ export function PetForgeTool() {
         photoDataUrl: source,
         feedback: step === 'cartoon' ? feedback : undefined,
       });
+      if (started !== round.current) return;
 
       if (!result.ok) {
         setError(result.message);
         return;
       }
+      const latest = draftRef.current;
       save({
-        ...draft,
+        ...latest,
         [step]: result.imageDataUrl,
-        tries: { ...draft.tries, [step]: 3 - result.triesLeft },
+        // 卡通图是从定妆图画出来的：定妆图换了，旧卡通图跟着作废
+        ...(step === 'canonical' ? { cartoon: undefined } : {}),
+        tries: { ...latest.tries, [step]: 3 - result.triesLeft },
       });
     } finally {
       setBusy(null);
@@ -125,6 +140,7 @@ export function PetForgeTool() {
   }
 
   function reset() {
+    round.current += 1;
     setFeedback('');
     setError(null);
     save(EMPTY);

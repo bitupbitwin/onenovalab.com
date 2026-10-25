@@ -223,6 +223,41 @@ describe('公积金月冲 / 年冲', () => {
       6,
     );
   });
+
+  it('每月入账为 0：年冲等于不冲，两边一样', () => {
+    const result = compareFlushModes(BASE, 0);
+    expect(result.savedByAnnual).toBeCloseTo(0, 6);
+    expect(result.annualFlushActualMonths).toBe(result.monthlyFlushActualMonths);
+  });
+
+  it('负数入账直接拒绝，不能算出「提前还清」', () => {
+    // 线上复现：商贷 20 万 / 3.95% / 360 期，每月 -0.3 万曾显示「年冲 3 年 1 个月还清」
+    const loan: LoanInput = { principal: 200_000, annualRate: 0.0395, termMonths: 360, type: 'equalPayment' };
+    expect(() => compareFlushModes(loan, -3000)).toThrow(RangeError);
+    expect(() => compareFlushModes(loan, Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe('提前还款节点校验', () => {
+  it('负数、非有限金额或非法期数都拒绝', () => {
+    for (const p of [
+      { atMonth: 12, amount: -36_000 },
+      { atMonth: 12, amount: Number.POSITIVE_INFINITY },
+      { atMonth: 0, amount: 10_000 },
+      { atMonth: 1.5, amount: 10_000 },
+    ]) {
+      expect(() => simulate({ ...BASE, prepaymentMode: 'shortenTerm', prepayments: [p] })).toThrow(
+        RangeError,
+      );
+    }
+  });
+
+  it('金额为 0 的节点合法，结果与没有提前还款一致', () => {
+    const base = simulate(BASE);
+    const zero = simulate({ ...BASE, prepayments: [{ atMonth: 12, amount: 0 }] });
+    expect(zero.actualMonths).toBe(base.actualMonths);
+    expect(zero.totalInterest).toBeCloseTo(base.totalInterest, 6);
+  });
 });
 
 describe('年度快照', () => {

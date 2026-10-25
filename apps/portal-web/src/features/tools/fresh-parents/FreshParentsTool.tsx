@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { startSession, type SessionMode, type SessionQuestion } from './actions';
 import { BABY_PREP, HOSPITAL_BAG } from './checklists';
@@ -45,6 +45,7 @@ export function FreshParentsTool({
   const [revealed, setRevealed] = useState(false);
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   // 地址带 #bag / #prep 时直接打开对应清单，方便分享
   const [tab, setTab] = useState<Tab>('quiz');
   useEffect(() => {
@@ -56,18 +57,29 @@ export function FreshParentsTool({
     window.history.replaceState(null, '', next === 'quiz' ? window.location.pathname : `#${next}`);
   }
 
+  // 每次取题加一；切分类/模式后，晚回来的旧题组不能盖掉新题组、也不能清掉正在答的进度
+  const latest = useRef(0);
+
   const begin = useCallback(async () => {
+    const request = ++latest.current;
     setLoading(true);
+    setFailed(false);
     try {
       const list = await startSession({ mode, category });
+      if (request !== latest.current) return;
       setQuestions(list);
       setIndex(0);
       setPicked([]);
       setAnswers({});
       setRevealed(false);
       setFinished(false);
+    } catch {
+      if (request !== latest.current) return;
+      setQuestions([]);
+      setFinished(false);
+      setFailed(true);
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }, [mode, category]);
 
@@ -339,7 +351,23 @@ export function FreshParentsTool({
           </div>
         )}
 
-        {!loading && questions.length === 0 && (
+        {!loading && failed && (
+          <div
+            role="alert"
+            className="border-line text-muted flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-dashed p-10 text-center text-sm"
+          >
+            <p>{t.loadFailed}</p>
+            <button
+              type="button"
+              onClick={() => void begin()}
+              className="border-line-strong text-fg h-9 rounded-[var(--radius-md)] border px-4 text-xs"
+            >
+              {t.retry}
+            </button>
+          </div>
+        )}
+
+        {!loading && !failed && questions.length === 0 && (
           <p className="border-line text-muted rounded-[var(--radius-lg)] border border-dashed p-10 text-center text-sm">
             {t.empty}
           </p>

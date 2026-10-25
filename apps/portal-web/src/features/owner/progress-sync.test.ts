@@ -9,6 +9,7 @@ import {
   decide,
   fitsKeepalive,
   readMeta,
+  resolveConflict,
   writeMeta,
   type StorageLike,
 } from './progress-sync';
@@ -75,6 +76,46 @@ describe('进度同步：以最后一次修改为准（ADR-0019）', () => {
   it('超过 keepalive 上限的数据改用普通请求', () => {
     expect(fitsKeepalive({ k: 'x' })).toBe(true);
     expect(fitsKeepalive({ k: 'x'.repeat(70 * 1024) })).toBe(false);
+  });
+});
+
+describe('上传被拒（409）后按此刻的本机状态重新决定', () => {
+  // 10:00 的修改上传途中，服务器已有另一台设备 10:01 的版本
+  const rejected = server({ k: 'server-middle' }, '2026-10-24T10:01:00+00:00');
+
+  it('上传途中本机又改过、比服务器新：保留本机并继续标「未上传」', () => {
+    const store = memory({ k: 'newest-local' });
+    writeMeta(store, 'demo', { version: 2, dirty: true, modifiedAt: '2026-10-24T10:02:00Z' });
+    expect(resolveConflict(store, 'demo', ['k'], rejected)).toBe('push-local');
+    expect(store.dump().k).toBe('newest-local');
+    expect(readMeta(store, 'demo')).toEqual({
+      version: 3,
+      dirty: true,
+      modifiedAt: '2026-10-24T10:02:00Z',
+    });
+  });
+
+  it('本机没有更新的修改：换成服务器那份', () => {
+    const store = memory({ k: 'local-10:00' });
+    writeMeta(store, 'demo', { version: 2, dirty: true, modifiedAt: '2026-10-24T10:00:00Z' });
+    expect(resolveConflict(store, 'demo', ['k'], rejected)).toBe('applied');
+    expect(store.dump().k).toBe('server-middle');
+    expect(readMeta(store, 'demo')).toMatchObject({ version: 3, dirty: false });
+  });
+
+  it('另一次上传已经成功、本机记的版本更新：这次 409 带回的旧版本不用', () => {
+    const store = memory({ k: 'newest-local' });
+    writeMeta(store, 'demo', { version: 4, dirty: false, modifiedAt: '2026-10-24T10:02:00Z' });
+    expect(resolveConflict(store, 'demo', ['k'], rejected)).toBe('stale');
+    expect(store.dump().k).toBe('newest-local');
+    expect(readMeta(store, 'demo')).toMatchObject({ version: 4, dirty: false });
+  });
+
+  it('两边内容已经一样：只更新同步记录', () => {
+    const store = memory({ k: 'server-middle' });
+    writeMeta(store, 'demo', { version: 2, dirty: true, modifiedAt: '2026-10-24T10:00:00Z' });
+    expect(resolveConflict(store, 'demo', ['k'], rejected)).toBe('same');
+    expect(readMeta(store, 'demo')).toMatchObject({ version: 3, dirty: false });
   });
 });
 

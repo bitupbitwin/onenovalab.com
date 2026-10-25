@@ -121,8 +121,12 @@ export function MortgageCalculator() {
   // 输入未通过校验时不运行最长 600 期的摊销，也不展示错误的即时结果。
   const result = useMemo(() => errors.length === 0 ? simulateCombined(input) : null, [input, errors]);
 
+  // 每月公积金入账可以填 0（相当于不冲），但不能为负：负数会被当成年底再借一笔
+  const pfMonthly = num(pfMonthlyWan, -1);
+  const flushError = pfMonthly >= 0 ? null : t.errFlushPf;
+
   const flush = useMemo(() => {
-    if (!showFlush || !derived.hasAnyLoan || errors.length > 0) return null;
+    if (!showFlush || !derived.hasAnyLoan || errors.length > 0 || flushError) return null;
     // App 的口径：有商贷时用商贷做样本，否则用公积金贷款
     const target = derived.hasCommercialLoan
       ? {
@@ -135,8 +139,8 @@ export function MortgageCalculator() {
           annualRate: input.pfAnnualRate,
           termMonths: input.pfTermMonths,
         };
-    return compareFlushModes({ ...target, type }, num(pfMonthlyWan) * WAN);
-  }, [showFlush, derived, input, type, pfMonthlyWan, errors]);
+    return compareFlushModes({ ...target, type }, pfMonthly * WAN);
+  }, [showFlush, derived, input, type, pfMonthly, errors, flushError]);
 
   function addPrepayment(row: Omit<PrepaymentRow, 'id'>) {
     setPrepayments((rows) =>
@@ -525,8 +529,14 @@ export function MortgageCalculator() {
                       value={pfMonthlyWan}
                       onChange={setPfMonthlyWan}
                       step="0.1"
+                      min="0"
                     />
                   </div>
+                  {flushError && (
+                    <p className="mt-2 text-xs" style={{ color: 'var(--on-color-danger)' }} role="alert">
+                      {flushError}
+                    </p>
+                  )}
                   {flush && (
                     <>
                       <div className="mt-4 grid grid-cols-3 gap-3">
@@ -738,6 +748,10 @@ function PrepaymentEditor({
   function confirm() {
     const pfAmount = num(pf) * WAN;
     const commercialAmount = num(commercial) * WAN;
+    if (pfAmount < 0 || commercialAmount < 0) {
+      setError(t.prepayNegative);
+      return;
+    }
     if (pfAmount <= 0 && commercialAmount <= 0) {
       setError(t.prepayNeedOne);
       return;

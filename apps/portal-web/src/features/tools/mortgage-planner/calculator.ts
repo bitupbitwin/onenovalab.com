@@ -79,6 +79,11 @@ export function simulate(input: LoanInput): LoanResult {
     throw new RangeError('贷款本金、利率或期限无效');
   const prepaymentMode = input.prepaymentMode ?? 'reducePayment';
   const prepayments = input.prepayments ?? [];
+  // 负数提前还款会被当成「再借一笔」加回余额，算出来的利息和期数都是错的
+  for (const p of prepayments) {
+    if (!Number.isInteger(p.atMonth) || p.atMonth < 1 || !Number.isFinite(p.amount) || p.amount < 0)
+      throw new RangeError('提前还款期数或金额无效');
+  }
 
   const r = monthlyRateOf(annualRate);
   const shortenTerm = prepaymentMode === 'shortenTerm';
@@ -139,6 +144,9 @@ export function simulate(input: LoanInput): LoanResult {
     if (balance <= 0.01) break;
   }
 
+  // schedule.length 只有在真的还清时才是「实际还款期数」；没还清就不能报成还清
+  if (balance > 0.01) throw new RangeError('按当前输入无法还清贷款');
+
   return { schedule, totalInterest, totalPaid, actualMonths: schedule.length };
 }
 
@@ -157,6 +165,8 @@ export interface FlushComparisonResult {
 }
 
 export function compareFlushModes(input: LoanInput, monthlyPfAmount: number): FlushComparisonResult {
+  if (!Number.isFinite(monthlyPfAmount) || monthlyPfAmount < 0)
+    throw new RangeError('每月公积金入账无效');
   // 月冲：按选定还款方式正常摊销，无额外提前还款
   const monthlyResult = simulate({
     principal: input.principal,

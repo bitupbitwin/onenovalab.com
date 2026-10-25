@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareFlushModes, simulate, simulateCombined, type LoanInput } from "./calculator";
-import { calendarOf, periodOf } from "./format";
+import { calendarOf, formatWan, periodOf } from "./format";
 
 /** 独立实现：按银行通行规则逐期推演，与核心实现交叉校验（不复用 calculator 的任何代码） */
 function reference(input: LoanInput) {
@@ -111,5 +111,13 @@ describe("提前还款年月与期数换算（本月为第 1 期）", () => {
       const c = calendarOf(n, start);
       expect(periodOf(c.year, c.month, start)).toBe(n);
     }
+  });
+});
+
+describe("万元显示", () => {
+  it("浮点误差留下的极小负差额显示为 0.00万", () => {
+    expect(formatWan(-0.000001)).toBe("0.00万");
+    expect(formatWan(-100)).toBe("-0.01万");
+    expect(formatWan(123456)).toBe("12.35万");
   });
 });

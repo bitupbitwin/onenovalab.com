@@ -10,6 +10,7 @@ import {
   decide,
   fitsKeepalive,
   readMeta,
+  resolveConflict,
   writeMeta,
 } from './progress-sync';
 
@@ -26,7 +27,11 @@ import {
 
 type Status = 'idle' | 'checking' | 'local' | 'synced' | 'syncing' | 'error' | 'expired' | 'replaced';
 
-const SyncContext = createContext<{ status: Status; ready: boolean }>({ status: 'idle', ready: true });
+const SyncContext = createContext<{ status: Status; ready: boolean; frame: number }>({
+  status: 'idle',
+  ready: true,
+  frame: 0,
+});
 
 const PUSH_DELAY = 3000;
 const SESSION_TIMEOUT = 4000;
@@ -58,6 +63,8 @@ export function ProgressSync({
   const enabled = keys.length > 0;
   const [status, setStatus] = useState<Status>(enabled ? 'checking' : 'idle');
   const [ready, setReady] = useState(!enabled);
+  // 本机进度被服务器那份换掉时加一，模块 iframe 随之重新载入
+  const [frame, setFrame] = useState(0);
   const authed = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // 服务端组件传来的数组每次渲染都是新对象，按内容固定下来
@@ -87,9 +94,15 @@ export function ProgressSync({
           authed.current = false;
           setStatus('expired');
         } else if (error instanceof OwnerApiError && error.status === 409 && error.current) {
-          // 另一台设备的修改更新：本机换成那份，模块需要刷新才能读到
-          applyServer(store, slug, keyList, error.current);
-          setStatus('replaced');
+          const outcome = resolveConflict(store, slug, keyList, error.current);
+          if (outcome === 'applied') {
+            // 另一台设备的修改更新：本机换成那份，并重新载入模块，
+            // 免得模块内存里的旧进度下次写盘时又把它盖回去
+            setFrame((n) => n + 1);
+            setStatus('replaced');
+          } else {
+            setStatus(readMeta(store, slug).dirty ? 'syncing' : 'synced');
+          }
         } else {
           setStatus('error');
         }
@@ -181,7 +194,7 @@ export function ProgressSync({
     };
   }, [enabled, slug, keyList, push]);
 
-  return <SyncContext.Provider value={{ status, ready }}>{children}</SyncContext.Provider>;
+  return <SyncContext.Provider value={{ status, ready, frame }}>{children}</SyncContext.Provider>;
 }
 
 const text = messages.progressSync;
@@ -219,7 +232,7 @@ export function SyncStatus() {
 
 /** 拉取完成前不加载模块，免得模块先读到旧进度 */
 export function SyncedFrame(props: React.IframeHTMLAttributes<HTMLIFrameElement>) {
-  const { ready } = useContext(SyncContext);
+  const { ready, frame } = useContext(SyncContext);
   if (!ready) return <div className="min-h-0 w-full flex-1" aria-busy="true" />;
-  return <iframe {...props} />;
+  return <iframe key={frame} {...props} />;
 }

@@ -514,6 +514,8 @@ export const messages = {
       yourAnswer: '你选的：',
       sourceLabel: '来源：',
       empty: '这个范围下没有题目，试试放宽筛选。',
+      loadFailed: '取题失败，可能是网络不稳。',
+      retry: '重试',
 
       /* ── 待产包 / 前期准备清单 ── */
       tabsLabel: '新手父母功能',
@@ -674,6 +676,7 @@ export const messages = {
       pfPrepay: '公积金提前还款',
       commercialPrepay: '商业贷提前还款',
       prepayNeedOne: '至少填写一项金额',
+      prepayNegative: '提前还款金额不能为负数',
       confirm: '确定',
       cancel: '取消',
       remove: '删除',
@@ -743,6 +746,7 @@ export const messages = {
       errTerm: '期限需在 1 到 600 个月之间',
       errFeeRate: '费率需在 0 到 20 之间',
       errPfOverTotal: '不能超过贷款总额 {amount}',
+      errFlushPf: '每月公积金入账不能为负数',
       noLoan: '当前为全款购房，没有贷款需要计算。',
       fixInput: '请先修正左侧输入，才能显示计算结果。',
 
@@ -1415,7 +1419,7 @@ export const messages = {
     syncing: '同步中…',
     error: '同步失败，稍后自动重试',
     expired: '登录已过期，进度只存在本机',
-    replaced: '另一台设备有更新的进度，刷新页面即可载入',
+    replaced: '已换成另一台设备上更新的进度',
     loginHint: '登录后可同步',
   },
 

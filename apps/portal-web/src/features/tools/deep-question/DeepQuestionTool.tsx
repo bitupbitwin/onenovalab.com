@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { generateQuestions } from './actions';
 import type { SlimCategory } from './categories';
@@ -34,18 +34,24 @@ export function DeepQuestionTool({ categories }: { categories: SlimCategory[] })
     }
   }, []);
 
+  // 每次出题加一；快速切换分类时，只有最后一次请求能改界面，晚回来的旧分类结果直接丢弃
+  const latest = useRef(0);
+
   const load = useCallback(async (categoryId: string, existing: string[]) => {
+    const request = ++latest.current;
     setLoading(true);
     try {
       // Server Action：密钥与题库都在服务端，浏览器只收到题目
       const data = await generateQuestions({ categoryId, existing, count: 6 });
+      if (request !== latest.current) return;
       setQuestions(data.questions);
       setSource(data.source);
     } catch {
+      if (request !== latest.current) return;
       setQuestions([]);
       setSource(null);
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }, []);
 

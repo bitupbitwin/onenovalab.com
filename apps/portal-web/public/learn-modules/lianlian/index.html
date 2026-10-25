@@ -287,7 +287,7 @@ var DATA = [
     G = { R: rows + 2, C: cols + 2, rows: rows, cols: cols, g: null, sel: null, path: null, hint: null, mistakes: 0, hints: 0, shuffles: 3, pairsTotal: n, done: [], t0: Date.now(), penalty: 0, end: 0, last: null, lastCls: '', tiles: tiles };
     var ok = false;
     for (var tries = 0; tries < 200 && !ok; tries++) { placeTiles(shuffle(tiles)); ok = !!findMove(); }
-    S.phase = 'play'; S.msg = '';
+    S.phase = 'play'; S.msg = ''; lock = false;
     startTimer();
   }
   function startTimer() {
@@ -322,7 +322,10 @@ var DATA = [
     var prov = a.kind === 'prov' ? a : b, brand = a.kind === 'brand' ? a : b;
     G.path = path; G.sel = pa; G.pair2 = pb; lock = true;
     render();
+    // 动画期间可能已退出或重开：只消除发起这次配对的那一局，不碰新棋盘
+    var game = G;
     setTimeout(function () {
+      if (G !== game) return;
       G.g[pa.r][pa.c] = null; G.g[pb.r][pb.c] = null;
       G.path = null; G.sel = null; lock = false;
       var it = brand.item;

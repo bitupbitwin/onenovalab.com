@@ -127,6 +127,7 @@ function gains(){
   return {Kp,Ki,Kd};
 }
 const TD_F = 1500;                      // D-term filter corner (Hz)
+const TAU = 120e-6;                     // 传输延迟(I2C/采样);频域与阶跃仿真共用,两边才是同一个系统
 
 function L_of(f){
   const {Kp,Ki,Kd}=gains();
@@ -142,7 +143,7 @@ function L_of(f){
   const re = wn*wn - w*w, im = 2*prm.zeta*wn*w;
   const P = cdiv([wn*wn,0],[re,im]);
   // small transport delay (I2C/采样) 120us —— 高频相位额外滞后
-  const tau=120e-6, dre=Math.cos(-w*tau), dim=Math.sin(-w*tau);
+  const dre=Math.cos(-w*TAU), dim=Math.sin(-w*TAU);
   return cmul(cmul([Cre,Cim],P),[dre,dim]);
 }
 
@@ -193,9 +194,11 @@ function stepSim(){
   const {Kp,Ki,Kd}=gains();
   const wn=2*Math.PI*prm.fn, z=prm.zeta;
   const wd=2*Math.PI*TD_F;
-  const dt=1/60000, T=0.12, N=Math.round(T/dt);
+  // 步长取延迟的 1/8,控制量正好晚 8 步(= TAU)才作用到对象,与 L_of 的 e^(-jωτ) 一致
+  const DELAY_STEPS=8, dt=TAU/DELAY_STEPS, T=0.12, N=Math.round(T/dt);
   let x=0, v=0;         // plant pos, vel
   let integ=0, dstate=0; // integrator, D filter state
+  const uq=new Array(DELAY_STEPS).fill(0); let qi=0; // 延迟队列(环形)
   const out=[]; const r=1;
   let peak=0;
   for(let i=0;i<N;i++){
@@ -205,14 +208,15 @@ function stepSim(){
     const dRaw=wd*(e-dstate);
     dstate+=dRaw*dt;
     const u = Kp*e + Ki*integ + Kd*dRaw;
-    // plant: x'' = wn²(u - x) - 2ζwn x'  (unity dc gain drive)
-    const acc = wn*wn*(u-x) - 2*z*wn*v;
+    const ud=uq[qi]; uq[qi]=u; qi=(qi+1)%DELAY_STEPS; // 取出 TAU 之前的控制量
+    // plant: x'' = wn²(ud - x) - 2ζwn x'  (unity dc gain drive)
+    const acc = wn*wn*(ud-x) - 2*z*wn*v;
     v+=acc*dt; x+=v*dt;
-    if(!isFinite(x)) { x=NaN; break; }
+    if(!isFinite(x) || Math.abs(x)>100) { x=NaN; break; } // 超过目标 100 倍即按发散处理
     if(i%8===0) out.push(x);
     if(x>peak) peak=x;
   }
-  return {out, dt:dt*8, overshoot: isFinite(peak)? Math.max(0,(peak-1)*100) : Infinity};
+  return {out, dt:dt*8, overshoot: isFinite(peak) && !Number.isNaN(x)? Math.max(0,(peak-1)*100) : Infinity};
 }
 
 /* ---- drawing ---- */

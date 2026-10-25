@@ -26,7 +26,9 @@ export function formatCurrency(amount: number): string {
 /** 123.45万 */
 export function formatWan(amount: number): string {
   if (!Number.isFinite(amount)) return '—';
-  return `${(amount / 10000).toFixed(2)}万`;
+  const text = (amount / 10000).toFixed(2);
+  // 两种算法的浮点误差会留下 -0.000001 这样的差额，不能显示成「-0.00万」
+  return `${text === '-0.00' ? '0.00' : text}万`;
 }
 
 /** 金额大于一万时用万作单位，否则用元 */
