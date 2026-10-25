@@ -135,14 +135,14 @@ export const RELEASES: readonly Release[] = [
   {
     slug: 'bump-guide',
     platform: 'Android',
-    version: '0.1.0',
-    releasedAt: '2026-09-29',
-    fileName: 'BumpGuide-0.1.0-android.apk',
-    sizeBytes: 56210625,
-    sha256: '95f7d3633040536632e6cb360d4a6c973e3bfc9bd445b39a4697dbf62b300c89',
+    version: '0.1.1',
+    releasedAt: '2026-10-25',
+    fileName: 'BumpGuide-0.1.1-android.apk',
+    sizeBytes: 56374545,
+    sha256: '0e88cb7305a5b71c1e47c073b0cf398aefdcc6c939096e00f5c10bbc7f85b2e5',
     requirements: ANDROID_7_PLUS,
     notes:
-      '安装后名为「孕育时光」。记录只保存在手机本地。内容仅供一般参考，不能替代产检与医生建议。' +
+      '安装后名为「孕育时光」。记录只保存在手机本地。内容仅供一般参考，不能替代产检与医生建议。本版修复：一次胎动都没数到的计数也会保存；历史记录按「2 小时内 ≥ 6 次」标出已达到、判断不了或需留意。' +
       ANDROID_SIDELOAD,
   },  {
     slug: 'image-harvester',
@@ -157,13 +157,15 @@ export const RELEASES: readonly Release[] = [
   },  {
     slug: 'mortgage-planner',
     platform: 'Android',
-    version: '1.0.1',
-    releasedAt: '2026-09-30',
-    fileName: 'MortgagePlanner-1.0.1-android.apk',
+    version: '1.0.2',
+    releasedAt: '2026-10-25',
+    fileName: 'MortgagePlanner-1.0.2-android.apk',
     sizeBytes: 49337278,
-    sha256: '7362db9430ee572eb2e972d15635e173b180239f8cd14f5f8a8292b0d3295838',
+    sha256: '5ef76ab302577e6937eeb21d14fa3e22686136aaae08a32f88d0add9b0c5ec3e',
     requirements: ANDROID_7_PLUS,
-    notes: '安装后名为「房贷计算器」，计算在手机本地完成。' + ANDROID_SIDELOAD,
+    notes:
+      '安装后名为「房贷计算器」，计算在手机本地完成。本版修复：月冲年冲的每月公积金填 0 时按 0 计算，填负数或非数字会提示错误，不再悄悄沿用上一个值。' +
+      ANDROID_SIDELOAD,
   },
 ];
 
