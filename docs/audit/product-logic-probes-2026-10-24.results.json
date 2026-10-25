@@ -1,0 +1,196 @@
+{
+  "baseCommit": "b7c3533",
+  "checks": 23,
+  "results": [
+    {
+      "name": "房贷：负公积金月缴存额变成增加贷款本金",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "comparison": {
+          "monthlyFlushInterest": 141666.80983949127,
+          "annualFlushInterest": 28468.100209280732,
+          "monthlyFlushActualMonths": 360,
+          "annualFlushActualMonths": 37,
+          "monthlyPfAmount": -3000,
+          "savedByAnnual": 113198.70963021053
+        },
+        "lastBalance": 301309.6084309135,
+        "month12Prepayment": -36000
+      }
+    },
+    {
+      "name": "房贷：无提前还款等额本金封闭公式",
+      "status": "PASS"
+    },
+    {
+      "name": "深度提问：后返回的旧分类请求覆盖新分类",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "finalQuestions": [
+          "A result"
+        ]
+      }
+    },
+    {
+      "name": "新手父母：后返回的旧题组覆盖新分类",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "category": "B",
+        "question": "A"
+      }
+    },
+    {
+      "name": "宠物工坊：重生成定妆图未失效旧卡通图",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "photo": "old-photo",
+        "canonical": "new-canonical",
+        "cartoon": "old-cartoon",
+        "tries": {
+          "canonical": 2,
+          "cartoon": 1
+        }
+      }
+    },
+    {
+      "name": "宠物工坊：重置后旧生成请求恢复已清空草稿",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "photo": "old-photo",
+        "canonical": "late-result",
+        "cartoon": "old-cartoon",
+        "tries": {
+          "canonical": 3,
+          "cartoon": 1
+        }
+      }
+    },
+    {
+      "name": "学习同步：409 旧请求覆盖请求期间更新的本地进度",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "active": "server-middle",
+        "meta": {
+          "version": 2,
+          "dirty": false,
+          "modifiedAt": "2026-10-24T10:01:00Z"
+        },
+        "backupExists": true
+      }
+    },
+    {
+      "name": "连连看：消除动画内退出导致旧回调访问空棋盘",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "error": "Cannot read properties of null (reading 'g')"
+      }
+    },
+    {
+      "name": "连连看：旧消除回调污染重开的游戏",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "newGameDone": 1
+      }
+    },
+    {
+      "name": "连连看：1000 个棋盘两拐弯路径与独立搜索一致",
+      "status": "PASS"
+    },
+    {
+      "name": "geo-trainer：所有条目的选项去重、正确答案可选",
+      "status": "PASS",
+      "details": {
+        "generated": 4380,
+        "invalid": []
+      }
+    },
+    {
+      "name": "brand-trainer：所有条目的选项去重、正确答案可选",
+      "status": "PASS",
+      "details": {
+        "generated": 1312,
+        "invalid": []
+      }
+    },
+    {
+      "name": "多帕速算：58 技能各 200 题，输入格及独立答案校验",
+      "status": "PASS",
+      "details": {
+        "generated": 11600,
+        "independentlyEvaluatedAnswers": 11600,
+        "skillsWithUnparsedExpressions": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "多帕速算：奖励累计等于逐项求和",
+      "status": "PASS"
+    },
+    {
+      "name": "上海地图：零距离、对称性、赤道一度距离及正东朝向",
+      "status": "PASS"
+    },
+    {
+      "name": "FRA：默认 Bode/阶跃输出均为有限值",
+      "status": "PASS"
+    },
+    {
+      "name": "FRA：源码确认频域与时域延迟模型不一致",
+      "status": "PASS",
+      "details": {
+        "finding": "BUG_CONFIRMED_BY_SOURCE",
+        "frequencyDomainDelaySeconds": 0.00012,
+        "timeDomainDelaySeconds": 0
+      }
+    },
+    {
+      "name": "mingzhu-stories：数据数量及唯一标识",
+      "status": "PASS",
+      "details": {
+        "count": 86,
+        "unique": 86
+      }
+    },
+    {
+      "name": "baihuapu：数据数量及唯一标识",
+      "status": "PASS",
+      "details": {
+        "count": 100,
+        "unique": 100
+      }
+    },
+    {
+      "name": "AIUsage：已用和剩余相加为 100%",
+      "status": "PASS"
+    },
+    {
+      "name": "ImageHarvester：CRC 标准向量及 Python 独立解包中文名/空文件",
+      "status": "PASS",
+      "details": {
+        "names": [
+          "目录/测试.txt",
+          "empty.txt"
+        ],
+        "content": "123456789",
+        "bad": null,
+        "empty": 0
+      }
+    },
+    {
+      "name": "BumpGuide：源码确认保存分支排除零次胎动记录",
+      "status": "PASS",
+      "details": {
+        "finding": "BUG_CONFIRMED_BY_SOURCE",
+        "guard": "start != null && count > 0"
+      }
+    },
+    {
+      "name": "BumpGuide：不足观察时间或超过两小时均可得到正常标记",
+      "status": "BUG_REPRODUCED",
+      "details": {
+        "oneMovement59Minutes": true,
+        "sixMovements180Minutes": true
+      }
+    }
+  ]
+}

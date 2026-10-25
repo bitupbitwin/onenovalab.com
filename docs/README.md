@@ -13,7 +13,7 @@
 | 产品初衷、准爸妈优先方向与商业化讨论 | [product-direction-and-commercialization.md](./product-direction-and-commercialization.md) ← 区分已确认方向、待验证方案与复核快照 |
 | 产品叫什么名字、有哪些产品 | [product-registry.md](./product-registry.md) ← **最高权威** |
 | 变量/表/文件怎么命名 | [naming-dictionary.md](./naming-dictionary.md) ← **最高权威** |
-| 为什么当初那样决定 | [adr/](./adr/) ← 14 条 |
+| 为什么当初那样决定 | [adr/](./adr/) ← 21 条 |
 | 怎么部署、服务器什么情况 | [HANDOFF.md](./HANDOFF.md) |
 | 界面怎么做 | [design/ui-design-spec-v1.md](./design/ui-design-spec-v1.md) |
 
