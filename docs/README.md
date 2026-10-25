@@ -10,6 +10,7 @@
 | 你想知道 | 看这份 |
 |---|---|
 | **现在做到哪了、接下来做什么** | [PROGRESS.md](./PROGRESS.md) ← **唯一现行进度文档** |
+| 产品初衷、准爸妈优先方向与商业化讨论 | [product-direction-and-commercialization.md](./product-direction-and-commercialization.md) ← 区分已确认方向、待验证方案与复核快照 |
 | 产品叫什么名字、有哪些产品 | [product-registry.md](./product-registry.md) ← **最高权威** |
 | 变量/表/文件怎么命名 | [naming-dictionary.md](./naming-dictionary.md) ← **最高权威** |
 | 为什么当初那样决定 | [adr/](./adr/) ← 14 条 |
