@@ -10,6 +10,8 @@ import {
   entryKey,
   entryOrigin,
   entryScenes,
+  findProduct,
+  productAction,
   productsIn,
   searchEntries,
   searchProducts,
@@ -100,5 +102,46 @@ describe('公开产品搜索', () => {
   });
   it('没有结果时返回空列表，查询中的 HTML 不执行', () => {
     expect(searchProducts(allProducts(), '<script>alert(1)</script>')).toHaveLength(0);
+  });
+});
+
+describe('卡片主按钮（ADR-0021）', () => {
+  const action = (slug: string, form?: string) => {
+    const product = findProduct(slug);
+    if (!product) throw new Error('目录里没有 ' + slug);
+    return productAction(product, form);
+  };
+
+  it('打开网页就能用的：立即使用，直接进工具', () => {
+    expect(action('deep-question')).toEqual({ kind: 'tool', href: '/tools/deep-question' });
+  });
+
+  it('要下载安装的：先进详情页了解，不从卡片直接跳下载页', () => {
+    expect(action('hot-pot-timer')).toEqual({ kind: 'detail', href: '/products/hot-pot-timer' });
+    expect(action('hot-pot-timer', 'mobile')).toEqual({
+      kind: 'detail',
+      href: '/products/hot-pot-timer',
+    });
+  });
+
+  it('两种形态都有的：在线分类里直接用，移动应用分类里先看介绍再下载', () => {
+    expect(action('mortgage-planner')).toMatchObject({ kind: 'tool' });
+    expect(action('mortgage-planner', 'online')).toMatchObject({ kind: 'tool' });
+    expect(action('mortgage-planner', 'mobile')).toEqual({
+      kind: 'detail',
+      href: '/products/mortgage-planner',
+    });
+  });
+
+  it('站外与子站给外链，准备中的没有主按钮', () => {
+    expect(action('ai-model-world')).toMatchObject({ kind: 'external', ownSubsite: true });
+    expect(action('road-listen')).toEqual({ kind: 'none' });
+  });
+
+  it('任何卡片都不再直接链到下载页', () => {
+    for (const product of allProducts()) {
+      const result = productAction(product, 'mobile');
+      if (result.kind !== 'none') expect(result.href, product.slug).not.toMatch(/^\/downloads\//);
+    }
   });
 });

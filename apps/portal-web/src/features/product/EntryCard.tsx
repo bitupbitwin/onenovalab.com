@@ -2,16 +2,14 @@ import Link from 'next/link';
 import { messages } from '@/messages/zh-CN';
 import {
   containerName,
-  downloadHrefOf,
   entryDetailHref,
   entryForms,
   entryOrigin,
   entryScenes,
   entryTitle,
-  externalOf,
   findScene,
   isLive,
-  toolHrefOf,
+  productAction,
   type CatalogEntry,
   type CatalogProduct,
 } from './catalog';
@@ -96,13 +94,7 @@ export function EntryCard({
 
       <div className="on-entry-foot">
         {entry.kind === 'product' ? (
-          <>
-            <ProductAction product={entry.item} form={form} />
-            <Link href={entryDetailHref(entry)} className="on-entry-more">
-              {card.viewDetail}
-              <span aria-hidden="true">→</span>
-            </Link>
-          </>
+          <ProductFoot product={entry.item} form={form} />
         ) : (
           <Link href={entryDetailHref(entry)} className="on-entry-action on-impact-target">
             {card.openModule}
@@ -113,43 +105,40 @@ export function EntryCard({
   );
 }
 
-function ProductAction({ product, form }: { product: CatalogProduct; form?: string }) {
-  const download = downloadHrefOf(product);
-  // 同时有在线版和安装包的产品：在移动应用 / 桌面软件 / 浏览器扩展分类里主按钮给下载，
-  // 其余情况（在线工具、全部）仍优先在线使用
-  const preferDownload =
-    form !== undefined && form !== 'online' && form !== 'learn' && download !== undefined;
-  const tool = preferDownload ? undefined : toolHrefOf(product);
-  const external = externalOf(product);
-
-  if (tool) {
-    return (
-      <Link href={tool} className="on-entry-action on-impact-target">
-        {card.useNow}
-      </Link>
-    );
-  }
-  if (download) {
-    return (
-      <Link href={download} className="on-entry-action on-impact-target">
-        {card.download}
-      </Link>
-    );
-  }
-  if (external) {
-    return (
-      <a
-        href={external.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="on-entry-action on-impact-target"
-      >
-        {external.ownSubsite ? card.openSubsite : card.goExternal.replace('{name}', external.name)}
-        <span aria-hidden="true">↗</span>
-      </a>
-    );
-  }
-  return null;
+function ProductFoot({ product, form }: { product: CatalogProduct; form?: string }) {
+  const action = productAction(product, form);
+  return (
+    <>
+      {action.kind === 'tool' && (
+        <Link href={action.href} className="on-entry-action on-impact-target">
+          {card.useNow}
+        </Link>
+      )}
+      {/* 要下载安装的产品先看介绍：下载在详情页里，不从卡片直接跳下载页 */}
+      {action.kind === 'detail' && (
+        <Link href={action.href} className="on-entry-action on-impact-target">
+          {card.learnAndDownload}
+        </Link>
+      )}
+      {action.kind === 'external' && (
+        <a
+          href={action.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="on-entry-action on-impact-target"
+        >
+          {action.ownSubsite ? card.openSubsite : card.goExternal.replace('{name}', action.name)}
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {action.kind !== 'detail' && (
+        <Link href={'/products/' + product.slug} className="on-entry-more">
+          {card.viewDetail}
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
+    </>
+  );
 }
 
 export function StatusPill({ live }: { live: boolean }) {

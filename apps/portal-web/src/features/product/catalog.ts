@@ -81,6 +81,30 @@ export function downloadHrefOf(product: CatalogProduct): string | undefined {
   return 'downloadHref' in product ? product.downloadHref : undefined;
 }
 
+export type ProductAction =
+  | { kind: 'tool'; href: string }
+  | { kind: 'detail'; href: string }
+  | { kind: 'external'; href: string; name: string; ownSubsite: boolean }
+  | { kind: 'none' };
+
+/**
+ * 产品卡片的主按钮（ADR-0021）。
+ *   - 打开网页就能用的：「立即使用」直接进工具，试一下就是最好的介绍；
+ *   - 要下载安装的：「了解并下载」先进详情页看介绍和截图，下载就在详情页里；
+ *   - 两者都有的（如房贷计算器）：在移动应用 / 电脑软件 / 浏览器扩展分类里按要下载的处理。
+ * 主按钮已经通往详情页时（detail），卡片不再另放「查看详情」。
+ */
+export function productAction(product: CatalogProduct, form?: string): ProductAction {
+  const tool = toolHrefOf(product);
+  const downloadable = downloadHrefOf(product) !== undefined;
+  const inDownloadForm = form !== undefined && form !== 'online' && form !== 'learn';
+  if (tool && !(downloadable && inDownloadForm)) return { kind: 'tool', href: tool };
+  if (downloadable) return { kind: 'detail', href: '/products/' + product.slug };
+  const external = externalOf(product);
+  if (external) return { kind: 'external', ...external };
+  return { kind: 'none' };
+}
+
 function normalize(text: string): string {
   return text.normalize('NFKC').toLocaleLowerCase('zh-CN');
 }

@@ -17,6 +17,12 @@ import {
 import { ProductGallery } from '@/features/product/ProductGallery';
 import { ProductIntroduction } from '@/features/product/ProductIntroduction';
 import { mediaFor } from '@/features/product/media';
+import {
+  downloadHref,
+  formatBytes,
+  latestByPlatform,
+  type Release,
+} from '@/features/download/releases';
 import { messages } from '@/messages/zh-CN';
 
 type Params = { slug: string };
@@ -54,7 +60,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
 
   const live = isLive(product);
   const tool = toolHrefOf(product);
-  const download = downloadHrefOf(product);
+  // 要下载安装的产品：下载就在本页（ADR-0021），不再跳去下载详情页
+  const releases = downloadHrefOf(product) ? latestByPlatform(product.slug) : [];
   const external = externalOf(product);
   const media = mediaFor(product.slug);
 
@@ -106,7 +113,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
         </ul>
       </header>
 
-      {tool || download || external ? (
+      {tool || releases.length > 0 || external ? (
         <div className="mt-8 flex flex-wrap items-center gap-3">
           {tool && (
             <Link
@@ -116,18 +123,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
               {messages.productCard.useNow}
             </Link>
           )}
-          {download &&
+          {/* 跳到本页下方的「下载与安装」：安装步骤和按钮放在一起，免得下完不会装 */}
+          {releases.length > 0 &&
             (tool ? (
-              <ButtonLink href={download}>{messages.productCard.download}</ButtonLink>
+              <ButtonLink href="#download">{messages.products.install}</ButtonLink>
             ) : (
-              <Link
-                href={download}
+              <a
+                href="#download"
                 className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
               >
-                {messages.productCard.download}
-              </Link>
+                {messages.products.install}
+              </a>
             ))}
-          {!tool && !download && external && (
+          {!tool && releases.length === 0 && external && (
             <a
               href={external.href}
               target="_blank"
@@ -148,7 +156,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
       )}
 
       {/* 站外推荐与开源改编的子站：来源与协议必须写明，这一句保留 */}
-      {!tool && !download && external && (
+      {!tool && releases.length === 0 && external && (
         <p className="text-muted mt-3 max-w-2xl text-sm">
           {(external.ownSubsite ? messages.products.subsiteNotice : messages.products.externalNotice)
             .replace('{name}', external.name)
@@ -158,6 +166,59 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
 
       <ProductIntroduction slug={product.slug} />
       {media && <ProductGallery media={media} />}
+      {releases.length > 0 && <DownloadSection slug={product.slug} releases={releases} />}
     </article>
+  );
+}
+
+/**
+ * 详情页里的下载：先看完介绍和截图，再在这里下载（ADR-0021）。
+ * 只放每个平台的最新版；SHA-256 与历史版本留在下载详情页，这里给一个入口。
+ */
+function DownloadSection({ slug, releases }: { slug: string; releases: readonly Release[] }) {
+  const text = messages.products;
+  return (
+    <section id="download" className="mt-10 scroll-mt-24" aria-labelledby="download-heading">
+      <h2 id="download-heading" className="on-heading-cjk text-xl font-semibold">
+        {text.downloadTitle}
+      </h2>
+      <div className="mt-5 flex flex-col gap-3">
+        {releases.map((release) => (
+          <div
+            key={release.platform}
+            className="border-line bg-surface flex flex-col gap-3 rounded-[var(--radius-lg)] border p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <p className="font-semibold">
+                  {text.platformEdition.replace('{platform}', release.platform)}
+                  <span className="on-numeric text-muted ml-2 text-sm font-normal">
+                    {release.version}
+                  </span>
+                </p>
+                <p className="on-numeric text-muted text-xs">
+                  {[release.releasedAt, formatBytes(release.sizeBytes), release.requirements]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </div>
+              <a
+                href={downloadHref(release)}
+                className="bg-impact text-impact-contrast on-impact-target inline-flex h-11 items-center rounded-[var(--radius-md)] px-6 text-[0.9375rem] font-semibold"
+              >
+                {messages.downloads.downloadFor.replace('{platform}', release.platform)}
+              </a>
+            </div>
+            {release.notes && <p className="text-muted text-sm leading-relaxed">{release.notes}</p>}
+          </div>
+        ))}
+      </div>
+      <Link
+        href={`/downloads/${slug}`}
+        className="text-brand mt-3 inline-block text-sm font-medium hover:underline"
+      >
+        {text.checksumAndHistory} →
+      </Link>
+    </section>
   );
 }

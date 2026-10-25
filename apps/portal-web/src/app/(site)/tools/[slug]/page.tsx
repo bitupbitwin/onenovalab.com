@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import { ButtonLink } from '@/features/shared/Button';
 import type { Metadata } from 'next';
+import { latestByPlatform } from '@/features/download/releases';
 import { notFound } from 'next/navigation';
 import { MortgageCalculator } from '@/features/tools/mortgage-planner/MortgageCalculator';
 import { DeepQuestionTool } from '@/features/tools/deep-question/DeepQuestionTool';
@@ -57,17 +59,35 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
     notFound();
   }
 
+  // 同一个产品还有安装包时（如房贷计算器的 Android 版），在标题下提一句，下载在详情页里
+  const apps = latestByPlatform(slug);
+
   return (
     <section className="mx-auto max-w-[var(--on-layout-wide)] px-4 py-12 sm:px-6 sm:py-16">
-      <ButtonLink href={`/products/${tool.slug}`}>
+      {/* 「←」是回到上一级：工具页的上一级是产品中心，不是同一产品的详情页（ADR-0021） */}
+      <ButtonLink href="/products">
         <span aria-hidden="true">←</span>
-        {messages.productCard.viewDetail}
+        {messages.products.backToProducts}
       </ButtonLink>
 
       <div className="mt-4 flex flex-col gap-3">
         <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{tool.title}</h1>
         <p className="text-muted max-w-2xl text-lg">{tool.subtitle}</p>
         <p className="text-muted on-numeric max-w-2xl text-xs">{tool.privacy}</p>
+        {apps.length > 0 && (
+          <p className="text-muted max-w-2xl text-sm">
+            {messages.products.alsoApp.replace(
+              '{platforms}',
+              apps.map((release) => release.platform).join(' / '),
+            )}
+            <Link
+              href={`/products/${slug}#download`}
+              className="text-brand font-medium hover:underline"
+            >
+              {messages.productCard.learnAndDownload} →
+            </Link>
+          </p>
+        )}
       </div>
 
       <div className="mt-10">

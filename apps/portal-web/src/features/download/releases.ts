@@ -197,6 +197,18 @@ export function latestRelease(slug: string): Release | undefined {
   return releasesFor(slug)[0];
 }
 
+/** 每个平台最新的一版：产品详情页的「下载与安装」只放这些，历史版本留在下载详情页 */
+export function latestByPlatform(slug: string): readonly Release[] {
+  const seen = new Set<Platform>();
+  const latest: Release[] = [];
+  for (const release of releasesFor(slug)) {
+    if (seen.has(release.platform)) continue;
+    seen.add(release.platform);
+    latest.push(release);
+  }
+  return latest;
+}
+
 /**
  * 下载端点。
  *

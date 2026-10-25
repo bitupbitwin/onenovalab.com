@@ -818,7 +818,8 @@ export const messages = {
     statusLive: '可用',
     statusPlanned: '准备中',
     useNow: '立即使用',
-    download: '前往下载',
+    /* 要下载安装的产品不在卡片上直接给下载，先进详情页了解（ADR-0021） */
+    learnAndDownload: '了解并下载',
     /* 站外推荐：按钮写明去哪个网站，不冒充本站产品 */
     goExternal: '前往 {name}',
     openSubsite: '立即使用',
@@ -1147,6 +1148,13 @@ export const messages = {
     installLocally: '下载安装包，在你自己的电脑上运行。下载页提供版本号、体积与 SHA-256 校验值。',
     alsoInstallable: '也可以下载安装包离线使用。下载页提供版本号、体积与 SHA-256 校验值。',
     plannedNotice: '还在准备中，上线后可以在这里直接使用或下载。',
+    /* 要下载的产品：下载放在详情页里，先看介绍再下载（ADR-0021） */
+    install: '下载安装',
+    downloadTitle: '下载与安装',
+    platformEdition: '{platform} 版',
+    checksumAndHistory: '校验值与历史版本',
+    /* 工具页标题下：同一个产品还有安装包时提一句 */
+    alsoApp: '这个工具也有 {platforms} 版，',
     externalNotice:
       '这是站外推荐，内容由第三方网站 {name}（{host}）提供，不是 OneNova Lab 出品。点击后在新标签页打开，本站不会向对方传递你的任何信息。',
     subsiteNotice:
