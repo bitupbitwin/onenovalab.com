@@ -1,0 +1,31 @@
+# Template only. This .example file is not loaded by nginx.
+# Replace the hostnames and certificate paths with the ones actually configured.
+# Keep independent services on dedicated origins, not iframe/website-owner sessions.
+server {
+    listen 443 ssl;
+    server_name budget.example.invalid;
+    ssl_certificate /etc/letsencrypt/live/budget.example.invalid/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/budget.example.invalid/privkey.pem;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $budget_upstream actual-budget;
+    location / {
+        client_max_body_size 20m;
+        proxy_pass http://$budget_upstream:5006$request_uri;
+        include /etc/nginx/conf.d/proxy-headers.inc;
+        add_header Cross-Origin-Opener-Policy same-origin always;
+        add_header Cross-Origin-Embedder-Policy require-corp always;
+    }
+}
+server {
+    listen 443 ssl;
+    server_name recipes.example.invalid;
+    ssl_certificate /etc/letsencrypt/live/recipes.example.invalid/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/recipes.example.invalid/privkey.pem;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $recipes_upstream mealie;
+    location / {
+        client_max_body_size 20m;
+        proxy_pass http://$recipes_upstream:9000$request_uri;
+        include /etc/nginx/conf.d/proxy-headers.inc;
+    }
+}

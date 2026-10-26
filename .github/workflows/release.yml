@@ -111,6 +111,9 @@ jobs:
       - name: portal-web lint
         run: pnpm --filter portal-web lint
 
+      - name: 校验开源静态产物与许可
+        run: node scripts/integrations/check-assets.mjs
+
       - name: portal-web typecheck
         run: pnpm --filter portal-web typecheck
 
@@ -122,6 +125,9 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://onenovalab.com
           NEXT_PUBLIC_SITE_ENV: production
           NEXT_PUBLIC_API_BASE_URL: /api
+          NEXT_PUBLIC_CONVERSION_TOOLS_READY: ${{ vars.NEXT_PUBLIC_CONVERSION_TOOLS_READY || 'false' }}
+          NEXT_PUBLIC_ACTUAL_BUDGET_READY: ${{ vars.NEXT_PUBLIC_ACTUAL_BUDGET_READY || 'false' }}
+          NEXT_PUBLIC_MEALIE_READY: ${{ vars.NEXT_PUBLIC_MEALIE_READY || 'false' }}
         run: pnpm --filter portal-web build
 
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
@@ -182,6 +188,9 @@ jobs:
             NEXT_PUBLIC_SITE_URL=https://onenovalab.com
             NEXT_PUBLIC_SITE_ENV=production
             NEXT_PUBLIC_API_BASE_URL=/api
+            NEXT_PUBLIC_CONVERSION_TOOLS_READY=${{ vars.NEXT_PUBLIC_CONVERSION_TOOLS_READY || 'false' }}
+            NEXT_PUBLIC_ACTUAL_BUDGET_READY=${{ vars.NEXT_PUBLIC_ACTUAL_BUDGET_READY || 'false' }}
+            NEXT_PUBLIC_MEALIE_READY=${{ vars.NEXT_PUBLIC_MEALIE_READY || 'false' }}
 
       # 以生产加固参数（只读根文件系统等）实际启动镜像并检查页面。
       # 失败则整个发布中止，镜像不会被推送，更不会上线。
@@ -263,6 +272,9 @@ jobs:
             NEXT_PUBLIC_SITE_URL=https://onenovalab.com
             NEXT_PUBLIC_SITE_ENV=production
             NEXT_PUBLIC_API_BASE_URL=/api
+            NEXT_PUBLIC_CONVERSION_TOOLS_READY=${{ vars.NEXT_PUBLIC_CONVERSION_TOOLS_READY || 'false' }}
+            NEXT_PUBLIC_ACTUAL_BUDGET_READY=${{ vars.NEXT_PUBLIC_ACTUAL_BUDGET_READY || 'false' }}
+            NEXT_PUBLIC_MEALIE_READY=${{ vars.NEXT_PUBLIC_MEALIE_READY || 'false' }}
 
       - name: 载入 api
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2

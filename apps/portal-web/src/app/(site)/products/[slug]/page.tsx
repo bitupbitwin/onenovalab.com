@@ -24,6 +24,7 @@ import {
   type Release,
 } from '@/features/download/releases';
 import { messages } from '@/messages/zh-CN';
+import { IntegrationCredit } from '@/features/integrations/IntegrationCredit';
 
 type Params = { slug: string };
 
@@ -165,6 +166,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
       )}
 
       <ProductIntroduction slug={product.slug} />
+      <IntegrationCredit slug={product.slug} showGuide />
       {media && <ProductGallery media={media} />}
       {releases.length > 0 && <DownloadSection slug={product.slug} releases={releases} />}
     </article>

@@ -1,0 +1,935 @@
+{
+  "checked_on": "2026-10-26",
+  "timezone": "Asia/Shanghai",
+  "scope": "Public GitHub research only; no upstream installation, runtime benchmark, deployment or product registration.",
+  "methodology": {
+    "stars": "Live GitHub repository metadata; not user counts or a complete ranking of GitHub.",
+    "issue_window": "Issues excluding pull requests updated on or after 2026-07-28. Counts are recently updated issues, not newly created issues, unique humans or new comments.",
+    "comment_counts": "Lifetime counts on sample issues; these comments were not all created within the time window.",
+    "release_selection": "Up to three returned releases, prerelease preserved. No release record does not prove inactivity.",
+    "license": "GitHub license labels are metadata only; directory, dependency, binary, asset and translation terms require separate review.",
+    "production_resources": "From local README only: 2 cores, 2 GiB, 3 Mbps. Not live server verification."
+  },
+  "repositories": [
+    {
+      "repository": "babybuddy/babybuddy",
+      "url": "https://github.com/babybuddy/babybuddy",
+      "stars": 2930,
+      "forks": 412,
+      "created_at": "2017-10-22T20:02:57Z",
+      "pushed_at": "2026-10-12T18:42:31Z",
+      "archived": false,
+      "main_language": "Python",
+      "default_branch": "master",
+      "github_license_label": "BSD-2-Clause",
+      "open_issues_and_prs": 148,
+      "readme_checked": true,
+      "recently_updated_issue_count": 33,
+      "discussion_examples": [
+        {
+          "title": "Issue with times around daylight savings",
+          "url": "https://github.com/babybuddy/babybuddy/issues/174",
+          "comments_lifetime": 21,
+          "created_at": "2020-11-01T07:14:06Z",
+          "updated_at": "2026-10-26T00:20:13Z"
+        },
+        {
+          "title": "Inconsistent display behavior for timeline events that cross days",
+          "url": "https://github.com/babybuddy/babybuddy/issues/1059",
+          "comments_lifetime": 13,
+          "created_at": "2026-05-22T23:08:55Z",
+          "updated_at": "2026-09-12T14:04:52Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v2.11.0",
+          "published_at": "2026-09-19T16:20:56Z",
+          "prerelease": false,
+          "url": "https://github.com/babybuddy/babybuddy/releases/tag/v2.11.0"
+        },
+        {
+          "tag": "v2.10.1",
+          "published_at": "2026-09-12T14:15:57Z",
+          "prerelease": false,
+          "url": "https://github.com/babybuddy/babybuddy/releases/tag/v2.10.1"
+        },
+        {
+          "tag": "v2.10.0",
+          "published_at": "2026-08-05T15:47:43Z",
+          "prerelease": false,
+          "url": "https://github.com/babybuddy/babybuddy/releases/tag/v2.10.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/babybuddy/babybuddy",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Ababybuddy%2Fbabybuddy%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/babybuddy/babybuddy/releases?per_page=3",
+      "assessment": "优先做轻量育儿记录；移植事件模型与交互，不整套部署 Django"
+    },
+    {
+      "repository": "donetick/donetick",
+      "url": "https://github.com/donetick/donetick",
+      "stars": 2674,
+      "forks": 223,
+      "created_at": "2024-06-30T23:49:46Z",
+      "pushed_at": "2026-10-25T16:53:40Z",
+      "archived": false,
+      "main_language": "Go",
+      "default_branch": "develop",
+      "github_license_label": "AGPL-3.0",
+      "open_issues_and_prs": 186,
+      "readme_checked": true,
+      "releases": [
+        {
+          "tag": "v0.1.84-beta.2",
+          "published_at": "2026-10-23T09:06:13Z",
+          "prerelease": true,
+          "url": "https://github.com/donetick/donetick/releases/tag/v0.1.84-beta.2"
+        },
+        {
+          "tag": "v0.1.84-beta.1",
+          "published_at": "2026-10-19T09:36:09Z",
+          "prerelease": true,
+          "url": "https://github.com/donetick/donetick/releases/tag/v0.1.84-beta.1"
+        },
+        {
+          "tag": "v0.1.83",
+          "published_at": "2026-10-18T13:50:36Z",
+          "prerelease": false,
+          "url": "https://github.com/donetick/donetick/releases/tag/v0.1.83"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/donetick/donetick",
+      "releases_source": "https://api.github.com/repos/donetick/donetick/releases?per_page=3",
+      "assessment": "候补；家庭任务协作需账号体系与 AGPL 方案，优先增强既有清单"
+    },
+    {
+      "repository": "actualbudget/actual",
+      "url": "https://github.com/actualbudget/actual",
+      "stars": 29759,
+      "forks": 3204,
+      "created_at": "2022-04-29T02:41:34Z",
+      "pushed_at": "2026-10-25T22:15:58Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "master",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 204,
+      "readme_checked": true,
+      "recently_updated_issue_count": 402,
+      "discussion_examples": [
+        {
+          "title": "[Feedback]: Enable Banking bank sync provider",
+          "url": "https://github.com/actualbudget/actual/issues/7799",
+          "comments_lifetime": 182,
+          "created_at": "2026-05-11T20:06:45Z",
+          "updated_at": "2026-10-24T18:53:21Z"
+        },
+        {
+          "title": "[Feedback]: Budget automation UI",
+          "url": "https://github.com/actualbudget/actual/issues/7692",
+          "comments_lifetime": 158,
+          "created_at": "2026-05-03T22:33:30Z",
+          "updated_at": "2026-10-22T20:12:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v26.10.0",
+          "published_at": "2026-10-02T15:32:36Z",
+          "prerelease": false,
+          "url": "https://github.com/actualbudget/actual/releases/tag/v26.10.0"
+        },
+        {
+          "tag": "v26.9.0",
+          "published_at": "2026-09-01T09:15:56Z",
+          "prerelease": false,
+          "url": "https://github.com/actualbudget/actual/releases/tag/v26.9.0"
+        },
+        {
+          "tag": "v26.8.1",
+          "published_at": "2026-08-07T21:17:24Z",
+          "prerelease": false,
+          "url": "https://github.com/actualbudget/actual/releases/tag/v26.8.1"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/actualbudget/actual",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Aactualbudget%2Factual%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/actualbudget/actual/releases?per_page=3",
+      "assessment": "第二阶段；成熟个人预算工具，优先独立子站或桌面推荐"
+    },
+    {
+      "repository": "mealie-recipes/mealie",
+      "url": "https://github.com/mealie-recipes/mealie",
+      "stars": 13686,
+      "forks": 1606,
+      "created_at": "2020-12-07T01:04:17Z",
+      "pushed_at": "2026-10-26T02:30:09Z",
+      "archived": false,
+      "main_language": "Python",
+      "default_branch": "mealie-next",
+      "github_license_label": "AGPL-3.0",
+      "open_issues_and_prs": 121,
+      "readme_checked": true,
+      "recently_updated_issue_count": 263,
+      "discussion_examples": [
+        {
+          "title": "[BUG] - High idle RAM usage?",
+          "url": "https://github.com/mealie-recipes/mealie/issues/5417",
+          "comments_lifetime": 23,
+          "created_at": "2025-05-04T23:23:34Z",
+          "updated_at": "2026-08-24T04:13:11Z"
+        },
+        {
+          "title": "[v1.0.0b] [Task] - Export Recipes and Cookbooks to PDF",
+          "url": "https://github.com/mealie-recipes/mealie/issues/1306",
+          "comments_lifetime": 20,
+          "created_at": "2022-05-29T01:03:57Z",
+          "updated_at": "2026-10-20T14:38:06Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v3.29.0",
+          "published_at": "2026-10-17T16:29:06Z",
+          "prerelease": false,
+          "url": "https://github.com/mealie-recipes/mealie/releases/tag/v3.29.0"
+        },
+        {
+          "tag": "v3.28.0",
+          "published_at": "2026-09-24T15:57:43Z",
+          "prerelease": false,
+          "url": "https://github.com/mealie-recipes/mealie/releases/tag/v3.28.0"
+        },
+        {
+          "tag": "v3.27.0",
+          "published_at": "2026-09-17T13:40:44Z",
+          "prerelease": false,
+          "url": "https://github.com/mealie-recipes/mealie/releases/tag/v3.27.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/mealie-recipes/mealie",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Amealie-recipes%2Fmealie%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/mealie-recipes/mealie/releases?per_page=3",
+      "assessment": "第二阶段；菜单与购物清单契合，但需独立服务和账号"
+    },
+    {
+      "repository": "TomBursch/kitchenowl",
+      "url": "https://github.com/TomBursch/kitchenowl",
+      "stars": 3772,
+      "forks": 256,
+      "created_at": "2021-02-03T08:39:06Z",
+      "pushed_at": "2026-10-18T11:26:16Z",
+      "archived": false,
+      "main_language": "Dart",
+      "default_branch": "main",
+      "github_license_label": "AGPL-3.0",
+      "open_issues_and_prs": 346,
+      "readme_checked": true,
+      "metadata_source": "https://api.github.com/repos/TomBursch/kitchenowl",
+      "assessment": "候补；与 Mealie 二选一，Flutter/后端增加维护成本"
+    },
+    {
+      "repository": "GoogleChromeLabs/squoosh",
+      "url": "https://github.com/GoogleChromeLabs/squoosh",
+      "stars": 26062,
+      "forks": 2189,
+      "created_at": "2018-03-07T22:42:03Z",
+      "pushed_at": "2026-10-22T17:16:21Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "dev",
+      "github_license_label": "Apache-2.0",
+      "open_issues_and_prs": 262,
+      "readme_checked": true,
+      "recently_updated_issue_count": 10,
+      "discussion_examples": [
+        {
+          "title": "Reduce palette - alpha only",
+          "url": "https://github.com/GoogleChromeLabs/squoosh/issues/819",
+          "comments_lifetime": 10,
+          "created_at": "2020-09-05T10:41:18Z",
+          "updated_at": "2026-08-23T09:49:07Z"
+        },
+        {
+          "title": "Shared images arrive empty via Web Share Target (Chrome 153 on Android) - likely a Chrome regression, not a Squoosh bug",
+          "url": "https://github.com/GoogleChromeLabs/squoosh/issues/1503",
+          "comments_lifetime": 10,
+          "created_at": "2026-09-18T10:42:40Z",
+          "updated_at": "2026-09-26T16:09:17Z"
+        }
+      ],
+      "releases": [],
+      "metadata_source": "https://api.github.com/repos/GoogleChromeLabs/squoosh",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3AGoogleChromeLabs%2Fsquoosh%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/GoogleChromeLabs/squoosh/releases?per_page=3",
+      "assessment": "推荐；独立图片压缩工具，需移除统计、核查编解码依赖"
+    },
+    {
+      "repository": "excalidraw/excalidraw",
+      "url": "https://github.com/excalidraw/excalidraw",
+      "stars": 134549,
+      "forks": 15836,
+      "created_at": "2020-01-02T01:04:43Z",
+      "pushed_at": "2026-10-25T22:38:34Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "master",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 3418,
+      "readme_checked": true,
+      "recently_updated_issue_count": 486,
+      "discussion_examples": [
+        {
+          "title": "Self hosting Excalidraw - Umbrella issue",
+          "url": "https://github.com/excalidraw/excalidraw/issues/1772",
+          "comments_lifetime": 148,
+          "created_at": "2020-06-15T22:21:58Z",
+          "updated_at": "2026-10-23T03:25:54Z"
+        },
+        {
+          "title": "Support colors for ranges in text",
+          "url": "https://github.com/excalidraw/excalidraw/issues/1126",
+          "comments_lifetime": 66,
+          "created_at": "2020-03-29T23:50:39Z",
+          "updated_at": "2026-10-02T19:48:32Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v0.18.1",
+          "published_at": "2026-04-21T08:43:20Z",
+          "prerelease": false,
+          "url": "https://github.com/excalidraw/excalidraw/releases/tag/v0.18.1"
+        },
+        {
+          "tag": "v0.18.0",
+          "published_at": "2025-03-11T12:47:22Z",
+          "prerelease": false,
+          "url": "https://github.com/excalidraw/excalidraw/releases/tag/v0.18.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/excalidraw/excalidraw",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Aexcalidraw%2Fexcalidraw%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/excalidraw/excalidraw/releases?per_page=3",
+      "assessment": "首批推荐；React 组件，单人本地画图与导出"
+    },
+    {
+      "repository": "CorentinTh/it-tools",
+      "url": "https://github.com/CorentinTh/it-tools",
+      "stars": 40971,
+      "forks": 5519,
+      "created_at": "2020-04-05T11:50:24Z",
+      "pushed_at": "2026-10-24T20:34:06Z",
+      "archived": false,
+      "main_language": "Vue",
+      "default_branch": "main",
+      "github_license_label": "GPL-3.0",
+      "open_issues_and_prs": 860,
+      "readme_checked": true,
+      "recently_updated_issue_count": 25,
+      "discussion_examples": [
+        {
+          "title": "Feature Request for HTML WYSIWYG editor",
+          "url": "https://github.com/CorentinTh/it-tools/issues/1581",
+          "comments_lifetime": 18,
+          "created_at": "2025-05-19T13:46:11Z",
+          "updated_at": "2026-08-23T08:26:57Z"
+        },
+        {
+          "title": "Button \"Add to favorites\" does not work",
+          "url": "https://github.com/CorentinTh/it-tools/issues/1424",
+          "comments_lifetime": 8,
+          "created_at": "2024-12-15T08:18:50Z",
+          "updated_at": "2026-08-15T09:24:10Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v2024.10.22-7ca5933",
+          "published_at": "2024-10-22T09:58:03Z",
+          "prerelease": false,
+          "url": "https://github.com/CorentinTh/it-tools/releases/tag/v2024.10.22-7ca5933"
+        },
+        {
+          "tag": "v2024.5.13-a0bc346",
+          "published_at": "2024-05-14T12:15:58Z",
+          "prerelease": false,
+          "url": "https://github.com/CorentinTh/it-tools/releases/tag/v2024.5.13-a0bc346"
+        },
+        {
+          "tag": "v2023.12.21-5ed3693",
+          "published_at": "2023-12-21T07:58:54Z",
+          "prerelease": false,
+          "url": "https://github.com/CorentinTh/it-tools/releases/tag/v2023.12.21-5ed3693"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/CorentinTh/it-tools",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3ACorentinTh%2Fit-tools%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/CorentinTh/it-tools/releases?per_page=3",
+      "assessment": "候补；Vue/GPL，发布节奏落后于推送时间，与 OmniTools 二选一"
+    },
+    {
+      "repository": "alam00000/bentopdf",
+      "url": "https://github.com/alam00000/bentopdf",
+      "stars": 16144,
+      "forks": 1437,
+      "created_at": "2025-10-12T13:30:08Z",
+      "pushed_at": "2026-10-25T07:25:40Z",
+      "archived": false,
+      "main_language": "JavaScript",
+      "default_branch": "main",
+      "github_license_label": "AGPL-3.0",
+      "open_issues_and_prs": 172,
+      "readme_checked": true,
+      "recently_updated_issue_count": 82,
+      "discussion_examples": [
+        {
+          "title": "(Feature) Edit existing text in PDFs",
+          "url": "https://github.com/alam00000/bentopdf/issues/144",
+          "comments_lifetime": 11,
+          "created_at": "2025-11-07T09:01:57Z",
+          "updated_at": "2026-10-13T07:51:44Z"
+        },
+        {
+          "title": "(Bug) WASM initialization timeout when converting Word to PDF behind an Nginx HTTPS reverse proxy",
+          "url": "https://github.com/alam00000/bentopdf/issues/787",
+          "comments_lifetime": 9,
+          "created_at": "2026-07-14T08:53:42Z",
+          "updated_at": "2026-09-04T08:12:03Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v2.8.10",
+          "published_at": "2026-10-19T10:14:20Z",
+          "prerelease": false,
+          "url": "https://github.com/alam00000/bentopdf/releases/tag/v2.8.10"
+        },
+        {
+          "tag": "v2.8.9",
+          "published_at": "2026-10-18T19:33:08Z",
+          "prerelease": false,
+          "url": "https://github.com/alam00000/bentopdf/releases/tag/v2.8.9"
+        },
+        {
+          "tag": "v2.8.8",
+          "published_at": "2026-08-29T09:26:27Z",
+          "prerelease": false,
+          "url": "https://github.com/alam00000/bentopdf/releases/tag/v2.8.8"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/alam00000/bentopdf",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Aalam00000%2Fbentopdf%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/alam00000/bentopdf/releases?per_page=3",
+      "assessment": "条件候选；专业 PDF，AGPL/商业双许可及 WASM 组件分别审查"
+    },
+    {
+      "repository": "Stirling-Tools/Stirling-PDF",
+      "url": "https://github.com/Stirling-Tools/Stirling-PDF",
+      "stars": 95010,
+      "forks": 10616,
+      "created_at": "2023-01-27T18:22:42Z",
+      "pushed_at": "2026-10-25T20:48:37Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "NOASSERTION",
+      "open_issues_and_prs": 519,
+      "readme_checked": false,
+      "metadata_source": "https://api.github.com/repos/Stirling-Tools/Stirling-PDF",
+      "assessment": "暂缓；目录级混合许可，不能按单一 MIT 处理"
+    },
+    {
+      "repository": "OpenCut-app/OpenCut",
+      "url": "https://github.com/OpenCut-app/OpenCut",
+      "stars": 96164,
+      "forks": 9519,
+      "created_at": "2025-06-22T08:02:17Z",
+      "pushed_at": "2026-09-24T09:24:44Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 387,
+      "readme_checked": true,
+      "recently_updated_issue_count": 62,
+      "discussion_examples": [
+        {
+          "title": "Tracking: OpenCut rewrite",
+          "url": "https://github.com/OpenCut-app/OpenCut/issues/811",
+          "comments_lifetime": 15,
+          "created_at": "2026-05-26T19:48:36Z",
+          "updated_at": "2026-09-08T21:53:52Z"
+        },
+        {
+          "title": "[BUG] importing clip devours RAM until desktop crash",
+          "url": "https://github.com/OpenCut-app/OpenCut/issues/656",
+          "comments_lifetime": 20,
+          "created_at": "2025-11-30T22:00:16Z",
+          "updated_at": "2026-08-08T06:35:18Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "ffmpeg-8.1.3-1",
+          "published_at": "2026-09-24T09:24:44Z",
+          "prerelease": true,
+          "url": "https://github.com/OpenCut-app/OpenCut/releases/tag/ffmpeg-8.1.3-1"
+        },
+        {
+          "tag": "v0.3.0",
+          "published_at": "2026-04-15T02:04:44Z",
+          "prerelease": false,
+          "url": "https://github.com/OpenCut-app/OpenCut/releases/tag/v0.3.0"
+        },
+        {
+          "tag": "v0.2.0",
+          "published_at": "2026-03-02T16:33:32Z",
+          "prerelease": false,
+          "url": "https://github.com/OpenCut-app/OpenCut/releases/tag/v0.2.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/OpenCut-app/OpenCut",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3AOpenCut-app%2FOpenCut%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/OpenCut-app/OpenCut/releases?per_page=3",
+      "assessment": "暂缓；主仓库整体重写，热度不能证明当前版本成熟"
+    },
+    {
+      "repository": "remotion-dev/remotion",
+      "url": "https://github.com/remotion-dev/remotion",
+      "stars": 67487,
+      "forks": 5447,
+      "created_at": "2020-06-23T19:49:10Z",
+      "pushed_at": "2026-10-25T17:03:50Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "NOASSERTION",
+      "open_issues_and_prs": 208,
+      "readme_checked": true,
+      "metadata_source": "https://api.github.com/repos/remotion-dev/remotion",
+      "assessment": "条件候选；视频模板引擎而非现成产品，特殊许可与渲染资源另评"
+    },
+    {
+      "repository": "ncase/trust",
+      "url": "https://github.com/ncase/trust",
+      "stars": 6325,
+      "forks": 1006,
+      "created_at": "2017-07-24T17:41:51Z",
+      "pushed_at": "2025-12-29T01:00:39Z",
+      "archived": false,
+      "main_language": "JavaScript",
+      "default_branch": "gh-pages",
+      "github_license_label": "CC0-1.0",
+      "open_issues_and_prs": 87,
+      "readme_checked": true,
+      "recently_updated_issue_count": 3,
+      "discussion_examples": [
+        {
+          "title": "Could not run ",
+          "url": "https://github.com/ncase/trust/issues/128",
+          "comments_lifetime": 1,
+          "created_at": "2023-11-05T00:43:43Z",
+          "updated_at": "2026-07-31T21:31:00Z"
+        },
+        {
+          "title": "bork translation",
+          "url": "https://github.com/ncase/trust/issues/147",
+          "comments_lifetime": 0,
+          "created_at": "2026-10-15T18:50:37Z",
+          "updated_at": "2026-10-15T18:50:37Z"
+        }
+      ],
+      "releases": [],
+      "metadata_source": "https://api.github.com/repos/ncase/trust",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Ancase%2Ftrust%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/ncase/trust/releases?per_page=3",
+      "assessment": "条件候选；经典互动学习，需替换非商用素材并核查翻译"
+    },
+    {
+      "repository": "ncase/loopy",
+      "url": "https://github.com/ncase/loopy",
+      "stars": 1754,
+      "forks": 250,
+      "created_at": "2017-02-28T19:53:20Z",
+      "pushed_at": "2024-07-08T08:50:23Z",
+      "archived": false,
+      "main_language": "JavaScript",
+      "default_branch": "gh-pages",
+      "github_license_label": "CC0-1.0",
+      "open_issues_and_prs": 29,
+      "readme_checked": true,
+      "recently_updated_issue_count": 1,
+      "discussion_examples": [
+        {
+          "title": "Did we get LOOPY right? (packaged as a ready-to-open desktop app)",
+          "url": "https://github.com/ncase/loopy/issues/62",
+          "comments_lifetime": 0,
+          "created_at": "2026-10-14T13:36:31Z",
+          "updated_at": "2026-10-14T13:36:31Z"
+        }
+      ],
+      "releases": [],
+      "metadata_source": "https://api.github.com/repos/ncase/loopy",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Ancase%2Floopy%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/ncase/loopy/releases?per_page=3",
+      "assessment": "低热度备选；静态系统思维实验，长期少更新"
+    },
+    {
+      "repository": "open-spaced-repetition/ts-fsrs",
+      "url": "https://github.com/open-spaced-repetition/ts-fsrs",
+      "stars": 835,
+      "forks": 75,
+      "created_at": "2023-03-05T06:52:55Z",
+      "pushed_at": "2026-10-25T07:54:33Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 2,
+      "readme_checked": true,
+      "metadata_source": "https://api.github.com/repos/open-spaced-repetition/ts-fsrs",
+      "assessment": "仅作学习功能增强；不是独立产品，当前 v6 要求 Node >=24"
+    },
+    {
+      "repository": "ankitects/anki",
+      "url": "https://github.com/ankitects/anki",
+      "stars": 32291,
+      "forks": 3378,
+      "created_at": "2012-12-21T08:03:31Z",
+      "pushed_at": "2026-10-23T18:12:17Z",
+      "archived": false,
+      "main_language": "Rust",
+      "default_branch": "main",
+      "github_license_label": "NOASSERTION",
+      "open_issues_and_prs": 594,
+      "readme_checked": false,
+      "metadata_source": "https://api.github.com/repos/ankitects/anki",
+      "assessment": "仅元数据初筛；完整桌面产品不适合直接嵌入本站"
+    },
+    {
+      "repository": "lfnovo/open-notebook",
+      "url": "https://github.com/lfnovo/open-notebook",
+      "stars": 40582,
+      "forks": 4663,
+      "created_at": "2024-10-21T17:58:46Z",
+      "pushed_at": "2026-10-25T21:45:58Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 186,
+      "readme_checked": true,
+      "recently_updated_issue_count": 126,
+      "discussion_examples": [
+        {
+          "title": "[Feature]: Implement duplicate source detection and warning system",
+          "url": "https://github.com/lfnovo/open-notebook/issues/257",
+          "comments_lifetime": 14,
+          "created_at": "2025-11-09T18:00:22Z",
+          "updated_at": "2026-10-03T01:17:28Z"
+        },
+        {
+          "title": "[Umbrella] Multi-user System Support",
+          "url": "https://github.com/lfnovo/open-notebook/issues/712",
+          "comments_lifetime": 11,
+          "created_at": "2026-04-01T13:23:12Z",
+          "updated_at": "2026-09-18T20:06:05Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v1.15.0",
+          "published_at": "2026-10-04T23:45:47Z",
+          "prerelease": false,
+          "url": "https://github.com/lfnovo/open-notebook/releases/tag/v1.15.0"
+        },
+        {
+          "tag": "v1.14.0",
+          "published_at": "2026-07-21T02:09:26Z",
+          "prerelease": false,
+          "url": "https://github.com/lfnovo/open-notebook/releases/tag/v1.14.0"
+        },
+        {
+          "tag": "v1.13.0",
+          "published_at": "2026-07-14T09:56:56Z",
+          "prerelease": false,
+          "url": "https://github.com/lfnovo/open-notebook/releases/tag/v1.13.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/lfnovo/open-notebook",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Alfnovo%2Fopen-notebook%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/lfnovo/open-notebook/releases?per_page=3",
+      "assessment": "第二阶段；学习资料问答，可调用外部模型，但需独立数据库、鉴权与费用设计"
+    },
+    {
+      "repository": "Mintplex-Labs/anything-llm",
+      "url": "https://github.com/Mintplex-Labs/anything-llm",
+      "stars": 67559,
+      "forks": 7588,
+      "created_at": "2023-06-04T02:29:14Z",
+      "pushed_at": "2026-10-25T18:20:45Z",
+      "archived": false,
+      "main_language": "JavaScript",
+      "default_branch": "master",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 351,
+      "readme_checked": true,
+      "metadata_source": "https://api.github.com/repos/Mintplex-Labs/anything-llm",
+      "assessment": "候补；与 Open Notebook 二选一，避免重复搭建 AI 平台"
+    },
+    {
+      "repository": "microsoft/markitdown",
+      "url": "https://github.com/microsoft/markitdown",
+      "stars": 192201,
+      "forks": 14349,
+      "created_at": "2024-11-13T19:56:40Z",
+      "pushed_at": "2026-10-23T17:04:06Z",
+      "archived": false,
+      "main_language": "Python",
+      "default_branch": "main",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 764,
+      "readme_checked": true,
+      "recently_updated_issue_count": 278,
+      "discussion_examples": [
+        {
+          "title": "ImportError: \"RuntimeWarning: Couldn't find ffmpeg or avconv - defaulting to ffmpeg, but may not work\"",
+          "url": "https://github.com/microsoft/markitdown/issues/21",
+          "comments_lifetime": 17,
+          "created_at": "2024-12-14T10:31:43Z",
+          "updated_at": "2026-09-05T20:45:53Z"
+        },
+        {
+          "title": "youtube-transcription error",
+          "url": "https://github.com/microsoft/markitdown/issues/1383",
+          "comments_lifetime": 16,
+          "created_at": "2025-07-30T09:17:05Z",
+          "updated_at": "2026-09-18T18:30:56Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v0.1.9",
+          "published_at": "2026-10-21T19:40:32Z",
+          "prerelease": false,
+          "url": "https://github.com/microsoft/markitdown/releases/tag/v0.1.9"
+        },
+        {
+          "tag": "v0.1.8",
+          "published_at": "2026-09-21T21:22:51Z",
+          "prerelease": false,
+          "url": "https://github.com/microsoft/markitdown/releases/tag/v0.1.8"
+        },
+        {
+          "tag": "v0.1.8b2",
+          "published_at": "2026-09-14T16:56:23Z",
+          "prerelease": true,
+          "url": "https://github.com/microsoft/markitdown/releases/tag/v0.1.8b2"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/microsoft/markitdown",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Amicrosoft%2Fmarkitdown%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/microsoft/markitdown/releases?per_page=3",
+      "assessment": "第二阶段推荐；封装文档转 Markdown，独立 Python worker"
+    },
+    {
+      "repository": "spliit-app/spliit",
+      "url": "https://github.com/spliit-app/spliit",
+      "stars": 3019,
+      "forks": 522,
+      "created_at": "2023-12-05T22:40:06Z",
+      "pushed_at": "2026-10-22T09:11:32Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 232,
+      "readme_checked": true,
+      "recently_updated_issue_count": 66,
+      "discussion_examples": [
+        {
+          "title": "Store images somewhere else than S3",
+          "url": "https://github.com/spliit-app/spliit/issues/65",
+          "comments_lifetime": 25,
+          "created_at": "2024-01-29T00:16:46Z",
+          "updated_at": "2026-09-04T20:21:40Z"
+        },
+        {
+          "title": "Recurring expenses",
+          "url": "https://github.com/spliit-app/spliit/issues/5",
+          "comments_lifetime": 22,
+          "created_at": "2023-12-13T22:37:30Z",
+          "updated_at": "2026-08-12T21:22:04Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "1.30.0",
+          "published_at": "2026-10-11T04:38:16Z",
+          "prerelease": false,
+          "url": "https://github.com/spliit-app/spliit/releases/tag/1.30.0"
+        },
+        {
+          "tag": "1.29.0",
+          "published_at": "2026-10-04T19:34:25Z",
+          "prerelease": false,
+          "url": "https://github.com/spliit-app/spliit/releases/tag/1.29.0"
+        },
+        {
+          "tag": "1.28.0",
+          "published_at": "2026-09-26T20:30:26Z",
+          "prerelease": false,
+          "url": "https://github.com/spliit-app/spliit/releases/tag/1.28.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/spliit-app/spliit",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Aspliit-app%2Fspliit%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/spliit-app/spliit/releases?per_page=3",
+      "assessment": "第二阶段推荐；AA 分账，先做本地版或单独设计分享数据权限"
+    },
+    {
+      "repository": "iib0011/omni-tools",
+      "url": "https://github.com/iib0011/omni-tools",
+      "stars": 10430,
+      "forks": 736,
+      "created_at": "2024-06-13T23:06:42Z",
+      "pushed_at": "2026-10-24T12:13:14Z",
+      "archived": false,
+      "main_language": "TypeScript",
+      "default_branch": "main",
+      "github_license_label": "MIT",
+      "open_issues_and_prs": 92,
+      "readme_checked": true,
+      "recently_updated_issue_count": 28,
+      "discussion_examples": [
+        {
+          "title": "PDF Editor Signature Length Issue",
+          "url": "https://github.com/iib0011/omni-tools/issues/303",
+          "comments_lifetime": 8,
+          "created_at": "2026-01-03T18:55:07Z",
+          "updated_at": "2026-08-01T07:36:21Z"
+        },
+        {
+          "title": "Resize video",
+          "url": "https://github.com/iib0011/omni-tools/issues/63",
+          "comments_lifetime": 6,
+          "created_at": "2025-03-28T15:17:27Z",
+          "updated_at": "2026-08-08T00:11:30Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v0.7.0",
+          "published_at": "2026-10-20T13:37:22Z",
+          "prerelease": false,
+          "url": "https://github.com/iib0011/omni-tools/releases/tag/v0.7.0"
+        },
+        {
+          "tag": "v0.6.0",
+          "published_at": "2025-10-02T23:08:44Z",
+          "prerelease": false,
+          "url": "https://github.com/iib0011/omni-tools/releases/tag/v0.6.0"
+        },
+        {
+          "tag": "v0.5.0",
+          "published_at": "2025-07-10T20:42:58Z",
+          "prerelease": false,
+          "url": "https://github.com/iib0011/omni-tools/releases/tag/v0.5.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/iib0011/omni-tools",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3Aiib0011%2Fomni-tools%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/iib0011/omni-tools/releases?per_page=3",
+      "assessment": "首批推荐精简版；仅挑选基础 PDF/图片/文本功能，排除许可未核清的依赖"
+    },
+    {
+      "repository": "sharpie7/circuitjs1",
+      "url": "https://github.com/sharpie7/circuitjs1",
+      "stars": 2982,
+      "forks": 859,
+      "created_at": "2015-06-15T02:11:14Z",
+      "pushed_at": "2024-01-22T18:33:38Z",
+      "archived": false,
+      "main_language": "Java",
+      "default_branch": "master",
+      "github_license_label": "GPL-2.0",
+      "open_issues_and_prs": 268,
+      "readme_checked": true,
+      "metadata_source": "https://api.github.com/repos/sharpie7/circuitjs1",
+      "assessment": "低热度备选；浏览器电路仿真，仓库长期少更新与 GWT 构建老旧"
+    },
+    {
+      "repository": "WyattBlue/auto-editor",
+      "url": "https://github.com/WyattBlue/auto-editor",
+      "stars": 5631,
+      "forks": 700,
+      "created_at": "2020-04-30T04:57:21Z",
+      "pushed_at": "2026-10-26T02:34:29Z",
+      "archived": false,
+      "main_language": "Nim",
+      "default_branch": "master",
+      "github_license_label": "Unlicense",
+      "open_issues_and_prs": 1,
+      "readme_checked": true,
+      "recently_updated_issue_count": 4,
+      "discussion_examples": [
+        {
+          "title": "Compile error with latest FFmpeg release",
+          "url": "https://github.com/WyattBlue/auto-editor/issues/1288",
+          "comments_lifetime": 2,
+          "created_at": "2026-08-13T03:44:52Z",
+          "updated_at": "2026-08-13T18:21:26Z"
+        },
+        {
+          "title": "Reels",
+          "url": "https://github.com/WyattBlue/auto-editor/issues/1291",
+          "comments_lifetime": 0,
+          "created_at": "2026-10-24T20:42:10Z",
+          "updated_at": "2026-10-24T20:44:24Z"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "31.7.2",
+          "published_at": "2026-10-03T02:04:36Z",
+          "prerelease": false,
+          "url": "https://github.com/WyattBlue/auto-editor/releases/tag/31.7.2"
+        },
+        {
+          "tag": "31.7.0",
+          "published_at": "2026-10-02T20:58:06Z",
+          "prerelease": false,
+          "url": "https://github.com/WyattBlue/auto-editor/releases/tag/31.7.0"
+        },
+        {
+          "tag": "31.6.0",
+          "published_at": "2026-09-06T21:01:15Z",
+          "prerelease": false,
+          "url": "https://github.com/WyattBlue/auto-editor/releases/tag/31.6.0"
+        }
+      ],
+      "metadata_source": "https://api.github.com/repos/WyattBlue/auto-editor",
+      "issues_source": "https://api.github.com/search/issues?q=repo%3AWyattBlue%2Fauto-editor%20is%3Aissue%20updated%3A%3E%3D2026-07-28&sort=comments&order=desc&per_page=2",
+      "releases_source": "https://api.github.com/repos/WyattBlue/auto-editor/releases?per_page=3",
+      "assessment": "桌面候选；去静音适合补足视频工作流，网页服务暂缓"
+    },
+    {
+      "repository": "ncase/crowds",
+      "url": "https://github.com/ncase/crowds",
+      "stars": 449,
+      "forks": 100,
+      "created_at": "2018-03-26T13:56:02Z",
+      "pushed_at": "2021-09-30T16:46:46Z",
+      "archived": false,
+      "main_language": "HTML",
+      "default_branch": "master",
+      "github_license_label": "CC0-1.0",
+      "open_issues_and_prs": 38,
+      "readme_checked": false,
+      "metadata_source": "https://api.github.com/repos/ncase/crowds",
+      "assessment": "不进入首批；热度低且多年少更新"
+    }
+  ]
+}

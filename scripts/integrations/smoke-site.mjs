@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+const base = process.env.INTEGRATION_SMOKE_ORIGIN || "http://127.0.0.1:4327";
+const slugs = [
+  "baby-buddy",
+  "markitdown",
+  "squoosh",
+  "auto-editor",
+  "excalidraw",
+  "omni-tools",
+  "spliit",
+  "actual-budget",
+  "mealie",
+];
+for (const slug of slugs) {
+  for (const path of [
+    "/tools/" + slug,
+    "/products/" + slug,
+    "/open-source/" + slug + "/NOTICE.txt",
+    "/open-source/" + slug + "/LICENSE.txt",
+  ]) {
+    const r = await fetch(base + path);
+    assert.equal(r.status, 200, path);
+    assert.ok((await r.text()).length > 30, path);
+  }
+}
+for (const path of [
+  "/learn/evolution-of-trust",
+  "/learn-modules/evolution-of-trust/index.html",
+  "/open-source/evolution-of-trust/NOTICE.txt",
+])
+  assert.equal((await fetch(base + path)).status, 200, path);
+const words = await fetch(base + "/learn-modules/evolution-of-trust/words.html");
+assert.equal(words.headers.get("access-control-allow-origin"), "*");
+for (const path of ["/tools/not-selected", "/tools/not-selected/launch", "/tools/service-status?slug=not-selected"])
+  assert.equal((await fetch(base + path)).status, 404, path);
+const squoosh = await fetch(base + "/tools-static/squoosh/editor", { redirect: "manual" });
+assert.equal(squoosh.status, 307);
+assert.ok(squoosh.headers.get("location").endsWith("/tools-static/squoosh/index.html"));
+if (process.env.INTEGRATION_EXPECT_DISABLED === "true") {
+  const products = await (await fetch(base + "/products")).text();
+  for (const slug of ["markitdown", "auto-editor", "actual-budget", "mealie"])
+    assert.ok(!products.includes(`href="/tools/${slug}"`), slug + " must not advertise a live action");
+}
+console.log(
+  "9 product/tool/notice routes, Chinese Learn assets, sandbox CORS, unknown-route 404, Squoosh redirect and availability gates: PASS",
+);

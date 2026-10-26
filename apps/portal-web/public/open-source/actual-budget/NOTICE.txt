@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+actualbudget/actual
+Version/ref: v26.10.0
+Commit: 2bebdbaae0b701120a8cad9d56aafd64fa04c577
+Corresponding upstream source: https://github.com/actualbudget/actual/tree/2bebdbaae0b701120a8cad9d56aafd64fa04c577
+
+MIT. Standalone official image ghcr.io/actualbudget/actual:26.10.0. OneNova provides an optional Compose profile, validated launch URL and catalog/status page. No source modifications, shared login or bank sync configuration. Not enabled until independently deployed and checked.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

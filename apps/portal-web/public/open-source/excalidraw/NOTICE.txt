@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+excalidraw/excalidraw
+Version/ref: v0.18.1
+Commit: a2ec2889babf7d2295469c6d90ebe77fae57df84
+Corresponding upstream source: https://github.com/excalidraw/excalidraw/tree/a2ec2889babf7d2295469c6d90ebe77fae57df84
+
+MIT for the editor, separate font licenses in fonts/. Embedded official npm component 0.18.1, Chinese UI, self-hosted unmodified fonts, local-only scene persistence. No collaboration or cloud saving. Font metadata/copyright records are preserved alongside the font license texts.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

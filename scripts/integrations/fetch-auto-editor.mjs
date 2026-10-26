@@ -1,0 +1,15 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import { createHash } from "node:crypto";
+const root = resolve(import.meta.dirname, "../..");
+const name = "auto-editor-windows-x86_64.exe";
+const url = "https://github.com/WyattBlue/auto-editor/releases/download/31.7.2/" + name;
+const response = await fetch(url, { signal: AbortSignal.timeout(180000) });
+if (!response.ok) throw Error("HTTP " + response.status);
+const bytes = Buffer.from(await response.arrayBuffer());
+const sha = createHash("sha256").update(bytes).digest("hex");
+if (sha !== "c5dd8d44a92e9b5fbce13aacea92d02436ea24f9f4c6177a6a9d851801fb74c3") throw Error("Checksum mismatch");
+const dir = join(root, ".cache/integration-bin");
+await mkdir(dir, { recursive: true });
+await writeFile(join(dir, name), bytes);
+console.log("Auto-Editor 31.7.2: checksum verified (" + bytes.length + " bytes).");

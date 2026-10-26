@@ -20,6 +20,8 @@
 | Tailwind CSS | **4.3.3** | 同上 | ✅ | 手动；v4 `@theme` 语法变更风险高 |
 | @tailwindcss/postcss | **4.3.3** | 同上 | ✅ | 与 Tailwind 同步 |
 | Zod | **3.25.76** | 同上 | ✅ | 手动；v4 有破坏性变更，暂不升 |
+| @excalidraw/excalidraw | **0.18.1** | 同上、`pnpm-lock.yaml` | ✅ | ADR-0022；字体与编辑回归一起验证 |
+| pdf-lib | **1.17.1** | 同上、`pnpm-lock.yaml` | ✅ | PDF 合并/提取/图片生成回归 |
 | ESLint | **9.39.5** | 同上 | ✅ | 手动 |
 | Vitest | **2.1.9** | 同上 | ✅ | 手动 |
 | @types/node | **22.20.1** | 同上 | ✅ | 跟随 Node 大版本 |

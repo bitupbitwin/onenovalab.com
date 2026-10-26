@@ -1,0 +1,6 @@
+# Pinned, independently built upstream assets retain their original formatting.
+apps/portal-web/public/tools-static/squoosh/
+apps/portal-web/public/tools-static/excalidraw/
+apps/portal-web/public/learn-modules/evolution-of-trust/
+apps/portal-web/public/open-source/
+integrations/trust-zh-cn/

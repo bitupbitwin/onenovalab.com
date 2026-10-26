@@ -97,6 +97,31 @@ check /downloads/.env            404
 check /products/config.yaml      404
 check /tools/laravel.log         404
 
+printf '\n=== 开源工具与默认关闭的后台服务 ===\n'
+for slug in baby-buddy squoosh excalidraw omni-tools spliit; do
+    check "/tools/${slug}" 200
+    check "/open-source/${slug}/NOTICE.txt" 200
+done
+check /learn/evolution-of-trust 200
+check /learn-modules/evolution-of-trust/index.html 200
+check /tools-static/squoosh/index.html 200
+check /tools-static/excalidraw/fonts/Excalifont/Excalifont-Regular-349fac6ca4700ffec595a7150a0d1e1d.woff2 200
+if curl -fsSI --max-time 10 "${BASE}/learn-modules/evolution-of-trust/words.html" | tr -d '\r' | grep -qiF 'Access-Control-Allow-Origin: *'; then
+    printf '  PASS  互动模块公开资源保留匿名 CORS\n'
+else
+    printf '  FAIL  互动模块缺少沙箱所需 CORS\n'; FAILED=1
+fi
+for slug in markitdown auto-editor actual-budget mealie; do
+    state="$(curl -fsS --max-time 10 "${BASE}/tools/service-status?slug=${slug}")"
+    if printf '%s' "$state" | grep -q '"ready":false'; then
+        printf '  PASS  %-32s 默认未接通\n' "$slug"
+    else
+        printf '  FAIL  %-32s 不应默认启用后台服务\n' "$slug"; FAILED=1
+    fi
+done
+check /tools/actual-budget/launch 503
+check /tools/mealie/launch 503
+
 printf '\n=== 下线学习模块检查 ===\n'
 # 开关文件（features/learn/hidden-modules.ts）是唯一事实来源：读出被下线的 slug，
 # 逐个验证模块页 404、静态文件目录被重定向挡住。开关里写错或挡不住都会让发布中止。

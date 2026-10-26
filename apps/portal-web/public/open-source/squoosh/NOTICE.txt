@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+GoogleChromeLabs/squoosh
+Version/ref: dev
+Commit: e8d35e0fb66eb16eff6fe8fc773eabcbb7128de3
+Corresponding upstream source: https://github.com/GoogleChromeLabs/squoosh/tree/e8d35e0fb66eb16eff6fe8fc773eabcbb7128de3
+
+Apache-2.0, plus codec licenses in codec-licenses/. Built from pinned source. Removed Google Analytics, rewrote static paths/history for /tools-static/squoosh/. Disabled upstream service worker and OS share target; no offline/PWA promise or deletion of other site caches. Original app and codec attribution retained.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

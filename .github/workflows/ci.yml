@@ -41,6 +41,9 @@ jobs:
       - name: Lint
         run: pnpm --filter portal-web lint
 
+      - name: Verify integrated static assets and licenses
+        run: node scripts/integrations/check-assets.mjs
+
       - name: Typecheck
         run: pnpm --filter portal-web typecheck
 

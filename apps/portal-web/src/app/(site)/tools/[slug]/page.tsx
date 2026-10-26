@@ -1,17 +1,20 @@
-import Link from 'next/link';
-import { ButtonLink } from '@/features/shared/Button';
-import type { Metadata } from 'next';
-import { latestByPlatform } from '@/features/download/releases';
-import { notFound } from 'next/navigation';
-import { MortgageCalculator } from '@/features/tools/mortgage-planner/MortgageCalculator';
-import { DeepQuestionTool } from '@/features/tools/deep-question/DeepQuestionTool';
-import { AIModelHubTool } from '@/features/tools/ai-model-hub/AIModelHubTool';
-import { FreshParentsTool } from '@/features/tools/fresh-parents/FreshParentsTool';
-import { PetForgeTool } from '@/features/tools/pet-forge/PetForgeTool';
-import { StockPilotOverview } from '@/features/tools/stock-pilot/StockPilotOverview';
-import { availableQuestions, bankStats } from '@/features/tools/fresh-parents/questions';
-import { slimCategories } from '@/features/tools/deep-question/categories';
-import { messages } from '@/messages/zh-CN';
+import Link from "next/link";
+import { ButtonLink } from "@/features/shared/Button";
+import type { Metadata } from "next";
+import { latestByPlatform } from "@/features/download/releases";
+import { notFound } from "next/navigation";
+import { MortgageCalculator } from "@/features/tools/mortgage-planner/MortgageCalculator";
+import { DeepQuestionTool } from "@/features/tools/deep-question/DeepQuestionTool";
+import { AIModelHubTool } from "@/features/tools/ai-model-hub/AIModelHubTool";
+import { FreshParentsTool } from "@/features/tools/fresh-parents/FreshParentsTool";
+import { PetForgeTool } from "@/features/tools/pet-forge/PetForgeTool";
+import { StockPilotOverview } from "@/features/tools/stock-pilot/StockPilotOverview";
+import { availableQuestions, bankStats } from "@/features/tools/fresh-parents/questions";
+import { slimCategories } from "@/features/tools/deep-question/categories";
+import { messages } from "@/messages/zh-CN";
+import { integrationDefinitions, type IntegrationSlug } from "@/features/integrations/catalog";
+import { IntegrationCredit } from "@/features/integrations/IntegrationCredit";
+import IntegratedTool from "@/features/integrations/IntegratedTool";
 
 /**
  * 在线工具承载页。
@@ -24,6 +27,12 @@ import { messages } from '@/messages/zh-CN';
  */
 
 const TOOLS = {
+  ...Object.fromEntries(
+    integrationDefinitions.map((p) => [
+      p.slug,
+      { slug: p.slug, title: p.displayName, subtitle: p.blurb, privacy: p.privacy },
+    ]),
+  ),
   [messages.tools.mortgagePlanner.slug]: messages.tools.mortgagePlanner,
   [messages.tools.deepQuestion.slug]: messages.tools.deepQuestion,
   [messages.tools.aiModelHub.slug]: messages.tools.aiModelHub,
@@ -76,14 +85,8 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         <p className="text-muted on-numeric max-w-2xl text-xs">{tool.privacy}</p>
         {apps.length > 0 && (
           <p className="text-muted max-w-2xl text-sm">
-            {messages.products.alsoApp.replace(
-              '{platforms}',
-              apps.map((release) => release.platform).join(' / '),
-            )}
-            <Link
-              href={`/products/${slug}#download`}
-              className="text-brand font-medium hover:underline"
-            >
+            {messages.products.alsoApp.replace("{platforms}", apps.map((release) => release.platform).join(" / "))}
+            <Link href={`/products/${slug}#download`} className="text-brand font-medium hover:underline">
               {messages.productCard.learnAndDownload} →
             </Link>
           </p>
@@ -91,11 +94,10 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
       </div>
 
       <div className="mt-10">
+        {integrationDefinitions.some((p) => p.slug === slug) && <IntegratedTool slug={slug as IntegrationSlug} />}
         {slug === messages.tools.mortgagePlanner.slug && <MortgageCalculator />}
         {/* 题库留在服务端，这里只把精简的分类列表传给客户端 */}
-        {slug === messages.tools.deepQuestion.slug && (
-          <DeepQuestionTool categories={slimCategories()} />
-        )}
+        {slug === messages.tools.deepQuestion.slug && <DeepQuestionTool categories={slimCategories()} />}
         {slug === messages.tools.aiModelHub.slug && <AIModelHubTool />}
         {/* 题库留在服务端，客户端只拿分类与统计 */}
         {slug === messages.tools.freshParents.slug && <FreshParentsSection />}
@@ -112,6 +114,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
           />
         )}
       </div>
+      <IntegrationCredit slug={slug} />
     </section>
   );
 }

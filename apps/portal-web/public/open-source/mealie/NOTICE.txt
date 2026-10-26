@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+mealie-recipes/mealie
+Version/ref: v3.29.0
+Commit: 89a14202dd8044749cce444147ea4b301c77af13
+Corresponding upstream source: https://github.com/mealie-recipes/mealie/tree/89a14202dd8044749cce444147ea4b301c77af13
+
+AGPL-3.0. Standalone official image ghcr.io/mealie-recipes/mealie:v3.29.0, unmodified. OneNova provides optional Compose configuration and catalog/status entry. Corresponding upstream source is the pinned public commit below. Preserve the in-app source/license links; modified Mealie deployments must offer their corresponding source as required by its license. No shared login.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

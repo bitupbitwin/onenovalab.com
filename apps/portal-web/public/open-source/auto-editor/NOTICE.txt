@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+WyattBlue/auto-editor
+Version/ref: 31.7.2
+Commit: 43cb036af0b924fc4719e5b3a1e90db3ae79efb6
+Corresponding upstream source: https://github.com/WyattBlue/auto-editor/tree/43cb036af0b924fc4719e5b3a1e90db3ae79efb6
+
+Unlicense for Auto-Editor source. Uses the official pinned executable, SHA-256 checked during installation. OneNova adds a bounded upload wrapper; no arbitrary CLI arguments. The executable includes third-party media libraries with their own licenses: see THIRD-PARTY.txt. This is not a relicensing of those libraries.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

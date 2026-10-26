@@ -1115,6 +1115,7 @@ export const messages = {
       status: 'live',
       downloadHref: '/downloads/bump-guide',
     },
+    ...integratedCatalog,
   ],
 
   products: {
@@ -1241,6 +1242,18 @@ export const messages = {
   ],
 
   learnModules: [
+    {
+      slug: 'evolution-of-trust',
+      name: '互动博弈',
+      title: '信任的进化',
+      blurb: '从一次选择到反复合作，亲手试试看信任如何建立。Nicky Case 原作的非官方简体中文收录，已替换非商用音效。',
+      meta: '互动博弈 · 合作与信任',
+      entry: '/learn-modules/evolution-of-trust/index.html',
+      category: 'memory',
+      scenes: ['learning'],
+      origin: 'adapted',
+      credit: '原作 Nicky Case，中文翻译吴桐、唐鳳（dccxi/trust-zh-CN），主作品与翻译 CC0；背景音乐 Komiku（CC0），音效改为本站合成。',
+    },
     {
       slug: 'pid',
       name: 'PID',
@@ -1448,3 +1461,4 @@ export type Messages = typeof messages;
 export function t(): Messages {
   return messages;
 }
+import { integratedCatalog } from '@/features/integrations/catalog';

@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+babybuddy/babybuddy
+Version/ref: v2.11.0
+Commit: 4c14f7428f24a725710d8deb03d5f28105e4da4e
+Corresponding upstream source: https://github.com/babybuddy/babybuddy/tree/4c14f7428f24a725710d8deb03d5f28105e4da4e
+
+BSD-2-Clause. Adapted event validation and daily summaries from core/models.py. OneNova React UI, local JSON storage, Beijing calendar-day summaries. Feeding, sleep and diaper only; not the full Django application. No upstream logos or product endorsement.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

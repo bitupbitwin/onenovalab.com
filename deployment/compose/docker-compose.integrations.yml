@@ -1,0 +1,57 @@
+# Optional services. Not automatically started by the main site's release workflow.
+name: onenova-integrations
+services:
+  tool-worker:
+    profiles: [converters]
+    build:
+      context: ../..
+      dockerfile: services/tool-worker/Dockerfile
+    image: onenova-tool-worker:2026.10.26
+    platform: linux/amd64
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=128m,noexec,nosuid,nodev,uid=10002,gid=10002
+    expose: ["8097"]
+    networks: [platform]
+    mem_limit: 640m
+    cpus: 1.0
+    pids_limit: 64
+    environment:
+      AUTO_EDITOR_BINARY: /usr/local/bin/auto-editor
+      TMPDIR: /tmp
+      XDG_CACHE_HOME: /tmp
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+
+  actual-budget:
+    profiles: [budget]
+    image: ghcr.io/actualbudget/actual:26.10.0
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - actual-budget-data:/data
+    expose: ["5006"]
+    networks: [platform]
+    environment:
+      ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB: "20"
+      ACTUAL_UPLOAD_SYNC_ENCRYPTED_FILE_SYNC_SIZE_LIMIT_MB: "20"
+      ACTUAL_UPLOAD_FILE_SIZE_LIMIT_MB: "20"
+    mem_limit: 384m
+    cpus: 0.75
+    pids_limit: 96
+
+networks:
+  platform:
+    external: true
+    name: ${INTEGRATION_PLATFORM_NETWORK:-onenovalab_default}
+volumes:
+  actual-budget-data:

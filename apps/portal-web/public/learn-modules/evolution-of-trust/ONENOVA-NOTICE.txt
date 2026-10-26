@@ -1,0 +1,3 @@
+原作 Nicky Case，代码与主作品 CC0；中文翻译 dccxi/trust-zh-CN，吴桐、唐鳳，CC0。
+OneNova 改动：中文正文、系统字体；保留 Komiku 的 CC0 背景音乐，全部音效改为本脚本合成的 WAV，不分发原非商用/不明许可音效或 Futura 字体。
+原作与翻译的完整许可和致谢随目录保留。

@@ -76,6 +76,15 @@
 | 19 | Content | `DailyPulse` | `daily-pulse` | 每日资讯与信息摘要 | 桌面 / 本地 Web | `confirmed` | 待补 PRD | ○ |
 | 20 | Social | `DatingWithMe` | `dating-with-me` | 互动陪伴或关系体验产品 | 桌面 / 本地 Web | `confirmed` | **需定位与合规评估后决定是否公开** | — |
 | 21 | Web | `ShanghaiMap` | `shanghai-map` | 上海关键地点地图（方向与直线距离） | **Web（已上线）** | `confirmed` | 2026-09-26 新增。底图用天地图（国家地理信息公共服务平台），Key 仅限本站域名 | ◎ |
+| 22 | Web/开源改编 | `Baby Buddy` | `baby-buddy` | 宝宝日常记录 | Web 本地轻量版 | `confirmed` | ADR-0022；喂养、睡眠、尿布与 JSON 备份 | ◎ |
+| 23 | Web/开源接入 | `MarkItDown` | `markitdown` | 文档转 Markdown | Web + 私有转换 worker | `confirmed` | ADR-0022；服务部署验证后启用 | ○ |
+| 24 | Web/开源接入 | `Squoosh` | `squoosh` | 图片压缩与格式转换 | 自托管静态 Web | `confirmed` | ADR-0022；原作编解码器，移除统计 | ◎ |
+| 25 | Web/开源接入 | `Auto-Editor` | `auto-editor` | 口播自动去静音 | Web + 私有转换 worker | `confirmed` | ADR-0022；服务部署验证后启用 | ○ |
+| 26 | Web/开源接入 | `Excalidraw` | `excalidraw` | 随手画图 | Web 本地画布 | `confirmed` | ADR-0022；官方组件，无协作 | ◎ |
+| 27 | Web/开源改编 | `OmniTools` | `omni-tools` | 文件小工具 | Web 精简版 | `confirmed` | ADR-0022；PDF、图片、JSON、CSV | ◎ |
+| 28 | Web/开源改编 | `Spliit` | `spliit` | 一起分账 | Web 本地版 | `confirmed` | ADR-0022；均分/份数结算与备份 | ◎ |
+| 29 | Web/开源接入 | `Actual Budget` | `actual-budget` | 家庭预算 | 独立服务 | `confirmed` | ADR-0022；部署并验收后启用 | ○ |
+| 30 | Web/开源接入 | `Mealie` | `mealie` | 一周菜单与购物清单 | 独立服务 | `confirmed` | ADR-0022；部署并验收后启用 | ○ |
 
 ### 1.2 待确认产品（不计入正式公开产品数量）
 
@@ -89,17 +98,19 @@
 
 | 口径 | 数量 |
 |---|---|
-| 注册表登记总数 | 21 |
+| 注册表登记总数 | 30 |
 | 待确认（`pending-confirmation`） | 1（CodeMatePet，**暂不开发**） |
 | 需合规评估后决定是否公开（DatingWithMe） | 1 |
 | 暂不开发（`confirmed` 但不进目录）| 2（SubView、RoadListen 的 Web 形态） |
-| **正式公开产品（`confirmed` 且允许公开）** | **19** |
+| **正式公开产品（`confirmed` 且允许公开，含准备中）** | **28** |
 
 > 2026-07-29（ADR-0013）：`BatchVisionStudio` 由 `pending-confirmation` 转 `confirmed`，公开产品数 17 → 18。
 >
 > 2026-09-26：新增 `ShanghaiMap`（Web），公开产品数 18 → 19。
 
-> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 22 条。
+> 2026-10-26：产品负责人选定九项开源产品，新增 22–30；信任的进化仅计入 Learn，不重复计数。目录 `live/planned` 表示部署可用性，与本表 `confirmed` 的产品确认状态不同。
+>
+> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 31 条。
 > `OneNovaSubtitleStudio` 为 `possible-alias`，**不计入任何数量口径**，也不建记录。
 
 > slug 占位由已确认规则机械推导（PascalCase → kebab-case，数字与单词间加连字符），确认时可调整，尚未落库，改动成本为零。
@@ -115,6 +126,7 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 | L1 | `PID` | `pid` | `/learn/pid` | `learn.onenovalab.com/pid` | 已有本地互动 HTML | V1 移植 |
 | L2 | `FRA` | `fra` | `/learn/fra` | `learn.onenovalab.com/fra` | 已有本地互动 HTML | V1 移植 |
 | L9 | `多帕速算` | `dopa-drill` | `/learn/dopa-drill` | — | **第三方作品原样收录**（非官方中文版，原作 gear_machine，中文化 yuanyang749；代码 MIT，角色与名称仅限非商用），见 ADR-0017 | 已上线 |
+| L10 | `信任的进化` | `evolution-of-trust` | `/learn/evolution-of-trust` | — | Nicky Case 原作 + 吴桐、唐鳳中文翻译（CC0）；字体与音效调整，见 ADR-0022 | 本地移植完成，待发布 |
 
 > L3–L8（名著故事馆、百花谱、全国地名速记、车牌字母速记、全国名牌速记、省份名牌连连看）已上线，清单以 `messages.learnModules` 为准。
 

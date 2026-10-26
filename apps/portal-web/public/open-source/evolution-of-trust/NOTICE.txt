@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+ncase/trust
+Version/ref: gh-pages
+Commit: 6ec45d73befdb922bd40654dd1c1c903a953562f
+Corresponding upstream source: https://github.com/ncase/trust/tree/6ec45d73befdb922bd40654dd1c1c903a953562f
+
+Main work/source by Nicky Case: CC0. Chinese translation by 吴桐 and 唐鳳 from dccxi/trust-zh-CN (pinned below): CC0. Background music by Komiku: CC0, as credited by upstream. OneNova uses system fonts and synthesized WAV sound effects instead of distributing original noncommercial/unclear-license sound effects or Futura. Third-party engine license headers remain in js/lib/. The English notes/credits are retained. No account/progress sync.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

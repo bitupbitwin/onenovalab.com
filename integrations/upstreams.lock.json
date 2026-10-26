@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-10-26",
+  "projects": [
+    {
+      "slug": "trust-zh-cn",
+      "repository": "dccxi/trust-zh-CN",
+      "ref": "main",
+      "commit": "07b31104a5409ff6f253701f594e284c80d448bd"
+    },
+    {
+      "slug": "actual-budget",
+      "repository": "actualbudget/actual",
+      "ref": "v26.10.0",
+      "commit": "2bebdbaae0b701120a8cad9d56aafd64fa04c577"
+    },
+    {
+      "slug": "auto-editor",
+      "repository": "WyattBlue/auto-editor",
+      "ref": "31.7.2",
+      "commit": "43cb036af0b924fc4719e5b3a1e90db3ae79efb6",
+      "archiveSha256": "0ef036c3bff57994c5926f54d023c6ae244e904f7cdc1c3b85ac62d05d759976"
+    },
+    {
+      "slug": "baby-buddy",
+      "repository": "babybuddy/babybuddy",
+      "ref": "v2.11.0",
+      "commit": "4c14f7428f24a725710d8deb03d5f28105e4da4e",
+      "archiveSha256": "49a73187b26378299156f1d3ce46c66aefbcabe12451e5105101c62e989d9f6a"
+    },
+    {
+      "slug": "evolution-of-trust",
+      "repository": "ncase/trust",
+      "ref": "gh-pages",
+      "commit": "6ec45d73befdb922bd40654dd1c1c903a953562f",
+      "archiveSha256": "9feb7e53d9dafc503dbda2e5aa8d03d7bf888776a16f036d2c3045e4e4a1dffa"
+    },
+    {
+      "slug": "excalidraw",
+      "repository": "excalidraw/excalidraw",
+      "ref": "v0.18.1",
+      "commit": "a2ec2889babf7d2295469c6d90ebe77fae57df84"
+    },
+    {
+      "slug": "markitdown",
+      "repository": "microsoft/markitdown",
+      "ref": "v0.1.9",
+      "commit": "21d9c1d01ecc12538dab19811fd247ef2f96ef60"
+    },
+    {
+      "slug": "mealie",
+      "repository": "mealie-recipes/mealie",
+      "ref": "v3.29.0",
+      "commit": "89a14202dd8044749cce444147ea4b301c77af13"
+    },
+    {
+      "slug": "omni-tools",
+      "repository": "iib0011/omni-tools",
+      "ref": "v0.7.0",
+      "commit": "5f8f4c7b92060f904b40fafb0649701921fe7746",
+      "archiveSha256": "5579403fdae301412f34ffd3facee14d7a6655560ba6105fa65b82b72a07d755"
+    },
+    {
+      "slug": "spliit",
+      "repository": "spliit-app/spliit",
+      "ref": "1.30.0",
+      "commit": "28d360d2372b51782d8be92de03d73e220b19dc6",
+      "archiveSha256": "67a346d7eed33b7e52dc0fe54f926e4018720aedfa65c6a7c4fb294c11f79f80"
+    },
+    {
+      "slug": "squoosh",
+      "repository": "GoogleChromeLabs/squoosh",
+      "ref": "dev",
+      "commit": "e8d35e0fb66eb16eff6fe8fc773eabcbb7128de3",
+      "archiveSha256": "8a4caf8744066d08005ce32034ba654d8114aa6875ff3267b56a68a9021d1c08"
+    }
+  ]
+}

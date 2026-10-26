@@ -1,0 +1,27 @@
+# Merge with docker-compose.integrations.yml only when enabling Mealie.
+# Keeping required credentials here avoids blocking converters/budget profiles.
+services:
+  mealie:
+    profiles: [recipes]
+    image: ghcr.io/mealie-recipes/mealie:v3.29.0
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - mealie-data:/app/data
+    expose: ["9000"]
+    networks: [platform]
+    environment:
+      ALLOW_SIGNUP: "false"
+      DEFAULT_EMAIL: ${MEALIE_OWNER_EMAIL:?Set MEALIE_OWNER_EMAIL in a private environment file}
+      DEFAULT_PASSWORD: ${MEALIE_OWNER_PASSWORD:?Set MEALIE_OWNER_PASSWORD in a private environment file}
+      BASE_URL: ${INTEGRATION_MEALIE_URL:?Set the public HTTPS URL}
+      TZ: Asia/Shanghai
+      DB_ENGINE: sqlite
+      WEB_CONCURRENCY: "1"
+    mem_limit: 768m
+    cpus: 0.75
+    pids_limit: 96
+volumes:
+  mealie-data:

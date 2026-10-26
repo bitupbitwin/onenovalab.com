@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+iib0011/omni-tools
+Version/ref: v0.7.0
+Commit: 5f8f4c7b92060f904b40fafb0649701921fe7746
+Corresponding upstream source: https://github.com/iib0011/omni-tools/tree/5f8f4c7b92060f904b40fafb0649701921fe7746
+
+MIT. Adapted PDF merge/extract/image-to-PDF and JSON/CSV conversion concepts and code from src/pages/tools/. Uses pdf-lib 1.17.1 (MIT). Added input limits and strict page ranges. Only the listed local tools are included; no background removal, OCR or FFmpeg packages.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

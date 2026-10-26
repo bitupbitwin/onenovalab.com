@@ -59,6 +59,7 @@ export function isLive(product: CatalogProduct): boolean {
 
 /** 在线可用的入口。planned 产品没有这个字段，返回 undefined */
 export function toolHrefOf(product: CatalogProduct): string | undefined {
+  if (product.status !== 'live') return undefined;
   return 'toolHref' in product ? product.toolHref : undefined;
 }
 

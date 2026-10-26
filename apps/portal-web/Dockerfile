@@ -32,6 +32,7 @@ RUN corepack enable
 # 根目录 .dockerignore 已排除 node_modules，这里的顺序是第二道防线。
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/portal-web ./apps/portal-web
+COPY integrations/upstreams.lock.json ./integrations/upstreams.lock.json
 COPY --from=deps /repo/node_modules ./node_modules
 COPY --from=deps /repo/apps/portal-web/node_modules ./apps/portal-web/node_modules
 
@@ -40,9 +41,15 @@ COPY --from=deps /repo/apps/portal-web/node_modules ./apps/portal-web/node_modul
 ARG NEXT_PUBLIC_SITE_URL=https://onenovalab.com
 ARG NEXT_PUBLIC_SITE_ENV=production
 ARG NEXT_PUBLIC_API_BASE_URL=/api
+ARG NEXT_PUBLIC_CONVERSION_TOOLS_READY=false
+ARG NEXT_PUBLIC_ACTUAL_BUDGET_READY=false
+ARG NEXT_PUBLIC_MEALIE_READY=false
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_SITE_ENV=${NEXT_PUBLIC_SITE_ENV} \
     NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
+    NEXT_PUBLIC_CONVERSION_TOOLS_READY=${NEXT_PUBLIC_CONVERSION_TOOLS_READY} \
+    NEXT_PUBLIC_ACTUAL_BUDGET_READY=${NEXT_PUBLIC_ACTUAL_BUDGET_READY} \
+    NEXT_PUBLIC_MEALIE_READY=${NEXT_PUBLIC_MEALIE_READY} \
     NEXT_TELEMETRY_DISABLED=1
 
 # public/ 可能为空。Git 不跟踪空目录，仓库里没有它时下面 runtime 阶段的

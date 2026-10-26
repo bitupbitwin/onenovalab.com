@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+spliit-app/spliit
+Version/ref: 1.30.0
+Commit: 28d360d2372b51782d8be92de03d73e220b19dc6
+Corresponding upstream source: https://github.com/spliit-app/spliit/tree/28d360d2372b51782d8be92de03d73e220b19dc6
+
+MIT. Adapted expense allocation and settlements from src/lib/balances.ts. Hamilton rounding and rotating remainder allocation preserved; integer cents throughout. OneNova local-only UI/JSON storage, equal or weighted shares. No PostgreSQL, public sharing links or upstream hosted service.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

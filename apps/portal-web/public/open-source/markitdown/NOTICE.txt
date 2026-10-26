@@ -1,0 +1,12 @@
+OneNova open-source integration · 2026-10-26
+
+microsoft/markitdown
+Version/ref: v0.1.9
+Commit: 21d9c1d01ecc12538dab19811fd247ef2f96ef60
+Corresponding upstream source: https://github.com/microsoft/markitdown/tree/21d9c1d01ecc12538dab19811fd247ef2f96ef60
+
+MIT. Runs the pinned Python package in a bounded private worker. Added file-type/size restrictions, process timeout and temporary-file cleanup. No plugins, AI, URL imports or OCR. Runtime dependency licenses remain in the installed Python packages.
+
+Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
+Integration changes are offered under the upstream code license for the respective adapted module.
+This integration is not an official upstream release or endorsement.

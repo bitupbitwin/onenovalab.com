@@ -17,15 +17,24 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
 
+  // Trust remains in an opaque-origin sandbox. Its public words/audio/sprite
+  // assets need CORS for XHR and WebGL; this grants no access to site data.
+  async headers() {
+    return [{
+      source: '/learn-modules/evolution-of-trust/:path*',
+      headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+    }];
+  },
+
   // 下线的学习模块：静态文件在 public/ 下，从列表摘掉挡不住直达地址。
   // Next 先处理重定向、后查 public/ 文件，所以这里能把整个目录挡住。
   // 临时重定向（不是 308），恢复模块后浏览器不会还记着旧跳转。
   async redirects() {
-    return HIDDEN_LEARN_MODULES.map((slug) => ({
+    return [{ source: '/tools-static/squoosh/editor', destination: '/tools-static/squoosh/index.html', permanent: false }, ...HIDDEN_LEARN_MODULES.map((slug) => ({
       source: `/learn-modules/${slug}/:path*`,
       destination: '/learn',
       permanent: false,
-    }));
+    }))];
   },
 
   // 只在本地开发生效：把 /api 转给本机直接运行的后端（DEV_API_ORIGIN，如 http://localhost:5080），

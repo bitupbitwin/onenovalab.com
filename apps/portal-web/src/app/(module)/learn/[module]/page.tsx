@@ -90,7 +90,7 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
             {found.credit}
           </span>
         )}
-        {'credit' in found && (
+        {'credit' in found && found.slug !== 'evolution-of-trust' && (
           <span
             className="border-line-strong text-muted shrink-0 rounded-[var(--radius-full)] border border-dashed px-2 text-[0.6875rem] sm:hidden"
             title={found.credit}
@@ -100,9 +100,14 @@ export default async function LearnModulePage({ params }: { params: Promise<Para
         )}
         <span className="ml-auto" />
         <SyncStatus />
+        {found.slug === 'evolution-of-trust' && (
+          <a href="/open-source/evolution-of-trust/NOTICE.txt" target="_blank" rel="noopener noreferrer" className="text-muted shrink-0 text-xs underline">
+            <span className="sm:hidden">来源</span><span className="hidden sm:inline">来源与许可</span>
+          </a>
+        )}
         <Link
           href="/"
-          className="text-muted hover:text-fg shrink-0 text-xs font-semibold tracking-tight transition-colors"
+          className={`text-muted hover:text-fg shrink-0 text-xs font-semibold tracking-tight transition-colors ${found.slug === 'evolution-of-trust' ? 'hidden sm:inline' : ''}`}
         >
           {messages.brand.name}
         </Link>
