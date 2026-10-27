@@ -1,11 +1,11 @@
 # 项目进度总结
 
 > **本文是进度的唯一真源。** 不要再新建其他进度文档 —— 多份必然互相矛盾。
-> 更新于 2026-10-26。部署与服务器状态见 [HANDOFF.md](./HANDOFF.md)；文档权威层级见 [README.md](./README.md)。
+> 更新于 2026-10-27。部署与服务器状态见 [HANDOFF.md](./HANDOFF.md)；文档权威层级见 [README.md](./README.md)。
 
 ---
 
-## 2026-10-26：接入用户选定的十个开源项目（本地接入，尚未发布）
+## 2026-10-26：接入用户选定的十个开源项目（首批六项已上线，10-27 验收补充）
 
 依据 [ADR-0022](./adr/0022-selected-open-source-integrations.md) 新增九项产品与一项 Learn，沿用七个人生场景。目录现在是 28 项产品 + 10 项 Learn，共 38 个去重条目。正式名称与归属已登记；固定 commit/版本、许可与改动说明随代码保存。
 
@@ -26,11 +26,13 @@
 
 手机：375 / 390 / 412 CSS 像素下，目录、宝宝/分账/文件/文档/剪辑表单、画图/压缩器外壳未发现整页横向溢出；信任的进化 375 宽完成缩放并保留入口。这是桌面浏览器视口检查，不替代真机、完整触摸、无障碍与性能验收。
 
-剩余部署事项见 [运行手册](./runbook/open-source-integrations.md)。本机 Docker daemon 不可用；GHCR 镜像检查遇到 TLS 连接中断，**未通过 Linux 镜像构建、Nginx `-t`、Actual/Mealie 运行、镜像 digest/扫描与生产容量验收**。新增三个服务的内存上限合计约 1.75 GiB，不能在现有 2 GiB 主机直接全开。Compose converters/budget/recipes 三种配置静态校验通过，Mealie 使用虚构校验值，没有创建真实账号。
+剩余部署事项见 [运行手册](./runbook/open-source-integrations.md)。本机 Docker daemon 不可用；GHCR 镜像检查遇到 TLS 连接中断，**转换 worker 的 Linux 镜像构建、可选 Nginx 配置 `-t`、Actual/Mealie 运行、可选镜像 digest/扫描与生产容量验收尚未完成**。门户与 API 的 Linux 镜像已在本次 Release 构建通过，门户还通过 320 MiB 限制下的容器冒烟检查。新增三个可选服务的内存上限合计约 1.75 GiB，不能在现有 2 GiB 主机直接全开。Compose converters/budget/recipes 三种配置静态校验通过，Mealie 使用虚构校验值，没有创建真实账号。
 
 资源补测：本地独立包按生产相同的 256 MiB Node 堆上限运行，检查页面并以 6 路并发传输全部 567 项静态/许可资源后，观察到 Node 进程 RSS 峰值约 102 MiB、堆使用峰值约 48.4 MiB。仅代表本地 Windows 进程，未包含其他服务、容器开销与真实访客负载。
 
-产品负责人随后确认“把低内存方案推到 main 并自动上线”。首批只启用 6 项浏览器功能；转换 worker、Actual、Mealie 均不启动，三项 GitHub 构建变量已设 false。正在按现有 Release 门禁发布；本轮不直接操作服务器，尚待 CI 容器及线上验收，不将本地通过写成已经上线。
+产品负责人随后确认“把低内存方案推到 main 并自动上线”。实现提交 `ada3ee2` 已推送 main；[CI](https://github.com/bitupbitwin/onenovalab.com/actions/runs/40322165571) 与 [Release](https://github.com/bitupbitwin/onenovalab.com/actions/runs/40322165468) 均成功，Release 于北京时间 2026-10-26 20:34 完成生产部署和公网验证。首批启用 **Baby Buddy、Squoosh、Excalidraw、OmniTools、Spliit、信任的进化** 六项浏览器功能；MarkItDown、Auto-Editor、Actual Budget、Mealie 仍为准备中，转换 worker、Actual、Mealie 均不启动，三项 GitHub 构建变量维持 false。
+
+10-27 线上验收：对 `https://www.onenovalab.com` 执行集成 HTTP 冒烟检查，九项产品/工具/许可页、中文 Learn 资源、沙箱 CORS、未知路由 404、Squoosh 编辑页重载跳转与默认目录可用性标记全部通过。浏览器看到目录共 38 项，新增六项有使用入口，另外四项明确显示准备中；实际完成了线上 OmniTools 的 JSON 格式化并看到结果，Excalidraw 中文画布控件加载完成。四项服务状态均返回 `ready: false`，Actual/Mealie launch 均返回 503。保留前述各项的功能覆盖边界，不将入口/资源可达写成全部功能或真机验收完成。
 
 ## 2026-10-25：修复产品逻辑审查的 11 项缺陷，两款 App 发新版，产品入口改为先看介绍再下载
 

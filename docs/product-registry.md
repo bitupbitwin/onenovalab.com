@@ -126,7 +126,7 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 | L1 | `PID` | `pid` | `/learn/pid` | `learn.onenovalab.com/pid` | 已有本地互动 HTML | V1 移植 |
 | L2 | `FRA` | `fra` | `/learn/fra` | `learn.onenovalab.com/fra` | 已有本地互动 HTML | V1 移植 |
 | L9 | `多帕速算` | `dopa-drill` | `/learn/dopa-drill` | — | **第三方作品原样收录**（非官方中文版，原作 gear_machine，中文化 yuanyang749；代码 MIT，角色与名称仅限非商用），见 ADR-0017 | 已上线 |
-| L10 | `信任的进化` | `evolution-of-trust` | `/learn/evolution-of-trust` | — | Nicky Case 原作 + 吴桐、唐鳳中文翻译（CC0）；字体与音效调整，见 ADR-0022 | 本地移植完成，待发布 |
+| L10 | `信任的进化` | `evolution-of-trust` | `/learn/evolution-of-trust` | — | Nicky Case 原作 + 吴桐、唐鳳中文翻译（CC0）；字体与音效调整，见 ADR-0022 | 已上线（2026-10-26 首批） |
 
 > L3–L8（名著故事馆、百花谱、全国地名速记、车牌字母速记、全国名牌速记、省份名牌连连看）已上线，清单以 `messages.learnModules` 为准。
 
