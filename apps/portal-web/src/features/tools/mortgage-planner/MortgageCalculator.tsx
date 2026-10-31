@@ -45,7 +45,9 @@ const DEFAULTS = {
 type PrepaymentRow = HousePrepayment & { id: number };
 
 function num(value: string, fallback = 0): number {
-  const n = Number(value.trim());
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  const n = Number(trimmed);
   return Number.isFinite(n) ? n : fallback;
 }
 

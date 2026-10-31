@@ -55,11 +55,12 @@ describe('人生记录（ADR-0018）', () => {
 
   it('正文里的原始 HTML 被转义，危险链接协议被替换', () => {
     const html = renderArticle(
-      '<script>alert(1)</script>\n\n[点我](javascript:alert(1)) [站内](/products) [外链](https://example.com)',
+      '<script>alert(1)</script>\n\n[点我](javascript:alert(1)) [协议相对](//evil.example/x) [站内](/products) [外链](https://example.com)',
     );
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('//evil.example');
     expect(html).toContain('href="/products"');
     expect(html).toContain('target="_blank" rel="noreferrer"');
   });

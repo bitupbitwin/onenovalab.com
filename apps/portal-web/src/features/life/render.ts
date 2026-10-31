@@ -23,7 +23,7 @@ const marked = new Marked({
       return escapeHtml(text);
     },
     link({ href, tokens }) {
-      const safe = /^(https?:\/\/|\/)/i.test(href) ? href : '#';
+      const safe = /^(https?:\/\/|\/(?!\/))/i.test(href) ? href : '#';
       const external = /^https?:\/\//i.test(safe);
       const inner = this.parser.parseInline(tokens);
       return `<a href="${escapeHtml(safe)}"${external ? ' target="_blank" rel="noreferrer"' : ''}>${inner}</a>`;

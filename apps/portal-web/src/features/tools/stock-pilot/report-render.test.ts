@@ -9,10 +9,16 @@ describe('renderReport', () => {
     expect(html).toContain('&lt;script&gt;');
   });
 
-  it('only allows http(s) and site-relative links', () => {
-    const html = renderReport('## 来源\n\n[a](javascript:alert(1)) [b](https://example.com)');
+  it('only allows http(s) and site-relative links and blocks protocol-relative URLs or external images', () => {
+    const html = renderReport(
+      '## 来源\n\n[a](javascript:alert(1)) [b](https://example.com) [c](//evil.example/phish) [d](/products) ![tracker](https://evil.example/p.png)',
+    );
     expect(html).toContain('href="#"');
+    expect(html).not.toContain('//evil.example');
+    expect(html).toContain('href="/products"');
     expect(html).toContain('href="https://example.com" target="_blank" rel="noreferrer"');
+    expect(html).not.toContain('<img');
+    expect(html).toContain('tracker');
   });
 
   it('splits the report into a header, cards and a footer', () => {

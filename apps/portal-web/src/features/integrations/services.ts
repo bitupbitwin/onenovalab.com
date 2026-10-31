@@ -1,4 +1,5 @@
 import "server-only";
+import { isIP } from "node:net";
 
 export type ServiceTool = "markitdown" | "auto-editor" | "actual-budget" | "mealie";
 const externalEnv = { "actual-budget": "INTEGRATION_ACTUAL_BUDGET_URL", mealie: "INTEGRATION_MEALIE_URL" } as const;
@@ -78,11 +79,14 @@ function permitted(request: Request) {
     return false;
   }
   if (request.headers.get("sec-fetch-site") === "cross-site") return false;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  const ip = request.headers.get("x-real-ip") || forwarded || "local";
+  const rawIp = request.headers.get("x-real-ip")?.trim();
+  const ip = rawIp && isIP(rawIp) ? rawIp : "local";
   const now = Date.now();
   for (const [key, value] of requests) if (now - value.start > 300000) requests.delete(key);
-  if (requests.size >= 2048 && !requests.has(ip)) return false;
+  if (requests.size >= 2048 && !requests.has(ip)) {
+    const oldest = requests.keys().next().value;
+    if (oldest !== undefined) requests.delete(oldest);
+  }
   const record = requests.get(ip) || { start: now, count: 0 };
   record.count++;
   requests.set(ip, record);

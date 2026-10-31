@@ -194,8 +194,11 @@ export default function BabyBuddyTool() {
                 onClick={() => {
                   setEditing(undefined);
                   setNotes("");
+                  setAmount("");
+                  setDiaper("wet");
                   setStart("");
                   setEnd("");
+                  setError("");
                 }}
               >
                 取消修改

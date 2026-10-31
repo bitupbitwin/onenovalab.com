@@ -33,12 +33,15 @@ const marked = new Marked({
       return escapeHtml(text);
     },
     link({ href, tokens }) {
-      // 只放行 http(s) 与站内相对链接；外链新窗口打开且不带 Referer
-      const safe = /^(https?:\/\/|\/)/i.test(href) ? href : '#';
+      // 只放行 http(s) 与站内相对链接（排除 // 协议相对链接）；外链新窗口打开且不带 Referer
+      const safe = /^(https?:\/\/|\/(?!\/))/i.test(href) ? href : '#';
       const external = /^https?:\/\//i.test(safe);
       // 链接文字交给解析器渲染，其中的原始 HTML 同样走上面的转义
       const inner = this.parser.parseInline(tokens);
       return `<a href="${escapeHtml(safe)}"${external ? ' target="_blank" rel="noreferrer"' : ''}>${inner}</a>`;
+    },
+    image({ text }) {
+      return escapeHtml(text);
     },
     list(token) {
       // 只处理紧凑的无序列表：每一项是一段行内文字

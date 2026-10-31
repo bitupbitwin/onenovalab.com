@@ -42,13 +42,19 @@ export default function SpliitTool() {
         splitMode: mode,
         paidFor: doc.participants
           .filter((p) => !excluded.includes(p.id))
-          .map((p) => ({ participantId: p.id, shares: mode === "EVENLY" ? 1 : Number(weights[p.id] || 1) })),
+          .map((p) => ({ participantId: p.id, shares: mode === "EVENLY" ? 1 : Number(weights[p.id] ?? "1") })),
       };
       setDoc(splitDocumentSchema.parse({ ...doc, expenses: [...doc.expenses, entry] }));
       setTitle("");
       setAmount("");
     } catch (e) {
-      setError(e instanceof Error && !("issues" in e) ? e.message : "请填写账目、有效分摊份数，并至少选择一名参与人。");
+      setError(
+        e instanceof Error && !("issues" in e)
+          ? e.message
+          : doc.participants.some((p) => !p.name.trim())
+            ? "请先为每位参与人填写非空名称。"
+            : "请填写账目、有效分摊份数，并至少选择一名参与人。",
+      );
     }
   }
   return (
@@ -174,7 +180,7 @@ export default function SpliitTool() {
                     max="10000"
                     step="1"
                     className={inputClass + " max-w-28"}
-                    value={weights[p.id] || "1"}
+                    value={weights[p.id] ?? "1"}
                     onChange={(e) => setWeights({ ...weights, [p.id]: e.target.value })}
                   />
                 )}

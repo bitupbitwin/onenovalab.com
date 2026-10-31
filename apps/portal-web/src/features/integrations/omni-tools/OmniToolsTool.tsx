@@ -32,6 +32,7 @@ export default function OmniToolsTool() {
     try {
       if (isText) {
         if (text.length > 2000000) throw new Error("文本不能超过 200 万字符。");
+        await new Promise((resolve) => setTimeout(resolve, 0));
         setResult(
           mode === "json"
             ? JSON.stringify(JSON.parse(text), null, 2)
@@ -49,6 +50,8 @@ export default function OmniToolsTool() {
       )
         throw new Error("最多 20 个文件，每个不超过 10 MB，总计不超过 30 MB。");
       if (mode === "resize") {
+        if (!["image/jpeg", "image/png"].includes(files[0]!.type))
+          throw new Error("调整图片尺寸只接受 PNG 或 JPEG。");
         const pixels = Number(width);
         if (!Number.isInteger(pixels) || pixels < 1 || pixels > 4096) throw new Error("目标宽度应为 1–4096 像素。");
         const bitmap = await createImageBitmap(files[0]!);
@@ -61,10 +64,16 @@ export default function OmniToolsTool() {
           const context = canvas.getContext("2d");
           if (!context) throw new Error("浏览器不支持图片绘制。");
           context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          const outType = files[0]!.type === "image/jpeg" ? "image/jpeg" : "image/png";
+          const outName = outType === "image/jpeg" ? "resized.jpg" : "resized.png";
           const blob = await new Promise<Blob>((resolve, reject) =>
-            canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("图片生成失败。"))), "image/png"),
+            canvas.toBlob(
+              (b) => (b ? resolve(b) : reject(new Error("图片生成失败。"))),
+              outType,
+              outType === "image/jpeg" ? 0.92 : undefined,
+            ),
           );
-          downloadFile(blob, "resized.png", "image/png");
+          downloadFile(blob, outName, outType);
           setResult("图片已生成，请在下载中查看。");
         } finally {
           bitmap.close();

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import { getServerEnv } from '@/lib/env';
 
@@ -10,11 +11,19 @@ import { getServerEnv } from '@/lib/env';
  */
 export const dynamic = 'force-dynamic';
 
+function isValidSecret(expected: string | undefined, actual: string | null): boolean {
+  if (!expected || !actual) return false;
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  const actualBuf = Buffer.from(actual, 'utf8');
+  if (expectedBuf.length !== actualBuf.length) return false;
+  return timingSafeEqual(expectedBuf, actualBuf);
+}
+
 export async function POST(request: Request) {
   const secret = getServerEnv().REVALIDATE_SECRET;
 
   // 未配置密钥时直接拒绝，避免出现无鉴权的失效接口
-  if (!secret || request.headers.get('x-revalidate-secret') !== secret) {
+  if (!isValidSecret(secret, request.headers.get('x-revalidate-secret'))) {
     return Response.json({ code: 'UNAUTHORIZED' }, { status: 401 });
   }
 

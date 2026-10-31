@@ -83,12 +83,13 @@ export function ProgressSync({
         const saved = await putProgress(slug, data, modifiedAt, keepalive && fitsKeepalive(data));
         // 上传途中又有新修改：保持「未上传」，下一次再传
         const latest = readMeta(store, slug);
+        const stillDirty = latest.modifiedAt !== modifiedAt;
         writeMeta(store, slug, {
           version: saved.version,
-          dirty: latest.modifiedAt !== modifiedAt,
+          dirty: stillDirty,
           modifiedAt: latest.modifiedAt ?? saved.modifiedAt,
         });
-        setStatus('synced');
+        setStatus(stillDirty ? 'syncing' : 'synced');
       } catch (error) {
         if (error instanceof OwnerApiError && error.status === 401) {
           authed.current = false;
@@ -139,7 +140,7 @@ export function ProgressSync({
             dirty: true,
             modifiedAt: meta.modifiedAt ?? new Date().toISOString(),
           });
-          void push();
+          await push();
         } else {
           if (server) {
             writeMeta(store, slug, {
