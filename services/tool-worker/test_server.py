@@ -30,11 +30,12 @@ class WorkerTest(unittest.TestCase):
 
     def test_archive_expansion_guard(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "bad.docx"
-            with zipfile.ZipFile(source, "w") as archive:
-                archive.writestr("../secret", "x")
-            with self.assertRaises(ValueError):
-                validate_office(source)
+            for bad_entry in ["../secret", "\\secret", "..\\secret"]:
+                source = Path(directory) / "bad.docx"
+                with zipfile.ZipFile(source, "w") as archive:
+                    archive.writestr(bad_entry, "x")
+                with self.assertRaises(ValueError):
+                    validate_office(source)
 
     @unittest.skipUnless(importlib.util.find_spec("markitdown"), "MarkItDown not installed")
     def test_real_html_conversion(self):

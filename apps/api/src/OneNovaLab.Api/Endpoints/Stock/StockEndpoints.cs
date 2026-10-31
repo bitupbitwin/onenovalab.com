@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.DataProtection;
+using OneNovaLab.Application.Abstractions;
 using OneNovaLab.Infrastructure.Security;
 using OneNovaLab.Infrastructure.Stock;
 
@@ -81,21 +82,21 @@ public static class StockEndpoints
         }).RequireRateLimiting(LoginLimit);
         var owner = root.MapGroup("").RequireAuthorization("stock-owner").RequireRateLimiting(RequestLimit);
         owner.MapPost("/logout", async (HttpContext h) => { await h.SignOutAsync(Scheme); return Results.NoContent(); });
-        owner.MapGet("/jobs", async (StockJobStore store, CancellationToken ct) =>
+        owner.MapGet("/jobs", async (StockJobStore store, IClock clock, CancellationToken ct) =>
         {
             var (worker,jobs) = await store.List("owner", ct);
             return Results.Ok(new {
-                workerOnline = worker is not null && worker.LastSeen > DateTimeOffset.UtcNow.AddSeconds(-90),
+                workerOnline = worker is not null && worker.LastSeen > clock.UtcNow.AddSeconds(-90),
                 methods = worker?.Methods.Split(',',StringSplitOptions.RemoveEmptyEntries) ?? [],
                 capacityAvailable = worker?.CapacityAvailable ?? false,
                 jobs = jobs.Select(Summary)
             });
         });
-        owner.MapPost("/jobs", async (CreateRequest input, StockJobStore store, CancellationToken ct) =>
+        owner.MapPost("/jobs", async (CreateRequest input, StockJobStore store, IClock clock, CancellationToken ct) =>
         {
             if (input.RequestId == Guid.Empty || !StockJobStore.Methods.Contains(input.Method) || input.Ticker is null ||
                 !Regex.IsMatch(input.Ticker, "^[0-9]{6}$") || !DateOnly.TryParseExact(input.Date,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var date) ||
-                date < new DateOnly(2000,1,1) || date > DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8))) return Error("invalid_input",400);
+                date < new DateOnly(2000,1,1) || date > DateOnly.FromDateTime(clock.UtcNow.UtcDateTime.AddHours(8))) return Error("invalid_input",400);
             if (input.Method == "trading-agents" && !input.ConfirmPaid) return Error("paid_confirmation_required",400);
             var (job,error) = await store.Create("owner",input.RequestId,input.Method,input.Ticker,date,ct);
             return error is null ? Results.Ok(Summary(job!)) : Error(error);

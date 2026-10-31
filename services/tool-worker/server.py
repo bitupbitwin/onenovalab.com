@@ -33,7 +33,7 @@ def validate_office(path):
         infos = archive.infolist()
         if len(infos) > 1000 or sum(i.file_size for i in infos) > 30_000_000:
             raise ValueError("Office archive is too large")
-        if any(i.flag_bits & 1 or i.filename.startswith(("/", "\\\\")) or ".." in Path(i.filename).parts for i in infos):
+        if any(i.flag_bits & 1 or i.filename.startswith(("/", "\\")) or ".." in Path(i.filename.replace("\\", "/")).parts for i in infos):
             raise ValueError("Invalid Office archive")
         if any("vbaproject" in i.filename.lower() for i in infos):
             raise ValueError("Office macros are not supported")
@@ -58,8 +58,6 @@ def process_file(kind, body, suffix, threshold=-30, margin=0.2):
     if kind == "markitdown":
         if suffix not in DOC_TYPES or len(body) > MAX_DOC:
             raise ValueError("Unsupported document or size")
-        if importlib.util.find_spec("markitdown") is None:
-            raise RuntimeError("MarkItDown is not installed")
     elif kind == "auto-editor":
         if suffix not in VIDEO_TYPES or len(body) > MAX_VIDEO:
             raise ValueError("Unsupported video or size")
@@ -74,6 +72,8 @@ def process_file(kind, body, suffix, threshold=-30, margin=0.2):
         source.write_bytes(body)
         if kind == "markitdown":
             validate_office(source)
+            if importlib.util.find_spec("markitdown") is None:
+                raise RuntimeError("MarkItDown is not installed")
             target = Path(folder) / "document.md"
             run_process([sys.executable, "-I", str(ROOT / "convert_document.py"), str(source), str(target)], 40)
             mime = "text/markdown; charset=utf-8"
