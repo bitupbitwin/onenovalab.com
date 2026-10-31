@@ -56,6 +56,9 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://onenovalab.com
           NEXT_PUBLIC_SITE_ENV: production
           NEXT_PUBLIC_API_BASE_URL: /api
+          NEXT_PUBLIC_CONVERSION_TOOLS_READY: ${{ vars.NEXT_PUBLIC_CONVERSION_TOOLS_READY || 'false' }}
+          NEXT_PUBLIC_ACTUAL_BUDGET_READY: ${{ vars.NEXT_PUBLIC_ACTUAL_BUDGET_READY || 'false' }}
+          NEXT_PUBLIC_MEALIE_READY: ${{ vars.NEXT_PUBLIC_MEALIE_READY || 'false' }}
         run: pnpm --filter portal-web build
 
   backend:
@@ -113,3 +116,6 @@ jobs:
 
       - name: 股票工作器 Python 回归测试
         run: python3 -m unittest discover -s scripts/stock -p 'test_*.py'
+
+      - name: 转换工作器 Python 单元测试
+        run: python3 -m unittest discover -s services/tool-worker -p 'test_*.py'

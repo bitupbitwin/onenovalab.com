@@ -27,6 +27,7 @@ usage(){ die "用法：$0 <portal-web|api|all> <version>"; }
 
 # 生产必须固定到明确版本或 git SHA，latest 不可作为唯一版本依据
 [[ "${VERSION}" == "latest" ]] && die "生产部署不接受 latest，请使用明确版本或 git-<short-sha>"
+[[ "${ALLOW_LEGACY_DEPLOY:-0}" == "1" ]] || die "deploy.sh 已废弃（只更新 *_VERSION 而不更新 *_DIGEST，在 tag@digest 配置下不会换镜像）。请使用 ci-deploy.sh"
 
 cd "${ONENOVA_ROOT}"
 [[ -f docker-compose.yml ]] || die "找不到 ${ONENOVA_ROOT}/docker-compose.yml"

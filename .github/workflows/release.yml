@@ -96,6 +96,9 @@ jobs:
       - name: 股票工作器 Python 回归测试
         run: python3 -m unittest discover -s scripts/stock -p 'test_*.py'
 
+      - name: 转换工作器 Python 单元测试
+        run: python3 -m unittest discover -s services/tool-worker -p 'test_*.py'
+
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
