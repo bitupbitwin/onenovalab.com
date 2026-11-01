@@ -188,7 +188,7 @@ typedef enum { PLANT_MODE = 0, OPEN_MODE, CLOSE_MODE, ERR_MODE } E_IC_TYPE;
 
 - 注册逐点回调 `fra_data_callbackfunc`(每测完一个频点实时推给 GUI);
 - `fra_fpga_set_sine_state(os, amp, phase)` 存正弦参数;
-- `fra_fpga_init()` → `puya_logspace(min, max, n, 10, freq_list)` 生成**对数均分频点表**(Bode 图横轴是对数的,对数分布让低频高频信息量均衡)。
+- `fra_fpga_init()` → 生成**对数均分频点表**(Bode 图横轴是对数的,对数分布让低频高频信息量均衡)。
 
 ### 第 4 步:一次性硬件设置 — `fra_fpga_setup()`(fra_fpga_ctrl.c)
 
