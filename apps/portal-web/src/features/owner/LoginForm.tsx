@@ -1,21 +1,21 @@
 'use client';
 
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
-import { getSession, login, logout, OwnerApiError } from './api';
+import { getSession, login, OwnerApiError } from './api';
 
 const text = messages.account;
 
-type State = 'checking' | 'signed-out' | 'signed-in';
+type State = 'checking' | 'signed-out';
 
 function describe(error: unknown): string {
   const code = error instanceof OwnerApiError ? error.code : 'network';
   return code in text.errors ? text.errors[code as keyof typeof text.errors] : text.errors.network;
 }
 
-/** 站长登录（ADR-0019）：只有一个密码框，没有用户名，也没有注册入口。 */
 export function LoginForm() {
+  const router = useRouter();
   const [state, setState] = useState<State>('checking');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,9 +23,15 @@ export function LoginForm() {
 
   useEffect(() => {
     getSession()
-      .then((s) => setState(s.authenticated ? 'signed-in' : 'signed-out'))
+      .then((s) => {
+        if (s.authenticated) {
+          router.replace('/');
+        } else {
+          setState('signed-out');
+        }
+      })
       .catch(() => setState('signed-out'));
-  }, []);
+  }, [router]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -34,51 +40,15 @@ export function LoginForm() {
     try {
       await login(password);
       setPassword('');
-      setState('signed-in');
+      router.replace('/');
     } catch (e) {
       setError(describe(e));
-    } finally {
       setBusy(false);
     }
   }
 
-  async function signOut() {
-    setBusy(true);
-    try {
-      await logout();
-    } catch {
-      // 会话已失效也算退出成功
-    }
-    setBusy(false);
-    setState('signed-out');
-  }
-
   if (state === 'checking') {
     return <p className="text-muted mt-8 text-sm">{text.checking}</p>;
-  }
-
-  if (state === 'signed-in') {
-    return (
-      <div className="border-line mt-8 flex flex-col gap-4 rounded-[var(--radius-lg)] border p-6">
-        <p className="text-sm">{text.signedIn}</p>
-        <div className="flex items-center gap-4">
-          <Link
-            href="/learn"
-            className="bg-impact text-impact-contrast inline-flex h-10 items-center rounded-[var(--radius-md)] px-5 text-sm font-semibold"
-          >
-            {text.goLearn}
-          </Link>
-          <button
-            type="button"
-            onClick={signOut}
-            disabled={busy}
-            className="text-brand cursor-pointer text-sm disabled:opacity-60"
-          >
-            {text.logout}
-          </button>
-        </div>
-      </div>
-    );
   }
 
   return (
