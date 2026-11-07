@@ -24,7 +24,7 @@ const t = messages.tools.mortgagePlanner;
  * App 里点「立即计算」跳结果页；Web 上结果直接实时显示在右侧，这是唯一的交互差异。
  *
  * 默认值以 App 的 house_provider 为基础：420 万 / 首付 200 万 / 公积金 200 万 /
- * 公积金 2.6% 360 期 / 商贷 3.95% 360 期 / 中介费 2% / 契税 1%。
+ * 公积金 2.6% 360 期 / 商贷 3.05% 360 期 / 中介费 2% / 契税 1%。
  * 公积金利率按上海首套住房、5 年以上档设置（2025-05-08 起执行），可手动调整。
  */
 
@@ -39,7 +39,7 @@ const DEFAULTS = {
   pfLoanAmount: '200',
   pfAnnualRate: '2.6000',
   pfTermMonths: '360',
-  commercialAnnualRate: '3.9500',
+  commercialAnnualRate: '3.0500',
   commercialTermMonths: '360',
 };
 
@@ -78,7 +78,7 @@ export function MortgageCalculator() {
       pfLoanAmount: num(form.pfLoanAmount) * WAN,
       pfAnnualRate: num(form.pfAnnualRate, Number(DEFAULTS.pfAnnualRate)) / 100,
       pfTermMonths: Math.round(num(form.pfTermMonths, 360)),
-      commercialAnnualRate: num(form.commercialAnnualRate, 3.95) / 100,
+      commercialAnnualRate: num(form.commercialAnnualRate, Number(DEFAULTS.commercialAnnualRate)) / 100,
       commercialTermMonths: Math.round(num(form.commercialTermMonths, 360)),
       repaymentType: type,
       prepaymentMode: mode,

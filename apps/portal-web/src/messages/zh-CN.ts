@@ -646,7 +646,7 @@ export const messages = {
       commercialAmountFormula: '（= 贷款总额 − 公积金）',
       annualRate: '年利率',
       pfRateHint: '2.6000',
-      commercialRateHint: '3.9500',
+      commercialRateHint: '3.0500',
       term: '期限',
       termHint: '360',
       termUnit: '月',
