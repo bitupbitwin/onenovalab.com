@@ -645,7 +645,7 @@ export const messages = {
       autoDerived: '自动推算',
       commercialAmountFormula: '（= 贷款总额 − 公积金）',
       annualRate: '年利率',
-      pfRateHint: '3.0500',
+      pfRateHint: '2.6000',
       commercialRateHint: '3.9500',
       term: '期限',
       termHint: '360',

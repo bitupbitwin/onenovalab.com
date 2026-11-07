@@ -80,13 +80,13 @@ describe("审计：核心与独立实现逐案一致", () => {
       housePrice: 4.2e6,
       downPayment: 2e6,
       pfLoanAmount: 2e6,
-      pfAnnualRate: 0.0305,
+      pfAnnualRate: 0.026,
       pfTermMonths: 360,
       commercialAnnualRate: 0.0395,
       commercialTermMonths: 360,
       repaymentType: "equalPayment",
     });
-    expect(r.firstMonthPayment).toBeCloseTo(annuity(2e6, 0.0305, 360) + annuity(2e5, 0.0395, 360), 6);
+    expect(r.firstMonthPayment).toBeCloseTo(annuity(2e6, 0.026, 360) + annuity(2e5, 0.0395, 360), 6);
   });
 
   it("年冲不多付利息，且不晚于月冲还清", () => {
