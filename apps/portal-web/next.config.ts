@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // standalone 产出只含运行时所需文件，运行镜像不含 node_modules 全量与构建工具。
   // 这是 300 MB 容器限额下能跑起来的前提（技术实施方案 §5.5、ADR-0003）。
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/learn-modules/*/*': ['./private/learn-modules/**/*'],
+  },
 
   reactStrictMode: true,
   poweredByHeader: false,

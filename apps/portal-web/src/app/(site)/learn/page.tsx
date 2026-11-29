@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { ownerLearnCategory, ownerLearnModules } from '@/features/learn/private-modules';
+import { hasOwnerSession } from '@/features/owner/server-session';
 import { messages } from '@/messages/zh-CN';
 
 export const metadata: Metadata = {
@@ -8,14 +10,17 @@ export const metadata: Metadata = {
 };
 
 const text = messages.learn;
-type LearnModule = (typeof messages.learnModules)[number];
+type LearnModule = (typeof messages.learnModules)[number] | (typeof ownerLearnModules)[number];
 
 /** 有模块的分类才出现（某个分类的模块全部下线时，侧栏和分组都不显示它） */
-function categories() {
-  return messages.learnCategories
+function categories(modules: readonly LearnModule[], owner: boolean) {
+  const visibleCategories = owner
+    ? [ownerLearnCategory, ...messages.learnCategories]
+    : messages.learnCategories;
+  return visibleCategories
     .map((category) => ({
       ...category,
-      modules: messages.learnModules.filter((m) => m.category === category.code),
+      modules: modules.filter((m) => m.category === category.code),
     }))
     .filter((category) => category.modules.length > 0);
 }
@@ -25,7 +30,7 @@ function categories() {
  *
  * 左栏按分类筛选（?cat=），沿用产品中心的侧栏样式，手机上收成横向滑动的按钮。
  * 「全部」时按分类分组；卡片做成紧凑小卡，宽屏一行四张。
- * 模块本体是自包含的静态 HTML，放在 public/learn-modules/ 下，由 /learn/[module] 用 iframe 嵌入。
+ * 公开模块与已验证会话可见的模块使用相同的分类与卡片布局。
  */
 export default async function LearnPage({
   searchParams,
@@ -33,7 +38,9 @@ export default async function LearnPage({
   searchParams: Promise<{ cat?: string }>;
 }) {
   const { cat } = await searchParams;
-  const groups = categories();
+  const owner = await hasOwnerSession();
+  const modules = owner ? [...messages.learnModules, ...ownerLearnModules] : messages.learnModules;
+  const groups = categories(modules, owner);
   const active = groups.find((group) => group.code === cat);
   const shown = active ? [active] : groups;
 
@@ -50,7 +57,7 @@ export default async function LearnPage({
                 className="on-catalog-option on-catalog-option-all"
               >
                 {text.allLabel}
-                <small>{messages.learnModules.length}</small>
+                <small>{modules.length}</small>
               </Link>
             </li>
             {groups.map((group) => (
@@ -101,7 +108,7 @@ export default async function LearnPage({
 
 function ModuleCard({ module }: { module: LearnModule }) {
   return (
-    <Link href={'/learn/' + module.slug} className="on-learn-card">
+    <Link href={'/learn/' + module.slug} prefetch={'files' in module ? false : undefined} className="on-learn-card">
       <span className="on-learn-meta on-numeric">{module.meta}</span>
       <strong>{module.title}</strong>
       <span className="on-learn-blurb">{module.blurb}</span>

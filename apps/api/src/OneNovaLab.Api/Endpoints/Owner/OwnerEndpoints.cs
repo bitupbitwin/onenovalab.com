@@ -16,7 +16,7 @@ namespace OneNovaLab.Api.Endpoints.Owner;
 ///
 /// 网站不开放注册：只有一个站长，密码复用股票工作台的 STOCK_OWNER_PASSWORD_HASH，
 /// 输错次数与股票工作台共用同一个全站上限（StockLoginGuard）和按 IP 的登录限流，
-/// 多一个入口不会让可猜测次数翻倍。Cookie 只发往 /api/v1/me，与股票工作台的 Cookie 互不相通。
+/// 多一个入口不会让可猜测次数翻倍。站长 Cookie 也用于学习页的服务端身份校验，与股票工作台的 Cookie 互不相通。
 /// </summary>
 public static class OwnerEndpoints
 {
@@ -33,8 +33,9 @@ public static class OwnerEndpoints
         // 默认方案仍是股票工作台；这里只登记一个按名字使用的方案
         services.AddAuthentication().AddCookie(Scheme, o =>
         {
-            o.Cookie.Name = "onenova.owner"; o.Cookie.HttpOnly = true;
-            o.Cookie.SameSite = SameSiteMode.Strict; o.Cookie.Path = "/api/v1/me";
+            // 新名字避免原先仅限 /api/v1/me 的 Cookie 与站点级 Cookie 并存时产生歧义。
+            o.Cookie.Name = "onenova.owner.session"; o.Cookie.HttpOnly = true;
+            o.Cookie.SameSite = SameSiteMode.Strict; o.Cookie.Path = "/";
             o.Cookie.SecurePolicy = env.IsProduction() ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
             // 只有站长自己的设备会登录，给 30 天、随使用顺延；API 重启或改密码都会让它失效
             o.ExpireTimeSpan = TimeSpan.FromDays(30); o.SlidingExpiration = true;

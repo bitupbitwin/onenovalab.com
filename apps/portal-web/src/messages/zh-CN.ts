@@ -155,12 +155,6 @@ export const messages = {
       href: '/learn/dopa-drill',
     },
     {
-      date: '2026-10-24',
-      title: 'PID、FRA 学习模块恢复上线',
-      scene: 'work',
-      href: '/learn/pid',
-    },
-    {
       date: '2026-10-05',
       title: '新手父母增加待产包清单',
       scene: 'family',
@@ -257,8 +251,8 @@ export const messages = {
     {
       name: '工作里的卡点',
       scene: 'work',
-      why: '调串口、学控制原理，通用工具总缺最常用的那几个功能。',
-      tools: ['xcom-plus', 'xcom-plus-native', 'pid', 'fra', 'image-harvester'],
+      why: '调串口、批量抓图，通用工具总缺最常用的那几个功能。',
+      tools: ['xcom-plus', 'xcom-plus-native', 'image-harvester'],
     },
     {
       name: '跟上 AI',
@@ -380,7 +374,7 @@ export const messages = {
     {
       code: 'work',
       name: '搞定工作',
-      subtitle: '串口调试、控制原理、批量抓图',
+      subtitle: '串口调试、批量抓图',
       note: '工作里反复卡住的地方，干脆自己动手做个工具。',
       tone: 'aqua',
       icon: 'toolbox',
@@ -1203,11 +1197,7 @@ export const messages = {
 
   learn: {
     title: '互动学习',
-    // 讲工程原理的 PID、FRA 都下线时，副标题不再提仿真和工程原理；恢复任一个就自动换回原句
-    subtitle:
-      isHiddenLearnModule('pid') && isHiddenLearnModule('fra')
-        ? '用测验、速记和即时反馈学东西：从名著、花卉到全国地名、车牌和名牌，而不是死记硬背。'
-        : '用仿真、测验和即时反馈学东西：从工程原理到名著、花卉和全国常识，而不是死记硬背。',
+    subtitle: '用测验、速记和即时反馈学东西：从名著、花卉到全国地名、车牌和名牌，而不是死记硬背。',
     openModule: '开始学',
     categoryLabel: '分类',
     allLabel: '全部',
@@ -1219,7 +1209,7 @@ export const messages = {
   },
 
   /*
-   * Learn 模块注册表。对应产品注册表 §2。
+   * 公开 Learn 模块注册表。对应产品注册表 §2。
    *
    * 当前是移植三阶段的**第一阶段**：原样移植 HTML/JS/CSS，接入 OneNova Learn 导航壳。
    * 第二阶段统一样式与令牌，第三阶段组件化并接入学习进度。
@@ -1234,7 +1224,6 @@ export const messages = {
    */
   /* 学习页侧栏的分类（ADR-0020）。模块用 category 引用 code；数组顺序即展示顺序 */
   learnCategories: [
-    { code: 'engineering', name: '工程原理' },
     { code: 'memory', name: '全国速记' },
     { code: 'literature', name: '名著故事' },
     { code: 'nature', name: '自然观察' },
@@ -1253,27 +1242,6 @@ export const messages = {
       scenes: ['learning'],
       origin: 'adapted',
       credit: '原作 Nicky Case，中文翻译吴桐、唐鳳（dccxi/trust-zh-CN），主作品与翻译 CC0；背景音乐 Komiku（CC0），音效改为本站合成。',
-    },
-    {
-      slug: 'pid',
-      name: 'PID',
-      title: 'PID 交互式教学实验室',
-      blurb: '用四个真实场景理解 PID：直流电机调速、恒温箱控温、无人机定高、摄像头光学防抖。',
-      meta: '10 个仿真画布 · 4 个场景',
-      entry: '/learn-modules/pid/pid-tutorial.html',
-      category: 'engineering',
-      scenes: ['work', 'learning'],
-    },
-    {
-      slug: 'fra',
-      name: 'FRA',
-      title: 'FRA 测试学习包',
-      blurb:
-        '频率响应分析：扫频与 Bode 图、FPGA 在测试里做了什么、三种测试模式，以及一个 PID ↔ PM/GM 交互实验台。',
-      meta: '1 篇主文档 · 4 个动画',
-      entry: '/learn-modules/fra/index.html',
-      category: 'engineering',
-      scenes: ['work', 'learning'],
     },
     {
       slug: 'mingzhu-stories',
@@ -1411,6 +1379,7 @@ export const messages = {
     signedIn: '已登录。打开任意学习模块，进度会自动同步。',
     goLearn: '去学习',
     logout: '退出登录',
+    logoutFailed: '退出失败，请重试。',
     /* 页头头像菜单：登录后取代「登录」按钮 */
     menu: {
       label: '站长菜单',

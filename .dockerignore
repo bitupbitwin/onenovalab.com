@@ -55,6 +55,7 @@ data
 docs
 *.md
 !README.md
+!apps/portal-web/private/learn-modules/**/*.md
 **/.DS_Store
 **/Thumbs.db
 **/*.log

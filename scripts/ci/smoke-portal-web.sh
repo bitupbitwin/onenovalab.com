@@ -88,9 +88,19 @@ check /products                  200
 check /products/xcom-plus        200
 check /downloads                 200
 check /tools/mortgage-planner    200
-# 模块页样本取一个始终在线的模块；PID、FRA 等可能被「下线开关」隐藏，不能当样本
+# 公开学习模块与仅站长可见的学习模块
 check /learn/baihuapu            200
 check /learn                     200
+check /learn/pid                 404
+check /learn/fra                 404
+check /learn-modules/pid/pid-tutorial.html 404
+check /learn-modules/fra/index.html 404
+check /learn-modules/fra/anim4_pid_bode.html 404
+check /learn-modules/fra/FRA%E6%B5%8B%E8%AF%95%E8%AF%A6%E8%A7%A3.md 404
+smoke_learn="$(curl -fsS --max-time 10 "${BASE}/learn")"
+if [[ "$smoke_learn" =~ /learn/(pid|fra) ]] || [[ "$smoke_learn" == *工程原理* ]]; then
+    printf '  FAIL  访客的学习页显示了站长模块\n'; FAILED=1
+fi
 check /legal/privacy             200
 # 扫描器路径必须 404，且不得被渲染进缓存（dynamicParams = false）
 check /downloads/.env            404

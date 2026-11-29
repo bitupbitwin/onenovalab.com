@@ -34,15 +34,15 @@ public class OwnerAuthTests
     }
 
     [Fact]
-    public async Task OwnerCookieIsPrivateScopedAndLogoutClearsIt()
+    public async Task OwnerCookieIsSiteScopedAndLogoutClearsIt()
     {
         using var app = new StockAuthFactory(true); using var client = Client(app);
         var r = await client.PostAsJsonAsync("/api/v1/me/login", new { password = StockAuthFactory.Password });
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         var cookie = string.Join(";", r.Headers.GetValues("Set-Cookie")).ToLowerInvariant();
-        Assert.Contains("onenova.owner", cookie);
+        Assert.Contains("onenova.owner.session=", cookie);
         Assert.Contains("httponly", cookie); Assert.Contains("secure", cookie); Assert.Contains("samesite=strict", cookie);
-        Assert.Contains("path=/api/v1/me", cookie);
+        Assert.Contains("path=/;", cookie);
         Assert.Contains("\"authenticated\":true", await client.GetStringAsync("/api/v1/me/session"));
         var logout = await client.PostAsJsonAsync("/api/v1/me/logout", new { });
         Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);

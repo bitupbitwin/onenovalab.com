@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { getSession, login, OwnerApiError } from './api';
@@ -15,7 +14,6 @@ function describe(error: unknown): string {
 }
 
 export function LoginForm() {
-  const router = useRouter();
   const [state, setState] = useState<State>('checking');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,13 +23,13 @@ export function LoginForm() {
     getSession()
       .then((s) => {
         if (s.authenticated) {
-          router.replace('/');
+          window.location.replace('/');
         } else {
           setState('signed-out');
         }
       })
       .catch(() => setState('signed-out'));
-  }, [router]);
+  }, []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -40,7 +38,7 @@ export function LoginForm() {
     try {
       await login(password);
       setPassword('');
-      router.replace('/');
+      window.location.replace('/');
     } catch (e) {
       setError(describe(e));
       setBusy(false);

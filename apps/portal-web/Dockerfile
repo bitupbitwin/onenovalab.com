@@ -68,6 +68,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    INTERNAL_API_BASE_URL=http://api:8080/api \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     TZ=Asia/Shanghai
