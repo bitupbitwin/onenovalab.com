@@ -147,6 +147,9 @@ export const messages = {
    * 只记录公开功能，站长专属内容不列入。scene 可省略（网站本身的变化），href 必须是访客能打开的地址。
    */
   updates: [
+    { date: '2026-12-12', title: '待产包分袋清单与新生儿问答', scene: 'family', href: '/tools/fresh-parents#bag' },
+    { date: '2026-12-12', title: '新房家电清单与预算试算', scene: 'life', href: '/life/new-home' },
+    { date: '2026-12-12', title: 'Model Y 的里程与续航记录', scene: 'life', href: '/life/model-y' },
     { date: '2026-12-12', title: '一周菜单与购物清单上线', scene: 'life', href: '/tools/mealie' },
     { date: '2026-12-12', title: '自制记忆卡片，按时复习', scene: 'learning', href: '/tools/anki' },
     { date: '2026-12-12', title: '新增进制转换和文本编解码', scene: 'work', href: '/tools/it-tools' },
@@ -243,11 +246,29 @@ export const messages = {
       current: true,
     },
     {
+      id: 'new-home',
+      when: '入住前',
+      status: '预算示例',
+      stage: '新房安家',
+      problem: '全屋家电要花多少钱？哪些尺寸得在定柜之前确认，哪些可以等入住再添？',
+      scene: 'life',
+      tools: ['mortgage-planner'],
+    },
+    {
       id: 'site',
       when: '2026',
       status: '这个网站',
       stage: '把工具放到一个地方',
       problem: '工具越做越多，按手机、网页、电脑分类说不清；改成按人生场景分类，也开始写记录。',
+      tools: [],
+    },
+    {
+      id: 'model-y',
+      when: '2024.11',
+      status: '用车记录',
+      stage: '买车与日常出行',
+      problem: '开了三万多公里，Model Y 的表显续航变了多少？留一份可以回头对照的记录。',
+      scene: 'life',
       tools: [],
     },
   ],
@@ -482,7 +503,7 @@ export const messages = {
       eyebrow: '刷一遍，心里有底',
       title: '新手父母',
       subtitle:
-        '育儿知识自测，外加待产包和宝宝前期准备两份清单。练习模式即时看解析，考试模式一次测完看成绩。',
+        '按妈妈和宝宝分装产房、住院用品，查阅新生儿问答，也可以做知识自测、勾选回家前的准备清单。',
       privacy: '答题记录只留在这次会话里；清单勾选只存在你这台设备的浏览器里，不上传。',
 
       /* 育儿医疗内容，免责必须在最前面且不可折叠 */
@@ -520,6 +541,7 @@ export const messages = {
       tabsLabel: '新手父母功能',
       tabQuiz: '知识自测',
       tabBag: '待产包清单',
+      tabFaq: '新生儿问答',
       tabPrep: '前期准备清单',
       checklistProgress: '已备 {done} / {total} 项',
       checklistProgressLabel: '准备进度',
@@ -980,10 +1002,10 @@ export const messages = {
       displayName: '新手父母',
       containers: ['online'],
       scenes: ['family'],
-      keywords: '育儿 宝宝 新生儿 喂奶 待产包 新手爸妈',
+      keywords: '育儿 宝宝 新生儿 喂奶 待产包 新手爸妈 产房 住院 分娩 问答',
       problem: '新手父母该学的东西零散，不知道自己到底掌握了没有。',
       blurb:
-        '育儿知识自测，覆盖新生儿护理、喂养、常见疾病和家庭急救等；另有待产包与宝宝前期准备两份可勾选清单。题目经审核后才公开，正在陆续增加。',
+        '分袋整理产房和住院用品，查喂养、照护与产后复查问答，勾选回家前的准备清单。知识自测题经审核后才公开。',
       status: 'live',
       toolHref: '/tools/fresh-parents',
     },

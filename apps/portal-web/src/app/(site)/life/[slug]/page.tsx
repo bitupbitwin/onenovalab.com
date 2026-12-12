@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findArticle, readingMinutes, visibleArticles } from '@/features/life/articles';
 import { resolveEntries } from '@/features/life/LifeTools';
+import { AppliancePlanner, CarRecord } from '@/features/life/Milestones';
 import { renderArticle } from '@/features/life/render';
 import {
   entryDetailHref,
@@ -69,6 +70,8 @@ export default async function LifeArticlePage({ params }: { params: Promise<Para
           </div>
           <h1 className="on-heading-cjk">{article.title}</h1>
           <p className="on-article-lead">{article.summary}</p>
+          {slug === 'new-home' && <AppliancePlanner />}
+          {slug === 'model-y' && <CarRecord />}
           <div
             className="on-article-prose"
             // 正文由 render.ts 转义原始 HTML、过滤链接协议后生成

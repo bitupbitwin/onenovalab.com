@@ -4,14 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { startSession, type SessionMode, type SessionQuestion } from './actions';
 import { BABY_PREP, HOSPITAL_BAG } from './checklists';
+import { NewbornFAQ } from './NewbornFAQ';
 import { PrepChecklist } from './PrepChecklist';
 
 const t = messages.tools.freshParents;
 
-type Tab = 'quiz' | 'bag' | 'prep';
+type Tab = 'quiz' | 'bag' | 'faq' | 'prep';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'quiz', label: t.tabQuiz },
   { id: 'bag', label: t.tabBag },
+  { id: 'faq', label: t.tabFaq },
   { id: 'prep', label: t.tabPrep },
 ];
 
@@ -46,11 +48,13 @@ export function FreshParentsTool({
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  // 地址带 #bag / #prep 时直接打开对应清单，方便分享
+  // 清单和问答可以通过地址片段直接分享
   const [tab, setTab] = useState<Tab>('quiz');
   useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    if (hash === 'bag' || hash === 'prep') setTab(hash);
+    const sync = () => setTab(TABS.find((item) => '#' + item.id === window.location.hash)?.id ?? 'quiz');
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
   }, []);
   function openTab(next: Tab) {
     setTab(next);
@@ -141,7 +145,7 @@ export function FreshParentsTool({
         {t.disclaimer}
       </p>
 
-      <div role="tablist" aria-label={t.tabsLabel} className="border-line flex gap-1 border-b">
+      <div role="tablist" aria-label={t.tabsLabel} className="border-line grid grid-cols-2 gap-1 border-b sm:flex">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -161,6 +165,7 @@ export function FreshParentsTool({
         ))}
       </div>
 
+      {tab === 'faq' && <NewbornFAQ openBag={() => openTab('bag')} />}
       {tab === 'bag' && <PrepChecklist list={HOSPITAL_BAG} />}
       {tab === 'prep' && <PrepChecklist list={BABY_PREP} />}
 
