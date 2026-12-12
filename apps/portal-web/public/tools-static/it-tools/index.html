@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- OneNova Lab, 2026-12-12. GPL-3.0-only. See NOTICE.txt for credits and changes. -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>开发者转换工具</title>
+    <link rel="stylesheet" href="../local-tools.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <nav aria-label="工具">
+          <button data-page="integer" aria-pressed="true">整数进制</button>
+          <button data-page="codec" aria-pressed="false">文本编解码</button>
+          <button data-page="uuid" aria-pressed="false">UUID 生成</button>
+        </nav>
+        <small id="metric" class="mono"></small>
+      </header>
+      <section id="integer" class="stack">
+        <div class="stack">
+          <label for="digits">输入整数</label>
+          <div class="row">
+            <select id="radix" aria-label="输入进制">
+              <option value="10">十进制</option>
+              <option value="16">十六进制</option>
+              <option value="2">二进制</option>
+              <option value="8">八进制</option>
+            </select>
+            <input class="mono" id="digits" value="255" maxlength="2052" autocomplete="off" spellcheck="false" />
+            <button id="clear">清空</button>
+          </div>
+          <p class="hint">支持负数和大整数。选择对应进制后，可带 0x、0b 或 0o 前缀，最多 2048 位。</p>
+        </div>
+        <div id="bases"></div>
+      </section>
+      <section id="codec" hidden class="stack">
+        <div class="pair">
+          <label
+            >转换方式<select id="format">
+              <option value="base64">Base64</option>
+              <option value="safe">Base64 URL 安全版</option>
+              <option value="url">URL 参数</option>
+              <option value="binary">二进制字节</option>
+              <option value="entity">HTML 十进制字符实体</option>
+            </select></label
+          >
+          <label
+            >方向<select id="direction">
+              <option value="encode">编码</option>
+              <option value="decode">解码</option>
+            </select></label
+          >
+        </div>
+        <div class="pair">
+          <label
+            >输入<textarea
+              id="input"
+              class="mono"
+              rows="6"
+              spellcheck="false"
+              placeholder="输入或粘贴文本"
+              maxlength="1200001"
+            ></textarea>
+          </label>
+          <label
+            >转换结果<textarea id="output" class="mono output" rows="6" spellcheck="false" readonly></textarea>
+          </label>
+        </div>
+        <div class="row spread">
+          <small>按 UTF-8 处理，原文最多 32,768 个字符。</small>
+          <div class="row">
+            <button id="swap">交换并反向转换</button><button id="copyText" class="primary">复制结果</button>
+          </div>
+        </div>
+      </section>
+      <section id="uuid" class="stack" hidden>
+        <div class="row">
+          <label for="amount">生成数量</label><input type="number" min="1" max="100" value="5" id="amount" />
+          <button class="primary" id="generate">生成 UUID v4</button>
+        </div>
+        <label>生成结果<textarea id="ids" class="mono output" readonly rows="7"></textarea></label>
+        <div class="row spread"><small>每行一个，单次最多 100 个。</small><button id="copyIds">复制全部</button></div>
+      </section>
+      <p class="message" id="status" role="status"></p>
+      <noscript>请开启 JavaScript 后使用此工具。</noscript>
+    </main>
+    <footer>
+      <span>IT-Tools · GPL v3 中文改编</span>
+      <a href="/open-source/it-tools/NOTICE.txt" target="_blank" rel="noopener">版权与改动</a>
+      <a href="/open-source/it-tools/LICENSE.txt" target="_blank" rel="noopener">许可与免责</a>
+      <details>
+        <summary>下载本版完整源码</summary>
+        <div class="row">
+          <a download href="index.html">index.html</a>
+          <a download href="app.js">app.js</a>
+          <a download href="model.js">model.js</a>
+          <a download href="../local-tools.css">../local-tools.css</a>
+        </div>
+      </details>
+    </footer>
+  </body>
+</html>

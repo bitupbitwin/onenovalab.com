@@ -4,22 +4,40 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const root = resolve(import.meta.dirname, "../.."),
   pub = join(root, "apps/portal-web/public");
-const folders = ["tools-static/squoosh", "tools-static/excalidraw", "learn-modules/evolution-of-trust", "open-source"];
+const folders = [
+  "tools-static/squoosh",
+  "tools-static/excalidraw",
+  "tools-static/anki",
+  "tools-static/it-tools",
+  "learn-modules/evolution-of-trust",
+  "open-source",
+];
 const manifest = {};
 async function walk(folder) {
   for (const entry of await readdir(folder, { withFileTypes: true })) {
     const path = join(folder, entry.name);
     if (entry.isDirectory()) await walk(path);
     else {
-      const bytes = await readFile(path);
-      manifest[relative(pub, path).replaceAll("\\", "/")] = {
-        bytes: bytes.length,
-        sha256: createHash("sha256").update(bytes).digest("hex"),
-      };
+      await record(path);
     }
   }
 }
+async function record(path) {
+  const bytes = await readFile(path);
+  manifest[relative(pub, path).replaceAll("\\", "/")] = {
+    bytes: bytes.length,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  };
+}
 for (const folder of folders) await walk(join(pub, folder));
+await record(join(pub, "tools-static/local-tools.css"));
+for (const slug of ["it-tools", "anki"]) {
+  const entry = await readFile(join(pub, "tools-static", slug, "index.html"), "utf8");
+  for (const file of ["index.html", "app.js", "model.js", "../local-tools.css"]) {
+    assert.ok(manifest[join("tools-static", slug, file).replaceAll("\\", "/")], "Missing file: " + file);
+    assert.ok(entry.includes(`download href="${file}"`), "Missing source download: " + slug + "/" + file);
+  }
+}
 const lock = JSON.parse(await readFile(join(root, "integrations/upstreams.lock.json"), "utf8"));
 for (const p of lock.projects.filter((p) => p.slug !== "trust-zh-cn")) {
   const notice = await readFile(join(pub, "open-source", p.slug, "NOTICE.txt"), "utf8");

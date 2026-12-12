@@ -111,6 +111,30 @@ const definitions = [
     license: "AGPL-3.0",
     privacy: "食谱、清单与账号由独立 Mealie 服务管理，不共用本站站长账号。",
   },
+  {
+    slug: "it-tools",
+    name: "IT-Tools",
+    displayName: "开发者转换工具",
+    scenes: ["work"],
+    keywords: "整数 进制 二进制 十六进制 编码 解码 UTF-8 Unicode Base64 URL UUID",
+    problem: "排查程序问题时，需要快速核对进制、编码和标识符。",
+    blurb: "换算大整数进制，双向转换 Base64、URL 参数、二进制和字符实体，或批量生成 UUID。基于 IT-Tools 的中文精简版。",
+    mode: "static",
+    license: "GPL-3.0",
+    privacy: "输入只在当前页面处理，不上传，也不写入浏览器存储。",
+  },
+  {
+    slug: "anki",
+    name: "Anki",
+    displayName: "自制记忆卡片",
+    scenes: ["learning"],
+    keywords: "Anki 闪卡 单词 自制题库 记忆卡 间隔重复 复习 背诵 TSV",
+    problem: "学过的单词和知识点，隔多久再复习一次？",
+    blurb: "把自己的笔记做成问答卡，翻面自测，按记忆程度安排下次复习。移植自 Anki 经典调度，支持双列文本导入导出。",
+    mode: "static",
+    license: "AGPL-3.0-or-later",
+    privacy: "卡片和进度保存在本机浏览器，不连接 AnkiWeb。清理浏览器或换设备前请导出备份。",
+  },
 ] as const;
 
 export const integrationDefinitions = definitions;

@@ -1,0 +1,21 @@
+IT-Tools · 开发者转换工具 · OneNova Lab 中文独立改编版
+CorentinTh and IT-Tools contributors. GNU GPL version 3, see LICENSE.txt.
+Upstream CorentinTh/it-tools v2024.10.22-7ca5933
+https://github.com/CorentinTh/it-tools/tree/5732483fc24a6e6818839060bdf3cc7d9d324b9f/src/tools
+
+Changes by OneNova Lab on 2026-12-12 (GPL-3.0-only).
+Ported integer-base-converter, text-to-binary, text-to-unicode, url-encoder
+and selected Base64 and UUID functions to native browser JavaScript.
+New Chinese UI. Signed BigInt, bounded inputs, full Unicode code points,
+UTF-8 bytes, Web Crypto v4. No Vue runtime or storage.
+The complete, editable source of this standalone adaptation is served as-is.
+Download all four files at the links in the tool footer. Keep local-tools.css
+one directory above index.html. No build steps, dependencies, external APIs or
+site account are required. Serve the parent directory on HTTP localhost or
+HTTPS (ES modules). This is an unofficial adaptation, without warranty.
+
+/tools-static/it-tools/index.html
+/tools-static/it-tools/app.js
+/tools-static/it-tools/model.js
+/tools-static/local-tools.css
+/open-source/it-tools/LICENSE.txt

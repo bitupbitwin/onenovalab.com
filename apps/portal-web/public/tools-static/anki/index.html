@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- OneNova Lab, 2026-12-12. AGPL-3.0-or-later. See NOTICE.txt for credits and changes. -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>自制记忆卡片</title>
+    <link rel="stylesheet" href="../local-tools.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <nav aria-label="卡片工具">
+          <button data-page="review" aria-pressed="true">复习</button>
+          <button data-page="manage" aria-pressed="false">我的卡片</button>
+          <button data-page="transfer" aria-pressed="false">导入与备份</button>
+        </nav>
+        <button class="primary" id="add">＋ 新建卡片</button>
+      </header>
+      <section class="stack" id="review">
+        <div class="row spread">
+          <h2 id="stats"></h2>
+          <button class="action" id="undo" hidden>撤销上次评分</button>
+        </div>
+        <div id="sheet" aria-live="polite">
+          <small id="kind"></small>
+          <p id="question"></p>
+          <p id="answer" hidden></p>
+        </div>
+        <button id="show" class="primary">显示答案</button>
+        <div id="grades" hidden></div>
+        <div class="row" id="starter" hidden>
+          <button class="primary" id="start">制作第一张卡片</button>
+          <button id="sample">添加 3 张示例卡</button>
+        </div>
+        <p class="hint" id="tip"></p>
+      </section>
+      <section hidden class="stack" id="manage">
+        <div class="stack" id="editor" hidden>
+          <h2 id="heading">新建卡片</h2>
+          <div class="pair">
+            <label
+              >正面 · 问题<input id="front" maxlength="501" autocomplete="off" placeholder="例：地球最大的海洋是？"
+            /></label>
+            <label>背面 · 答案<input id="back" maxlength="2001" autocomplete="off" placeholder="例：太平洋" /></label>
+          </div>
+          <div class="row"><button class="primary" id="save">保存卡片</button><button id="cancel">取消</button></div>
+        </div>
+        <div class="row spread">
+          <h2 id="total"></h2>
+          <button id="go">去复习 →</button>
+        </div>
+        <input id="search" aria-label="搜索卡片" type="search" placeholder="搜索正面或背面" />
+        <div id="cards"></div>
+        <button id="more" hidden>显示更多</button>
+      </section>
+      <section hidden id="transfer" class="stack">
+        <h2>与 Anki 交换题卡</h2>
+        <p class="hint">
+          导入 UTF-8 双列文本，每行一张卡，正反面用制表符分隔。相同正面会跳过，最多 1000 张。请使用纯文本，暂不支持
+          .apkg、媒体和多行字段。
+        </p>
+        <label>选择文本文件<input type="file" id="textfile" accept=".tsv,.txt" /></label>
+        <label>或从表格复制两列<textarea id="paste" rows="4" placeholder="问题&#9;答案"></textarea></label>
+        <div class="row">
+          <button id="import" class="primary">追加卡片</button><button id="export">导出 Anki 文本</button>
+        </div>
+        <h2>完整备份与恢复</h2>
+        <p class="hint">文本只包含题目与答案。JSON 备份另含复习进度，请妥善保管。恢复前会请你确认是否覆盖本机卡片。</p>
+        <div class="row"><button id="backup">下载 JSON 备份</button></div>
+        <label>从本站备份恢复<input id="restore" type="file" accept=".json" /></label>
+      </section>
+      <p class="message" role="status" id="status"></p>
+      <noscript>请开启 JavaScript 后使用此工具。</noscript>
+    </main>
+    <footer>
+      <span>Anki · AGPL v3+ 中文改编</span>
+      <a href="/open-source/anki/NOTICE.txt" target="_blank" rel="noopener">版权与改动</a>
+      <a href="/open-source/anki/LICENSE.txt" target="_blank" rel="noopener">许可与免责</a>
+      <details>
+        <summary>下载本版完整源码</summary>
+        <div class="row">
+          <a download href="index.html">index.html</a>
+          <a download href="app.js">app.js</a>
+          <a download href="model.js">model.js</a>
+          <a download href="../local-tools.css">../local-tools.css</a>
+        </div>
+      </details>
+    </footer>
+  </body>
+</html>

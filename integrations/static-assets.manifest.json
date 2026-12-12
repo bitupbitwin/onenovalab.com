@@ -783,6 +783,18 @@
     "bytes": 888,
     "sha256": "0751f1d19223c3402bafcf4a25d45a346c9a7ed9ffa71aa06fe975c221903551"
   },
+  "open-source/anki/LICENSE.txt": {
+    "bytes": 34523,
+    "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  "open-source/anki/NOTICE.txt": {
+    "bytes": 1328,
+    "sha256": "208bf64f00f6d732569105d6531e8388416aea879dbd13b910723bab74351e49"
+  },
+  "open-source/anki/UPSTREAM.txt": {
+    "bytes": 1930,
+    "sha256": "bde7d05790a05f1d1776b77a93ac32765310c8e6e578136183c2560475c500ef"
+  },
   "open-source/auto-editor/BUILD-RECIPE.txt": {
     "bytes": 53846,
     "sha256": "53edebc09f2428317dd407f3e07b6cdb0cd38099df455a2814c68b8ec4867b8d"
@@ -875,6 +887,14 @@
     "bytes": 891,
     "sha256": "491181481dc56f6b45e024b71c68d5fce5c68e31db588b24b1dd7be3771ca0f8"
   },
+  "open-source/it-tools/LICENSE.txt": {
+    "bytes": 35148,
+    "sha256": "8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b"
+  },
+  "open-source/it-tools/NOTICE.txt": {
+    "bytes": 1158,
+    "sha256": "2005330790875f936d395bbe5c6037f5ddd53496922d2528a8a81714609bbeb5"
+  },
   "open-source/markitdown/LICENSE.txt": {
     "bytes": 1142,
     "sha256": "c075a7fdbcff0157cf50a2c2b54c7190e36e0215ec5b9145988fdd1f9efb869b"
@@ -942,6 +962,18 @@
   "open-source/squoosh/NOTICE.txt": {
     "bytes": 930,
     "sha256": "e91ee311eaa31a1abb29a6b42e287083e29b3c8e1d592ec4a2057c5b4ababca5"
+  },
+  "tools-static/anki/app.js": {
+    "bytes": 10028,
+    "sha256": "ec7c5fa3d1a8738c0bd8f01cd88b2a1c16e44a3563eda73f40af9e072dc07a00"
+  },
+  "tools-static/anki/index.html": {
+    "bytes": 4532,
+    "sha256": "c3765e0fb78977959dcf12a49a75e0ed9a0eb405a9d0e9b14113b486d09846fb"
+  },
+  "tools-static/anki/model.js": {
+    "bytes": 4759,
+    "sha256": "5803d1d811b88516bf4d8f44b0690dd6658426b51f84f6c9563fe2d661236ba8"
   },
   "tools-static/excalidraw/font-licenses/Assistant.txt": {
     "bytes": 4697,
@@ -1922,6 +1954,22 @@
   "tools-static/excalidraw/fonts/Xiaolai/Xiaolai-Regular-f8ee5d36068a42b51d0e4a1116cfcec1.woff2": {
     "bytes": 47276,
     "sha256": "ae083037bfb691cf96205e109a287255f87a45a90848fe2a63cb0b3e7af3e904"
+  },
+  "tools-static/it-tools/app.js": {
+    "bytes": 3586,
+    "sha256": "9ee31d109ed8a2329910cee46a3c60484ae25818e04886b11f2ce55cb84dadcd"
+  },
+  "tools-static/it-tools/index.html": {
+    "bytes": 4566,
+    "sha256": "1d52bec50059921a5baccbb4f9a445a5c1796ccb8c37cd753d5db28ce1e573f8"
+  },
+  "tools-static/it-tools/model.js": {
+    "bytes": 2850,
+    "sha256": "b8f479bb8de2752316e314b1ee522f14db93d83942a2568d32fdad160ca3f311"
+  },
+  "tools-static/local-tools.css": {
+    "bytes": 5406,
+    "sha256": "a923d2654089835ec3e86903ba679a31e10fda023a4131af2892aaf301f671c1"
   },
   "tools-static/squoosh/_headers": {
     "bytes": 255,

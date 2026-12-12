@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useEffect, useRef } from "react";
 import { integrationDefinitions, type IntegrationSlug } from "./catalog";
 const BabyBuddy = dynamic(() => import("./baby-buddy/BabyBuddyTool"), {
   loading: () => <p role="status">正在加载记录工具…</p>,
@@ -13,7 +14,47 @@ const Excalidraw = dynamic(() => import("./excalidraw/ExcalidrawTool"), {
   loading: () => <p role="status">正在加载画布…</p>,
 });
 const ServiceTool = dynamic(() => import("./ServiceTool"));
+
+// These two self-contained documents ship as readable source. Keep the portal
+// scroll and theme consistent without passing user input through the parent.
+function LocalToolFrame({ slug }: { slug: "it-tools" | "anki" }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const element = frame.current!;
+    const root = document.documentElement;
+    const syncTheme = () => {
+      if (element.contentDocument) element.contentDocument.documentElement.dataset.theme = root.dataset.theme ?? "";
+    };
+    const theme = new MutationObserver(syncTheme);
+    theme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    const size = new ResizeObserver(([entry]) => {
+      if (entry) element.style.height = Math.ceil(entry.target.getBoundingClientRect().height) + "px";
+    });
+    function attach() {
+      size.disconnect();
+      const body = element.contentDocument?.body;
+      if (body) size.observe(body);
+      syncTheme();
+    }
+    element.addEventListener("load", attach);
+    attach();
+    return () => {
+      element.removeEventListener("load", attach);
+      size.disconnect();
+      theme.disconnect();
+    };
+  }, []);
+  return (
+    <iframe
+      ref={frame}
+      src={`/tools-static/${slug}/index.html`}
+      title={integrationDefinitions.find((p) => p.slug === slug)?.displayName}
+      className="block h-[480px] w-full border-0"
+    />
+  );
+}
 export default function IntegratedTool({ slug }: { slug: IntegrationSlug }) {
+  if (slug === "anki" || slug === "it-tools") return <LocalToolFrame key={slug} slug={slug} />;
   if (slug === "baby-buddy") return <BabyBuddy />;
   if (slug === "spliit") return <Spliit />;
   if (slug === "omni-tools") return <OmniTools />;

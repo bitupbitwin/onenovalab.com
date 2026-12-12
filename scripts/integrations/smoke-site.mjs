@@ -10,6 +10,8 @@ const slugs = [
   "spliit",
   "actual-budget",
   "mealie",
+  "it-tools",
+  "anki",
 ];
 for (const slug of slugs) {
   for (const path of [
@@ -24,6 +26,10 @@ for (const slug of slugs) {
   }
 }
 for (const path of [
+  "/tools-static/local-tools.css",
+  ...["it-tools", "anki"].flatMap((slug) =>
+    ["index.html", "app.js", "model.js"].map((file) => "/tools-static/" + slug + "/" + file),
+  ),
   "/learn/evolution-of-trust",
   "/learn-modules/evolution-of-trust/index.html",
   "/open-source/evolution-of-trust/NOTICE.txt",
@@ -42,5 +48,5 @@ if (process.env.INTEGRATION_EXPECT_DISABLED === "true") {
     assert.ok(!products.includes(`href="/tools/${slug}"`), slug + " must not advertise a live action");
 }
 console.log(
-  "9 product/tool/notice routes, Chinese Learn assets, sandbox CORS, unknown-route 404, Squoosh redirect and availability gates: PASS",
+  `${slugs.length} product/tool/notice groups, static apps, Chinese Learn assets, sandbox CORS, unknown-route 404, Squoosh redirect and availability gates: PASS`,
 );

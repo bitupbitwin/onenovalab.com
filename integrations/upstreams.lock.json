@@ -3,6 +3,20 @@
   "checkedOn": "2026-10-26",
   "projects": [
     {
+      "slug": "it-tools",
+      "repository": "CorentinTh/it-tools",
+      "ref": "v2024.10.22-7ca5933",
+      "commit": "5732483fc24a6e6818839060bdf3cc7d9d324b9f",
+      "checkedOn": "2026-12-12"
+    },
+    {
+      "slug": "anki",
+      "repository": "ankitects/anki",
+      "ref": "26.11",
+      "commit": "3bd448040c3dd432134fa2e0284dd9a703b0b726",
+      "checkedOn": "2026-12-12"
+    },
+    {
       "slug": "trust-zh-cn",
       "repository": "dccxi/trust-zh-CN",
       "ref": "main",

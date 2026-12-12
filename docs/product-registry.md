@@ -85,6 +85,8 @@
 | 28 | Web/开源改编 | `Spliit` | `spliit` | 一起分账 | Web 本地版 | `confirmed` | ADR-0022；均分/份数结算与备份 | ◎ |
 | 29 | Web/开源接入 | `Actual Budget` | `actual-budget` | 家庭预算 | 独立服务 | `confirmed` | ADR-0022；部署并验收后启用 | ○ |
 | 30 | Web/开源接入 | `Mealie` | `mealie` | 一周菜单与购物清单 | 独立服务 | `confirmed` | ADR-0022；部署并验收后启用 | ○ |
+| 31 | Web/开源改编 | `IT-Tools` | `it-tools` | 开发者转换工具 | Web 本地版 | `confirmed` | 搞定工作，整数进制、文本编码和 UUID v4 | ◎ |
+| 32 | Web/开源改编 | `Anki` | `anki` | 自制记忆卡片 | Web 本地版 | `confirmed` | 边玩边学，自建问答、间隔复习、文本交换与本机备份 | ◎ |
 
 ### 1.2 待确认产品（不计入正式公开产品数量）
 
@@ -98,11 +100,11 @@
 
 | 口径 | 数量 |
 |---|---|
-| 注册表登记总数 | 30 |
+| 注册表登记总数 | 32 |
 | 待确认（`pending-confirmation`） | 1（CodeMatePet，**暂不开发**） |
 | 需合规评估后决定是否公开（DatingWithMe） | 1 |
 | 暂不开发（`confirmed` 但不进目录）| 2（SubView、RoadListen 的 Web 形态） |
-| **正式公开产品（`confirmed` 且允许公开，含准备中）** | **28** |
+| **正式公开产品（`confirmed` 且允许公开，含准备中）** | **30** |
 
 > 2026-07-29（ADR-0013）：`BatchVisionStudio` 由 `pending-confirmation` 转 `confirmed`，公开产品数 17 → 18。
 >
@@ -110,7 +112,9 @@
 
 > 2026-10-26：产品负责人选定九项开源产品，新增 22–30；信任的进化仅计入 Learn，不重复计数。目录 `live/planned` 表示部署可用性，与本表 `confirmed` 的产品确认状态不同。
 >
-> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 31 条。
+> 2026-12-12：按产品负责人委托，从 10 月 26 日候选快照按 Star 排序的前十中选取第 7 和第 9 项。两项均为独立静态轻量改编。IT-Tools 不收录既有文件小工具的功能，Anki 使用自建题卡，不重复发布 Learn 主题题库。
+>
+> 加上品牌官网记录 `onenova-lab`（`confirmed`），注册表共 33 条。
 > `OneNovaSubtitleStudio` 为 `possible-alias`，**不计入任何数量口径**，也不建记录。
 
 > slug 占位由已确认规则机械推导（PascalCase → kebab-case，数字与单词间加连字符），确认时可调整，尚未落库，改动成本为零。

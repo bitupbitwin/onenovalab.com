@@ -1,0 +1,24 @@
+Anki · 自制记忆卡片 · OneNova Lab 中文独立改编版
+Copyright: Anki Software, LLC and contributors.
+GNU Affero General Public License v3 or later. See LICENSE.txt and UPSTREAM.txt.
+Upstream ankitects/anki 26.11
+https://github.com/ankitects/anki/tree/3bd448040c3dd432134fa2e0284dd9a703b0b726/rslib/src/scheduler/states
+
+Changes by OneNova Lab on 2026-12-12 (AGPL-3.0-or-later).
+Ported classic review intervals, ease adjustments, learning and relearning
+from review.rs, learning.rs, steps.rs and relearning.rs to JavaScript.
+Fixed step lengths, elapsed 24-hour days, deterministic intervals, no FSRS or
+fuzz. New Chinese UI, one local collection, plain two-field text exchange and
+JSON backup. No AnkiWeb, media, package import, desktop code or official logos.
+The complete, editable source of this standalone adaptation is served as-is.
+Download all four files at the links in the tool footer. Keep local-tools.css
+one directory above index.html. No build steps, dependencies, external APIs or
+site account are required. Serve the parent directory on HTTP localhost or
+HTTPS (ES modules). This is an unofficial adaptation, without warranty.
+
+/tools-static/anki/index.html
+/tools-static/anki/app.js
+/tools-static/anki/model.js
+/tools-static/local-tools.css
+/open-source/anki/LICENSE.txt
+/open-source/anki/UPSTREAM.txt
