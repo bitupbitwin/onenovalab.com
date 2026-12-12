@@ -21,7 +21,16 @@ const changes = {
   "actual-budget":
     "MIT. Standalone official image ghcr.io/actualbudget/actual:26.10.0. OneNova provides an optional Compose profile, validated launch URL and catalog/status page. No source modifications, shared login or bank sync configuration. Not enabled until independently deployed and checked.",
   mealie:
-    "AGPL-3.0. Standalone official image ghcr.io/mealie-recipes/mealie:v3.29.0, unmodified. OneNova provides optional Compose configuration and catalog/status entry. Corresponding upstream source is the pinned public commit below. Preserve the in-app source/license links; modified Mealie deployments must offer their corresponding source as required by its license. No shared login.",
+    `AGPL-3.0. OneNova Lab browser adaptation, 2026-12-12. Recipe portions and shopping item fields adapted from mealie/schema/recipe/recipe.py and mealie/schema/household/group_shopping_list.py. Original Chinese UI, sample recipes, weekly planning, quantity aggregation and local backups. No server, registration, telemetry, remote storage or sync. The optional official service is separate and not required.
+
+Complete editable source (no build step or external dependencies):
+/tools-static/mealie/index.html
+/tools-static/mealie/app.js
+/tools-static/mealie/model.js
+/tools-static/mealie/recipes.js
+/tools-static/mealie/menu.css
+/tools-static/local-tools.css
+Download from the footer, preserve the directory layout and serve the parent folder over HTTPS or localhost. License: /open-source/mealie/LICENSE.txt. Offered without warranty.`,
   "evolution-of-trust":
     "Main work/source by Nicky Case: CC0. Chinese translation by 吴桐 and 唐鳳 from dccxi/trust-zh-CN (pinned below): CC0. Background music by Komiku: CC0, as credited by upstream. OneNova uses system fonts and synthesized WAV sound effects instead of distributing original noncommercial/unclear-license sound effects or Futura. Third-party engine license headers remain in js/lib/. The English notes/credits are retained. No account/progress sync.",
 };
@@ -32,7 +41,7 @@ for (const [slug, description] of Object.entries(changes)) {
   const source = `https://github.com/${p.repository}/tree/${p.commit}`;
   await writeFile(
     join(target, "NOTICE.txt"),
-    `OneNova open-source integration · 2026-10-26\n\n${p.repository}\nVersion/ref: ${p.ref}\nCommit: ${p.commit}\nCorresponding upstream source: ${source}\n\n${description}\n\nLocal integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.\nIntegration changes are offered under the upstream code license for the respective adapted module.\nThis integration is not an official upstream release or endorsement.\n`,
+    `OneNova open-source integration · ${slug === "mealie" ? "2026-12-12" : "2026-10-26"}\n\n${p.repository}\nVersion/ref: ${p.ref}\nCommit: ${p.commit}\nCorresponding upstream source: ${source}\n\n${description}\n\nLocal integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.\nIntegration changes are offered under the upstream code license for the respective adapted module.\nThis integration is not an official upstream release or endorsement.\n`,
   );
   const local = join(root, "integrations/licenses", slug + ".txt");
   const cached = join(root, ".cache/upstreams", slug, "LICENSE");

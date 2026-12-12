@@ -27,7 +27,9 @@ for (const slug of slugs) {
 }
 for (const path of [
   "/tools-static/local-tools.css",
-  ...["it-tools", "anki"].flatMap((slug) =>
+  "/tools-static/mealie/recipes.js",
+  "/tools-static/mealie/menu.css",
+  ...["it-tools", "anki", "mealie"].flatMap((slug) =>
     ["index.html", "app.js", "model.js"].map((file) => "/tools-static/" + slug + "/" + file),
   ),
   "/learn/evolution-of-trust",
@@ -44,7 +46,8 @@ assert.equal(squoosh.status, 307);
 assert.ok(squoosh.headers.get("location").endsWith("/tools-static/squoosh/index.html"));
 if (process.env.INTEGRATION_EXPECT_DISABLED === "true") {
   const products = await (await fetch(base + "/products")).text();
-  for (const slug of ["markitdown", "auto-editor", "actual-budget", "mealie"])
+  assert.ok(products.includes('href="/tools/mealie"'), "Local menu must be available without a server");
+  for (const slug of ["markitdown", "auto-editor", "actual-budget"])
     assert.ok(!products.includes(`href="/tools/${slug}"`), slug + " must not advertise a live action");
 }
 console.log(

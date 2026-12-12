@@ -108,9 +108,12 @@ check /products/config.yaml      404
 check /tools/laravel.log         404
 
 printf '\n=== 开源工具与默认关闭的后台服务 ===\n'
-for slug in baby-buddy squoosh excalidraw omni-tools spliit; do
+for slug in baby-buddy squoosh excalidraw omni-tools spliit mealie; do
     check "/tools/${slug}" 200
     check "/open-source/${slug}/NOTICE.txt" 200
+done
+for file in index.html app.js model.js recipes.js menu.css; do
+    check "/tools-static/mealie/$file" 200
 done
 check /learn/evolution-of-trust 200
 check /learn-modules/evolution-of-trust/index.html 200

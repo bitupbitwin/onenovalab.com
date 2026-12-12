@@ -1,11 +1,20 @@
-OneNova open-source integration · 2026-10-26
+OneNova open-source integration · 2026-12-12
 
 mealie-recipes/mealie
 Version/ref: v3.29.0
 Commit: 89a14202dd8044749cce444147ea4b301c77af13
 Corresponding upstream source: https://github.com/mealie-recipes/mealie/tree/89a14202dd8044749cce444147ea4b301c77af13
 
-AGPL-3.0. Standalone official image ghcr.io/mealie-recipes/mealie:v3.29.0, unmodified. OneNova provides optional Compose configuration and catalog/status entry. Corresponding upstream source is the pinned public commit below. Preserve the in-app source/license links; modified Mealie deployments must offer their corresponding source as required by its license. No shared login.
+AGPL-3.0. OneNova Lab browser adaptation, 2026-12-12. Recipe portions and shopping item fields adapted from mealie/schema/recipe/recipe.py and mealie/schema/household/group_shopping_list.py. Original Chinese UI, sample recipes, weekly planning, quantity aggregation and local backups. No server, registration, telemetry, remote storage or sync. The optional official service is separate and not required.
+
+Complete editable source (no build step or external dependencies):
+/tools-static/mealie/index.html
+/tools-static/mealie/app.js
+/tools-static/mealie/model.js
+/tools-static/mealie/recipes.js
+/tools-static/mealie/menu.css
+/tools-static/local-tools.css
+Download from the footer, preserve the directory layout and serve the parent folder over HTTPS or localhost. License: /open-source/mealie/LICENSE.txt. Offered without warranty.
 
 Local integration sources and reproducible scripts: integrations/, scripts/integrations/, services/tool-worker/, apps/portal-web/src/features/integrations/ in this website repository.
 Integration changes are offered under the upstream code license for the respective adapted module.

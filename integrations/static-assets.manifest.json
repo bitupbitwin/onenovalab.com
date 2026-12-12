@@ -908,8 +908,8 @@
     "sha256": "e9df4c4e4e64b8168a71c3c67668dcffabbe8fca11d4ac4a7d5482562cd1679c"
   },
   "open-source/mealie/NOTICE.txt": {
-    "bytes": 990,
-    "sha256": "4ae14ecf97609ac4aaaea626106ea602cba0fad594ee13af2054571b752eafeb"
+    "bytes": 1443,
+    "sha256": "65f61b6432a8772692f24d03240ec9180f95e670649bd67d48b95b9bd245cd9d"
   },
   "open-source/omni-tools/LICENSE.txt": {
     "bytes": 1079,
@@ -1970,6 +1970,26 @@
   "tools-static/local-tools.css": {
     "bytes": 5406,
     "sha256": "a923d2654089835ec3e86903ba679a31e10fda023a4131af2892aaf301f671c1"
+  },
+  "tools-static/mealie/app.js": {
+    "bytes": 18175,
+    "sha256": "8ee3aa3041785114c2043ecb1de0e7bc29557ac3f96dc845156af57f1d6ca246"
+  },
+  "tools-static/mealie/index.html": {
+    "bytes": 6422,
+    "sha256": "b8ec6f36ff661a5956b3fcf5dd5399544d827099c270533bd17fa58f6610513e"
+  },
+  "tools-static/mealie/menu.css": {
+    "bytes": 4900,
+    "sha256": "6c9c8579d4c55e336f89ac76d1294728876180526142e944d58f17bca7877d08"
+  },
+  "tools-static/mealie/model.js": {
+    "bytes": 6056,
+    "sha256": "457c1948987a5a63db01cce8108e3a19d9f95f6d15c37818a46fcf3652f95fd9"
+  },
+  "tools-static/mealie/recipes.js": {
+    "bytes": 4331,
+    "sha256": "f3559237d2f0ab0715d68f8f3967df4302354e65be44fa7bcf8e1fe16dd13330"
   },
   "tools-static/squoosh/_headers": {
     "bytes": 255,

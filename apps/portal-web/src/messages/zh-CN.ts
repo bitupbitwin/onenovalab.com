@@ -144,9 +144,14 @@ export const messages = {
 
   /*
    * 首页「最近更新」（ADR-0018）。手工维护，新的写在最前面，首页只取前 5 条。
-   * scene 可省略（网站本身的变化），href 必须是站内能打开的地址（单测会核对学习模块是否在线）。
+   * 只记录公开功能，站长专属内容不列入。scene 可省略（网站本身的变化），href 必须是访客能打开的地址。
    */
   updates: [
+    { date: '2026-12-12', title: '一周菜单与购物清单上线', scene: 'life', href: '/tools/mealie' },
+    { date: '2026-12-12', title: '自制记忆卡片，按时复习', scene: 'learning', href: '/tools/anki' },
+    { date: '2026-12-12', title: '新增进制转换和文本编解码', scene: 'work', href: '/tools/it-tools' },
+    { date: '2026-11-07', title: '房贷计算器更新默认利率', scene: 'money', href: '/tools/mortgage-planner' },
+    { date: '2026-10-26', title: '「信任的进化」上线', scene: 'learning', href: '/learn/evolution-of-trust' },
     { date: '2026-10-24', title: '新增「人生记录」：时间线与文章', href: '/life' },
     {
       date: '2026-10-24',

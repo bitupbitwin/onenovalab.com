@@ -14,7 +14,7 @@
 | `/tools/omni-tools`         | 合并/提取 PDF、图片转 PDF、调整图片尺寸、JSON 格式化、JSON/CSV 互转 | 本机处理，最多 20 文件；单文件 10 MiB，总计 30 MiB         |
 | `/tools/spliit`             | 人民币均分/份数分摊，余额、结算建议、JSON 备份                      | 本浏览器；不创建在线分享账本                               |
 | `/tools/actual-budget`      | 介绍、服务状态和白名单跳转                                          | 完整独立 Actual Budget，独立账号/数据卷                    |
-| `/tools/mealie`             | 介绍、服务状态和白名单跳转                                          | 完整独立 Mealie，独立账号/数据卷；默认禁止注册             |
+| `/tools/mealie`             | 免登录的中文本地版，食谱、一周三餐、购物清单与 JSON 备份 | 当前浏览器保存，独立 Mealie 账号与服务可选 |
 | `/learn/evolution-of-trust` | 中文博弈论互动                                                      | 原作引擎 + 中文译文；不透明源沙箱，不同步进度              |
 
 清除浏览器数据、更换浏览器或使用隐私模式会影响本机记录。宝宝/分账请定期导出 JSON；画图请导出 `.excalidraw` 文件。备份导入会替换当前本机文档，页面明确提示；不兼容或损坏的备份会拒绝。工具没有自动云备份。
@@ -81,6 +81,8 @@ node scripts/integrations/check-assets.mjs
 ## 可选服务：先验证容量，再启用目录
 
 首批范围已由产品负责人确认：只发布 6 项浏览器功能，不启动下面的三个新服务。对应三项 GitHub 构建变量已设为 false；完整代码可以保存，运行时仅启用已验收功能。后续逐项接通和测量，不在现有 2 GiB 主机一次全开。
+
+自 2026-12-12 起，`/tools/mealie` 默认提供浏览器本地版。验证时在产品中心打开工具，排餐、修改份数、勾选并刷新，检查导入导出。数据键为 `onenova-mealie:v1`，使用 JSON 备份手动迁移。以下 Mealie 服务步骤、`/tools/service-status?slug=mealie` 和 `/tools/mealie/launch` 仅针对可选的独立版。未连接时分别为 ready=false 和 503，符合预期。`NEXT_PUBLIC_MEALIE_READY` 仅控制独立版附加入口，不影响本地版。两版没有数据同步。
 
 新增服务**不会随现有主站发布自动启动**。已有主机仅 2 核 / 2 GiB，不能同时套用全部服务的内存上限。转换 worker 640 MiB、Actual 384 MiB、Mealie 768 MiB，合计约 1.75 GiB，尚未算主站、数据库、网关和系统。建议重任务放独立主机；如使用同机网络，先观察现有使用量并逐项压测。这里没有获得生产容量证据。
 

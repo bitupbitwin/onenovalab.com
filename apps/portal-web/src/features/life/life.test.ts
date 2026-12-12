@@ -80,7 +80,12 @@ describe('首页「最近更新」', () => {
   it('指向学习模块和产品的链接都能打开（下线的模块不能出现在这里）', () => {
     const modules = new Set<string>(messages.learnModules.map((m) => m.slug));
     const products = new Set<string>(allProducts().map((p) => p.slug));
+    const tools = new Set(allProducts().flatMap((p) =>
+      p.status === 'live' && 'toolHref' in p ? [p.toolHref] : [],
+    ));
     for (const { href, title } of messages.updates) {
+      expect(href, title).toMatch(/^\/(life|(?:learn|products|tools)\/[\w-]+)$/);
+      if (href.startsWith('/tools/')) expect(tools, title).toContain(href);
       const learn = /^\/learn\/([\w-]+)$/.exec(href);
       if (learn) expect(modules, title).toContain(learn[1]);
       const product = /^\/products\/([\w-]+)$/.exec(href);

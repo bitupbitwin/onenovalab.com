@@ -15,15 +15,17 @@ const Excalidraw = dynamic(() => import("./excalidraw/ExcalidrawTool"), {
 });
 const ServiceTool = dynamic(() => import("./ServiceTool"));
 
-// These two self-contained documents ship as readable source. Keep the portal
+// These self-contained documents ship as readable source. Keep the portal
 // scroll and theme consistent without passing user input through the parent.
-function LocalToolFrame({ slug }: { slug: "it-tools" | "anki" }) {
+function LocalToolFrame({ slug }: { slug: "it-tools" | "anki" | "mealie" }) {
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const element = frame.current!;
     const root = document.documentElement;
     const syncTheme = () => {
-      if (element.contentDocument) element.contentDocument.documentElement.dataset.theme = root.dataset.theme ?? "";
+      // During client navigation the new frame can exist before its document root.
+      const frameRoot = element.contentDocument?.documentElement;
+      if (frameRoot) frameRoot.dataset.theme = root.dataset.theme ?? "";
     };
     const theme = new MutationObserver(syncTheme);
     theme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
@@ -54,6 +56,18 @@ function LocalToolFrame({ slug }: { slug: "it-tools" | "anki" }) {
   );
 }
 export default function IntegratedTool({ slug }: { slug: IntegrationSlug }) {
+  if (slug === "mealie")
+    return (
+      <>
+        <LocalToolFrame slug="mealie" />
+        {process.env.NEXT_PUBLIC_MEALIE_READY === "true" && (
+          <details className="mt-6">
+            <summary className="mb-4 cursor-pointer">另行访问独立版 Mealie（单独账号，不同步本机菜单）</summary>
+            <ServiceTool slug="mealie" />
+          </details>
+        )}
+      </>
+    );
   if (slug === "anki" || slug === "it-tools") return <LocalToolFrame key={slug} slug={slug} />;
   if (slug === "baby-buddy") return <BabyBuddy />;
   if (slug === "spliit") return <Spliit />;
@@ -80,7 +94,7 @@ export default function IntegratedTool({ slug }: { slug: IntegrationSlug }) {
         />
       </div>
     );
-  if (["markitdown", "auto-editor", "actual-budget", "mealie"].includes(slug))
-    return <ServiceTool key={slug} slug={slug as "markitdown" | "auto-editor" | "actual-budget" | "mealie"} />;
+  if (slug === "markitdown" || slug === "auto-editor" || slug === "actual-budget")
+    return <ServiceTool key={slug} slug={slug} />;
   return <p>{integrationDefinitions.find((p) => p.slug === slug)?.displayName}</p>;
 }

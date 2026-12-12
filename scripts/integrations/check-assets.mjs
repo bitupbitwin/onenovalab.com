@@ -8,6 +8,7 @@ const folders = [
   "tools-static/squoosh",
   "tools-static/excalidraw",
   "tools-static/anki",
+  "tools-static/mealie",
   "tools-static/it-tools",
   "learn-modules/evolution-of-trust",
   "open-source",
@@ -31,9 +32,10 @@ async function record(path) {
 }
 for (const folder of folders) await walk(join(pub, folder));
 await record(join(pub, "tools-static/local-tools.css"));
-for (const slug of ["it-tools", "anki"]) {
+for (const slug of ["it-tools", "anki", "mealie"]) {
   const entry = await readFile(join(pub, "tools-static", slug, "index.html"), "utf8");
-  for (const file of ["index.html", "app.js", "model.js", "../local-tools.css"]) {
+  const extras = slug === "mealie" ? ["recipes.js", "menu.css"] : [];
+  for (const file of ["index.html", "app.js", "model.js", "../local-tools.css", ...extras]) {
     assert.ok(manifest[join("tools-static", slug, file).replaceAll("\\", "/")], "Missing file: " + file);
     assert.ok(entry.includes(`download href="${file}"`), "Missing source download: " + slug + "/" + file);
   }

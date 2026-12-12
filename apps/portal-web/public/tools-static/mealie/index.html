@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- OneNova Lab, 2026-12-12. AGPL-3.0. See NOTICE.txt for credits and changes. -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>一周菜单与购物清单</title>
+    <link rel="stylesheet" href="../local-tools.css" />
+    <link rel="stylesheet" href="menu.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <nav aria-label="菜单工具">
+          <button data-page="plan" aria-pressed="true">一周菜单</button>
+          <button data-page="book" aria-pressed="false">我的食谱</button>
+          <button data-page="shop" aria-pressed="false">购物清单</button>
+          <button data-page="backup" aria-pressed="false">备份</button>
+        </nav>
+        <small id="saved">保存在此浏览器</small>
+      </header>
+      <p role="status" id="notice"></p>
+      <div id="period" class="row spread">
+        <div class="row">
+          <button id="prev" aria-label="上一周">‹</button><strong id="dates"></strong
+          ><button id="next" aria-label="下一周">›</button><button class="action" id="today">本周</button>
+        </div>
+        <div class="row">
+          <label for="people">全周人数</label
+          ><select id="people"></select>
+        </div>
+      </div>
+      <section class="stack" id="plan">
+        <div class="row spread intro">
+          <div>
+            <h2 id="progress"></h2>
+            <small>点餐格选菜或改份数。自动安排只填空餐，每餐推荐一道菜。</small>
+          </div>
+          <div class="row"><button id="fill" class="primary">一键排餐</button><button id="clear">清空排餐</button></div>
+        </div>
+        <div id="grid"></div>
+        <div class="row spread">
+          <small>推荐菜仅供选菜参考。主食、调味料等可自行补充。</small
+          ><button id="buy" class="primary">查看购物清单 →</button>
+        </div>
+      </section>
+      <section class="stack" id="book" hidden>
+        <div class="row spread">
+          <h2 id="bookTitle">我的食谱</h2>
+          <button class="primary" id="newRecipe">＋ 新建食谱</button>
+        </div>
+        <div class="stack" id="selected" hidden></div>
+        <div class="row">
+          <input type="search" id="query" placeholder="搜菜名或食材" aria-label="搜菜名或食材" /><select
+            aria-label="筛选食谱"
+            id="filter"
+          >
+            <option value="all">全部食谱</option>
+            <option value="star">我的收藏</option>
+            <option value="am">早餐推荐</option>
+            <option value="pm">午晚餐推荐</option>
+          </select>
+        </div>
+        <div id="library"></div>
+      </section>
+      <section id="editor" class="stack" hidden>
+        <h2 id="editTitle">新建食谱</h2>
+        <div class="row">
+          <label class="grow">菜名<input id="name" maxlength="40" placeholder="例如 香菇炒青菜" /></label
+          ><label>食材用量对应<select id="base"></select></label
+          ><label
+            >推荐时段<select id="type">
+              <option value="pm">午晚餐</option>
+              <option value="am">早餐</option>
+            </select></label
+          >
+        </div>
+        <div class="row spread"><strong>食材与用量</strong><button id="addItem">＋ 加食材</button></div>
+        <div id="ingredients"></div>
+        <label
+          >做法与备注<textarea id="steps" rows="4" maxlength="1600" placeholder="按步骤写下烹饪方法"></textarea>
+        </label>
+        <small>保存后，已排入各周的这道菜和购物用量会一起更新。</small>
+        <div class="row">
+          <button class="primary" id="save">保存食谱</button><button id="cancel">取消</button
+          ><button class="error" id="deleteRecipe">删除食谱</button>
+        </div>
+      </section>
+      <section class="stack" id="detail" hidden></section>
+      <section class="stack" id="shop" hidden>
+        <div class="row spread intro">
+          <div>
+            <h2 id="shoppingTitle"></h2>
+            <small>同名食材按可换算单位合计。1 斤按 500 克换算，按个购买请按实际情况取整。</small>
+          </div>
+          <div class="row">
+            <button class="primary" id="copy">复制待买项</button><button id="download">导出清单</button>
+          </div>
+        </div>
+        <div id="items"></div>
+        <h2>额外采购</h2>
+        <div class="row">
+          <div class="grow" id="extra"></div>
+          <button id="addExtra">加入清单</button>
+        </div>
+        <div id="extras"></div>
+      </section>
+      <section class="stack" id="backup" hidden>
+        <h2>备份和换设备</h2>
+        <p id="summary"></p>
+        <p>
+          食谱、收藏、各周菜单和勾选记录保存在本浏览器。清除网站数据前请下载 JSON 备份，在其他设备上打开本页即可恢复。
+        </p>
+        <div><button id="export" class="primary">下载 JSON 备份</button></div>
+        <label>选择本站菜单备份<input type="file" id="restore" accept=".json,application/json" /></label>
+        <small>恢复会替换当前浏览器中的全部菜单数据，操作前需确认。建议先备份当前记录。</small>
+      </section>
+      <noscript>请开启 JavaScript 后使用此工具。</noscript>
+    </main>
+    <footer>
+      <span>Mealie · AGPL v3 中文改编</span>
+      <a href="/open-source/mealie/NOTICE.txt" target="_blank" rel="noopener">版权与改动</a>
+      <a href="/open-source/mealie/LICENSE.txt" target="_blank" rel="noopener">许可与免责</a>
+      <details>
+        <summary>下载本版完整源码</summary>
+        <div class="row">
+          <a download href="index.html">index.html</a>
+          <a download href="app.js">app.js</a>
+          <a download href="model.js">model.js</a>
+          <a download href="recipes.js">recipes.js</a><a download href="menu.css">menu.css</a
+          ><a download href="../local-tools.css">../local-tools.css</a>
+        </div>
+      </details>
+    </footer>
+  </body>
+</html>

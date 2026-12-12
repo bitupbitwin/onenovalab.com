@@ -104,12 +104,12 @@ const definitions = [
     name: "Mealie",
     displayName: "一周菜单与购物清单",
     scenes: ["life", "family"],
-    keywords: "菜单 食谱 做饭 购物清单 买菜 一周",
+    keywords: "菜单 食谱 做饭 购物清单 买菜 一周 三餐 菜谱 采购 配菜",
     problem: "每天想吃什么、需要买什么，总在重复纠结。",
-    blurb: "接入完整的 Mealie，收藏食谱、安排每周菜单并生成购物清单；独立服务部署完成后开放。",
-    mode: "standalone",
+    blurb: "收藏家常菜，安排一周三餐。按用餐人数汇总食材，买齐一项就勾一项。Mealie 中文本地版，免登录。",
+    mode: "static",
     license: "AGPL-3.0",
-    privacy: "食谱、清单与账号由独立 Mealie 服务管理，不共用本站站长账号。",
+    privacy: "菜单、食谱和清单只保存在当前浏览器，不自动跨设备同步。换设备或清除浏览器数据前，请先导出备份。",
   },
   {
     slug: "it-tools",
@@ -142,7 +142,6 @@ export type IntegrationSlug = (typeof definitions)[number]["slug"];
 export function integrationIsReady(slug: IntegrationSlug) {
   if (slug === "markitdown" || slug === "auto-editor") return process.env.NEXT_PUBLIC_CONVERSION_TOOLS_READY === "true";
   if (slug === "actual-budget") return process.env.NEXT_PUBLIC_ACTUAL_BUDGET_READY === "true";
-  if (slug === "mealie") return process.env.NEXT_PUBLIC_MEALIE_READY === "true";
   return true;
 }
 export const integratedCatalog = definitions.map((p) => ({

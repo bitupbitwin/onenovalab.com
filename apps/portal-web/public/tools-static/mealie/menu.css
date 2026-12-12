@@ -1,0 +1,297 @@
+/* OneNova Lab, 2026-12-12. AGPL-3.0. */
+:root {
+  --herb: light-dark(#16614c, #91ddbd);
+  --leaf: light-dark(#eff8f0, #1b322a);
+  --warm: light-dark(#fff6e9, #382b21);
+  --amber: light-dark(#975018, #ffc98f);
+  --accent: var(--herb);
+  --wash: var(--leaf);
+}
+#period,
+#notice {
+  padding: 16px clamp(16px, 3vw, 32px) 0;
+}
+#notice:empty {
+  display: none;
+}
+#notice:not(.error),
+#saved:not(.error) {
+  color: var(--accent);
+}
+#dates {
+  font-variant-numeric: tabular-nums;
+}
+#prev,
+#next {
+  font-size: 1.4rem;
+  padding: 0 14px;
+}
+#people,
+#filter {
+  width: auto;
+}
+#query,
+.grow {
+  flex: 1 1 180px;
+}
+#today {
+  padding-inline: 6px;
+}
+.intro,
+#selected {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--leaf);
+}
+.intro h2 {
+  color: var(--herb);
+  margin-bottom: 4px;
+}
+#grid {
+  display: grid;
+  gap: 6px;
+}
+.day {
+  display: grid;
+  grid-template-columns: 90px repeat(3, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.day > strong,
+.day > span {
+  padding: 8px;
+  align-self: center;
+  text-align: center;
+}
+.day > span {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.day > strong small {
+  display: block;
+  font-weight: 400;
+}
+.day.current > strong {
+  color: var(--amber);
+  background: var(--warm);
+  border-radius: 10px;
+}
+.slot {
+  border: 1px solid var(--line);
+  padding: 10px;
+  text-align: left;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 64px;
+}
+.slot.empty {
+  border: 1px dashed var(--edge);
+  text-align: center;
+  background: var(--faint);
+  color: var(--muted);
+  font-weight: 400;
+}
+.slot b {
+  font-weight: 600;
+}
+.slot small {
+  white-space: nowrap;
+  margin-inline-start: 0.4em;
+  font-weight: 400;
+}
+.slot .mobile {
+  display: none;
+}
+#library {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+  gap: 12px;
+}
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 18px;
+}
+.recipe .row:last-child {
+  margin-top: auto;
+}
+.recipe strong {
+  flex: 1;
+}
+.recipe .star {
+  font-size: 1.35rem;
+  color: var(--amber);
+  padding: 0 8px;
+}
+.recipe .tag {
+  background: var(--warm);
+  color: var(--amber);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  align-self: start;
+}
+#steps,
+#detail p {
+  white-space: pre-wrap;
+}
+#ingredients,
+#items,
+#extras {
+  display: grid;
+  gap: 10px;
+}
+.ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(76px, 120px) minmax(75px, 108px) auto;
+  gap: 8px;
+}
+#extra .ingredient {
+  grid-template-columns: minmax(0, 1fr) minmax(76px, 120px) minmax(75px, 108px);
+}
+#detail ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+#detail li {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+#detail p {
+  line-height: 1.9;
+}
+#detail select,
+#selected select {
+  width: auto;
+}
+.purchase {
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.purchase input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--accent);
+}
+.purchase small {
+  display: block;
+  font-weight: 400;
+}
+.purchase b {
+  font-variant-numeric: tabular-nums;
+}
+.purchase:has(:checked) {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+#bookTitle {
+  font-size: 1.1rem;
+}
+#saved {
+  font-size: 0.8rem;
+}
+@media (max-width: 680px) {
+  header {
+    padding: 10px 8px;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  nav button {
+    padding: 7px 5px;
+    font-size: 0.84rem;
+  }
+  #saved:not(.error) {
+    display: none;
+  }
+  #period .row:first-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #dates {
+    font-size: 0.875rem;
+  }
+  .day {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .day.labels {
+    display: none;
+  }
+  .day > strong {
+    grid-column: 1/-1;
+    text-align: left;
+    padding: 6px;
+    font-size: 0.92rem;
+  }
+  .day > strong small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .slot {
+    padding: 8px 4px;
+    font-size: 0.85rem;
+    text-align: center;
+    min-height: 82px;
+  }
+  .slot .mobile {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .slot small {
+    margin-inline-start: 0;
+    display: block;
+    font-size: 0.76rem;
+  }
+  #grid {
+    gap: 10px;
+  }
+  .ingredient {
+    grid-template-columns: 1fr 76px 68px 34px;
+    gap: 4px;
+  }
+  .ingredient :is(input, select, button) {
+    padding: 8px 4px;
+  }
+  .ingredient input[type="number"] {
+    appearance: textfield;
+  }
+  #extra {
+    flex-basis: 100%;
+  }
+  .purchase {
+    padding: 8px 0;
+    gap: 10px;
+  }
+  .intro,
+  #selected {
+    padding: 12px;
+  }
+  #prev,
+  #next {
+    padding-inline: 10px;
+  }
+  #people {
+    padding: 6px;
+  }
+  #query {
+    flex-basis: 130px;
+  }
+  #filter {
+    max-width: 124px;
+  }
+}

@@ -84,7 +84,7 @@
 | 27 | Web/开源改编 | `OmniTools` | `omni-tools` | 文件小工具 | Web 精简版 | `confirmed` | ADR-0022；PDF、图片、JSON、CSV | ◎ |
 | 28 | Web/开源改编 | `Spliit` | `spliit` | 一起分账 | Web 本地版 | `confirmed` | ADR-0022；均分/份数结算与备份 | ◎ |
 | 29 | Web/开源接入 | `Actual Budget` | `actual-budget` | 家庭预算 | 独立服务 | `confirmed` | ADR-0022；部署并验收后启用 | ○ |
-| 30 | Web/开源接入 | `Mealie` | `mealie` | 一周菜单与购物清单 | 独立服务 | `confirmed` | ADR-0022；部署并验收后启用 | ○ |
+| 30 | Web/开源改编 | `Mealie` | `mealie` | 一周菜单与购物清单 | Web 本地版 | `confirmed` | 2026-12-12 免登录，按人数汇总食材，本地备份。独立服务可选 | ◎ |
 | 31 | Web/开源改编 | `IT-Tools` | `it-tools` | 开发者转换工具 | Web 本地版 | `confirmed` | 搞定工作，整数进制、文本编码和 UUID v4 | ◎ |
 | 32 | Web/开源改编 | `Anki` | `anki` | 自制记忆卡片 | Web 本地版 | `confirmed` | 边玩边学，自建问答、间隔复习、文本交换与本机备份 | ◎ |
 
