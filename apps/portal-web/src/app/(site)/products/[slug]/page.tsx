@@ -67,55 +67,57 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
   const media = mediaFor(product.slug);
 
   return (
-    <article className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
-      <ButtonLink href="/products">
+    <article className="site-page">
+      <ButtonLink href="/products" variant="ghost" size="sm" className="detail-back">
         <span aria-hidden="true">←</span>
         {messages.products.backToProducts}
       </ButtonLink>
 
-      <header className="mt-4 flex flex-col gap-4">
+      <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">
+          <h1 className="on-heading-cjk text-2xl font-semibold sm:text-3xl">
             {product.displayName}
           </h1>
           {!live && <StatusPill live={false} />}
         </div>
 
-        <p className="max-w-2xl text-lg leading-relaxed">{product.problem}</p>
+        <p className="max-w-4xl text-base leading-relaxed">{product.problem}</p>
 
-        <p className="text-muted max-w-2xl">{product.blurb}</p>
+        <p className="text-muted max-w-4xl text-sm">{product.blurb}</p>
 
         {/* 所在场景（ADR-0017）：从详情页回到同一类的其他工具 */}
-        <ul className="flex flex-wrap gap-2" aria-label={messages.productCard.scenesLabel}>
-          {product.scenes.map((code) => {
-            const scene = findScene(code);
-            return (
-              scene && (
-                <li key={code} style={sceneStyle(scene)}>
-                  <Link href={'/products?scene=' + code} className="on-scene-chip">
-                    <SceneSymbol scene={scene} className="on-scene-symbol-dot" />
-                    {scene.name}
-                  </Link>
-                </li>
-              )
-            );
-          })}
-        </ul>
+        <div className="flex flex-wrap items-center gap-2">
+          <ul className="flex flex-wrap gap-2" aria-label={messages.productCard.scenesLabel}>
+            {product.scenes.map((code) => {
+              const scene = findScene(code);
+              return (
+                scene && (
+                  <li key={code} style={sceneStyle(scene)}>
+                    <Link href={'/products?scene=' + code} className="on-scene-chip">
+                      <SceneSymbol scene={scene} className="on-scene-symbol-dot" />
+                      {scene.name}
+                    </Link>
+                  </li>
+                )
+              );
+            })}
+          </ul>
 
-        <ul className="flex flex-wrap gap-2" aria-label={messages.products.formLabel}>
-          {product.containers.map((code) => (
-            <li
-              key={code}
-              className="border-line on-numeric text-muted rounded-[var(--radius-full)] border px-3 py-1 text-xs"
-            >
-              {containerName(code)}
-            </li>
-          ))}
-        </ul>
+          <ul className="flex flex-wrap gap-2" aria-label={messages.products.formLabel}>
+            {product.containers.map((code) => (
+              <li
+                key={code}
+                className="border-line on-numeric text-muted rounded-[var(--radius-full)] border px-3 py-1 text-xs"
+              >
+                {containerName(code)}
+              </li>
+            ))}
+          </ul>
+        </div>
       </header>
 
       {tool || releases.length > 0 || external ? (
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           {tool && (
             <Link
               href={tool}
@@ -151,7 +153,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
           )}
         </div>
       ) : (
-        <p className="border-line text-muted mt-8 rounded-[var(--radius-lg)] border border-dashed p-6 text-sm">
+        <p className="border-line text-muted mt-4 rounded-[var(--radius-lg)] border border-dashed p-4 text-sm">
           {messages.products.plannedNotice}
         </p>
       )}
@@ -180,7 +182,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Pa
 function DownloadSection({ slug, releases }: { slug: string; releases: readonly Release[] }) {
   const text = messages.products;
   return (
-    <section id="download" className="mt-10 scroll-mt-24" aria-labelledby="download-heading">
+    <section id="download" className="mt-6 scroll-mt-24" aria-labelledby="download-heading">
       <h2 id="download-heading" className="on-heading-cjk text-xl font-semibold">
         {text.downloadTitle}
       </h2>

@@ -49,7 +49,7 @@ export default async function LifeArticlePage({ params }: { params: Promise<Para
   const mentions = resolveEntries(article.mentions);
 
   return (
-    <div className="on-home-inner on-article-page">
+    <div className="site-page on-article-page">
       <nav className="on-article-crumbs" aria-label={text.breadcrumb}>
         <Link href="/life">{text.breadcrumb}</Link>
         {node && <span> / {node.stage}</span>}

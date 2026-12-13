@@ -47,12 +47,12 @@ export function ProductGallery({ media }: { media: ProductMedia }) {
   const current = open === null ? null : images[open];
 
   return (
-    <section className="mt-12" aria-labelledby="product-media-heading">
+    <section className="mt-6" aria-labelledby="product-media-heading">
       <h2 id="product-media-heading" className="on-heading-cjk text-xl font-semibold">
         {steps ? t.stepsTitle : t.galleryTitle}
       </h2>
 
-      <ol className={`mt-6 grid gap-5 ${steps ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+      <ol className={`mt-3 grid gap-3 ${steps ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
         {images.map((image, index) => (
           <li key={image.base}>
             <figure className="flex flex-col gap-2">
@@ -70,7 +70,7 @@ export function ProductGallery({ media }: { media: ProductMedia }) {
                   height={image.height}
                   loading="lazy"
                   decoding="async"
-                  className="h-auto w-full"
+                  className="h-auto max-h-72 w-full object-contain"
                 />
               </button>
               <figcaption className="text-sm leading-relaxed">
@@ -87,7 +87,7 @@ export function ProductGallery({ media }: { media: ProductMedia }) {
       </ol>
 
       {media.video && (
-        <figure className="mt-10 flex flex-col gap-2">
+        <figure className="mt-6 flex flex-col gap-2">
           <h3 className="text-base font-semibold">{t.videoTitle}</h3>
           <video
             controls

@@ -50,13 +50,13 @@ export default async function StockReportPage({ params }: { params: Promise<Para
   const html = renderReport(readPublicFile(report.markdown));
 
   return (
-    <section className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
-      <ButtonLink href="/tools/stock-pilot">
+    <section className="site-page">
+      <ButtonLink href="/tools/stock-pilot" size="sm" variant="ghost" className="detail-back">
         <span aria-hidden="true">←</span>
         {t.backToOverview}
       </ButtonLink>
 
-      <div className="mt-4 flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
         <p className="on-eyebrow on-eyebrow-cjk">
           {method.displayName} · {method.name}
         </p>
@@ -66,7 +66,7 @@ export default async function StockReportPage({ params }: { params: Promise<Para
         </p>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="mt-3 flex flex-col gap-2">
         <StockDisclaimer />
         <p className="text-muted text-sm">{t.historicalNote}</p>
 
@@ -86,7 +86,7 @@ export default async function StockReportPage({ params }: { params: Promise<Para
       </div>
 
       <article
-        className="on-report border-line mt-10 border-t pt-8"
+        className="on-report border-line mt-5 border-t pt-4"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </section>

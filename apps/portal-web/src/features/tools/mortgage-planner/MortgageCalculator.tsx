@@ -156,9 +156,9 @@ export function MortgageCalculator() {
   const rateText = (r: number) => `${(r * 100).toFixed(1)}%`;
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
       {/* ══ 输入：与 App 的 HouseScreen 同序 ══ */}
-      <form className="flex flex-col gap-7" onSubmit={(e) => e.preventDefault()}>
+      <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
         {/* 1. 房屋信息 */}
         <Section title={t.houseSection}>
           <Field
@@ -605,7 +605,7 @@ function Section({
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="border-line bg-surface rounded-[var(--radius-lg)] border p-5">{children}</div>
+    <div className="border-line bg-surface rounded-[var(--radius-lg)] border p-3 sm:p-4">{children}</div>
   );
 }
 

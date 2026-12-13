@@ -26,8 +26,7 @@ function platformOf(product: CatalogProduct): PlatformCode | undefined {
 /**
  * 下载中心（ADR-0020）。
  *
- * 左栏两组：平台（?platform=）与人生场景（?scene=），沿用产品中心的侧栏样式。
- * 「全部」时按平台分组。已登记安装包的显示版本与发布日期，未登记的明确写「还没有发布安装包」——
+ * 顶部按平台及场景筛选，卡片按平台连续排列，保留真实的版本和发布状态。
  * 不放占位版本号（产品注册表 §5）。校验值、存储方式等技术细节留在每个产品的下载详情页。
  */
 export default async function DownloadsPage({
@@ -56,7 +55,13 @@ export default async function DownloadsPage({
   const scenes = messages.scenes.filter((s) => inPlatform.some((p) => hasScene(p, s.code)));
 
   return (
-    <div className="on-home-inner on-catalog">
+    <div className="site-page on-catalog">
+      <div className="on-catalog-top">
+        <div>
+          <h1 className="on-heading-cjk">{text.title}</h1>
+          <p>{text.subtitle}</p>
+        </div>
+      </div>
       <aside className="on-catalog-side" aria-label={text.platformLabel}>
         <nav aria-labelledby="dl-platforms">
           <h2 id="dl-platforms">{text.platformLabel}</h2>
@@ -117,47 +122,28 @@ export default async function DownloadsPage({
         </nav>
       </aside>
 
-      <div className="on-catalog-main">
-        <div className="on-catalog-top">
-          <div>
-            <h1 className="on-heading-cjk">{text.title}</h1>
-            <p>{text.subtitle}</p>
-          </div>
-        </div>
-
-        {groups.length === 0 ? (
-          <p className="on-catalog-empty">{text.empty}</p>
-        ) : (
-          groups.map((group) => (
-            <section key={group.code} className="on-learn-group" aria-labelledby={'dl-' + group.code}>
-              <h2 id={'dl-' + group.code}>
-                {text.platforms[group.code]}
-                <small>
-                  {group.products.length} {text.countSuffix}
-                </small>
-              </h2>
-              <ul className="on-learn-grid">
-                {group.products.map((product) => (
-                  <li key={product.slug}>
-                    <DownloadCard product={product} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
-        )}
-      </div>
+      {groups.length === 0 ? (
+        <p className="on-catalog-empty">{text.empty}</p>
+      ) : (
+        <ul className="on-learn-grid">
+          {groups.flatMap(group => group.products.map(product => (
+            <li key={product.slug}>
+              <DownloadCard product={product} platform={text.platforms[group.code]} />
+            </li>
+          )))}
+        </ul>
+      )}
     </div>
   );
 }
 
-function DownloadCard({ product }: { product: CatalogProduct }) {
+function DownloadCard({ product, platform }: { product: CatalogProduct; platform: string }) {
   const release = latestRelease(product.slug);
   const scene = findScene(product.scenes[0]);
   return (
     <Link href={`/downloads/${product.slug}`} className="on-learn-card" style={sceneStyle(scene)}>
+      <span className="catalog-card-title"><strong>{product.displayName}</strong><small>{platform}</small></span>
       <span className="on-learn-meta on-numeric">{product.name}</span>
-      <strong>{product.displayName}</strong>
       <span className="on-learn-blurb">{product.problem}</span>
       <span className="on-download-foot on-numeric">
         {scene && <SceneSymbol scene={scene} className="on-scene-symbol-dot" />}

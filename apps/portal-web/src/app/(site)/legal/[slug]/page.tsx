@@ -37,7 +37,7 @@ export default async function LegalPage({ params }: { params: Promise<Params> })
   }
 
   return (
-    <article className="mx-auto max-w-[var(--on-layout-prose)] px-4 py-16 sm:px-6 sm:py-20">
+    <article className="site-page policies">
       <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{doc.title}</h1>
       <p className="on-numeric text-muted mt-3 text-xs">生效日期 {doc.updatedAt}</p>
 
@@ -45,17 +45,25 @@ export default async function LegalPage({ params }: { params: Promise<Params> })
         {doc.summary}
       </p>
 
-      <div className="mt-10 flex flex-col gap-9">
-        {doc.sections.map((section) => (
-          <section key={section.heading} className="flex flex-col gap-3">
-            <h2 className="on-heading-cjk text-lg font-semibold">{section.heading}</h2>
-            {section.paragraphs.map((text) => (
-              <p key={text} className="text-muted leading-relaxed">
-                {text}
-              </p>
-            ))}
-          </section>
-        ))}
+      <div className="policy-layout">
+        <nav aria-label="本页目录">
+          <h2>本页目录</h2>
+          {doc.sections.map((section, i) => (
+            <a key={section.heading} href={'#section-' + i}>{section.heading}</a>
+          ))}
+        </nav>
+        <div>
+          {doc.sections.map((section, i) => (
+            <section key={section.heading} id={'section-' + i} className="flex flex-col gap-2">
+              <h2 className="on-heading-cjk text-lg font-semibold">{section.heading}</h2>
+              {section.paragraphs.map((text) => (
+                <p key={text} className="text-muted leading-relaxed">
+                  {text}
+                </p>
+              ))}
+            </section>
+          ))}
+        </div>
       </div>
     </article>
   );

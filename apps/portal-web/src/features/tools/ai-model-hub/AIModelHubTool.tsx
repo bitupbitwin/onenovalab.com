@@ -57,8 +57,8 @@ export function AIModelHubTool() {
   }, [query, region, openness, multimodal]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="border-line bg-surface text-muted rounded-[var(--radius-md)] border px-4 py-3 text-sm">
+    <div className="flex flex-col gap-3">
+      <p className="border-line bg-surface text-muted rounded-[var(--radius-md)] border px-3 py-2 text-sm">
         {t.worldPrompt}{' '}
         <a
           href={t.worldHref}
@@ -72,7 +72,7 @@ export function AIModelHubTool() {
       </p>
 
       {/* 筛选 */}
-      <div className="flex flex-col gap-4">
+      <div className="grid gap-2 lg:grid-cols-[minmax(14rem,1fr)_auto] lg:gap-x-6">
         <label className="flex max-w-md flex-col gap-1.5">
           <span className="text-sm font-medium">{t.searchLabel}</span>
           <input
@@ -84,7 +84,7 @@ export function AIModelHubTool() {
           />
         </label>
 
-        <div className="flex flex-wrap gap-6">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           <ChipGroup
             legend={t.regionLabel}
             value={region}
@@ -117,7 +117,7 @@ export function AIModelHubTool() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:col-span-2">
           <p className="on-numeric text-muted text-xs">
             {rows.length} / {MODEL_ENTRIES.length} {t.countSuffix} · {t.asOf} {DATA_AS_OF}
           </p>
@@ -144,7 +144,7 @@ export function AIModelHubTool() {
           {t.empty}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((entry) => (
             <li key={entryKey(entry)}>
               <EntryCard
@@ -172,13 +172,13 @@ function EntryCard({
   onToggle: () => void;
 }) {
   return (
-    <article className="border-line bg-surface flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
+    <article className="border-line bg-surface flex h-full flex-col gap-1.5 rounded-xl border p-3">
+      <div className="flex flex-wrap items-start justify-between gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 [overflow-wrap:anywhere]">
           <h3 className="text-base font-semibold">{entry.provider}</h3>
           <p className="on-numeric text-muted text-xs">{entry.model}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <Tag text={entry.region} />
           <Tag text={entry.openness} tone={hasOpenWeights(entry) ? 'brand' : undefined} />
           {matchesMultimodal(entry, '是') && <Tag text={t.multimodalTag} />}
@@ -191,7 +191,7 @@ function EntryCard({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="text-brand self-start text-xs font-medium hover:underline"
+        className="text-brand min-h-7 self-start text-xs font-medium hover:underline"
       >
         {open ? t.collapse : t.expand}
       </button>
@@ -224,7 +224,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-3">
       <dt className="text-muted w-20 shrink-0">{label}</dt>
-      <dd className="flex-1">{value}</dd>
+      <dd className="min-w-0 flex-1 [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }
@@ -242,7 +242,7 @@ function ExternalLink({ link }: { link: SourceLink }) {
       target="_blank"
       rel="noreferrer nofollow"
       title={link.url}
-      className="text-brand on-numeric w-fit hover:underline"
+      className="text-brand on-numeric w-fit max-w-full [overflow-wrap:anywhere] hover:underline"
     >
       {link.label}
       <span aria-hidden="true"> ↗</span>
@@ -277,7 +277,7 @@ function ChipGroup<T extends string>({
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-sm font-medium">{legend}</legend>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {options.map((o) => {
           const on = o.value === value;
           return (

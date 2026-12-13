@@ -16,7 +16,7 @@ export function PagePlaceholder({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <section className="site-page">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
 
       {subtitle && (
@@ -27,7 +27,7 @@ export function PagePlaceholder({
 
       {body && (
         <div
-          className="mt-8 rounded-[var(--radius-lg)] border border-dashed p-6"
+          className="mt-4 rounded-[var(--radius-lg)] border border-dashed p-4"
           style={{ borderColor: 'var(--on-color-border)' }}
         >
           <p style={{ color: 'var(--on-color-text-muted)' }}>{body}</p>

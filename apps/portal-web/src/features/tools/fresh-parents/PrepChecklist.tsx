@@ -71,11 +71,11 @@ export function PrepChecklist({ list }: { list: Checklist }) {
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-5">
+    <div className="prep-list">
+      <div className="prep-overview">
         <p className="text-sm leading-relaxed">{list.intro}</p>
         {isBag && (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="按袋查看">
+          <div className="prep-filters" role="group" aria-label="按袋查看">
             {['', 'docs', 'baby-delivery', 'mom-delivery', 'baby-stay', 'mom-stay'].map((id) => {
               const group = list.groups.find((g) => g.id === id);
               const left = group ? group.items.filter((item) => {
@@ -83,17 +83,15 @@ export function PrepChecklist({ list }: { list: Checklist }) {
                 return !checked[key] && !skipped(key);
               }).length : total - done;
               return (
-                <button key={id} type="button" aria-pressed={selected === id} onClick={() => setSelected(id)}
-                  className={'rounded-xl border px-3 py-2 text-left text-sm ' +
-                    (selected === id ? 'bg-fg text-canvas border-transparent' : 'border-line hover:bg-subtle')}>
-                  <strong className="block">{group?.title ?? '全部物品'}</strong>
-                  <span className="text-xs">{left ? '待备 ' + left + ' 项' : '已核对'}</span>
+                <button key={id} type="button" aria-pressed={selected === id} onClick={() => setSelected(id)}>
+                  <strong>{group?.title ?? '全部物品'}</strong>
+                  <span>{left ? '待备 ' + left + ' 项' : '已核对'}</span>
                 </button>
               );
             })}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="prep-actions">
           <p className="on-numeric text-sm font-semibold">
             {t.checklistProgress.replace('{done}', String(done)).replace('{total}', String(total))}
             {skipCount > 0 && ' · 不用带 ' + skipCount + ' 项'}
@@ -111,8 +109,6 @@ export function PrepChecklist({ list }: { list: Checklist }) {
               style={{ width: `${total ? (done / total) * 100 : 0}%` }}
             />
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             aria-pressed={onlyTodo}
@@ -135,9 +131,6 @@ export function PrepChecklist({ list }: { list: Checklist }) {
             {t.checklistReset}
           </button>
         </div>
-        <p className="text-muted text-xs leading-relaxed">{t.checklistNote}
-          {isBag && <a className="underline" target="_blank" rel="noreferrer" href="https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202407/t20240701_3733742.html">参考北京市卫健委临产准备指南</a>}
-        </p>
       </div>
 
       {list.groups.map((group) => {
@@ -148,38 +141,35 @@ export function PrepChecklist({ list }: { list: Checklist }) {
           ? needed.filter((item) => !checked[itemKey(group, item)])
           : group.items;
         return (
-          <section
-            key={group.id}
-            className="border-line bg-surface rounded-[var(--radius-lg)] border p-5"
-          >
-            <header className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-base font-semibold">{group.title}</h3>
+          <section key={group.id} className="prep-group">
+            <header>
+              <h3>{group.title}</h3>
+              {group.hint && <p>{group.hint}</p>}
               <span className="on-numeric text-muted text-xs">
                 已备 {groupDone} / {needed.length}
               </span>
             </header>
-            {group.hint && <p className="text-muted mt-1 text-xs">{group.hint}</p>}
 
             {visible.length === 0 ? (
               <p className="text-muted mt-3 text-sm">{isBag ? '这一袋已经核对完了。' : t.checklistGroupDone}</p>
             ) : (
-              <ul className="mt-3 flex flex-col">
+              <ul className="prep-items">
                 {visible.map((item) => {
                   const key = itemKey(group, item);
                   const on = !!checked[key];
                   return (
-                    <li key={key} className="border-line flex flex-wrap items-center gap-x-2 border-t first:border-t-0">
+                    <li key={key}>
                       <button
                         type="button"
                         role="checkbox"
                         aria-checked={on}
                         onClick={() => toggle(key)}
-                        className={'flex min-w-0 flex-1 flex-wrap items-start gap-2 py-3 text-left ' + (skipped(key) ? 'text-muted line-through' : '')}
+                        className={'prep-check' + (skipped(key) ? ' text-muted line-through' : '')}
                       >
                         <span
                           aria-hidden="true"
                           className={[
-                            'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border text-xs',
+                            'flex size-5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border text-xs',
                             on
                               ? 'bg-impact text-impact-contrast border-transparent'
                               : 'border-line-strong',
@@ -187,8 +177,8 @@ export function PrepChecklist({ list }: { list: Checklist }) {
                         >
                           {on ? '✓' : ''}
                         </span>
-                        <span className="flex min-w-0 flex-1 flex-col gap-1">
-                          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span className="prep-description">
+                          <span className="prep-name">
                             <span
                               className={[
                                 'text-sm font-medium',
@@ -200,17 +190,17 @@ export function PrepChecklist({ list }: { list: Checklist }) {
                             {item.tags?.map((tag) => <Tag key={tag} tag={tag} />)}
                           </span>
                           {item.note && (
-                            <span className="text-muted text-xs leading-relaxed">{item.note}</span>
+                            <span className="prep-note">{item.note}</span>
                           )}
                         </span>
                         {item.qty && (
-                          <span className="on-numeric text-muted max-w-20 text-xs">{item.qty}</span>
+                          <span className="prep-qty on-numeric text-muted text-xs">{item.qty}</span>
                         )}
                       </button>
                       {isBag && (
                         <button type="button" aria-pressed={!!skipped(key)}
                           aria-label={(skipped(key) ? '恢复待备 ' : '不用带 ') + item.name}
-                          className="text-muted hover:text-fg min-h-10 px-1 text-xs underline underline-offset-4"
+                          className="prep-skip text-muted text-xs"
                           onClick={() => toggle(key, true)}>
                           {skipped(key) ? '恢复待备' : '不用带'}
                         </button>
@@ -223,6 +213,9 @@ export function PrepChecklist({ list }: { list: Checklist }) {
           </section>
         );
       })}
+      <p className="text-muted text-xs leading-relaxed">{t.checklistNote}
+        {isBag && <a className="underline" target="_blank" rel="noreferrer" href="https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202407/t20240701_3733742.html">参考北京市卫健委临产准备指南</a>}
+      </p>
     </div>
   );
 }

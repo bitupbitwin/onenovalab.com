@@ -33,17 +33,17 @@ export function AppliancePlanner() {
   const sum = total(appliances, budget);
   const count = appliances.filter(([, model]) => !budget[model]?.excluded).length;
   return (
-    <section aria-label="家电预算试算" className="my-6 grid gap-4 text-sm">
-      <div className="bg-subtle rounded-[var(--radius-lg)] p-5">
+    <section aria-label="家电预算试算" className="my-4 grid gap-2.5 text-sm">
+      <div className="bg-subtle rounded-[var(--radius-lg)] p-3">
         <p>当前预算 · 已选 {count} / {appliances.length} 件</p>
-        <p aria-live="polite" className="on-numeric my-2 text-3xl font-semibold">¥{number(sum)}</p>
+        <p aria-live="polite" className="on-numeric my-1 text-2xl font-semibold">¥{number(sum)}</p>
         <p>原清单 ¥{number(original)}{sum !== original && ' · ' + (sum > original ? '增加' : '节省') + ' ¥' + number(Math.abs(sum - original))}</p>
-        <div className="my-4 flex h-2 overflow-hidden rounded-full" aria-hidden="true">
+        <div className="my-2 flex h-2 overflow-hidden rounded-full" aria-hidden="true">
           {rooms.map((room, i) => (
             <span key={room.name} style={{ width: sum ? total(room.items, budget) / sum * 100 + '%' : 0, background: colors[i] }} />
           ))}
         </div>
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           {rooms.map((room, i) => (
             <li key={room.name} className="flex flex-wrap items-center gap-x-1.5 text-xs">
               <span className="size-2 rounded-full" style={{ background: colors[i] }} />
@@ -57,12 +57,12 @@ export function AppliancePlanner() {
         {offline ? '浏览器存储不可用，改动仅本次有效。' : '改动只保存在当前浏览器。'}
       </p>
       {rooms.map(({ name, items }) => (
-        <div key={name} className={panel}>
-          <h2 className="flex justify-between font-semibold">{name}<span className="on-numeric">¥{number(total(items, budget))}</span></h2>
+        <div key={name} className="border-line bg-surface rounded-xl border px-3 pt-2">
+          <h2 className="mb-2 flex justify-between font-semibold">{name}<span className="on-numeric">¥{number(total(items, budget))}</span></h2>
           {items.map(([kind, model, price, note]) => {
             const choice = budget[model];
             return (
-              <div key={model} className="border-line mt-3 grid grid-cols-[1fr_auto] items-start gap-2 border-t pt-3">
+              <div key={model} className="border-line grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t py-2">
                 <label className="flex cursor-pointer items-start gap-2">
                   <input type="checkbox" className="mt-1 size-4 shrink-0 accent-current"
                     checked={!choice?.excluded}
@@ -72,7 +72,7 @@ export function AppliancePlanner() {
                     <small className="text-muted mt-1 block text-xs leading-relaxed">{note}</small>
                   </span>
                 </label>
-                <label className="text-muted grid justify-items-end gap-1 text-xs">
+                <label className="text-muted flex flex-col items-end gap-1 text-xs sm:flex-row sm:items-center sm:gap-2">
                   <input aria-label={kind + ' ' + model + ' 报价（元）'} inputMode="numeric" maxLength={7}
                     disabled={choice?.excluded} placeholder={String(price)} value={choice?.price ?? ''}
                     className="border-line-strong text-fg w-[5.5rem] rounded-md border px-2 py-1 text-right text-base disabled:opacity-40"

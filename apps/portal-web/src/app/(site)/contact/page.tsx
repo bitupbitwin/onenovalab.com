@@ -14,16 +14,16 @@ export const metadata: Metadata = {
  */
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-[var(--on-layout-prose)] px-4 py-16 sm:px-6 sm:py-20">
-      <header className="flex flex-col gap-3">
+    <div className="site-page contact-page">
+      <header className="flex flex-col gap-1">
         <p className="on-eyebrow on-eyebrow-cjk">{messages.contact.eyebrow}</p>
         <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">
           {messages.contact.title}
         </h1>
-        <p className="text-muted text-lg leading-relaxed">{messages.contact.lead}</p>
+        <p className="text-muted text-sm leading-relaxed">{messages.contact.lead}</p>
       </header>
 
-      <section className="mt-12">
+      <section className="mt-6">
         <h2 className="on-heading-cjk text-lg font-semibold">{messages.contact.channelsTitle}</h2>
 
         <div className="border-line bg-surface mt-4 flex flex-col gap-2 rounded-[var(--radius-lg)] border p-6">
@@ -45,7 +45,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="border-line mt-12 border-t pt-8">
+      <section className="border-line mt-6 border-t pt-5">
         <h2 className="on-heading-cjk text-lg font-semibold">{messages.contact.bugTitle}</h2>
         <ul className="text-muted mt-4 flex flex-col gap-2 text-sm">
           {messages.contact.bugItems.map((item) => (

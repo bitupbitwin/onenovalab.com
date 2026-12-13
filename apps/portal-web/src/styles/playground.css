@@ -536,21 +536,18 @@
   white-space: nowrap;
 }
 
-/* ══ 产品中心：左侧场景栏 ═══════════════════════════════════ */
+/* ══ 产品中心：场景筛选 ═══════════════════════════════════ */
 .on-catalog {
-  display: flex;
-  align-items: flex-start;
-  gap: 28px;
-  padding-top: 24px;
-  padding-bottom: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--section-gap);
 }
 .on-catalog-side {
-  flex: 0 0 232px;
-  position: sticky;
-  top: 16px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 6px;
 }
 .on-catalog-side h2 {
   margin-bottom: 6px;
@@ -563,8 +560,8 @@
 .on-catalog-scenes,
 .on-catalog-forms {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 .on-catalog-option {
   display: flex;
@@ -653,11 +650,10 @@
   color: var(--on-color-brand);
 }
 .on-catalog-main {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--section-gap);
 }
 .on-catalog-top {
   display: flex;
@@ -756,37 +752,6 @@
 .on-scene-banner > span {
   white-space: nowrap;
 }
-.on-scene-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.on-scene-group-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid var(--scene-bg);
-}
-.on-scene-group-head h2 {
-  font-size: 16px;
-  font-weight: 800;
-}
-.on-scene-group-head p {
-  font-size: 12.5px;
-  color: var(--on-color-text-muted);
-}
-.on-scene-group-head > a {
-  margin-left: auto;
-  font-size: 12.5px;
-  color: var(--scene-ink);
-  white-space: nowrap;
-}
-.on-scene-group-head > a:hover {
-  text-decoration: underline;
-}
-
 /* ── 紧凑卡片：产品与学习模块共用 ── */
 .on-entry-grid {
   display: grid;
@@ -1389,28 +1354,7 @@
     grid-template-columns: 1fr;
   }
 
-  /* 产品中心：左栏收成两行横向滑动的按钮，场景再多也只占一行高度 */
-  .on-catalog {
-    flex-direction: column;
-    gap: 14px;
-    padding-top: 16px;
-  }
-  .on-catalog-side {
-    position: static;
-    flex-basis: auto;
-    width: 100%;
-    gap: 10px;
-    order: 2;
-  }
-  .on-catalog-main {
-    display: contents;
-  }
-  .on-catalog-top {
-    order: 1;
-  }
-  .on-catalog-main > :not(.on-catalog-top) {
-    order: 3;
-  }
+  /* 产品中心：筛选栏收成两行横向滑动的按钮，场景再多也只占一行高度 */
   .on-catalog-side h2 {
     position: absolute;
     width: 1px;
@@ -1420,7 +1364,7 @@
   }
   .on-catalog-scenes,
   .on-catalog-forms {
-    flex-direction: row;
+    flex-wrap: nowrap;
     gap: 8px;
     overflow-x: auto;
     margin-inline: -16px;
@@ -1480,14 +1424,6 @@
     padding: 14px 16px;
   }
   .on-scene-banner > span {
-    display: none;
-  }
-  .on-scene-group-head > a {
-    flex-basis: 100%;
-    margin-left: 34px;
-  }
-  /* 手机上每组先露 3 张，其余点「只看这一类」 */
-  .on-scene-group .on-entry-grid > li:nth-child(n + 4) {
     display: none;
   }
   .on-entry-grid {
@@ -1697,28 +1633,9 @@
 }
 
 /* ══ 学习页与下载中心：分组 + 紧凑小卡（ADR-0020） ═══════════════
- * 侧栏沿用产品中心的 on-catalog-*；没有场景图标的选项用 -plain 补齐左边距。 */
+ * 筛选沿用产品中心的 on-catalog-*；没有场景图标的选项用 -plain 补齐左边距。 */
 .on-catalog-option-plain {
   padding-left: 14px;
-}
-.on-learn-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.on-learn-group > h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--on-color-border);
-  font-size: 16px;
-  font-weight: 800;
-}
-.on-learn-group > h2 small {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--on-color-text-muted);
 }
 .on-learn-grid {
   display: grid;
@@ -1746,7 +1663,7 @@
   font-size: 11px;
   color: var(--on-color-text-muted);
 }
-.on-learn-card > strong {
+.catalog-card-title strong {
   font-size: 15px;
   line-height: 1.4;
 }

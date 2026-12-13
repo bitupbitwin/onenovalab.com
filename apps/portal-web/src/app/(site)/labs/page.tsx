@@ -22,7 +22,7 @@ export default function LabsPage() {
       subtitle={labs.subtitle}
       body={`${labs.comingSoonTitle} —— ${labs.comingSoonBody}`}
     >
-      <div className="mt-12 grid gap-10 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
         <section>
           <h2 className="text-lg font-semibold">{labs.criteriaTitle}</h2>
           <ul className="mt-4 space-y-2 text-sm" style={{ color: 'var(--on-color-text-muted)' }}>
@@ -38,7 +38,7 @@ export default function LabsPage() {
         <section>
           <h2 className="text-lg font-semibold">{labs.stagesTitle}</h2>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[28rem] text-left text-sm">
+            <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr style={{ color: 'var(--on-color-text-muted)' }}>
                   <th scope="col" className="py-2 pr-4 font-medium">

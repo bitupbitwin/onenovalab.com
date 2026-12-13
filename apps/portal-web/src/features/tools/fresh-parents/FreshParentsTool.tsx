@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { messages } from '@/messages/zh-CN';
 import { startSession, type SessionMode, type SessionQuestion } from './actions';
 import { BABY_PREP, HOSPITAL_BAG } from './checklists';
@@ -138,37 +139,35 @@ export function FreshParentsTool({
   }, [finished, questions, answers]);
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* 医疗免责 —— 育儿内容必须放在最前面，不折叠 */}
-      <p
-        className="rounded-[var(--radius-md)] border px-4 py-3 text-[0.8125rem] leading-relaxed"
-        style={{
-          borderColor: 'color-mix(in oklch, var(--on-color-warning) 45%, transparent)',
-          color: 'var(--on-color-text)',
-        }}
-      >
-        {t.disclaimer}
-      </p>
-
-      <div role="tablist" aria-label={t.tabsLabel} className="border-line grid grid-cols-2 gap-1 border-b sm:flex">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => openTab(item.id)}
-            className={[
-              '-mb-px min-h-11 border-b-2 px-3 text-sm transition-colors sm:px-4 sm:text-[0.9375rem]',
-              tab === item.id
-                ? 'border-brand-figure text-fg font-semibold'
-                : 'text-muted hover:text-fg border-transparent',
-            ].join(' ')}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+    <div className="parents-tool flex flex-col gap-3">
+      <header className="parents-heading">
+        <h1>{t.title}</h1>
+        <div role="tablist" aria-label={t.tabsLabel} className="parents-tabs border-line border-b">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => openTab(item.id)}
+              className={[
+                '-mb-px min-h-11 border-b-2 transition-colors',
+                tab === item.id
+                  ? 'border-brand-figure text-fg font-semibold'
+                  : 'text-muted hover:text-fg border-transparent',
+              ].join(' ')}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <Link href="/products"><span aria-hidden="true">← </span>{messages.products.backToProducts}</Link>
+      </header>
+      {/* 始终在功能内容之前展示完整的医疗说明。 */}
+      <aside className="parents-notice">
+        <p>{t.disclaimer}</p>
+        <p>{t.privacy}</p>
+      </aside>
 
       {tab === 'faq' && <NewbornFAQ openBag={() => openTab('bag')} />}
       {tab === 'bag' && <PrepChecklist list={HOSPITAL_BAG} />}
@@ -177,7 +176,7 @@ export function FreshParentsTool({
       {tab === 'quiz' && (
         <>
         {/* 设置 */}
-        <div className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-lg)] border p-5">
+        <div className="border-line bg-surface grid gap-3 rounded-[var(--radius-lg)] border p-3 md:grid-cols-[auto_minmax(11rem,18rem)_1fr] md:items-center md:gap-5 md:p-4">
           <Group legend={t.modeLabel}>
             <Chip on={mode === 'practice'} onClick={() => setMode('practice')}>
               {t.modePractice}

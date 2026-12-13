@@ -31,7 +31,7 @@ export default function LifePage() {
   const upcoming = messages.lifeNodes.filter(isFuture).reverse();
 
   return (
-    <div className="on-home-inner on-life">
+    <div className="site-page on-life">
       <header className="on-life-head">
         <h1 className="on-heading-cjk">{text.heading}</h1>
         <p>{text.subtitle}</p>

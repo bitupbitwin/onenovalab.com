@@ -28,8 +28,7 @@ function categories(modules: readonly LearnModule[], owner: boolean) {
 /**
  * 互动学习：模块列表（ADR-0020）。
  *
- * 左栏按分类筛选（?cat=），沿用产品中心的侧栏样式，手机上收成横向滑动的按钮。
- * 「全部」时按分类分组；卡片做成紧凑小卡，宽屏一行四张。
+ * 顶部按分类筛选，卡片按分类连续排列，单项分类也能和其他卡片共享一行。
  * 公开模块与已验证会话可见的模块使用相同的分类与卡片布局。
  */
 export default async function LearnPage({
@@ -45,7 +44,13 @@ export default async function LearnPage({
   const shown = active ? [active] : groups;
 
   return (
-    <div className="on-home-inner on-catalog">
+    <div className="site-page on-catalog">
+      <div className="on-catalog-top">
+        <div>
+          <h1 className="on-heading-cjk">{text.title}</h1>
+          <p>{text.subtitle}</p>
+        </div>
+      </div>
       <aside className="on-catalog-side" aria-label={text.categoryLabel}>
         <nav aria-labelledby="learn-categories">
           <h2 id="learn-categories">{text.categoryLabel}</h2>
@@ -76,41 +81,22 @@ export default async function LearnPage({
         </nav>
       </aside>
 
-      <div className="on-catalog-main">
-        <div className="on-catalog-top">
-          <div>
-            <h1 className="on-heading-cjk">{text.title}</h1>
-            <p>{text.subtitle}</p>
-          </div>
-        </div>
-
-        {shown.map((group) => (
-          <section key={group.code} className="on-learn-group" aria-labelledby={'cat-' + group.code}>
-            <h2 id={'cat-' + group.code}>
-              {group.name}
-              <small>
-                {group.modules.length} {text.countSuffix}
-              </small>
-            </h2>
-            <ul className="on-learn-grid">
-              {group.modules.map((module) => (
-                <li key={module.slug}>
-                  <ModuleCard module={module} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <ul className="on-learn-grid">
+        {shown.flatMap(group => group.modules.map(module => (
+          <li key={module.slug}>
+            <ModuleCard module={module} category={group.name} />
+          </li>
+        )))}
+      </ul>
     </div>
   );
 }
 
-function ModuleCard({ module }: { module: LearnModule }) {
+function ModuleCard({ module, category }: { module: LearnModule; category: string }) {
   return (
     <Link href={'/learn/' + module.slug} prefetch={'files' in module ? false : undefined} className="on-learn-card">
+      <span className="catalog-card-title"><strong>{module.title}</strong><small>{category}</small></span>
       <span className="on-learn-meta on-numeric">{module.meta}</span>
-      <strong>{module.title}</strong>
       <span className="on-learn-blurb">{module.blurb}</span>
       {/* 第三方作品写明原作与「非官方」（ADR-0017） */}
       {'credit' in module && (

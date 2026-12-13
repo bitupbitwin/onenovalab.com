@@ -32,12 +32,12 @@ export function ProductIntroduction({ slug }: { slug: string }) {
   const content = INTRODUCTIONS[slug];
   if (!content) return null;
   return (
-    <section className="mt-10" aria-labelledby="product-introduction-heading">
+    <section className="mt-6" aria-labelledby="product-introduction-heading">
       <h2 id="product-introduction-heading" className="on-heading-cjk text-xl font-semibold">界面与功能介绍</h2>
       <p className="text-muted mt-2 max-w-3xl">{content.lead}</p>
-      <ol className="mt-5 grid gap-4 sm:grid-cols-2">
+      <ol className="mt-3 grid gap-3 sm:grid-cols-2">
         {content.items.map((item, index) => (
-          <li key={item.title} className="border-line bg-surface rounded-[var(--radius-md)] border p-5">
+          <li key={item.title} className="border-line bg-surface rounded-[var(--radius-md)] border p-3">
             <p className="on-numeric text-brand text-xs">{String(index + 1).padStart(2, '0')}</p>
             <h3 className="mt-2 font-semibold">{item.title}</h3>
             <p className="text-muted mt-2 text-sm leading-relaxed">{item.body}</p>

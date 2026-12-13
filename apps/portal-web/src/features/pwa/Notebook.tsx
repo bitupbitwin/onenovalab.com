@@ -149,17 +149,19 @@ export function Notebook() {
   const saved = stories.filter(s => favorites.includes(s.id));
   const sorted = [...notes].sort((a, b) => b.day.localeCompare(a.day));
   return (
-    <div className="my-book">
+    <div className="site-page my-book">
       <header>
         <h1>我的生活手记</h1>
         <p>只存本机，不会公开或同步</p>
         <button className="my-primary" disabled={!ready} onClick={() => edit(blank())}><Icon name="write" />记一笔</button>
       </header>
-      <nav className="my-shortcuts" aria-label="常用清单和记录">
-        {tools.map(([icon, name, path]) => <a href={path} key={path}><Icon name={icon} />{name}</a>)}
-      </nav>
-      <InstallPanel />
-      <section className="my-panel">
+      <aside className="my-side">
+        <nav className="my-shortcuts" aria-label="常用清单和记录">
+          {tools.map(([icon, name, path]) => <a href={path} key={path}><Icon name={icon} />{name}</a>)}
+        </nav>
+        <InstallPanel />
+      </aside>
+      <section className="my-panel my-entries">
         <div className="my-line"><h2>生活手记 · {notes.length}</h2>
           <button onClick={backup} disabled={!notes.length}>导出</button>
           <label className="my-import">导入<input type="file" className="sr-only" accept=".json,application/json" disabled={!ready}

@@ -55,18 +55,18 @@ export default async function ProductDownloadPage({ params }: { params: Promise<
   const history = releases.slice(1);
 
   return (
-    <article className="mx-auto max-w-[var(--on-layout-content)] px-4 py-12 sm:px-6 sm:py-16">
-      <ButtonLink href="/downloads">
+    <article className="site-page">
+      <ButtonLink href="/downloads" variant="ghost" size="sm" className="detail-back">
         <span aria-hidden="true">←</span>
         {messages.downloads.backToDownloads}
       </ButtonLink>
 
-      <header className="mt-4 flex flex-col gap-3">
-        <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="on-heading-cjk text-2xl font-semibold sm:text-3xl">
           {product.displayName}
         </h1>
         <p className="on-numeric text-muted text-sm">{product.name}</p>
-        <p className="max-w-2xl text-lg leading-relaxed">{product.problem}</p>
+        <p className="max-w-4xl text-base leading-relaxed">{product.problem}</p>
         <Link
           href={`/products/${product.slug}`}
           className="text-brand w-fit text-sm font-medium hover:underline"
@@ -79,9 +79,9 @@ export default async function ProductDownloadPage({ params }: { params: Promise<
         <>
           <ReleaseCard release={latest} primary />
           {history.length > 0 && (
-            <section className="mt-10">
+            <section className="mt-6">
               <h2 className="text-base font-semibold">{messages.downloads.history}</h2>
-              <div className="mt-4 flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
                 {history.map((release) => (
                   <ReleaseCard key={release.version} release={release} />
                 ))}
@@ -90,7 +90,7 @@ export default async function ProductDownloadPage({ params }: { params: Promise<
           )}
         </>
       ) : (
-        <div className="border-line mt-10 flex flex-col gap-2 rounded-[var(--radius-lg)] border border-dashed p-8">
+        <div className="border-line mt-5 flex flex-col gap-2 rounded-[var(--radius-lg)] border border-dashed p-4">
           <p className="font-medium">{messages.downloads.noRelease}</p>
           <p className="text-muted text-sm">{messages.downloads.noReleaseDetail}</p>
         </div>
@@ -103,8 +103,8 @@ function ReleaseCard({ release, primary }: { release: Release; primary?: boolean
   return (
     <section
       className={[
-        'border-line bg-surface rounded-[var(--radius-lg)] border p-6',
-        primary ? 'mt-10' : '',
+        'border-line bg-surface rounded-[var(--radius-lg)] border p-4',
+        primary ? 'mt-5' : '',
       ].join(' ')}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">

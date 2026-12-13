@@ -15,15 +15,15 @@ export const metadata: Metadata = {
  */
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-[var(--on-layout-content)] px-4 py-16 sm:px-6 sm:py-20">
-      <header className="flex flex-col gap-3">
+    <div className="site-page">
+      <header className="flex flex-col gap-1">
         <p className="on-eyebrow on-eyebrow-cjk">{messages.about.eyebrow}</p>
         <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{messages.about.title}</h1>
-        <p className="text-muted max-w-2xl text-lg leading-relaxed">{messages.about.lead}</p>
+        <p className="text-muted max-w-2xl text-sm leading-relaxed">{messages.about.lead}</p>
       </header>
 
       {/* 个人化模块 */}
-      <section className="border-line mt-14 grid grid-cols-1 gap-8 border-t pt-10 sm:grid-cols-2">
+      <section className="border-line mt-6 grid grid-cols-1 gap-4 border-t pt-5 sm:grid-cols-2">
         <ul className="flex flex-col gap-1.5">
           {messages.about.identityEn.map((line) => (
             <li key={line} className="on-numeric text-xl font-semibold tracking-tight">
@@ -41,13 +41,13 @@ export default function AboutPage() {
       </section>
 
       {/* 三条原则 */}
-      <section className="mt-16">
+      <section className="mt-7">
         <h2 className="on-heading-cjk text-2xl font-semibold">{messages.about.principlesTitle}</h2>
-        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
           {messages.about.principles.map((p) => (
             <li
               key={p.name}
-              className="border-line bg-surface on-corner flex flex-col gap-2.5 rounded-[var(--radius-lg)] border p-6"
+              className="border-line bg-surface on-corner flex flex-col gap-2.5 rounded-[var(--radius-lg)] border p-4"
             >
               <span className="text-brand on-numeric text-xs font-semibold tracking-[0.08em]">
                 {p.name}
@@ -59,7 +59,7 @@ export default function AboutPage() {
       </section>
 
       {/* 做事方式 */}
-      <section className="border-line mt-16 border-t pt-10">
+      <section className="border-line mt-7 border-t pt-5">
         <h2 className="on-heading-cjk text-2xl font-semibold">{messages.about.buildTitle}</h2>
         <p className="text-muted mt-4 max-w-2xl text-lg leading-relaxed">
           {messages.about.buildBody}

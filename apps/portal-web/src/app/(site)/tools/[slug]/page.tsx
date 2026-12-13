@@ -68,21 +68,30 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
     notFound();
   }
 
+  // 直接进入清单或答题页时，页签与标题共用一行，介绍保留在产品详情和搜索摘要中。
+  if (slug === messages.tools.freshParents.slug) {
+    return (
+      <section className="site-page tool-page">
+        <FreshParentsSection />
+      </section>
+    );
+  }
+
   // 同一个产品还有安装包时（如房贷计算器的 Android 版），在标题下提一句，下载在详情页里
   const apps = latestByPlatform(slug);
 
   return (
-    <section className="mx-auto max-w-[var(--on-layout-wide)] px-4 py-12 sm:px-6 sm:py-16">
+    <section className="site-page tool-page">
       {/* 「←」是回到上一级：工具页的上一级是产品中心，不是同一产品的详情页（ADR-0021） */}
-      <ButtonLink href="/products">
+      <ButtonLink href="/products" variant="ghost" size="sm" className="tool-back">
         <span aria-hidden="true">←</span>
         {messages.products.backToProducts}
       </ButtonLink>
 
-      <div className="mt-4 flex flex-col gap-3">
-        <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{tool.title}</h1>
-        <p className="text-muted max-w-2xl text-lg">{tool.subtitle}</p>
-        <p className="text-muted on-numeric max-w-2xl text-xs">{tool.privacy}</p>
+      <div className="tool-intro">
+        <h1 className="on-heading-cjk text-2xl font-bold sm:text-[1.75rem]">{tool.title}</h1>
+        <p className="text-muted text-sm sm:text-[0.9375rem]">{tool.subtitle}</p>
+        <p className="text-muted on-numeric text-xs">{tool.privacy}</p>
         {apps.length > 0 && (
           <p className="text-muted max-w-2xl text-sm">
             {messages.products.alsoApp.replace("{platforms}", apps.map((release) => release.platform).join(" / "))}
@@ -93,14 +102,12 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
         )}
       </div>
 
-      <div className="mt-10">
+      <div className="mt-3 sm:mt-4">
         {integrationDefinitions.some((p) => p.slug === slug) && <IntegratedTool slug={slug as IntegrationSlug} />}
         {slug === messages.tools.mortgagePlanner.slug && <MortgageCalculator />}
         {/* 题库留在服务端，这里只把精简的分类列表传给客户端 */}
         {slug === messages.tools.deepQuestion.slug && <DeepQuestionTool categories={slimCategories()} />}
         {slug === messages.tools.aiModelHub.slug && <AIModelHubTool />}
-        {/* 题库留在服务端，客户端只拿分类与统计 */}
-        {slug === messages.tools.freshParents.slug && <FreshParentsSection />}
         {slug === messages.tools.petForge.slug && <PetForgeTool />}
         {slug === messages.tools.stockPilot.slug && <StockPilotOverview />}
         {/* 独立的静态页（Leaflet + 天地图），iframe 隔离其脚本与样式，不进站点包体 */}

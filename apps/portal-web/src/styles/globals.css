@@ -4,6 +4,7 @@
 @import './playground.css';
 @import './journal.css';
 @import './pwa.css';
+@import './density.css';
 
 @layer base {
   html {

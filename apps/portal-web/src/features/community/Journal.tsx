@@ -99,7 +99,7 @@ export function ToolShelf() {
 
 export function CommunityPage({ questions = false, query = '' }: { questions?: boolean; query?: string }) {
   return (
-    <div className="on-home-inner journal-hub">
+    <div className="site-page journal-hub">
       <header>
         <h1>{questions ? nav.questions : nav.community}</h1>
         <p>{questions ? '看看别人试过什么办法，后来怎样了。' : '按城市和生活阶段找经历，也看看不同的选择。'}</p>
