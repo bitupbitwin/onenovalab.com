@@ -9,7 +9,7 @@ import { isHiddenLearnModule } from '@/features/learn/hidden-modules';
 export const messages = {
   brand: {
     name: 'OneNova Lab',
-    tagline: '把想法，做成真正有用的工具。',
+    tagline: '记录自己的生活，借鉴别人的人生，让每一个人少走一些弯路。',
     taglineEn: 'Turn ideas into useful tools.',
   },
 
@@ -26,6 +26,8 @@ export const messages = {
     home: '首页',
     products: '找工具',
     life: '人生记录',
+    community: '大家的生活',
+    questions: '问题与经验',
     downloads: '下载',
     learn: '学习',
     labs: '实验室',
@@ -51,7 +53,7 @@ export const messages = {
     heroEyebrow: 'Precision in Motion',
     heroTitle: '真实想法，做成真正可用的产品。',
     heroTitleEn: 'Ideas become useful products.',
-    heroSubtitle: '能在线用的，直接打开。需要本地处理的，下载使用。先看它能解决什么问题。',
+    heroSubtitle: '从新房、用车到迎接宝宝，浏览人生记录和生活经验，找到适用的清单与工具。',
     exploreProducts: '探索产品',
     enterLabs: '进入实验室',
     goToDownloads: '前往下载',
@@ -87,13 +89,11 @@ export const messages = {
 
   /* ADR-0018：首页 A「紧凑首屏 + 场景速览」。计数全部由目录实时算出，不写死 */
   playground: {
-    heroTitleLead: '一路遇到的问题，做成',
-    heroTitleHighlight: '用得上的工具',
-    heroTitleEnd: '。',
-    heroSubtitle: '从育儿、房贷到工作与 AI，找一个现在用得上的办法。',
-    searchLabel: '搜索工具',
-    searchPlaceholder: '想解决什么？例如房贷、视频、AI',
-    searchSubmit: '发现工具',
+    heroTitleLead: '记录自己的生活，借鉴别人的人生，',
+    heroTitleHighlight: '让每一个人少走一些弯路。',
+    searchLabel: '搜索生活经验、问题和工具',
+    searchPlaceholder: '搜经验、问题或工具',
+    searchSubmit: '搜索',
     /* 首屏快捷入口直接取自 scenes，与产品中心的场景名保持一字不差 */
     chipsLabel: '按场景找',
     stats: '{products} 个工具 · {modules} 个互动学习模块，分在 {scenes} 个人生场景里',
@@ -147,6 +147,7 @@ export const messages = {
    * 只记录公开功能，站长专属内容不列入。scene 可省略（网站本身的变化），href 必须是访客能打开的地址。
    */
   updates: [
+    { date: '2026-12-13', title: '新增「大家的生活」社区预览', href: '/community' },
     { date: '2026-12-12', title: '待产包分袋清单与新生儿问答', scene: 'family', href: '/tools/fresh-parents#bag' },
     { date: '2026-12-12', title: '新房家电清单与预算试算', scene: 'life', href: '/life/new-home' },
     { date: '2026-12-12', title: 'Model Y 的里程与续航记录', scene: 'life', href: '/life/model-y' },
@@ -185,8 +186,8 @@ export const messages = {
   /* 人生记录（ADR-0018）：时间线 /life 与文章 /life/<slug>。文章正文在 features/life/articles.ts */
   life: {
     title: '人生记录',
-    heading: '一路遇到的问题，一路攒下的办法',
-    subtitle: '从成家这个节点出发，记下一路遇到的问题、为它们做的工具，和踩过的坑。',
+    heading: '我的人生记录',
+    subtitle: '从买车、布置新家到迎接宝宝，记下当时的选择，也给以后的自己留个对照。',
     did: '做了什么',
     wrote: '写了什么',
     upcomingTitle: '接下来',

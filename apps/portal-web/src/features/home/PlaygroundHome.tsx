@@ -11,25 +11,18 @@ import {
 } from '@/features/product/catalog';
 import { SceneSymbol, sceneStyle } from '@/features/product/SceneMark';
 import { messages } from '@/messages/zh-CN';
-import { PlaygroundIcon as Icon } from './PlaygroundArt';
+import { JournalHero, LifeHighlights, Updates, ToolShelf } from '@/features/community/Journal';
+import { StoryBoard } from '@/features/community/StoryBoard';
 import { ProductMarquee } from './ProductMarquee';
 
 const text = messages.playground;
 /** 场景卡里直接列出的条目数，再多折成「还有 n 项」 */
 const SCENE_PREVIEW = 4;
-/** 「最近更新」只露最新几条，其余在人生记录里 */
-const UPDATES_PREVIEW = 5;
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 }
 
-/**
- * ADR-0018：首页 A「紧凑首屏 + 场景速览」。
- *
- * 首屏一屏内给出：一句话、搜索、七个场景入口和最近更新；往下是场景卡、精选三张和学习模块。
- * 全部服务端渲染，搜索仍是原生 GET 表单（ADR-0016）。计数全部由目录实时算出。
- */
 export function PlaygroundHome() {
   const entriesTotal = allProducts().length + messages.learnModules.length;
   const picks = text.picks.flatMap((pick) => {
@@ -39,72 +32,13 @@ export function PlaygroundHome() {
 
   return (
     <div className="on-home">
-      <section className="on-home-inner on-home-hero" aria-labelledby="home-title">
-        <div className="on-home-hero-main">
-          <h1 id="home-title">
-            {text.heroTitleLead}
-            <span>{text.heroTitleHighlight}</span>
-            {text.heroTitleEnd}
-          </h1>
-          <p className="on-home-lead">{text.heroSubtitle}</p>
-          <form action="/products" method="get" role="search" className="on-home-search">
-            <label htmlFor="home-query" className="sr-only">
-              {text.searchLabel}
-            </label>
-            <Icon name="search" />
-            <input
-              id="home-query"
-              name="q"
-              type="search"
-              maxLength={100}
-              placeholder={text.searchPlaceholder}
-            />
-            <button type="submit">{text.searchSubmit}</button>
-          </form>
-          <nav className="on-home-chips" aria-label={text.chipsLabel}>
-            {messages.scenes.map((scene) => (
-              <Link
-                key={scene.code}
-                href={'/products?scene=' + scene.code}
-                style={sceneStyle(scene)}
-              >
-                <Icon name={scene.icon} />
-                {scene.name}
-              </Link>
-            ))}
-          </nav>
-          <p className="on-home-stats">
-            {fill(text.stats, {
-              products: allProducts().length,
-              modules: messages.learnModules.length,
-              scenes: messages.scenes.length,
-            })}
-          </p>
-        </div>
-
-        <aside className="on-home-updates" aria-labelledby="home-updates">
-          <div className="on-home-updates-head">
-            <h2 id="home-updates">{text.updatesTitle}</h2>
-            <Link href="/life">{text.updatesMore} →</Link>
-          </div>
-          <ol>
-            {messages.updates.slice(0, UPDATES_PREVIEW).map((update) => {
-              const scene = 'scene' in update ? findScene(update.scene) : undefined;
-              return (
-                <li key={update.date + update.title}>
-                  <time dateTime={update.date}>{update.date.slice(5)}</time>
-                  <Link href={update.href}>{update.title}</Link>
-                  <span style={sceneStyle(scene)} className={scene ? '' : 'on-home-update-site'}>
-                    {scene ? scene.name : text.updateSiteTag}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
-      </section>
-
-      {/* 精选放在场景卡前面：访客先接触三个明确能用的工具，场景与滚动带作为后面的探索区 */}
+      <JournalHero />
+      <div className="on-home-inner journal-layout journal-landing">
+        <LifeHighlights />
+        <Updates />
+        <StoryBoard compact />
+        <ToolShelf />
+      </div>
       <section className="on-home-inner on-home-section" aria-labelledby="home-picks">
         <h2 id="home-picks" className="on-home-subtitle">
           {text.picksTitle}

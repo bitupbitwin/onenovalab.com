@@ -35,6 +35,10 @@ export default function LifePage() {
       <header className="on-life-head">
         <h1 className="on-heading-cjk">{text.heading}</h1>
         <p>{text.subtitle}</p>
+        <div className="journal-links">
+          <Link href="/community">{messages.nav.community} →</Link>
+          <Link href="/questions">{messages.nav.questions} →</Link>
+        </div>
       </header>
 
       <div className="on-life-body">

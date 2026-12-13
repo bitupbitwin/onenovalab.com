@@ -8,8 +8,11 @@ import { MobileMenu } from './MobileMenu';
 
 // ADR-0018：实验室还是空的，先从主导航撤下（页面与页脚入口保留）；新增人生记录
 const NAV_ITEMS = [
-  { href: '/products', label: messages.nav.products },
+  { href: '/', label: messages.nav.home },
   { href: '/life', label: messages.nav.life },
+  { href: '/community', label: messages.nav.community },
+  { href: '/questions', label: messages.nav.questions },
+  { href: '/products', label: messages.nav.products },
   { href: '/learn', label: messages.nav.learn },
   { href: '/downloads', label: messages.nav.downloads },
   { href: '/about', label: messages.nav.about },
@@ -21,6 +24,8 @@ const FOOTER_GROUPS = [
     links: [
       { href: '/products', label: messages.footer.allProducts },
       { href: '/life', label: messages.footer.life },
+      { href: '/community', label: messages.nav.community },
+      { href: '/questions', label: messages.nav.questions },
       { href: '/downloads', label: messages.footer.downloads },
       { href: '/learn', label: messages.footer.learn },
     ],

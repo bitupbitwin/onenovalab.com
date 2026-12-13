@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 
 const glyphs: Record<string, ReactNode> = {
+  car: <path d="M3 11l3-6h12l3 6v8h-3v-2H6v2H3zM3 11h18M6 14h1m10 0h1" />,
+  meal: <path d="M3 10h18a9 9 0 0 1-18 0ZM8 20h8M8 3v3m4-4v4m4-3v3" />,
+  cards: <><rect x="6" y="7" width="15" height="13" rx="2"/><path d="M3 16V4h14m-7 8h7m-7 4h4"/></>,
+  bookmark: <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z" />,
+  write: <path d="M15 5l4 4M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19Z" />,
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
   corner: <path d="M6 18 18 6M6 6h12v12" />,
   search: (
