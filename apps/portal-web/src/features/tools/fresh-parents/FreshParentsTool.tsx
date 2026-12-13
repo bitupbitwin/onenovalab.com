@@ -87,9 +87,14 @@ export function FreshParentsTool({
     }
   }, [mode, category]);
 
+  // 首次挂载先读取地址片段。清单、问答无需向服务器取题，返回练习时保留答题进度。
+  const requested = useRef<typeof begin | null>(null);
   useEffect(() => {
+    if (tab !== 'quiz' || requested.current === begin) return;
+    if (TABS.some(item => item.id !== 'quiz' && '#' + item.id === window.location.hash)) return;
+    requested.current = begin;
     void begin();
-  }, [begin]);
+  }, [begin, tab]);
 
   const current = questions[index];
   const isMulti = current?.type === 'multiple_choice';

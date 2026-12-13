@@ -5,7 +5,7 @@
   "description": "OneNova Lab 品牌主站、产品中心、下载中心、Learn/Labs 入口与管理后台",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node pwa/build.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

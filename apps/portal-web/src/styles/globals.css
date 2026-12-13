@@ -3,6 +3,7 @@
 @import './motion.css';
 @import './playground.css';
 @import './journal.css';
+@import './pwa.css';
 
 @layer base {
   html {

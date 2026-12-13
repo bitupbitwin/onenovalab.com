@@ -4,6 +4,7 @@ import { clientEnv } from '@/lib/env';
 import { messages } from '@/messages/zh-CN';
 import { PlaygroundIcon } from '@/features/home/PlaygroundArt';
 import { OwnerMenu } from '@/features/owner/OwnerMenu';
+import { MobileDock } from '@/features/pwa/MobileDock';
 import { MobileMenu } from './MobileMenu';
 
 // ADR-0018：实验室还是空的，先从主导航撤下（页面与页脚入口保留）；新增人生记录
@@ -35,6 +36,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: '/labs', label: messages.footer.labs },
       { href: '/about', label: messages.footer.about },
+      { href: '/my', label: '我的记录与安装' },
       { href: '/contact', label: messages.nav.contact },
     ],
   },
@@ -74,6 +76,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             ))}
           </ul>
           <div className="on-site-nav-actions">
+            <Link className="my-desktop" href="/my">我的</Link>
             <OwnerMenu loginLabel={messages.nav.login} />
             <MobileMenu label={messages.nav.openMenu} items={NAV_ITEMS} />
           </div>
@@ -128,6 +131,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+      <MobileDock />
     </div>
   );
 }

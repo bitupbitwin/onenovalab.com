@@ -147,6 +147,7 @@ export const messages = {
    * 只记录公开功能，站长专属内容不列入。scene 可省略（网站本身的变化），href 必须是访客能打开的地址。
    */
   updates: [
+    { date: '2026-12-13', title: '一新生活可添加到手机桌面', href: '/my' },
     { date: '2026-12-13', title: '新增「大家的生活」社区预览', href: '/community' },
     { date: '2026-12-12', title: '待产包分袋清单与新生儿问答', scene: 'family', href: '/tools/fresh-parents#bag' },
     { date: '2026-12-12', title: '新房家电清单与预算试算', scene: 'life', href: '/life/new-home' },

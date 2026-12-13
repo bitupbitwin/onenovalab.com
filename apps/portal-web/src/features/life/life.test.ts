@@ -84,7 +84,7 @@ describe('首页「最近更新」', () => {
       p.status === 'live' && 'toolHref' in p ? [p.toolHref] : [],
     ));
     for (const { href, title } of messages.updates) {
-      expect(href, title).toMatch(/^\/(life|community|questions|(?:life|learn|products|tools)\/[\w-]+|tools\/fresh-parents#(?:bag|faq))$/);
+      expect(href, title).toMatch(/^\/(life|my|community|questions|(?:life|learn|products|tools)\/[\w-]+|tools\/fresh-parents#(?:bag|faq))$/);
       if (href.startsWith('/tools/')) expect(tools, title).toContain(href.split('#')[0]);
       if (href.startsWith('/life/')) {
         expect(lifeArticles.some((a) => a.published && href === '/life/' + a.slug), title).toBe(true);

@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   },
   description: messages.home.heroSubtitle,
   applicationName: messages.brand.name,
-  icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
+  appleWebApp: { capable: true, title: '一新生活', statusBarStyle: 'default' },
+  icons: { apple: '/pwa/apple.png', icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
   openGraph: {
     type: 'website',
     siteName: messages.brand.name,
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#fff7eb',
   colorScheme: 'light dark',
 };
 

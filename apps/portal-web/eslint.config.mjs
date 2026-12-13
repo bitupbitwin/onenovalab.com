@@ -11,6 +11,7 @@ const config = [
       '.next/**',
       'node_modules/**',
       'next-env.d.ts',
+      'public/sw.js',
       'public/tools-static/**',
       'public/learn-modules/**',
     ],
