@@ -55,11 +55,11 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
     provider: 'Anthropic',
     region: '国外',
     officialUrl: 'https://claude.ai',
-    model: 'Claude Fable 5.1 / Opus 5.5 / Sonnet 5.5 / Haiku 4.5',
+    model: 'Claude Fable 5.1 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5',
     openness: '闭源',
     multimodal: '是',
-    features: 'Fable 5.1 面向高难度推理与长程 Agent，Opus 5.5 面向长时编程与知识工作，Sonnet 5.5 兼顾速度与智能，Haiku 4.5 最快；前三者上下文 100 万 token、最大输出 12.8 万 token。',
-    apiPriceNote: 'Fable 5.1 $10 / $50，Opus 5.5 $4 / $20，Sonnet 5.5 $2 / $10，Haiku 4.5 $1 / $5（每百万 token）；批量 API 五折',
+    features: 'Fable 5.1 面向高难度推理与长程 Agent，Opus 5.5 面向长时编程与知识工作，Sonnet 5.5 兼顾速度与智能，Haiku 5.5 最快；前三者上下文 100 万 token、最大输出 12.8 万 token。',
+    apiPriceNote: 'Fable 5.1 $10 / $50，Opus 5.5 $4 / $20，Sonnet 5.5 $2 / $10，Haiku 5.5 $0.1 / $0.5（提示词 ≤10 万 token；超过 10 万 token 为 $0.5 / $2.5）（每百万 token 输入 / 输出）；批量 API 五折',
     subscriptionPriceNote: 'Free、Pro $20/月（年付 $17/月）、Max $100/月起、Team $25/席/月起',
     cliAgentSupport: '支持：官方 Claude Code 终端命令行编程 Agent 交互工具；广泛支持 Cursor、Cline、Roo Code 等工具',
     pluginSupport: '支持：Model Context Protocol (MCP) 协议扩展、Claude 智能体以及 API 工具调用接口',
@@ -624,7 +624,7 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
 ];
 
 /** 数据整理时间。这类信息变化快，必须让用户看到时效 */
-export const DATA_AS_OF = '2026-09';
+export const DATA_AS_OF = '2026-10';
 
 /**
  * 筛选归类。openness / multimodal 是给人读的描述，不能拿来做字符串全等比较 ——
