@@ -36,14 +36,21 @@ type LearnModule = (typeof messages.learnModules)[number] | (typeof ownerLearnMo
 export function ModuleFrame({ module: found }: { module: LearnModule }) {
   // 站长登录后同步进度（ADR-0019）；没有 progressKeys 的模块 ProgressSync 什么都不做
   const progressKeys = ('progressKeys' in found && found.progressKeys) || [];
+  const compactBack = found.slug === 'plate-trainer';
 
   return (
     <ProgressSync slug={found.slug} keys={progressKeys}>
       {/* 极窄返回条：模块页没有全站导航，这是唯一的出口 */}
       <header className="border-line bg-canvas flex h-11 shrink-0 items-center gap-3 border-b px-4 sm:px-6">
-        <ButtonLink href="/learn" size="sm" className="shrink-0">
+        <ButtonLink
+          href="/learn"
+          size="sm"
+          className={compactBack ? 'shrink-0 max-[420px]:w-10 max-[420px]:px-0' : 'shrink-0'}
+        >
           <span aria-hidden="true">←</span>
-          {messages.learn.backToLearn}
+          {compactBack ? (
+            <span className="max-[420px]:sr-only">{messages.learn.backToLearn}</span>
+          ) : messages.learn.backToLearn}
         </ButtonLink>
         <span className="bg-line h-3.5 w-px shrink-0" aria-hidden="true" />
         <h1 className="on-heading-cjk truncate text-sm font-medium">{found.title}</h1>
