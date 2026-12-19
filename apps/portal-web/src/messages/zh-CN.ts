@@ -172,7 +172,7 @@ export const messages = {
     },
     {
       date: '2026-10-04',
-      title: '车牌字母速记更新为 V3 故事版',
+      title: '全国车牌更新为 V3 故事版',
       scene: 'learning',
       href: '/learn/plate-trainer',
     },
@@ -1313,7 +1313,7 @@ export const messages = {
     {
       slug: 'plate-trainer',
       name: '车牌',
-      title: '车牌字母速记',
+      title: '全国车牌',
       blurb:
         '把全国车牌代码串成完整故事，点击关键词看城市与字母的关系；支持学习、测验、默写和速查。',
       meta: 'V3 · 28 组故事 · 347 条记忆',
