@@ -11,7 +11,7 @@ const count = HOSPITAL_BAG.groups.reduce((n, g) => n + g.items.length, 0);
 export const highlights = [
   { image: 'nest', label: '新房安家', title: '全屋家电采购清单', detail: appliances.length + ' 件 · 预算示例 ¥' + money, href: '/life/new-home' },
   { image: 'drive', label: '买车用车', title: '我的 Model Y 用车记', detail: km + ' km · ' + car.initial + ' → ' + car.range + ' km', href: '/life/model-y' },
-  { image: 'welcome', label: '学做爸妈', title: '迎接宝宝的待产包', detail: '四袋＋证件 · 共 ' + count + ' 项', href: '/tools/fresh-parents#bag' },
+  { image: 'welcome', label: '学做爸妈', title: '迎接宝宝的待产包', detail: '五袋＋证件 · 共 ' + count + ' 项', href: '/tools/fresh-parents#bag' },
 ];
 
 export const shortcuts = [
@@ -51,11 +51,11 @@ export const stories: Story[] = [
   },
   {
     id: 'bag', topic: '学做爸妈', author: '阿禾', city: '杭州', province: '浙江', stage: '第一次陪产', kind: '经历',
-    title: '待产包分成四袋，陪护人也能一次拿对',
+    title: '待产包分成五袋，陪护人也能一次拿对',
     intro: '试着让家人拿一套宝宝衣服，才发现只有收拾行李的人知道东西放在哪。',
-    result: '按产房和住院分两层，妈妈和宝宝的用品分别贴标签。给家人拍了张打开箱子时的照片，证件另放随身小包。',
+    result: '按产房和住院分两层，妈妈和宝宝的用品分别贴标签，生活用品单独装一袋。给家人拍了张打开箱子时的照片，证件另放随身小包。',
     later: '和本院清单核对后，我们把已经提供的物品从采购单上划掉了。每家医院安排不同，先确认再准备。',
-    related: '打开四袋清单', href: '/tools/fresh-parents#bag',
+    related: '打开五袋清单', href: '/tools/fresh-parents#bag',
   },
   {
     id: 'charging', topic: '买车用车', author: '林间', city: '苏州', province: '江苏', stage: '选车', kind: '问题',

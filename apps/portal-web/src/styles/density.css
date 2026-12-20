@@ -157,7 +157,7 @@
 .prep-list, .prep-overview { display:grid; gap:10px; grid-template-columns:minmax(0,1fr); }
 .prep-overview { gap:8px; }
 .prep-overview > p { font-size:13px; }
-.prep-filters { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
+.prep-filters { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; }
 .prep-filters button {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
   gap:1px 6px; padding:6px 10px; min-height:40px; line-height:1.45; font-size:14px;
@@ -222,6 +222,7 @@
 }
 @media(max-width:639px) {
   .prep-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .prep-filters button:first-child { grid-column:1 / -1; flex-direction:row; gap:8px; }
   .prep-filters button { font-size:13px; padding:4px 1px; min-height:46px; }
   .prep-overview > p { line-height:1.5; }
   .prep-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; }

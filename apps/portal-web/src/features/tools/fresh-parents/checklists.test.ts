@@ -29,7 +29,18 @@ describe('待产包与前期准备清单', () => {
       'baby-delivery',
       'mom-stay',
       'baby-stay',
+      'mom-daily',
     ]);
+  });
+
+  it('同类物品分袋核对，生活用品保留分装数量', () => {
+    const items = (id: string) => HOSPITAL_BAG.groups.find((g) => g.id === id)!.items;
+    for (const id of ['mom-delivery', 'mom-stay']) {
+      expect(items(id).map((item) => item.name)).toEqual(expect.arrayContaining(['日安裤', '棉柔巾']));
+    }
+    expect(Object.fromEntries(items('mom-daily').map((item) => [item.name, item.qty]))).toMatchObject({
+      便当盒: '2 个', 筷子: '2 双', 衣架: '3 个', 内衣: '2 件', 蜂蜜露: '× 5', 充电数据线: '2 根',
+    });
   });
 
   it('慎买条目都写明原因', () => {

@@ -76,7 +76,7 @@ export function PrepChecklist({ list }: { list: Checklist }) {
         <p className="text-sm leading-relaxed">{list.intro}</p>
         {isBag && (
           <div className="prep-filters" role="group" aria-label="按袋查看">
-            {['', 'docs', 'baby-delivery', 'mom-delivery', 'baby-stay', 'mom-stay'].map((id) => {
+            {['', 'docs', 'baby-delivery', 'mom-delivery', 'baby-stay', 'mom-stay', 'mom-daily'].map((id) => {
               const group = list.groups.find((g) => g.id === id);
               const left = group ? group.items.filter((item) => {
                 const key = itemKey(group, item);
