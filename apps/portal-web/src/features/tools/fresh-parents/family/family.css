@@ -1,0 +1,2515 @@
+.family-planner {
+  --pine: #205b48;
+  --dark: #203b32;
+  --ink: #262e2b;
+  --muted: #65706b;
+  --border: #e4e8e1;
+  --tint: #eef5ef;
+  --paper: #f8f9f5;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  font-synthesis: weight;
+}
+.family-planner * {
+  box-sizing: border-box;
+}
+.family-planner h1,
+.family-planner h2,
+.family-planner h3,
+.family-planner p {
+  margin: 0;
+}
+.family-planner button,
+.family-planner input,
+.family-planner select,
+.family-planner textarea {
+  font: inherit;
+  color: inherit;
+}
+.family-planner button,
+.family-planner a {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.family-planner button {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: left;
+}
+.family-planner button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.family-planner button:focus-visible,
+.family-planner a:focus-visible,
+.family-planner select:focus-visible,
+.family-planner input:focus-visible,
+.family-planner textarea:focus-visible {
+  outline: 3px solid #68a387;
+  outline-offset: 2px;
+}
+.family-planner svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+  flex-shrink: 0;
+}
+.family-planner img {
+  display: block;
+  mix-blend-mode: multiply;
+}
+.family-planner h1,
+.family-planner h2,
+.family-planner h3,
+.family-planner strong,
+.family-planner b {
+  font-weight: 650;
+}
+.family-planner h1 {
+  font-size: 2rem;
+  line-height: 1.3;
+  color: #1f3a30;
+}
+.family-planner h2 {
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.family-planner h2 svg {
+  color: var(--pine);
+  height: 24px;
+  width: 24px;
+  stroke-width: 2.1;
+}
+.family-planner h3 {
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.family-planner p,
+.family-planner li {
+  line-height: 1.8;
+  color: #47544e;
+  overflow-wrap: anywhere;
+}
+.family-planner p {
+  margin: 10px 0;
+  white-space: pre-line;
+}
+.family-planner ul,
+.family-planner ol {
+  padding-left: 1.4em;
+  margin: 12px 0;
+}
+.family-planner li::marker {
+  color: var(--pine);
+}
+.family-planner .wrap {
+  width: min(1160px, 91%);
+  margin: auto;
+}
+.family-planner header {
+  background: white;
+  border-bottom: 1px solid var(--border);
+}
+.family-planner .navbar {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.family-planner .brand {
+  color: #1e503c;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-size: 1.44rem;
+  gap: 7px;
+  white-space: nowrap;
+}
+.family-planner .brand img {
+  width: 47px;
+  margin-left: -4px;
+  margin-top: -4px;
+}
+.family-planner nav {
+  display: flex;
+  align-self: stretch;
+  gap: clamp(18px, 2.6vw, 45px);
+}
+.family-planner nav button {
+  position: relative;
+  color: #54605b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.family-planner nav button.active,
+.family-planner nav button:hover,
+.family-planner .family:hover {
+  color: var(--pine);
+}
+.family-planner nav button.active {
+  font-weight: 700;
+}
+.family-planner nav button.active:after {
+  content: '';
+  position: absolute;
+  background: var(--pine);
+  height: 3px;
+  bottom: 0;
+  border-radius: 3px;
+  left: 2px;
+  right: 2px;
+}
+.family-planner .family {
+  font-weight: 550;
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+.family-planner .family span {
+  background: #ffeecc;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+.family-planner .family img {
+  width: 41px;
+}
+.family-planner .family svg {
+  width: 16px;
+}
+.family-planner .planner-body {
+  padding: 26px 0 12px;
+}
+.family-planner .hero {
+  background: #fff3c7;
+  position: relative;
+  isolation: isolate;
+  border-radius: 23px;
+  overflow: hidden;
+  min-height: clamp(272px, 23.8vw, 306px);
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+  box-shadow: inset 0 0 0 1px #c3a33b21;
+}
+.family-planner .scene {
+  position: absolute;
+  inset: 0;
+  background: url(/family-assets/banner.webp) right bottom/auto 100% no-repeat;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent 22%, #000 38%);
+}
+.family-planner .herotext {
+  margin: 28px 0 31px 3.8%;
+  position: relative;
+  width: 40%;
+}
+.family-planner .details,
+.family-planner .details span,
+.family-planner .row,
+.family-planner .sectionhead,
+.family-planner .pagehead,
+.family-planner .steptitle,
+.family-planner footer,
+.family-planner footer span,
+.family-planner .footinfo,
+.family-planner .warning,
+.family-planner .progress > div:first-child,
+.family-planner .syncerr {
+  display: flex;
+  align-items: center;
+}
+.family-planner .details {
+  gap: 15px;
+  color: #575b43;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.family-planner .details span {
+  gap: 6px;
+}
+.family-planner .details svg {
+  width: 17px;
+  height: 17px;
+}
+.family-planner .details i {
+  height: 13px;
+  width: 1px;
+  background: #696a4659;
+}
+.family-planner .hero h1 {
+  margin: 12px 0 10px;
+  font-weight: 750;
+  font-size: clamp(2.1rem, 3vw, 2.65rem);
+  color: #1c392b;
+  letter-spacing: 0.025em;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.family-planner .rays {
+  position: absolute;
+  width: 38px;
+  height: 40px;
+  top: -5px;
+  right: -42px;
+  transform: rotate(5deg);
+}
+.family-planner .rays i {
+  position: absolute;
+  display: block;
+  background: #f2a52b;
+  border-radius: 65% 40%;
+  width: 4px;
+  height: 15px;
+  transform: rotate(14deg);
+  left: 6px;
+}
+.family-planner .rays i:nth-child(2) {
+  top: 7px;
+  left: 18px;
+  transform: rotate(43deg);
+  height: 17px;
+}
+.family-planner .rays i:nth-child(3) {
+  top: 22px;
+  left: 24px;
+  transform: rotate(72deg);
+  height: 12px;
+}
+.family-planner .herotext p {
+  max-width: 405px;
+  width: 96%;
+  line-height: 1.8;
+  color: #454e40;
+  letter-spacing: 0.02em;
+  margin: 0 0 21px;
+  font-size: 1.045rem;
+}
+.family-planner .row {
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.family-planner .primary,
+.family-planner .outlined,
+.family-planner .actions button,
+.family-planner .syncerr button {
+  padding: 0 19px;
+  border-radius: 11px;
+  min-height: 44px;
+  font-size: 0.955rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.family-planner .outlined,
+.family-planner .actions button {
+  border: 1px solid #d6dfd7;
+  color: #30483e;
+  background: white;
+}
+.family-planner .hero .outlined {
+  background: #fffdf3e6;
+  border-color: #ddd6b8;
+}
+.family-planner .primary,
+.family-planner .actions button.primary {
+  background: var(--pine);
+  color: white;
+  border: 1px solid var(--pine);
+}
+.family-planner .primary:hover,
+.family-planner .actions button.primary:hover {
+  background: #123f30;
+}
+.family-planner .outlined:hover,
+.family-planner .hero .outlined:hover,
+.family-planner .actions button:not(.primary):hover {
+  background: var(--tint);
+  border-color: #a4bcae;
+}
+.family-planner .primary svg,
+.family-planner .outlined svg,
+.family-planner .actions svg {
+  width: 18px;
+  height: 18px;
+}
+.family-planner .grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+.family-planner .panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 25px 28px;
+  min-width: 0;
+  box-shadow: 0 3px 7px #1a441f03;
+}
+.family-planner main > .panel {
+  margin-bottom: 22px;
+}
+.family-planner .sectionhead,
+.family-planner .pagehead,
+.family-planner footer,
+.family-planner .progress > div:first-child,
+.family-planner .syncerr {
+  justify-content: space-between;
+  gap: 12px;
+}
+.family-planner .sectionhead {
+  margin-bottom: 18px;
+}
+.family-planner .link {
+  font-size: 0.905rem;
+  color: var(--pine);
+  font-weight: 550;
+  gap: 3px;
+}
+.family-planner .link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.family-planner .link svg {
+  width: 16px;
+  height: 16px;
+}
+.family-planner .steps {
+  margin: 0 -6px -7px;
+}
+.family-planner .step {
+  display: flex;
+  width: 100%;
+  position: relative;
+  gap: 16px;
+  min-height: 81px;
+  padding: 10px 6px;
+  justify-content: flex-start;
+  border-radius: 12px;
+}
+.family-planner .step:not(:last-child):after {
+  content: '';
+  position: absolute;
+  left: 32px;
+  top: calc(50% + 29px);
+  height: calc(100% - 58px);
+  border-left: 2px dashed #cddbd0;
+}
+.family-planner .bubble {
+  flex: none;
+  width: 53px;
+  height: 53px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1f4eb;
+}
+.family-planner .bubble img {
+  width: 43px;
+  height: 43px;
+}
+.family-planner .bg0 {
+  background: #fff1e3;
+}
+.family-planner .bg1 {
+  background: #fdece7;
+}
+.family-planner .bg2 {
+  background: #e7f3e8;
+}
+.family-planner .bg3 {
+  background: #fff5d7;
+}
+.family-planner .bg4 {
+  background: #e8f2fd;
+}
+.family-planner .steptext {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+.family-planner .steptitle {
+  gap: 11px;
+  flex-wrap: wrap;
+}
+.family-planner .steptitle strong {
+  font-size: 1.06rem;
+  overflow-wrap: anywhere;
+}
+.family-planner .sub,
+.family-planner time {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.family-planner .sub {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.family-planner time {
+  font-variant-numeric: tabular-nums;
+  align-self: flex-start;
+  margin-top: 7px;
+  white-space: nowrap;
+}
+.family-planner .tag {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  padding: 2px 9px;
+  white-space: nowrap;
+  width: fit-content;
+}
+.family-planner .green {
+  background: #e8f5eb;
+  color: #2d7654;
+}
+.family-planner .orange {
+  background: #fff1d9;
+  color: #a65b08;
+}
+.family-planner .purple {
+  background: #f3edfb;
+  color: #7752ab;
+}
+.family-planner .blue {
+  background: #e9f2ff;
+  color: #436fa8;
+}
+.family-planner .gray {
+  background: #f1f3f3;
+  color: #606c72;
+}
+.family-planner .todo {
+  display: flex;
+  flex-direction: column;
+}
+.family-planner .progress {
+  margin: 3px 0 10px;
+}
+.family-planner .progress > div:first-child {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.family-planner .progress b {
+  font-size: 1.03rem;
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
+}
+.family-planner .progress b span {
+  font-weight: 450;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.family-planner .bar {
+  background: #edf1ec;
+  border-radius: 20px;
+  height: 8px;
+  overflow: hidden;
+}
+.family-planner .bar div {
+  background: #49866a;
+  height: 100%;
+  transition: width 0.3s;
+  border-radius: 20px;
+}
+.family-planner .task {
+  display: flex;
+  align-items: stretch;
+  min-height: 57px;
+}
+.family-planner .task + .task {
+  border-top: 1px solid #edf0ec;
+}
+.family-planner .check {
+  padding: 0 13px 0 1px;
+}
+.family-planner .check span {
+  width: 20px;
+  height: 20px;
+  border: 1.7px solid #acb9b2;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.family-planner .check:hover span {
+  border-color: var(--pine);
+}
+.family-planner .done .check span {
+  color: white;
+  background: var(--pine);
+  border-color: var(--pine);
+}
+.family-planner .check svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.family-planner .taskname {
+  flex: 1;
+  justify-content: space-between;
+  padding: 11px 0;
+  line-height: 1.6;
+}
+.family-planner .taskname > span:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.family-planner .taskname small {
+  display: block;
+  color: var(--muted);
+}
+.family-planner .done .taskname > span:first-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.family-planner .taskname:hover,
+.family-planner .menu button:hover {
+  color: var(--pine);
+  font-weight: 550;
+}
+.family-planner .newtask {
+  display: flex;
+  color: var(--pine);
+  width: 100%;
+  font-weight: 550;
+  font-size: 0.93rem;
+  border: 1.5px dashed #c1d3c7;
+  border-radius: 11px;
+  background: #fafcf9;
+  min-height: 44px;
+}
+.family-planner .todo .newtask {
+  margin-top: auto;
+}
+.family-planner .todo .checklist {
+  margin-bottom: 15px;
+}
+.family-planner .newtask:hover,
+.family-planner .step:hover,
+.family-planner .factgrid button:hover,
+.family-planner .filters button:hover {
+  background: var(--tint);
+}
+.family-planner .factgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.family-planner .factgrid button {
+  display: grid;
+  justify-content: start;
+  gap: 6px;
+  padding: 8px 25px;
+  border-left: 1px solid var(--border);
+}
+.family-planner .factgrid button:first-child {
+  border: 0;
+  padding-left: 0;
+}
+.family-planner .factgrid span,
+.family-planner .factgrid small {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.family-planner .factgrid strong {
+  font-size: 1.15rem;
+}
+.family-planner .factgrid .amber {
+  color: #a65b08;
+}
+.family-planner footer {
+  color: var(--muted);
+  padding: 8px 0 16px;
+  font-size: 0.89rem;
+}
+.family-planner footer span,
+.family-planner footer .link {
+  gap: 6px;
+}
+.family-planner .pagehead {
+  margin: 10px 0 26px;
+}
+.family-planner .roomy {
+  padding: 24px 36px;
+}
+.family-planner .roomy .steps {
+  margin-bottom: 22px;
+}
+.family-planner .roomy .step {
+  min-height: 90px;
+}
+.family-planner .hint {
+  font-size: 0.91rem;
+  color: var(--muted);
+  margin: 15px 0 0;
+}
+.family-planner .warning,
+.family-planner .syncerr {
+  background: #fff2da;
+  color: #825215;
+  padding: 12px 18px;
+  margin: 0 0 18px;
+  border-radius: 12px;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+.family-planner .footinfo {
+  gap: 9px;
+  align-items: flex-start;
+  margin: 3px 0 15px;
+}
+.family-planner .footinfo svg {
+  margin-top: 3px;
+}
+.family-planner .filters {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 19px 0 22px;
+}
+.family-planner .filters button {
+  border-radius: 9px;
+  font-size: 0.9rem;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.family-planner .filters .chosen {
+  background: var(--tint);
+  color: var(--pine);
+  border-color: #90af9d;
+  font-weight: 600;
+}
+.family-planner .notes,
+.family-planner .compare {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.family-planner .note {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.family-planner .note small {
+  color: var(--muted);
+}
+.family-planner .note:hover {
+  border-color: #8daf99;
+}
+.family-planner .emptystate {
+  padding: 60px 20px;
+  text-align: center;
+}
+.family-planner .emptystate img {
+  width: 100px;
+  margin: 0 auto 16px;
+}
+.family-planner .emptystate h2 {
+  justify-content: center;
+}
+.family-planner .emptystate p {
+  margin-bottom: 23px;
+}
+.family-planner .empty {
+  text-align: center;
+  padding: 30px 0;
+}
+.family-planner .compare .sectionhead {
+  justify-content: flex-start;
+  min-height: 50px;
+}
+.family-planner .compare .sectionhead img {
+  width: 45px;
+}
+.family-planner .compare h2 {
+  font-size: 1.13rem;
+}
+.family-planner .compare .panel {
+  border-top: 4px solid #82ad97;
+  padding: 20px 24px;
+}
+.family-planner .compare .panel:nth-child(2) {
+  border-top-color: #eabe77;
+}
+.family-planner .compare .panel:nth-child(3) {
+  border-top-color: #92b4d6;
+}
+.family-planner .compare h3,
+.family-planner .block h3 {
+  color: var(--pine);
+}
+.family-planner .block {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.family-planner .block:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.family-planner .block:not(:has(.tag)) h3:first-child {
+  margin: 0;
+}
+.family-planner .block p:last-child,
+.family-planner .block ul:last-child {
+  margin-bottom: 0;
+}
+.family-planner .block:last-child {
+  padding-bottom: 0;
+}
+.family-planner dialog {
+  color: var(--ink);
+  border: none;
+  background: white;
+  border-radius: 22px;
+  width: min(600px, 94vw);
+  max-height: 90dvh;
+  padding: 0;
+  box-shadow: 0 20px 70px #192b2550;
+}
+.family-planner dialog::backdrop {
+  background: #17271faf;
+  backdrop-filter: blur(3px);
+}
+.family-planner .inside,
+.family-planner .inside form {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  min-height: 0;
+}
+.family-planner .modalhead,
+.family-planner .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 26px;
+}
+.family-planner .modalhead {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.family-planner .modalhead h2 {
+  max-height: 90px;
+  overflow: auto;
+  display: block;
+}
+.family-planner .modalbody {
+  padding: 22px 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.family-planner .modalbody h3 {
+  margin: 19px 0 11px;
+}
+.family-planner .modalbody h3:first-child {
+  margin-top: 0;
+}
+.family-planner .modalbody .tag {
+  font-size: 0.9rem;
+}
+.family-planner .icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--paper);
+  flex-shrink: 0;
+}
+.family-planner .actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding-block: 14px;
+}
+.family-planner .actions .danger {
+  margin-right: auto;
+  color: #a13621;
+  border: none;
+  padding: 0;
+}
+.family-planner .actions .link {
+  margin-right: auto;
+  border: none;
+  padding: 0;
+}
+.family-planner .error {
+  padding: 10px 26px;
+  color: #a13621;
+}
+.family-planner .tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  padding: 0 26px;
+  border-bottom: 1px solid var(--border);
+}
+.family-planner .tabs button {
+  padding: 13px 0;
+  font-size: 0.96rem;
+  border-bottom: 3px solid transparent;
+}
+.family-planner .tabs button.on {
+  color: var(--pine);
+  border-color: var(--pine);
+  font-weight: bold;
+}
+.family-planner .tabs.standalone {
+  padding: 0;
+  margin-bottom: 22px;
+}
+.family-planner .standalone button {
+  font-size: 1.12rem;
+}
+.family-planner .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 19px;
+}
+.family-planner .formstack {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.family-planner label {
+  font-size: 0.91rem;
+  color: #495951;
+  min-width: 0;
+  display: block;
+}
+.family-planner select,
+.family-planner input,
+.family-planner textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #d6ded8;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 1rem;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--ink);
+}
+.family-planner select {
+  appearance: none;
+  cursor: pointer;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2344594a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    right 12px center no-repeat;
+  padding-right: 33px;
+}
+.family-planner textarea {
+  resize: vertical;
+}
+.family-planner .source,
+.family-planner .menu button {
+  display: block;
+  width: 100%;
+  color: var(--pine);
+  padding: 14px 0;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.family-planner .source b {
+  font-weight: 600;
+}
+.family-planner .source svg {
+  display: inline;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+.family-planner .source:hover b {
+  text-decoration: underline;
+}
+.family-planner .source p {
+  margin: 6px 0 0;
+  color: #52605a;
+  font-size: 0.94rem;
+}
+.family-planner .source:last-child {
+  border-bottom: 0;
+}
+.family-planner .source + .link {
+  margin-top: 17px;
+}
+.family-planner .menu button {
+  display: flex;
+  justify-content: space-between;
+}
+.family-planner .menu {
+  padding-top: 5px;
+}
+.family-planner .toast {
+  position: fixed;
+  bottom: 10vh;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  background: #18382f;
+  color: white;
+  z-index: 10;
+  box-shadow: 0 6px 15px #0002;
+  width: max-content;
+  max-width: 90vw;
+}
+@media (min-width: 1100px) {
+  .family-planner .compare .block:nth-child(2),
+  .family-planner .compare .block:nth-child(3) {
+    min-height: 220px;
+  }
+  .family-planner .compare .block:nth-child(4) {
+    min-height: 195px;
+  }
+}
+@media (max-width: 1150px) {
+  .family-planner .wrap {
+    width: 93%;
+  }
+  .family-planner .panel {
+    padding: 22px;
+  }
+  .family-planner .hero {
+    min-height: 0;
+  }
+  .family-planner .herotext {
+    margin: 26px 0 28px 3.5%;
+    width: 44%;
+  }
+  .family-planner .herotext p {
+    font-size: 1rem;
+    max-width: 360px;
+  }
+  .family-planner .scene {
+    background-size: 78% 100%;
+    mask-image: linear-gradient(to right, transparent 24%, #000 49%);
+  }
+  .family-planner .grid {
+    gap: 18px;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .family-planner .step {
+    gap: 11px;
+  }
+  .family-planner .compare {
+    grid-template-columns: 1fr;
+  }
+  .family-planner .compare .block {
+    display: grid;
+    grid-template-columns: 130px auto;
+  }
+  .family-planner .compare .block p {
+    margin: 0;
+  }
+  .family-planner .compare .sectionhead {
+    margin-bottom: 9px;
+  }
+  .family-planner .steptitle {
+    gap: 6px;
+  }
+}
+@media (max-width: 970px) {
+  .family-planner nav {
+    gap: 20px;
+  }
+  .family-planner nav button {
+    font-size: 0.94rem;
+  }
+  .family-planner nav svg {
+    display: none;
+  }
+  .family-planner .hero .row {
+    gap: 9px;
+  }
+  .family-planner .hero button {
+    font-size: 0.91rem;
+    padding: 0 13px;
+  }
+  .family-planner .herotext {
+    width: 46%;
+  }
+  .family-planner .panel {
+    padding: 18px;
+  }
+  .family-planner .taskname {
+    font-size: 0.94rem;
+  }
+  .family-planner .step {
+    gap: 10px;
+  }
+  .family-planner .step time {
+    font-size: 0.82rem;
+  }
+  .family-planner .steptitle strong {
+    font-size: 1rem;
+  }
+  .family-planner .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .family-planner .tag {
+    padding: 2px 6px;
+  }
+  .family-planner .factgrid button {
+    padding: 10px 14px;
+  }
+  .family-planner .notes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .family-planner h2 {
+    font-size: 1.16rem;
+  }
+  .family-planner .sectionhead {
+    margin-bottom: 13px;
+  }
+  .family-planner .navbar {
+    height: 68px;
+  }
+}
+@media (max-width: 820px) {
+  .family-planner .navbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    row-gap: 8px;
+  }
+  .family-planner .brand {
+    font-size: 1.25rem;
+  }
+  .family-planner .brand img {
+    width: 41px;
+  }
+  .family-planner .family {
+    font-size: 0.9rem;
+  }
+  .family-planner .family span {
+    width: 34px;
+    height: 34px;
+  }
+  .family-planner .family img {
+    width: 35px;
+  }
+  .family-planner nav {
+    order: 3;
+    width: 100%;
+    background: white;
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    justify-content: space-evenly;
+    padding: 9px 0;
+    gap: 0;
+  }
+  .family-planner nav button {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.78rem;
+    width: 20%;
+  }
+  .family-planner nav svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .family-planner nav button.active:after {
+    display: none;
+  }
+  .family-planner .planner-body {
+    padding: 16px 0 90px;
+  }
+  .family-planner .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .family-planner .panel {
+    padding: 21px;
+  }
+  .family-planner .herotext {
+    width: 50%;
+  }
+  .family-planner .scene {
+    background-size: 82% 95%;
+    mask-image: linear-gradient(90deg, transparent 26%, #000 55%);
+  }
+  .family-planner .details {
+    font-size: 0.81rem;
+    gap: 10px;
+  }
+  .family-planner .hero h1 {
+    font-size: 1.85rem;
+  }
+  .family-planner .herotext p {
+    font-size: 0.94rem;
+    margin-bottom: 15px;
+    max-width: 320px;
+  }
+  .family-planner .hero button {
+    padding: 0 10px;
+    min-height: 41px;
+    font-size: 0.87rem;
+    gap: 6px;
+  }
+  .family-planner .hero {
+    margin-bottom: 16px;
+  }
+  .family-planner .hero .row {
+    gap: 8px;
+  }
+  .family-planner .step {
+    min-height: 75px;
+    gap: 14px;
+  }
+  .family-planner .factgrid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 12px;
+  }
+  .family-planner .factgrid button:nth-child(3) {
+    border: 0;
+    padding-left: 0;
+  }
+  .family-planner .pagehead h1 {
+    font-size: 1.48rem;
+  }
+  .family-planner .pagehead .row {
+    gap: 6px;
+  }
+  .family-planner .pagehead button {
+    padding: 0 10px;
+    min-height: 40px;
+    font-size: 0.9rem;
+    gap: 5px;
+  }
+  .family-planner .pagehead {
+    margin: 3px 0 19px;
+  }
+}
+@media (max-width: 665px) {
+  .family-planner .wrap {
+    width: 92%;
+  }
+  .family-planner .hero {
+    align-items: flex-start;
+    display: block;
+    padding-bottom: 44vw;
+    background: #fff3cb;
+    border-radius: 18px;
+  }
+  .family-planner .scene {
+    background-size: 138% auto;
+    background-position: 100% 100%;
+    mask-image: linear-gradient(180deg, transparent calc(100% - 43vw), #000 calc(100% - 37vw));
+  }
+  .family-planner .herotext {
+    margin: 22px 21px 0;
+    width: auto;
+  }
+  .family-planner .herotext p {
+    max-width: 100%;
+    width: 100%;
+    font-size: 0.96rem;
+    line-height: 1.68;
+  }
+  .family-planner .hero h1 {
+    font-size: 1.85rem;
+    margin: 10px 0 8px;
+  }
+  .family-planner .rays {
+    transform: scale(0.83);
+    right: -36px;
+  }
+  .family-planner .hero .row {
+    flex-wrap: nowrap;
+  }
+  .family-planner .hero button {
+    flex: 1;
+    padding: 0 5px;
+  }
+  .family-planner .panel {
+    padding: 18px 16px;
+    border-radius: 17px;
+  }
+  .family-planner main > .panel {
+    margin-bottom: 16px;
+  }
+  .family-planner .sectionhead h2 {
+    gap: 8px;
+  }
+  .family-planner .sectionhead svg {
+    width: 21px;
+  }
+  .family-planner .sectionhead .link svg {
+    width: 15px;
+  }
+  .family-planner .sectionhead {
+    margin-bottom: 11px;
+  }
+  .family-planner .step {
+    position: relative;
+    gap: 11px;
+  }
+  .family-planner .steps {
+    margin-bottom: -6px;
+  }
+  .family-planner .step .steptitle {
+    padding-right: 64px;
+  }
+  .family-planner .step time {
+    position: absolute;
+    right: 6px;
+    top: 10px;
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+  .family-planner .step .sub {
+    font-size: 0.855rem;
+  }
+  .family-planner .steptext {
+    gap: 5px;
+  }
+  .family-planner .bubble {
+    width: 42px;
+    height: 42px;
+  }
+  .family-planner .bubble img {
+    width: 35px;
+    height: 35px;
+  }
+  .family-planner .step:not(:last-child):after {
+    left: 26px;
+    top: calc(50% + 23px);
+    height: calc(100% - 46px);
+  }
+  .family-planner .tag {
+    font-size: 0.75rem;
+    border-radius: 6px;
+  }
+  .family-planner .taskname {
+    font-size: 0.95rem;
+  }
+  .family-planner .roomy .step {
+    min-height: 78px;
+  }
+  .family-planner .task {
+    min-height: 55px;
+  }
+  .family-planner .check {
+    padding-right: 11px;
+  }
+  .family-planner .factgrid strong {
+    font-size: 1.01rem;
+  }
+  .family-planner .factgrid button {
+    padding: 6px 0 6px 14px;
+  }
+  .family-planner .factgrid small {
+    font-size: 0.81rem;
+  }
+  .family-planner .compare .block {
+    display: block;
+  }
+  .family-planner .compare .block p {
+    margin-top: 6px;
+  }
+  .family-planner .notes {
+    grid-template-columns: 1fr;
+  }
+  .family-planner .compare .panel {
+    padding: 15px 18px;
+  }
+  .family-planner .modalbody {
+    padding: 18px;
+  }
+  .family-planner .modalhead,
+  .family-planner .actions {
+    padding: 14px 18px;
+  }
+  .family-planner .tabs {
+    gap: 16px;
+    padding: 0 18px;
+  }
+  .family-planner .tabs button {
+    font-size: 0.93rem;
+  }
+  .family-planner .actions {
+    gap: 8px;
+  }
+  .family-planner .actions button {
+    font-size: 0.92rem;
+    padding: 0 13px;
+    gap: 5px;
+  }
+  .family-planner .fields {
+    gap: 14px 11px;
+  }
+  .family-planner input,
+  .family-planner select,
+  .family-planner textarea {
+    padding-left: 8px;
+    padding-right: 7px;
+  }
+  .family-planner select {
+    background-position: right 6px center;
+    padding-right: 21px;
+  }
+  .family-planner input[type='date'],
+  .family-planner input[type='month'] {
+    font-size: 0.87rem;
+  }
+  .family-planner .pagehead {
+    flex-wrap: wrap;
+  }
+  .family-planner .pagehead h1 {
+    font-size: 1.32rem;
+  }
+  .family-planner .pagehead button {
+    font-size: 0.84rem;
+    padding: 0 7px;
+  }
+  .family-planner .pagehead svg {
+    width: 16px;
+  }
+  .family-planner .filters button {
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
+  .family-planner .filters {
+    gap: 7px;
+  }
+  .family-planner .notes {
+    gap: 12px;
+  }
+  .family-planner .roomy .taskname svg {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .family-planner .herotext {
+    margin: 18px 15px 0;
+  }
+  .family-planner .hero button {
+    font-size: 0.82rem;
+  }
+  .family-planner .step .steptitle {
+    padding-right: 59px;
+  }
+  .family-planner .step time {
+    font-size: 0.75rem;
+  }
+  .family-planner .steptitle strong {
+    font-size: 0.94rem;
+  }
+  .family-planner .step {
+    gap: 8px;
+  }
+  .family-planner .tag {
+    padding: 2px 5px;
+  }
+  .family-planner .link {
+    font-size: 0.85rem;
+  }
+  .family-planner .actions button {
+    padding: 0 8px;
+  }
+  .family-planner .pagehead {
+    gap: 9px;
+  }
+  .family-planner .tabs {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .family-planner .modalbody {
+    padding: 14px;
+  }
+  .family-planner .fields input {
+    max-width: 100%;
+  }
+  .family-planner .details {
+    font-size: 0.78rem;
+  }
+  .family-planner .step .steptitle {
+    gap: 4px;
+  }
+}
+
+.family-planner .clues {
+  background: #fff7e7;
+  border-radius: 12px;
+  padding: 12px 15px;
+}
+.family-planner .clues p {
+  font-size: 0.95rem;
+  margin: 0;
+}
+.family-planner .clues p + p {
+  margin-top: 10px;
+}
+.family-planner .export p:first-child {
+  margin-top: 0;
+}
+.family-planner .export .include {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--pine);
+  cursor: pointer;
+  font-weight: 550;
+}
+.family-planner .include input {
+  accent-color: var(--pine);
+  width: 19px;
+  height: 19px;
+  min-height: 19px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.family-planner .export textarea {
+  font-size: 1rem;
+  line-height: 1.65;
+  background: var(--paper);
+  max-height: 40dvh;
+  min-height: 125px;
+  margin-top: 14px;
+}
+.family-planner .export .hint {
+  margin: 10px 0;
+}
+.family-planner .summarybuttons {
+  flex-wrap: wrap;
+}
+.family-planner .tag,
+.family-planner .step time {
+  font-size: 0.875rem;
+}
+.family-planner .steptext,
+.family-planner .sub {
+  min-width: 0;
+}
+@media (max-width: 820px) {
+  .family-planner .hero .herotext p,
+  .family-planner .taskname,
+  .family-planner .source p {
+    font-size: 1rem;
+  }
+  .family-planner nav button {
+    font-size: 0.875rem;
+  }
+  .family-planner .step .sub {
+    font-size: 0.875rem;
+  }
+  .family-planner .step .steptitle {
+    padding-right: 82px;
+  }
+  .family-planner .filters button {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 390px) {
+  .family-planner .hero button,
+  .family-planner .step time,
+  .family-planner .link,
+  .family-planner .tag {
+    font-size: 0.875rem;
+  }
+  .family-planner .step .steptitle {
+    padding-right: 80px;
+  }
+  .family-planner .step .steptitle strong {
+    font-size: 1rem;
+  }
+  .family-planner nav button {
+    font-size: clamp(0.78rem, 3.6vw, 0.875rem);
+  }
+}
+@media (max-width: 360px) {
+  .family-planner .hero .row {
+    flex-wrap: wrap;
+  }
+  .family-planner .hero .row svg,
+  .family-planner .summarybuttons svg {
+    display: none;
+  }
+  .family-planner .tabs button {
+    font-size: 0.87rem;
+  }
+  .family-planner .summarybuttons button {
+    padding: 0 6px;
+    font-size: 0.85rem;
+  }
+  .family-planner .fields {
+    grid-template-columns: 1fr;
+  }
+  .family-planner .details {
+    gap: 5px;
+  }
+  .family-planner .step .steptitle {
+    padding-right: 0;
+  }
+  .family-planner .step time {
+    position: static;
+    align-self: center;
+  }
+  .family-planner .step .sub {
+    white-space: normal;
+  }
+  .family-planner .hero h1 {
+    font-size: 1.55rem;
+  }
+}
+
+.family-planner .navbar nav {
+  gap: clamp(15px, 2.1vw, 34px);
+}
+.family-planner .shorttab {
+  display: none;
+}
+.family-planner .ledger-entry,
+.family-planner .ledger,
+.family-planner .bill-result {
+  font-variant-numeric: tabular-nums;
+}
+.family-planner .ledger-entry {
+  display: flex;
+  background: #fff;
+  justify-content: flex-start;
+  gap: 16px;
+  border: 1px solid #dae5dc;
+  border-radius: 18px;
+  width: 100%;
+  padding: 17px 26px;
+  margin: 0 0 22px;
+  color: var(--dark);
+}
+.family-planner .ledger-entry:hover {
+  border-color: #94b6a6;
+  background: #fcfffc;
+}
+.family-planner .ledger-mark,
+.family-planner .bill-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: #e6f2ea;
+  border-radius: 15px;
+  color: var(--pine);
+  flex-shrink: 0;
+}
+.family-planner .ledger-mark svg,
+.family-planner .bill-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.family-planner .entry-title,
+.family-planner .entry-total,
+.family-planner .bill-apart button > span:nth-child(2),
+.family-planner .bill-amount {
+  display: grid;
+  gap: 4px;
+}
+.family-planner .ledger-entry strong,
+.family-planner .bill-apart b {
+  font-size: 1.16rem;
+}
+.family-planner .entry-total {
+  border-left: 1px solid var(--border);
+  padding-left: 30px;
+  margin-left: 15px;
+}
+.family-planner .ledger-entry small,
+.family-planner .bill-apart small,
+.family-planner .bill-order small,
+.family-planner .bill-group small,
+.family-planner .bill-charge small,
+.family-planner .bill-day summary small,
+.family-planner .bill-period {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.family-planner .entry-note {
+  color: #895417;
+  font-size: 0.9rem;
+  background: #fff4e2;
+  padding: 6px 12px;
+  border-radius: 9px;
+}
+.family-planner .entry-action {
+  margin-left: auto;
+  color: var(--pine);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.family-planner .bill-period,
+.family-planner .bill-title,
+.family-planner .bill-formula,
+.family-planner .bill-tip,
+.family-planner .bill-controls,
+.family-planner .bill-result,
+.family-planner .bill-group,
+.family-planner .bill-order,
+.family-planner .bill-day summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.family-planner .bill-period {
+  margin-top: 8px;
+  gap: 5px;
+}
+.family-planner .bill-period svg {
+  width: 16px;
+  height: 16px;
+}
+.family-planner .ledger .pagehead {
+  margin: 3px 0 20px;
+}
+.family-planner .bill-overview {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 20px;
+}
+.family-planner .bill-total {
+  background: #194c3d;
+  color: white;
+  border-radius: 20px;
+  padding: 25px 32px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.family-planner .bill-total:after,
+.family-planner .bill-total:before {
+  content: '';
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  border-radius: 50%;
+  border: 1px solid #ffffff24;
+  top: -165px;
+  right: -94px;
+  z-index: -1;
+}
+.family-planner .bill-total:after {
+  top: -180px;
+  right: -137px;
+  background: #a9e5bf09;
+}
+.family-planner .bill-title {
+  color: #d5ede1;
+  font-weight: 500;
+}
+.family-planner .bill-total > strong {
+  display: block;
+  font-size: clamp(2.15rem, 3.4vw, 2.8rem);
+  line-height: 1.4;
+  margin: 5px 0 15px;
+  letter-spacing: 0.01em;
+}
+.family-planner .bill-formula {
+  border-top: 1px solid #ffffff36;
+  padding-top: 15px;
+  color: #d1e5dc;
+  font-size: 0.92rem;
+}
+.family-planner .bill-formula button {
+  flex: 1;
+  display: grid;
+  justify-content: start;
+  gap: 4px;
+}
+.family-planner .bill-formula button:last-child {
+  padding-left: 8%;
+}
+.family-planner .bill-formula b {
+  color: #fff;
+  font-size: 1.22rem;
+  font-weight: 550;
+}
+.family-planner .bill-formula button:hover b,
+.family-planner .bill-grid button:hover,
+.family-planner .bill-math button:hover b,
+.family-planner .bill-apart button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.family-planner .bill-apart {
+  border-radius: 20px;
+  background: white;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  padding: 0 26px;
+  border: 1px solid var(--border);
+}
+.family-planner .bill-apart button {
+  justify-content: flex-start;
+  gap: 15px;
+  line-height: 1.5;
+}
+.family-planner .bill-apart .bill-icon {
+  background: #fff2d9;
+  color: #995510;
+}
+.family-planner .bill-apart button + button {
+  border-top: 1px solid var(--border);
+}
+.family-planner .bill-apart button + button .bill-icon {
+  background: #e9f0fc;
+  color: #315b8b;
+}
+.family-planner .bill-apart b,
+.family-planner .bill-group b,
+.family-planner .bill-day summary b {
+  margin-left: auto;
+}
+.family-planner .bill-tip {
+  font-size: 0.915rem;
+  color: #56645e;
+  margin: 16px 2px 20px;
+  line-height: 1.65;
+  align-items: flex-start;
+}
+.family-planner .bill-tip svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 4px;
+  color: var(--pine);
+}
+.family-planner .bill-panel {
+  padding: 0 28px 22px;
+  margin-bottom: 20px;
+}
+.family-planner .bill-tabs {
+  display: flex;
+  gap: clamp(18px, 3vw, 49px);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 19px;
+}
+.family-planner .bill-tabs button {
+  height: 63px;
+  font-weight: 500;
+  color: #4c5d54;
+  border-bottom: 3px solid transparent;
+}
+.family-planner .bill-tabs button[aria-pressed='true'] {
+  border-color: var(--pine);
+  color: var(--pine);
+  font-weight: 700;
+}
+.family-planner .bill-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1fr 1fr 1fr 1.15fr;
+  text-align: right;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  min-height: 54px;
+}
+.family-planner .bill-grid + .bill-grid {
+  border-top: 1px solid #edf0ec;
+}
+.family-planner .bill-grid > :first-child {
+  text-align: left;
+}
+.family-planner .bill-grid button {
+  justify-content: flex-end;
+  text-align: right;
+  min-height: 46px;
+}
+.family-planner .bill-grid button span,
+.family-planner .bill-foot strong span {
+  display: none;
+}
+.family-planner .bill-grid > :nth-child(4) {
+  color: #925913;
+}
+.family-planner .bill-grid b {
+  color: var(--pine);
+  font-size: 1.05rem;
+}
+.family-planner .bill-thead,
+.family-planner .bill-group {
+  background: #f5f7f5;
+  font-size: 0.94rem;
+  color: #54675c;
+  border-radius: 10px;
+  min-height: 43px;
+}
+.family-planner .bill-foot {
+  background: #eaf5ed;
+  color: var(--pine);
+  border-radius: 10px;
+}
+.family-planner .bill-footnote {
+  margin: 12px 0 0;
+}
+.family-planner .bill-reconcile {
+  margin-bottom: 22px;
+}
+.family-planner .bill-math {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 22px 0 6px;
+}
+.family-planner .bill-math > * {
+  display: grid;
+  gap: 6px;
+  padding: 0 15%;
+  border-left: 1px solid var(--border);
+  font-size: 0.93rem;
+  color: #506058;
+  justify-content: start;
+}
+.family-planner .bill-math > *:first-child {
+  border: none;
+  padding-left: 0;
+}
+.family-planner .bill-math b {
+  font-size: 1.18rem;
+  color: var(--ink);
+}
+.family-planner .bill-math button:last-child b {
+  color: var(--pine);
+}
+.family-planner .bill-controls {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.family-planner .bill-controls input,
+.family-planner .bill-controls select {
+  margin-top: 0;
+}
+.family-planner .bill-controls select {
+  width: 160px;
+}
+.family-planner .bill-controls label {
+  width: min(330px, 70%);
+  position: relative;
+}
+.family-planner .bill-controls svg {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.family-planner .bill-controls input {
+  padding-left: 39px;
+}
+.family-planner .bill-result {
+  padding: 11px 0;
+  justify-content: space-between;
+  color: var(--pine);
+}
+.family-planner .bill-result b {
+  font-size: 1.25rem;
+}
+.family-planner .bill-day {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.family-planner .bill-day summary {
+  padding: 14px 18px;
+  cursor: pointer;
+  list-style: none;
+  background: #f5f8f4;
+}
+.family-planner .bill-day summary::-webkit-details-marker {
+  display: none;
+}
+.family-planner .bill-day[open] summary,
+.family-planner .bill-day summary:hover {
+  background: #e9f4ed;
+  color: var(--pine);
+}
+.family-planner .bill-day:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+.family-planner .bill-group {
+  border-radius: 0;
+  padding: 8px 18px;
+  min-height: 38px;
+}
+.family-planner .bill-order,
+.family-planner .bill-charge {
+  padding: 13px 18px;
+  justify-content: space-between;
+}
+.family-planner .bill-order + .bill-order,
+.family-planner .bill-charge + .bill-charge {
+  border-top: 1px solid #edf0ec;
+}
+.family-planner .bill-charge {
+  display: grid;
+  grid-template-columns: 48px 1fr 1fr 0.6fr;
+  gap: 10px;
+  align-items: center;
+}
+.family-planner .bill-charge strong,
+.family-planner .bill-item strong {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.family-planner .bill-charge span,
+.family-planner .bill-item span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.family-planner .bill-charge small,
+.family-planner .bill-charge b {
+  text-align: right;
+}
+.family-planner .bill-amount {
+  justify-items: end;
+  flex-shrink: 0;
+}
+.family-planner .bill-amount .link {
+  min-height: 28px;
+}
+.family-planner .bill-item {
+  line-height: 1.55;
+}
+.family-planner .bill-item span {
+  margin-left: 10px;
+}
+.family-planner .bill-item small {
+  display: block;
+  margin-top: 3px;
+}
+.family-planner .bill-none {
+  padding: 20px;
+  text-align: center;
+}
+@media (max-width: 1080px) and (min-width: 821px) {
+  .family-planner .navbar nav {
+    gap: 15px;
+  }
+  .family-planner .navbar nav button {
+    font-size: 0.94rem;
+  }
+  .family-planner .navbar nav svg {
+    display: none;
+  }
+  .family-planner .bill-apart {
+    padding: 0 16px;
+  }
+}
+@media (max-width: 820px) {
+  .family-planner .navbar nav {
+    gap: 0;
+  }
+  .family-planner .navbar nav button {
+    width: 16.6667%;
+    font-size: 0.875rem;
+  }
+  .family-planner .fulltab {
+    display: none;
+  }
+  .family-planner .shorttab {
+    display: inline;
+  }
+  .family-planner .bill-overview {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .family-planner .bill-apart {
+    padding: 0 20px;
+  }
+  .family-planner .bill-apart button {
+    padding: 14px 0;
+  }
+  .family-planner .entry-note {
+    display: none;
+  }
+  .family-planner .ledger-entry {
+    margin-bottom: 16px;
+    padding: 15px 18px;
+  }
+  .family-planner .bill-tabs {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .family-planner .bill-tabs button {
+    font-size: 0.95rem;
+  }
+  .family-planner .bill-math > * {
+    padding: 0 16px;
+  }
+  .family-planner .bill-grid {
+    padding: 0 10px;
+  }
+  .family-planner .bill-panel {
+    padding: 0 16px 18px;
+  }
+}
+@media (max-width: 650px) {
+  .family-planner .ledger-entry {
+    padding: 14px 12px;
+    gap: 9px;
+  }
+  .family-planner .entry-total {
+    text-align: right;
+    margin-left: auto;
+    border: none;
+    padding: 0;
+  }
+  .family-planner .ledger-entry small {
+    font-size: 0.8rem;
+  }
+  .family-planner .ledger-entry strong {
+    font-size: 1.03rem;
+  }
+  .family-planner .entry-action {
+    display: none;
+  }
+  .family-planner .ledger-mark {
+    width: 38px;
+    height: 40px;
+    border-radius: 11px;
+  }
+  .family-planner .bill-period {
+    font-size: 0.83rem;
+  }
+  .family-planner .bill-total {
+    padding: 18px 20px;
+    border-radius: 17px;
+  }
+  .family-planner .bill-formula {
+    font-size: 0.875rem;
+    gap: 5px;
+  }
+  .family-planner .bill-formula b {
+    font-size: 1.07rem;
+  }
+  .family-planner .bill-formula button:last-child {
+    padding-left: 3%;
+  }
+  .family-planner .bill-apart {
+    border-radius: 17px;
+    padding: 0 16px;
+  }
+  .family-planner .bill-apart button {
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .family-planner .bill-apart small {
+    font-size: 0.86rem;
+  }
+  .family-planner .bill-apart b {
+    font-size: 1.07rem;
+  }
+  .family-planner .bill-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+  .family-planner .bill-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .family-planner .bill-tip {
+    margin: 13px 2px 16px;
+    font-size: 0.875rem;
+  }
+  .family-planner .bill-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding: 14px 0;
+    border: 0;
+    margin: 0;
+  }
+  .family-planner .bill-tabs button {
+    height: 39px;
+    font-size: 0.905rem;
+    border: 0;
+    border-radius: 9px;
+    background: #f4f6f4;
+  }
+  .family-planner .bill-tabs button[aria-pressed='true'] {
+    background: var(--pine);
+    color: white;
+    font-weight: 550;
+  }
+  .family-planner .bill-grid {
+    grid-template-columns: 1.1fr 1fr 1fr;
+    padding: 13px 4px;
+    gap: 10px 4px;
+    text-align: right;
+  }
+  .family-planner .bill-grid > :first-child {
+    grid-column: 1 / 2;
+    white-space: nowrap;
+  }
+  .family-planner .bill-grid b {
+    grid-area: 1 / 2 / 2 / 4;
+  }
+  .family-planner .bill-grid button,
+  .family-planner .bill-foot strong:not(:first-child) {
+    display: grid;
+    gap: 3px;
+    font-size: 0.94rem;
+  }
+  .family-planner .bill-grid > :nth-child(2) {
+    justify-content: start;
+    text-align: left;
+  }
+  .family-planner .bill-grid button span,
+  .family-planner .bill-foot strong span {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .family-planner .bill-grid > :nth-child(4) span {
+    color: #925913;
+  }
+  .family-planner .bill-foot {
+    padding: 12px 7px;
+  }
+  .family-planner .bill-thead {
+    display: none;
+  }
+  .family-planner .bill-footnote {
+    font-size: 0.86rem;
+  }
+  .family-planner .bill-panel {
+    padding: 0 12px 14px;
+    margin-bottom: 15px;
+  }
+  .family-planner .bill-caption {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+  .family-planner .bill-math {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 0;
+    margin: 16px 0;
+  }
+  .family-planner .bill-math > *:nth-child(odd) {
+    border: 0;
+    padding: 0;
+  }
+  .family-planner .bill-math > * {
+    font-size: 0.875rem;
+    padding: 0 0 0 13px;
+  }
+  .family-planner .bill-math b {
+    font-size: 1.07rem;
+  }
+  .family-planner .bill-controls {
+    gap: 7px;
+  }
+  .family-planner .bill-controls select {
+    width: 112px;
+    font-size: 0.9rem;
+  }
+  .family-planner .bill-controls label {
+    flex: 1;
+  }
+  .family-planner .bill-controls input {
+    padding-left: 31px;
+    font-size: 0.91rem;
+  }
+  .family-planner .bill-controls svg {
+    left: 8px;
+  }
+  .family-planner .bill-day summary,
+  .family-planner .bill-group {
+    padding: 12px 9px;
+    gap: 5px;
+  }
+  .family-planner .bill-day summary svg {
+    width: 16px;
+  }
+  .family-planner .bill-day summary small {
+    font-size: 0.8rem;
+  }
+  .family-planner .bill-day summary {
+    font-size: 0.92rem;
+  }
+  .family-planner .bill-charge,
+  .family-planner .bill-order {
+    padding: 11px 10px;
+  }
+  .family-planner .bill-charge {
+    grid-template-columns: 31px 1fr auto;
+    gap: 3px 6px;
+  }
+  .family-planner .bill-charge small {
+    grid-area: 2 / 2 / 3 / 4;
+    text-align: left;
+  }
+  .family-planner .bill-item span {
+    display: block;
+    margin-left: 0;
+  }
+  .family-planner .bill-order small,
+  .family-planner .bill-charge small {
+    font-size: 0.85rem;
+  }
+  .family-planner .bill-order {
+    gap: 6px;
+  }
+  .family-planner .bill-amount small {
+    white-space: normal;
+  }
+  .family-planner .bill-item {
+    overflow-wrap: anywhere;
+  }
+  .family-planner .bill-group {
+    font-size: 0.89rem;
+  }
+}
+@media (max-width: 370px) {
+  .family-planner .ledger-mark {
+    display: none;
+  }
+  .family-planner .bill-grid button,
+  .family-planner .bill-foot strong:not(:first-child) {
+    font-size: 0.87rem;
+  }
+  .family-planner .bill-apart button {
+    gap: 6px;
+  }
+  .family-planner .bill-apart {
+    padding: 0 10px;
+  }
+  .family-planner .bill-day summary {
+    flex-wrap: wrap;
+  }
+  .family-planner .bill-period {
+    font-size: 0.8rem;
+  }
+  .family-planner .bill-total {
+    padding: 15px;
+  }
+  .family-planner .bill-formula b {
+    font-size: 1rem;
+  }
+  .family-planner .bill-formula button:last-child {
+    padding-left: 0;
+  }
+  .family-planner .bill-formula {
+    font-size: 0.82rem;
+  }
+}
+
+.family-planner .ledger .bill-panel {
+  scroll-margin-top: 12px;
+}
+
+.family-planner {
+  min-height: 100dvh;
+  color-scheme: light;
+  line-height: 1.5;
+}
+.family-planner dialog {
+  margin: auto;
+}
+.family-planner img {
+  height: auto;
+}
+.family-planner ul {
+  list-style: disc;
+}
+.family-planner ol {
+  list-style: decimal;
+}
+.family-planner .vault {
+  min-height: 64svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: linear-gradient(135deg, #fef4d9, #edf6ee);
+}
+.family-planner .vault-sheet {
+  width: min(100%, 470px);
+  background: white;
+  box-shadow: 0 15px 80px #28493612;
+  border-radius: 26px;
+  padding: clamp(22px, 5vw, 40px);
+  min-width: 0;
+}
+.family-planner .vault-image {
+  height: 128px;
+  background: url(/family-assets/banner.webp) right bottom/cover no-repeat;
+  margin: 18px 0 20px;
+  border-radius: 16px;
+}
+.family-planner .vault label {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--dark);
+  margin: 16px 0;
+}
+.family-planner .vault input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #cbd9cc;
+  border-radius: 11px;
+  padding: 10px;
+  font-size: 16px;
+}
+.family-planner .vault .pick svg {
+  display: inline;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.family-planner .vault input::file-selector-button {
+  cursor: pointer;
+  color: var(--pine);
+  padding-right: 10px;
+  font-weight: 600;
+}
+.family-planner .vault .primary {
+  width: 100%;
+  margin-top: 8px;
+}
+.family-planner .vault [role='alert'] p {
+  color: #93431f;
+}
+
+.on-site-playground .family-planner {
+  --paper: var(--on-color-bg);
+  --border: var(--on-color-line, #e4e8e1);
+  background: var(--paper);
+  font-family: inherit;
+  min-height: 68dvh;
+}
+.family-planner .family-path {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--on-color-brand);
+  margin-bottom: 10px;
+}
+.family-planner .family-path a:hover {
+  text-decoration: underline;
+}
+.family-planner .wrap {
+  width: 100%;
+}
+.family-planner header,
+.family-planner .panel,
+.family-planner .hero,
+.family-planner .ledger-entry {
+  border-radius: var(--card-radius);
+}
+.family-planner header {
+  border: 1px solid var(--border);
+  padding-inline: var(--card-pad);
+}
+.family-planner .planner-body {
+  padding: var(--section-gap) 0;
+}
+.family-planner .grid {
+  gap: var(--section-gap);
+}
+.family-planner .panel:not(.bill-panel) {
+  padding: clamp(12px, 1.4vw, 20px);
+}
+.family-planner .ledger-entry,
+.family-planner .hero,
+.family-planner .grid {
+  margin-bottom: var(--section-gap);
+}
+.family-planner .vault {
+  border-radius: var(--card-radius);
+}
+@media (min-width: 821px) {
+  .family-planner .navbar {
+    height: 62px;
+  }
+}
+.family-planner .line-edit {
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 34px;
+  gap: 5px;
+}
+.family-planner .line-edit svg {
+  color: var(--pine);
+  width: 15px;
+  height: 15px;
+}
+.family-planner .line-edit:hover strong {
+  color: var(--pine);
+  text-decoration: underline;
+}
+.family-planner .full-field {
+  grid-column: 1/-1;
+}
+.family-planner .bill-amount button {
+  min-height: 32px;
+}
+.family-planner .bill-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+}
+.family-planner .bill-result {
+  flex-wrap: wrap;
+}
+.family-planner .bill-item small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .family-planner .ledger .pagehead {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .family-planner .bill-toolbar {
+    width: 100%;
+    gap: 10px;
+  }
+  .family-planner .bill-toolbar button {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .family-planner .entry-title small {
+    max-width: 8.3em;
+    overflow-wrap: break-word;
+  }
+  .family-planner .entry-total {
+    min-width: max-content;
+  }
+  .family-planner .actions button {
+    white-space: nowrap;
+  }
+}

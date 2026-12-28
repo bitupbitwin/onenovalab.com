@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { PlaygroundIcon } from '@/features/home/PlaygroundArt';
 import { messages } from '@/messages/zh-CN';
-import { getSession, logout, OwnerApiError } from './api';
+import { useOwner } from './OwnerSession';
+import { logout, OwnerApiError } from './api';
 
 const text = messages.account.menu;
 
@@ -16,19 +17,12 @@ const text = messages.account.menu;
  * 悬停只是便利，点击同样能开合，触屏与键盘都可用；Esc、点外部、跳转后收起。
  */
 export function OwnerMenu({ loginLabel }: { loginLabel: string }) {
-  const [owner, setOwner] = useState(false);
+  const owner = useOwner();
   const [open, setOpen] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pathname = usePathname();
-
-  // 页头随站点布局常驻，站内跳转不重新挂载：只在进入站点时问一次，访客不会每翻一页都打一次接口
-  useEffect(() => {
-    getSession()
-      .then((s) => setOwner(s.authenticated))
-      .catch(() => setOwner(false));
-  }, []);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -110,6 +104,10 @@ export function OwnerMenu({ loginLabel }: { loginLabel: string }) {
           </Link>
           <Link role="menuitem" href="/life">
             {text.life}
+            <PlaygroundIcon name="home" />
+          </Link>
+          <Link role="menuitem" href={text.familyHref} prefetch={false}>
+            {text.family}
             <PlaygroundIcon name="home" />
           </Link>
           <Link role="menuitem" href="/tools/stock-pilot">

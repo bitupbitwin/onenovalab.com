@@ -80,3 +80,14 @@ export function putProgress(
     keepalive,
   });
 }
+
+export function readFamily() {
+  return call<{ version: number; box: string | null }>('/family');
+}
+
+export function saveFamily(box: string, version: number) {
+  return call<{ version: number }>('/family', {
+    method: 'PUT',
+    body: JSON.stringify({ box, version }),
+  });
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { FamilyEntry } from '@/features/tools/fresh-parents/FamilyEntry';
 import { useEffect, useRef, useState } from 'react';
 import { PlaygroundIcon as Icon } from '@/features/home/PlaygroundArt';
 import { stories } from '@/features/community/stories';
@@ -159,6 +160,7 @@ export function Notebook() {
         <nav className="my-shortcuts" aria-label="常用清单和记录">
           {tools.map(([icon, name, path]) => <a href={path} key={path}><Icon name={icon} />{name}</a>)}
         </nav>
+        <FamilyEntry />
         <InstallPanel />
       </aside>
       <section className="my-panel my-entries">
