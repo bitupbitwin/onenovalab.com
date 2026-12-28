@@ -14,6 +14,7 @@
   "//": "全部使用精确版本，禁止 caret/tilde。版本必须与 pnpm-lock.yaml 一致；升级依赖须单独提交并重跑 lint/typecheck/build/Docker build（docs/runbook/version-pinning-policy.md）。",
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
+    "lucide-react": "1.31.0",
     "marked": "18.0.14",
     "next": "15.5.26",
     "pdf-lib": "1.17.1",
