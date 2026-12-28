@@ -13,6 +13,14 @@ function describe(error: unknown): string {
   return code in text.errors ? text.errors[code as keyof typeof text.errors] : text.errors.network;
 }
 
+// 只允许固定的站内目的地，避免使用未经校验的跳转地址。
+function afterLogin() {
+  const family = new URLSearchParams(window.location.search).get('returnTo') === text.menu.familyHref;
+  window.location.replace(
+    family ? text.menu.familyHref + (window.location.hash === '#expenses' ? '#expenses' : '') : '/',
+  );
+}
+
 export function LoginForm() {
   const [state, setState] = useState<State>('checking');
   const [password, setPassword] = useState('');
@@ -23,7 +31,7 @@ export function LoginForm() {
     getSession()
       .then((s) => {
         if (s.authenticated) {
-          window.location.replace('/');
+          afterLogin();
         } else {
           setState('signed-out');
         }
@@ -38,7 +46,7 @@ export function LoginForm() {
     try {
       await login(password);
       setPassword('');
-      window.location.replace('/');
+      afterLogin();
     } catch (e) {
       setError(describe(e));
       setBusy(false);

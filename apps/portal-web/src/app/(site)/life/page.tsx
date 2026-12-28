@@ -1,3 +1,4 @@
+import { FamilyEntry } from '@/features/tools/fresh-parents/FamilyEntry';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { articlesInStage, visibleArticles } from '@/features/life/articles';
@@ -75,6 +76,7 @@ export default function LifePage() {
                         <LifeTools slugs={node.tools} />
                       </div>
                     )}
+                    {node.id === 'expecting' && <FamilyEntry timeline />}
                     {records.length > 0 && (
                       <div className="on-life-row">
                         <span>{text.wrote}</span>

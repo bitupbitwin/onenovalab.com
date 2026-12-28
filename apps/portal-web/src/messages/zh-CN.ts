@@ -1418,6 +1418,8 @@ export const messages = {
       note: '学习进度会自动同步到你的服务器',
       learn: '学习模块',
       life: '人生记录',
+      family: '小家计划',
+      familyHref: '/tools/fresh-parents/family',
       stock: '股票工作台',
     },
     errors: {

@@ -16,6 +16,23 @@ public class OwnerAuthTests
     }
 
     [Fact]
+    public async Task FamilyUsesOwnerSessionNoStoreAndCsrf()
+    {
+        using var app = new StockAuthFactory(true); using var client = Client(app);
+        const string path = "/api/v1/me/family";
+        var r = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode);
+        Assert.Equal("no-store", r.Headers.CacheControl?.ToString());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync(path, new { })).StatusCode);
+        await client.PostAsJsonAsync("/api/v1/me/login", new { password = StockAuthFactory.Password });
+        var invalid = new { version = 0, box = new byte[60] };
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(path, invalid)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/me/progress/owner:family")).StatusCode);
+        client.DefaultRequestHeaders.Remove("X-OneNova-Owner");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync(path, invalid)).StatusCode);
+    }
+
+    [Fact]
     public async Task ProgressRequiresLogin()
     {
         using var app = new StockAuthFactory(true); using var client = Client(app);

@@ -1,5 +1,6 @@
 'use client';
 
+import { FamilyEntry } from '@/features/tools/fresh-parents/FamilyEntry';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { messages } from '@/messages/zh-CN';
@@ -169,6 +170,7 @@ export function FreshParentsTool({
         <p>{t.privacy}</p>
       </aside>
 
+      <FamilyEntry />
       {tab === 'faq' && <NewbornFAQ openBag={() => openTab('bag')} />}
       {tab === 'bag' && <PrepChecklist list={HOSPITAL_BAG} />}
       {tab === 'prep' && <PrepChecklist list={BABY_PREP} />}

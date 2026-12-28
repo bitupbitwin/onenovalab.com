@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http.Features;
 using OneNovaLab.Api.Endpoints.Stock;
 using OneNovaLab.Application.Abstractions;
 using OneNovaLab.Infrastructure.Learn;
+using OneNovaLab.Infrastructure.Owner;
 using OneNovaLab.Infrastructure.Security;
 using OneNovaLab.Infrastructure.Stock;
 
@@ -30,6 +31,7 @@ public static class OwnerEndpoints
     public static void AddOwner(this IServiceCollection services, IWebHostEnvironment env)
     {
         services.AddScoped<LearnProgressStore>();
+        services.AddScoped<FamilyStore>();
         // 默认方案仍是股票工作台；这里只登记一个按名字使用的方案
         services.AddAuthentication().AddCookie(Scheme, o =>
         {
@@ -60,7 +62,9 @@ public static class OwnerEndpoints
             ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
             var max = ctx.Features.Get<IHttpMaxRequestBodySizeFeature>();
             if (max is { IsReadOnly: false })
-                max.MaxRequestBodySize = ctx.Request.Path.StartsWithSegments(Prefix + "/progress") ? LearnProgressRules.MaxBytes * 2 : 4096;
+                max.MaxRequestBodySize = ctx.Request.Path.StartsWithSegments(Prefix + "/family")
+                    ? FamilyStore.MaxBytes * 2
+                    : ctx.Request.Path.StartsWithSegments(Prefix + "/progress") ? LearnProgressRules.MaxBytes * 2 : 4096;
             if (ctx.Request.Method != "GET" && ctx.Request.Headers["X-OneNova-Owner"] != "1")
             { ctx.Response.StatusCode = 403; return; }
         }
@@ -101,6 +105,19 @@ public static class OwnerEndpoints
 
         var owner = root.MapGroup("").RequireAuthorization(Policy).RequireRateLimiting(RequestLimit);
         owner.MapPost("/logout", async (HttpContext h) => { await h.SignOutAsync(Scheme); return Results.NoContent(); });
+        owner.MapGet("/family", async (FamilyStore store, CancellationToken ct) =>
+        {
+            var (box, version) = await store.Read(ct);
+            return Results.Ok(new { box, version });
+        });
+        owner.MapPut("/family", async (FamilyRequest input, FamilyStore store, CancellationToken ct) =>
+        {
+            // 格式版本、16 字节盐、12 字节 IV、密文和 16 字节认证标签。
+            if (input.Version < 0 || input.Box is not { Length: > 45 and <= FamilyStore.MaxBytes } || input.Box[0] != 1)
+                return Error("invalid_family", 400);
+            if (!await store.TrySave(input.Box, input.Version, ct)) return Error("stale", 409);
+            return Results.Ok(new { version = input.Version + 1 });
+        });
         owner.MapGet("/progress/{module}", async (string module, LearnProgressStore store, CancellationToken ct) =>
         {
             if (!LearnProgressRules.IsValidSlug(module)) return Error("invalid_module", 400);
@@ -119,5 +136,6 @@ public static class OwnerEndpoints
         return app;
     }
 
+    public record FamilyRequest(byte[]? Box, int Version);
     public record SaveRequest(JsonElement Data, DateTimeOffset ModifiedAt);
 }
