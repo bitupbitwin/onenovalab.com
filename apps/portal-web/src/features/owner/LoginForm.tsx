@@ -17,7 +17,10 @@ function describe(error: unknown): string {
 function afterLogin() {
   const family = new URLSearchParams(window.location.search).get('returnTo') === text.menu.familyHref;
   window.location.replace(
-    family ? text.menu.familyHref + (window.location.hash === '#expenses' ? '#expenses' : '') : '/',
+    family
+      ? text.menu.familyHref +
+          (/^#expenses(?:\.[A-Za-z0-9_-]{43})?$/.test(window.location.hash) ? window.location.hash : '')
+      : '/',
   );
 }
 

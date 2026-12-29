@@ -1,3 +1,4 @@
+import { reconcile } from './statement-update';
 import { changeLine, toCents } from './ledger';
 import { describe, it, expect } from 'vitest';
 import { classify, totals, sum, csv } from './ledger';
@@ -39,9 +40,7 @@ const sample: Backup = {
 describe('家庭规划与账本', () => {
   it('三餐、已退货和付款均单列，调整分组不改变原始数据', () => {
     const all = totals(sample.statement);
-    expect([all.total, all.original, all.net, sum(all.meal), sum(all.payment)]).toEqual([
-      600, 600, 300, 100, 400,
-    ]);
+    expect([all.total, all.original, all.net, sum(all.meal), sum(all.payment)]).toEqual([600, 600, 300, 100, 400]);
     const edited = classify(sample.statement, { s1: 'self', s3: 'self', s4: 'self' });
     expect(totals(edited, date).total).toBe(700);
     expect(totals(sample.statement).total).toBe(600);
@@ -103,5 +102,43 @@ describe('明细维护', () => {
     expect(toCents('0.29')).toBe(29);
     expect(toCents('23.3')).toBe(2330);
     for (const value of ['-2', '0.001', 'NaN', '1e4', '']) expect(toCents(value)).toBeNull();
+  });
+});
+
+describe('账单更新', () => {
+  it('按金额栏统计冲减，预缴可以待核实日期，CSV 数值保留负号', () => {
+    const data = structuredClone(sample);
+    data.statement.charges.push({ ...data.statement.charges[0]!, no: 2, amount: -107, qty: '-0.5' });
+    data.statement.orders.push({ ...data.statement.orders[3]!, id: 's05', date: '', paymentType: 'deposit' });
+    const statement = parseBackup(JSON.stringify(data)).statement;
+    expect(totals(statement).total).toBe(493);
+    expect(totals(statement).deposit).toBe(400);
+    expect(totals(statement).credits).toBe(-107);
+    expect(totals(statement, '').payment).toHaveLength(1);
+    expect(csv(statement)).toContain('"-0.5","-1.07","-1.07","账面冲减"');
+    data.statement.orders[0]!.amount = -1;
+    expect(() => parseBackup(JSON.stringify(data))).toThrow();
+  });
+  it('处理清单重新编号，已有手工修改和删除优先，同一版本只更新一次', () => {
+    const before = sample.statement;
+    const line = before.charges[0]!;
+    const after = {
+      ...before,
+      edition: 1,
+      charges: [
+        { ...line, name: '补录', amount: 100 },
+        { ...line, no: 2, amount: 500 },
+      ],
+    };
+    const update = { before, after };
+    expect(reconcile(before, update).charges).toEqual(after.charges);
+    const edited = changeLine(before, line, { ...line, amount: 300 });
+    const result = reconcile(edited, update);
+    expect(result.charges.map((c) => c.amount)).toEqual([100, 300]);
+    expect(reconcile(result, update)).toBe(result);
+    const deleted = changeLine(before, line);
+    expect(reconcile(deleted, update).charges).toEqual([after.charges[0]]);
+    const unrelated = { charges: [{ ...line, name: '其他' }], orders: [] };
+    expect(reconcile(unrelated, update)).toBe(unrelated);
   });
 });

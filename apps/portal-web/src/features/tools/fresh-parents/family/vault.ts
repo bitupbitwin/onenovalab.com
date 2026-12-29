@@ -11,34 +11,41 @@ const charge = z.object({
   name: text,
   price: cents,
   qty: text,
-  amount: cents,
+  amount: z.number().int().min(-1_000_000_000).max(1_000_000_000),
 });
-const order = z.object({
-  id: z.string().regex(/^s\d+$/),
-  date,
-  time: text,
-  channel: text,
-  kind: z.enum(['self', 'meal', 'returned', 'payment']),
-  amount: cents,
-  name: text,
-  merchant: text,
-  note: text.optional(),
-});
+const order = z
+  .object({
+    id: z.string().regex(/^s\d+$/),
+    date: date.or(z.literal('')),
+    paymentType: z.enum(['deposit', 'supplement', 'other']).optional(),
+    time: text,
+    channel: text,
+    kind: z.enum(['self', 'meal', 'returned', 'payment']),
+    amount: cents,
+    name: text,
+    merchant: text,
+    note: text.optional(),
+  })
+  .refine((o) => o.kind === 'payment' || !!o.date);
+export const statementSchema = z
+  .object({
+    edition: z.number().int().positive().optional(),
+    charges: z.array(charge),
+    orders: z.array(order),
+    partialDay: date.optional(),
+    note: text.optional(),
+  })
+  .refine(
+    (s) =>
+      new Set(s.orders.map((o) => o.id)).size === s.orders.length &&
+      new Set(s.charges.map((c) => c.date + '#' + c.no)).size === s.charges.length,
+  );
+export const updateSchema = z.object({ before: statementSchema, after: statementSchema });
+export type StatementUpdate = z.infer<typeof updateSchema>;
 const backup = z.object({
   format: z.literal(1),
   plan: schema.refine((p) => p.family.nick.trim() && date.safeParse(p.family.birth).success),
-  statement: z
-    .object({
-      charges: z.array(charge),
-      orders: z.array(order),
-      partialDay: date.optional(),
-      note: text.optional(),
-    })
-    .refine(
-      (s) =>
-        new Set(s.orders.map((o) => o.id)).size === s.orders.length &&
-        new Set(s.charges.map((c) => c.date + '#' + c.no)).size === s.charges.length,
-    ),
+  statement: statementSchema,
 });
 
 export type Backup = z.infer<typeof backup>;
@@ -54,13 +61,8 @@ export function parseBackup(content: string): Backup {
 }
 
 // 版本 1 的参数随格式固定。口令只在本机使用，密钥不可导出。
-export async function derive(
-  secret: string,
-  salt = crypto.getRandomValues(new Uint8Array(16)),
-): Promise<VaultKey> {
-  const material = await crypto.subtle.importKey('raw', utf8.encode(secret), 'PBKDF2', false, [
-    'deriveKey',
-  ]);
+export async function derive(secret: string, salt = crypto.getRandomValues(new Uint8Array(16))): Promise<VaultKey> {
+  const material = await crypto.subtle.importKey('raw', utf8.encode(secret), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey(
     { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
     material,
@@ -75,19 +77,14 @@ export async function seal(data: Backup, { key, salt }: VaultKey) {
   const content = utf8.encode(JSON.stringify(backup.parse(data)));
   if (content.length + 45 > limit) throw new RangeError();
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv, additionalData: context },
-    key,
-    content,
-  );
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: context }, key, content);
   const bytes = new Uint8Array(29 + cipher.byteLength);
   bytes[0] = 1;
   bytes.set(salt, 1);
   bytes.set(iv, 17);
   bytes.set(new Uint8Array(cipher), 29);
   let raw = '';
-  for (let i = 0; i < bytes.length; i += 8192)
-    raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(raw);
 }
 
