@@ -2513,3 +2513,63 @@
     white-space: nowrap;
   }
 }
+.family-planner .payment-summary,
+.family-planner .statement-intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 22px;
+  margin-bottom: 20px;
+  background: var(--tint);
+  border: 1px solid #d6e7db;
+  color: var(--dark);
+  border-radius: 16px;
+  text-align: left;
+  font-size: 0.91rem;
+}
+.family-planner .payment-summary b {
+  display: inline-block;
+  margin-left: 3px;
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
+}
+.family-planner .payment-summary:hover {
+  background: #e5f1e8;
+}
+.family-planner .bill-charge .bill-credit {
+  color: #a64429;
+}
+.family-planner .statement-intro p {
+  max-width: 68ch;
+}
+.family-planner .vault .link {
+  margin-top: 14px;
+}
+.family-planner .statement-intro .link {
+  white-space: nowrap;
+}
+.family-planner .statement-intro .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+  .family-planner .payment-summary {
+    display: grid;
+    gap: 6px;
+  }
+  .family-planner .payment-summary span {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .family-planner .bill-toolbar button {
+    font-size: 0.85rem;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .family-planner .bill-toolbar svg {
+    width: 16px;
+  }
+}

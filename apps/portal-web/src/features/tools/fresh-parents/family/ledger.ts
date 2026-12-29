@@ -18,27 +18,28 @@ export type Order = {
   name: string;
   merchant: string;
   note?: string;
+  paymentType?: 'deposit' | 'supplement' | 'other';
 };
-export type Statement = { charges: Charge[]; orders: Order[]; partialDay?: string; note?: string };
+export type Statement = { edition?: number; charges: Charge[]; orders: Order[]; partialDay?: string; note?: string };
 export type Choices = Record<string, 'self' | 'meal'>;
 export const labels = { self: '自行花费', meal: '日常三餐', returned: '退货记录', payment: '医院付款' };
 const format = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const money = (cents: number) => format.format(cents / 100);
-export const dayLabel = (date: string) => Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日';
+export const dayLabel = (date: string) =>
+  date ? Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日' : '日期待核实';
+export const yuan = (amount: number) => (amount < 0 ? '−¥' : '¥') + money(Math.abs(amount));
 export const sum = (rows: { amount: number }[]) => rows.reduce((s, x) => s + x.amount, 0);
 export function classify(data: Statement, choices: Choices = {}): Statement {
   return {
     ...data,
     orders: data.orders.map((o) =>
-      (o.kind === 'self' || o.kind === 'meal') && choices[o.id]
-        ? { ...o, kind: choices[o.id] ?? o.kind }
-        : o,
+      (o.kind === 'self' || o.kind === 'meal') && choices[o.id] ? { ...o, kind: choices[o.id] ?? o.kind } : o,
     ),
   };
 }
-export function totals({ charges, orders }: Statement, day = '') {
-  const bills = charges.filter((r) => !day || r.date === day);
-  const records = orders.filter((r) => !day || r.date === day);
+export function totals({ charges, orders }: Statement, day?: string) {
+  const bills = charges.filter((r) => day === undefined || r.date === day);
+  const records = orders.filter((r) => day === undefined || r.date === day);
   const group = (kind: OrderKind) => records.filter((r) => r.kind === kind);
   const self = group('self'),
     meal = group('meal'),
@@ -46,7 +47,9 @@ export function totals({ charges, orders }: Statement, day = '') {
     returned = group('returned');
   const net = sum(self) + sum(meal),
     original = net + sum(returned);
-  return { bills, self, meal, payment, returned, original, net, total: sum(bills) + sum(self) };
+  const deposit = sum(payment.filter((p) => p.paymentType === 'deposit'));
+  const credits = sum(bills.filter((c) => c.amount < 0));
+  return { bills, self, meal, payment, returned, original, net, deposit, credits, total: sum(bills) + sum(self) };
 }
 export function byGroup(rows: Charge[]) {
   const groups = new Map<string, Charge[]>();
@@ -87,7 +90,7 @@ export function csv(data: Statement) {
       c.qty,
       amt(c.amount),
       amt(c.amount),
-      '计入',
+      c.amount < 0 ? '账面冲减' : '计入',
     ]);
   const notes = {
     self: '计入',
@@ -97,11 +100,9 @@ export function csv(data: Statement) {
   };
   for (const o of data.orders)
     rows.push([
-      o.date,
+      o.date || '日期待核实',
       labels[o.kind],
-      o.kind === 'payment'
-        ? data.orders.filter((r) => r.kind === 'payment').indexOf(o) + 1
-        : o.id.slice(1),
+      o.kind === 'payment' ? data.orders.filter((r) => r.kind === 'payment').indexOf(o) + 1 : o.id.slice(1),
       o.time,
       o.channel,
       o.name,
@@ -110,7 +111,7 @@ export function csv(data: Statement) {
       '',
       amt(o.amount),
       amt(o.kind === 'self' ? o.amount : 0),
-      notes[o.kind],
+      o.kind === 'payment' && o.paymentType === 'deposit' ? '预缴单列' : notes[o.kind],
     ]);
   return (
     '\uFEFF' +
@@ -118,11 +119,12 @@ export function csv(data: Statement) {
       .map((row) =>
         row
           .map(
-            (v) =>
+            (v, index) =>
               '"' +
-              String(v)
-                .replace(/^\s*[=+@-]/, "'$&")
-                .replaceAll('"', '""') +
+              (index >= 7 && index <= 10 && /^-\d+(?:\.\d+)?$/.test(String(v))
+                ? String(v)
+                : String(v).replace(/^\s*[=+@-]/, "'$&")
+              ).replaceAll('"', '""') +
               '"',
           )
           .join(','),
