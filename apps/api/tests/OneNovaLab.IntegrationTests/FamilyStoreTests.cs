@@ -32,6 +32,14 @@ public class FamilyStoreTests
         await using var db = new AppDbContext(options, clock);
         await db.Database.MigrateAsync();
         var store = new FamilyStore(db, clock);
+        var publicKey = await new FamilyImport(db, clock).PublicKey(default);
+        await using var second = new AppDbContext(options, clock);
+        Assert.Equal(publicKey, await new FamilyImport(second, clock).PublicKey(default));
+        using var rsa = System.Security.Cryptography.RSA.Create();
+        var spki = Convert.FromBase64String(publicKey);
+        rsa.ImportSubjectPublicKeyInfo(spki, out var consumed);
+        Assert.Equal(spki.Length, consumed);
+        Assert.Equal(3072, rsa.KeySize);
         var (_, version) = await store.Read(default);
         var attempts = await Task.WhenAll(Enumerable.Range(1, 2).Select(async n =>
         {

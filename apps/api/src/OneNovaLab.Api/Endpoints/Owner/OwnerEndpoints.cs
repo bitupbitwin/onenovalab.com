@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
@@ -32,6 +33,8 @@ public static class OwnerEndpoints
     {
         services.AddScoped<LearnProgressStore>();
         services.AddScoped<FamilyStore>();
+        services.AddScoped<FamilyImport>();
+        services.AddMemoryCache();
         // 默认方案仍是股票工作台；这里只登记一个按名字使用的方案
         services.AddAuthentication().AddCookie(Scheme, o =>
         {
@@ -102,6 +105,14 @@ public static class OwnerEndpoints
             await h.SignInAsync(Scheme, new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
             return Results.Ok(new { authenticated = true });
         }).RequireRateLimiting(StockEndpoints.LoginLimit);
+
+        // 只提供导入公钥。所有账本数据仍需站长身份。
+        root.MapGet("/family-import/public-key", async (FamilyImport importer, IMemoryCache cache, CancellationToken ct) =>
+            Results.Text(await cache.GetOrCreateAsync("family-import-public-key", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
+                return importer.PublicKey(ct);
+            }))).RequireRateLimiting(RequestLimit);
 
         var owner = root.MapGroup("").RequireAuthorization(Policy).RequireRateLimiting(RequestLimit);
         owner.MapPost("/logout", async (HttpContext h) => { await h.SignOutAsync(Scheme); return Results.NoContent(); });
