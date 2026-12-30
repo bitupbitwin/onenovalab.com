@@ -82,12 +82,12 @@ export function putProgress(
 }
 
 export function readFamily() {
-  return call<{ version: number; box: string | null }>('/family');
+  return call<{ version: number; data: unknown; handbook: unknown }>('/family');
 }
 
-export function saveFamily(box: string, version: number) {
+export function saveFamily(data: unknown, version: number) {
   return call<{ version: number }>('/family', {
     method: 'PUT',
-    body: JSON.stringify({ box, version }),
+    body: JSON.stringify({ data, version }),
   });
 }

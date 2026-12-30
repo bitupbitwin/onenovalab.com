@@ -22,6 +22,7 @@ import {
   House,
   CloudUpload,
   ReceiptText,
+  BookHeart,
 } from 'lucide-react';
 import {
   compute,
@@ -39,13 +40,14 @@ import Compare from './compare';
 import BriefPanel from './brief-panel';
 import { Ledger, LedgerSummary } from './ledger-view';
 import { classify } from './ledger';
-import { seal, type Backup } from './vault';
+import { validateFamily, type Backup } from './data';
+import { DischargeGuide } from './DischargeGuide';
 import { saveFamily, OwnerApiError } from '@/features/owner/api';
 import type { Session } from './FamilyGate';
 import Image from 'next/image';
-const pages = ['规划总览', '成长时间线', '方案对比', '行动清单', '家庭备注', '住院账本'];
-const compact = ['总览', '时间线', '对比', '行动', '备注', '账本'];
-const icons = [LayoutDashboard, Route, Columns2, ListChecks, NotebookPen, ReceiptText];
+const pages = ['规划总览', '成长时间线', '方案对比', '行动清单', '家庭备注', '住院账本', '出院手册'];
+const compact = ['总览', '时间线', '对比', '行动', '备注', '账本', '手册'];
+const icons = [LayoutDashboard, Route, Columns2, ListChecks, NotebookPen, ReceiptText, BookHeart];
 const tags: Record<string, string> = {
   已完成: 'green',
   已确认信息: 'green',
@@ -147,8 +149,8 @@ export default function Planner({ session }: { session: Session }) {
       while (pending.current) {
         const next = pending.current;
         status('saving');
-        const box = await seal(next, session.vault);
-        rev.current = (await saveFamily(box, rev.current)).version;
+        const data = validateFamily(next);
+        rev.current = (await saveFamily(data, rev.current)).version;
         if (pending.current === next) pending.current = null;
       }
       status('synced');
@@ -186,7 +188,7 @@ export default function Planner({ session }: { session: Session }) {
   const close = () => show(null);
   useEffect(() => {
     const follow = () => {
-      setPage(location.hash === '#expenses' ? 5 : 0);
+      setPage(location.hash === '#expenses' ? 5 : location.hash === '#guide' ? 6 : 0);
       filterBy('全部');
       show(null);
       window.scrollTo(0, 0);
@@ -196,9 +198,9 @@ export default function Planner({ session }: { session: Session }) {
     return () => window.removeEventListener('hashchange', follow);
   }, []);
   function go(i: number) {
-    if (i === 5 && location.hash !== '#expenses') history.pushState(null, '', '#expenses');
-    else if (i !== 5 && location.hash === '#expenses')
-      history.replaceState(null, '', location.pathname + location.search);
+    const hash = i === 5 ? '#expenses' : i === 6 ? '#guide' : '';
+    if (hash && hash !== location.hash) history.pushState(null, '', hash);
+    else if (!hash && location.hash) history.replaceState(null, '', location.pathname + location.search);
     close();
     setPage(i);
     filterBy('全部');
@@ -552,6 +554,12 @@ export default function Planner({ session }: { session: Session }) {
               </div>
             </section>
             {warnings}
+            <button className="guide-entry" onClick={() => go(6)}>
+              <BookHeart />
+              <strong>出院手册</strong>
+              <span>{session.handbook.pages.map((p) => p.label).join(' · ')}</span>
+              <ChevronRight />
+            </button>
             {ledger && <LedgerSummary data={ledger} open={() => go(5)} />}
             <div className="grid">
               <section className="panel">
@@ -620,6 +628,13 @@ export default function Planner({ session }: { session: Session }) {
               )}
             </section>
           </>
+        ) : page === 6 ? (
+          <DischargeGuide
+            handbook={session.handbook}
+            checks={plan.checks}
+            disabled={busy === 'conflict'}
+            toggle={(id) => save({ checks: { ...plan.checks, [id]: !plan.checks[id] } })}
+          />
         ) : page === 5 ? (
           <Ledger
             data={ledger}
@@ -764,11 +779,7 @@ export default function Planner({ session }: { session: Session }) {
               <ChevronRight />
             </button>
             <button onClick={backup}>
-              下载完整备份（含明文账本）
-              <ChevronRight />
-            </button>
-            <button disabled={busy !== 'synced'} onClick={() => window.location.reload()}>
-              锁定小家计划
+              下载规划与账本备份（明文）
               <ChevronRight />
             </button>
             <button disabled={busy !== 'synced'} onClick={() => window.location.assign('/')}>

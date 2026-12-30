@@ -53,7 +53,8 @@ WORKDIR /app
 RUN apk add --no-cache krb5-libs \
     && addgroup -g 10001 -S onenova \
     && adduser -u 10001 -S onenova -G onenova \
-    && mkdir -p /app/logs /srv/downloads /srv/uploads \
+    && mkdir -p /app/logs /app/family-keys /srv/downloads /srv/uploads \
+    && chmod 700 /app/family-keys \
     && chown -R onenova:onenova /app /srv/downloads /srv/uploads
 
 COPY --from=build      --chown=onenova:onenova /app/publish ./

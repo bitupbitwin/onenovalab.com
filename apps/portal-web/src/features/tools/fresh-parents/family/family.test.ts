@@ -1,9 +1,8 @@
-import { reconcile } from './statement-update';
 import { changeLine, toCents } from './ledger';
 import { describe, it, expect } from 'vitest';
 import { classify, totals, sum, csv } from './ledger';
 import { initial, compute } from './model';
-import { derive, seal, unlock, parseBackup, type Backup } from './vault';
+import { validateFamily, handbookSchema, type Backup } from './data';
 import { projectBrief } from './brief';
 
 const date = '2025-02-01';
@@ -46,11 +45,11 @@ describe('家庭规划与账本', () => {
     expect(totals(sample.statement).total).toBe(600);
     expect(csv(sample.statement)).toContain("'=test");
   });
-  it('拒绝空文件和重复的订单编号', () => {
-    expect(() => parseBackup('{}')).toThrow();
+  it('拒绝空记录和重复的订单编号', () => {
+    expect(() => validateFamily({})).toThrow();
     const duplicate = structuredClone(sample);
     duplicate.statement.orders.push(duplicate.statement.orders[0]!);
-    expect(() => parseBackup(JSON.stringify(duplicate))).toThrow();
+    expect(() => validateFamily(duplicate)).toThrow();
   });
   it('规划随资料更新，精简摘要不包含地址线索', () => {
     expect(compute(sample.plan).primary).toBe('2031-09');
@@ -59,16 +58,12 @@ describe('家庭规划与账本', () => {
     plan.family.birth = '2025-11-01';
     expect(compute(plan).primary).toBe('2032-09');
   });
-  it('每次保存使用不同密文，只有正确口令能打开完整备份', async () => {
-    const password = 'test-only-secret';
-    const key = await derive(password);
-    const box = await seal(sample, key);
-    expect(await seal(sample, key)).not.toEqual(box);
-    expect((await unlock(box, password)).data).toEqual(sample);
-    await expect(unlock(box, 'incorrect')).rejects.toThrow();
-    const raw = Buffer.from(box, 'base64');
-    raw[30] = raw[30]! ^ 1;
-    await expect(unlock(raw.toString('base64'), password)).rejects.toThrow();
+  it('只接受完整的家庭记录和有正文的手册，勾选状态可以保存', () => {
+    const data = structuredClone(sample);
+    data.plan.checks['guide:example'] = true;
+    expect(validateFamily(data)).toEqual(data);
+    expect(() => validateFamily({ box: 'legacy' })).toThrow();
+    expect(() => handbookSchema.parse({ pages: [] })).toThrow();
   });
 });
 
@@ -110,35 +105,13 @@ describe('账单更新', () => {
     const data = structuredClone(sample);
     data.statement.charges.push({ ...data.statement.charges[0]!, no: 2, amount: -107, qty: '-0.5' });
     data.statement.orders.push({ ...data.statement.orders[3]!, id: 's05', date: '', paymentType: 'deposit' });
-    const statement = parseBackup(JSON.stringify(data)).statement;
+    const statement = validateFamily(data).statement;
     expect(totals(statement).total).toBe(493);
     expect(totals(statement).deposit).toBe(400);
     expect(totals(statement).credits).toBe(-107);
     expect(totals(statement, '').payment).toHaveLength(1);
     expect(csv(statement)).toContain('"-0.5","-1.07","-1.07","账面冲减"');
     data.statement.orders[0]!.amount = -1;
-    expect(() => parseBackup(JSON.stringify(data))).toThrow();
-  });
-  it('处理清单重新编号，已有手工修改和删除优先，同一版本只更新一次', () => {
-    const before = sample.statement;
-    const line = before.charges[0]!;
-    const after = {
-      ...before,
-      edition: 1,
-      charges: [
-        { ...line, name: '补录', amount: 100 },
-        { ...line, no: 2, amount: 500 },
-      ],
-    };
-    const update = { before, after };
-    expect(reconcile(before, update).charges).toEqual(after.charges);
-    const edited = changeLine(before, line, { ...line, amount: 300 });
-    const result = reconcile(edited, update);
-    expect(result.charges.map((c) => c.amount)).toEqual([100, 300]);
-    expect(reconcile(result, update)).toBe(result);
-    const deleted = changeLine(before, line);
-    expect(reconcile(deleted, update).charges).toEqual([after.charges[0]]);
-    const unrelated = { charges: [{ ...line, name: '其他' }], orders: [] };
-    expect(reconcile(unrelated, update)).toBe(unrelated);
+    expect(() => validateFamily(data)).toThrow();
   });
 });

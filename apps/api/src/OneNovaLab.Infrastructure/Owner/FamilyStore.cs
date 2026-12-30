@@ -6,17 +6,24 @@ using OneNovaLab.Infrastructure.Persistence;
 
 namespace OneNovaLab.Infrastructure.Owner;
 
-/// <summary>站长的小家计划密文。复用已有 JSONB 表，保留键含冒号，学习进度的 slug 校验不会放行。</summary>
-public sealed class FamilyStore(AppDbContext db, IClock clock)
+public interface IFamilyStore
 {
-    private const string Key = "owner:family";
+    Task<(byte[]? Box, int Version)> Read(CancellationToken ct);
+    Task<bool> TrySave(byte[] box, int version, CancellationToken ct);
+}
+
+/// <summary>站长的小家计划密文。复用已有 JSONB 表，保留键含冒号，学习进度的 slug 校验不会放行。</summary>
+public sealed class FamilyStore(AppDbContext db, IClock clock) : IFamilyStore
+{
+    // 旧口令密文保留在 owner:family，不覆盖、不尝试用服务端密钥打开。
+    private const string Key = "owner:family:v2";
     public const int MaxBytes = 256 * 1024;
 
     public async Task<(byte[]? Box, int Version)> Read(CancellationToken ct)
     {
         var row = await db.LearnProgresses.AsNoTracking().SingleOrDefaultAsync(x => x.ModuleSlug == Key, ct);
         if (row is null) return (null, 0);
-        return (JsonSerializer.Deserialize<byte[]>(row.Data), row.Version);
+        return (JsonSerializer.Deserialize<byte[]>(row.Data) ?? throw new InvalidDataException(), row.Version);
     }
 
     public async Task<bool> TrySave(byte[] box, int version, CancellationToken ct)

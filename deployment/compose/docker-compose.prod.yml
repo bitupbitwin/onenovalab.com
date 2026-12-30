@@ -132,11 +132,15 @@ services:
       DOTNET_TieredPGO: "1"
       DOTNET_EnableDiagnostics: "0"
       LOG_FILE_ROOT: /app/logs
+      FAMILY_PRIVATE_ROOT: /srv/family
+      FAMILY_KEY_ROOT: /app/family-keys
       TZ: UTC
     volumes:
       - ./shared/downloads:/srv/downloads
       - ./shared/uploads:/srv/uploads
       - ./shared/logs/api:/app/logs
+      - ./shared/family:/srv/family:ro
+      - family-keys:/app/family-keys
     expose:
       - "8080"
     depends_on:
@@ -201,6 +205,9 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  family-keys:
 
 # 未显式声明 networks：全部服务位于 Compose 默认网络，
 # 可直接按服务名互相解析（nginx → portal-web:3000 / api:8080）。

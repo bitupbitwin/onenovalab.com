@@ -28,6 +28,7 @@ public class OwnerAuthTests
         var invalid = new { version = 0, box = new byte[60] };
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(path, invalid)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/me/progress/owner:family")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/me/progress/owner:family:v2")).StatusCode);
         client.DefaultRequestHeaders.Remove("X-OneNova-Owner");
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync(path, invalid)).StatusCode);
     }

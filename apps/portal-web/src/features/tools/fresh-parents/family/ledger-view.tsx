@@ -2,7 +2,6 @@ import { useState, useRef } from 'react';
 import {
   ReceiptText,
   Download,
-  FileUp,
   Utensils,
   WalletCards,
   Info,
@@ -14,7 +13,6 @@ import {
   PencilLine,
 } from 'lucide-react';
 import { Dialog } from './forms';
-import { StatementUpload } from './StatementUpload';
 import { LedgerEditor } from './LedgerEditor';
 import {
   type Statement,
@@ -37,9 +35,8 @@ const views = { overview: '每日汇总', hospital: '住院清单', ...labels };
 type View = keyof typeof views;
 type Props = {
   data: Statement;
-  change?: (next: Statement, message: string) => void;
+  change: (next: Statement, message: string) => void;
   disabled: boolean;
-  activate?: () => void;
 };
 const daysOf = (data: Statement) =>
   Array.from(new Set([...data.charges, ...data.orders].map((row) => row.date))).sort();
@@ -138,18 +135,14 @@ function OrderList({ rows, edit }: { rows: Order[]; edit: (o: Order) => void }) 
   );
 }
 
-export function Ledger({ data, change, disabled, activate }: Props) {
-  const [upload, showUpload] = useState(false);
+export function Ledger({ data, change, disabled }: Props) {
   const [view, viewAs] = useState<View>('overview');
   const [date, filter] = useState(''),
     [term, search] = useState(''),
     [editing, edit] = useState<{ previous?: Line }>(),
     [settings, configure] = useState(false);
   const open = (previous?: Line) => {
-    if (!disabled) {
-      if (activate) activate();
-      else edit({ previous });
-    }
+    if (!disabled) edit({ previous });
   };
   const s = totals(data);
   const detailPanel = useRef<HTMLElement>(null);
@@ -215,11 +208,7 @@ export function Ledger({ data, change, disabled, activate }: Props) {
         <div className="row bill-toolbar">
           <button className="primary" disabled={disabled} onClick={() => open()}>
             <Plus />
-            {activate ? '保存与编辑' : '记一笔'}
-          </button>
-          <button className="outlined" disabled={disabled} onClick={() => (activate ? activate() : showUpload(true))}>
-            <FileUp />
-            上传文件
+            记一笔
           </button>
           <button className="outlined" onClick={() => exportSheet(data)}>
             <Download />
@@ -424,15 +413,12 @@ export function Ledger({ data, change, disabled, activate }: Props) {
         <p className="hint">
           退货后净额 {yuan(s.net)}。{data.note}
         </p>
-        <button className="link" disabled={disabled} onClick={() => (activate ? activate() : configure(true))}>
+        <button className="link" disabled={disabled} onClick={() => configure(true)}>
           <PencilLine />
           修改记账说明和清单截止日
         </button>
       </section>
-      {change && upload && (
-        <StatementUpload data={data} change={change} close={() => showUpload(false)} disabled={disabled} />
-      )}
-      {change && settings && (
+      {settings && (
         <Dialog title="记账说明" close={() => configure(false)}>
           <form
             onSubmit={(e) => {
@@ -470,7 +456,7 @@ export function Ledger({ data, change, disabled, activate }: Props) {
           </form>
         </Dialog>
       )}
-      {change && editing && (
+      {editing && (
         <LedgerEditor
           previous={editing.previous}
           start={view === 'overview' ? 'self' : view}

@@ -19,7 +19,7 @@ function afterLogin() {
   window.location.replace(
     family
       ? text.menu.familyHref +
-          (/^#expenses(?:\.[A-Za-z0-9_-]{43})?$/.test(window.location.hash) ? window.location.hash : '')
+          (['#expenses', '#guide'].includes(window.location.hash) ? window.location.hash : '')
       : '/',
   );
 }

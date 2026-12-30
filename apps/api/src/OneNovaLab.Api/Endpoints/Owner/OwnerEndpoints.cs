@@ -31,7 +31,8 @@ public static class OwnerEndpoints
     public static void AddOwner(this IServiceCollection services, IWebHostEnvironment env)
     {
         services.AddScoped<LearnProgressStore>();
-        services.AddScoped<FamilyStore>();
+        services.AddScoped<IFamilyStore, FamilyStore>();
+        services.AddSingleton<FamilyDocuments>();
         // 默认方案仍是股票工作台；这里只登记一个按名字使用的方案
         services.AddAuthentication().AddCookie(Scheme, o =>
         {
@@ -105,17 +106,26 @@ public static class OwnerEndpoints
 
         var owner = root.MapGroup("").RequireAuthorization(Policy).RequireRateLimiting(RequestLimit);
         owner.MapPost("/logout", async (HttpContext h) => { await h.SignOutAsync(Scheme); return Results.NoContent(); });
-        owner.MapGet("/family", async (FamilyStore store, CancellationToken ct) =>
+        owner.MapGet("/family", async (IFamilyStore store, FamilyDocuments documents, CancellationToken ct) =>
         {
-            var (box, version) = await store.Read(ct);
-            return Results.Ok(new { box, version });
+            try
+            {
+                var (box, version) = await store.Read(ct);
+                var data = await documents.Open(box, ct);
+                var handbook = await documents.ReadFile("handbook.json", ct);
+                return Results.Ok(new { data, version, handbook });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
+                or JsonException or System.Security.Cryptography.CryptographicException)
+            {
+                return Error("family_unavailable", 503);
+            }
         });
-        owner.MapPut("/family", async (FamilyRequest input, FamilyStore store, CancellationToken ct) =>
+        owner.MapPut("/family", async (FamilyRequest input, IFamilyStore store, FamilyDocuments documents, CancellationToken ct) =>
         {
-            // 格式版本、16 字节盐、12 字节 IV、密文和 16 字节认证标签。
-            if (input.Version < 0 || input.Box is not { Length: > 45 and <= FamilyStore.MaxBytes } || input.Box[0] != 1)
+            if (input.Version < 0 || !FamilyDocuments.Valid(input.Data))
                 return Error("invalid_family", 400);
-            if (!await store.TrySave(input.Box, input.Version, ct)) return Error("stale", 409);
+            if (!await store.TrySave(documents.Protect(input.Data), input.Version, ct)) return Error("stale", 409);
             return Results.Ok(new { version = input.Version + 1 });
         });
         owner.MapGet("/progress/{module}", async (string module, LearnProgressStore store, CancellationToken ct) =>
@@ -136,6 +146,6 @@ public static class OwnerEndpoints
         return app;
     }
 
-    public record FamilyRequest(byte[]? Box, int Version);
+    public record FamilyRequest(JsonElement Data, int Version);
     public record SaveRequest(JsonElement Data, DateTimeOffset ModifiedAt);
 }

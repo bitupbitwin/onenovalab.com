@@ -82,6 +82,10 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+// 配置了独立密钥卷的部署在接收请求前验证读写，避免首次保存时才发现卷不可用。
+if (!string.IsNullOrWhiteSpace(app.Configuration["FAMILY_KEY_ROOT"]))
+    app.Services.GetRequiredService<FamilyDocuments>().CheckKeyRing();
+
 // ─── 管道 ────────────────────────────────────────────────────────────
 // 必须是第一个中间件：后续所有中间件（PathBase 守卫、限流、日志）
 // 都依赖已修正的 Scheme / Host / RemoteIpAddress。

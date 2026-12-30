@@ -30,7 +30,7 @@ export function FamilyEntry({ timeline = false }: { timeline?: boolean }) {
   return (
     <Link className="on-family-entry" href={familyHref} prefetch={false}>
       <strong>{title}</strong>
-      <span>家庭规划与住院账本</span>
+      <span>家庭规划、住院账本与出院手册</span>
       <span>仅站长可见 →</span>
     </Link>
   );
