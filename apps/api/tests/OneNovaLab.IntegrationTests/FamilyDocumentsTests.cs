@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -63,7 +64,31 @@ public class FamilyDocumentsTests
             var saved = await client.GetFromJsonAsync<JsonElement>(path);
             Assert.Equal(1, saved.GetProperty("version").GetInt32());
             Assert.True(JsonElement.DeepEquals(edit.data, saved.GetProperty("data")));
+            var record = JsonNode.Parse(edit.data.GetRawText())!;
+            var guide = JsonNode.Parse("""
+                {"emergency":{"title":"提醒","meta":"","rows":[]},
+                "pages":[{"title":"测试","label":"目录","intro":"","sections":[
+                  {"title":"清单","meta":"","checklist":true,"rows":[["确认","测试正文","a"]]}
+                ]}]}
+                """)!;
+            record["handbook"] = guide;
+            var changed = new { version = 1, data = record };
+            Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(path, changed)).StatusCode);
+            Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync(path, changed)).StatusCode);
+            // 旧页面省略手册，即使拿到当前版本号也不能把手册恢复成原始文件。
+            Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync(path, new { version = 2, edit.data })).StatusCode);
+            File.Delete(Path.Combine(root.FullName, "handbook.json"));
+            var updated = await client.GetFromJsonAsync<JsonElement>(path);
+            Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(record), updated.GetProperty("data")));
+            var rows = guide["pages"]![0]!["sections"]![0]!["rows"]!.AsArray();
+            rows.Add(rows[0]!.DeepClone());
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(path, new { version = 2, data = record })).StatusCode);
+            rows.Clear();
+            Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(path, new { version = 2, data = record })).StatusCode);
+            var afterDelete = await client.GetFromJsonAsync<JsonElement>(path);
+            Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(record), afterDelete.GetProperty("data")));
             await client.PostAsJsonAsync("/api/v1/me/logout", new { });
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync(path, changed)).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(path)).StatusCode);
         }
         finally

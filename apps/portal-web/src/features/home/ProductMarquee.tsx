@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { findScene, marqueeProducts } from '@/features/product/catalog';
+import { findScene, marqueeProducts, productEntryHref } from '@/features/product/catalog';
 import { SceneSymbol, sceneStyle } from '@/features/product/SceneMark';
 
 /**
@@ -18,7 +18,7 @@ export function ProductMarquee() {
       return (
         <li key={(copy ? 'copy-' : '') + product.slug} aria-hidden={copy || undefined}>
           <Link
-            href={'/products/' + product.slug}
+            href={productEntryHref(product)}
             tabIndex={copy ? -1 : undefined}
             className="on-marquee-card"
             style={sceneStyle(scene)}

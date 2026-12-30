@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { allProducts } from '@/features/product/catalog';
+import { allProducts, productEntryHref } from '@/features/product/catalog';
 import { messages } from '@/messages/zh-CN';
 
 /**
@@ -16,7 +16,7 @@ function tickerItems(): TickerItem[] {
   const products = allProducts();
   const toItem = (p: (typeof products)[number]): TickerItem => ({
     key: p.slug,
-    href: `/products/${p.slug}`,
+    href: productEntryHref(p),
     name: p.displayName,
     live: p.status === 'live',
   });

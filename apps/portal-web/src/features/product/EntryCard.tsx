@@ -3,6 +3,7 @@ import { messages } from '@/messages/zh-CN';
 import {
   containerName,
   entryDetailHref,
+  productEntryHref,
   entryForms,
   entryOrigin,
   entryScenes,
@@ -131,8 +132,8 @@ function ProductFoot({ product, form }: { product: CatalogProduct; form?: string
           <span aria-hidden="true">↗</span>
         </a>
       )}
-      {action.kind !== 'detail' && (
-        <Link href={'/products/' + product.slug} className="on-entry-more">
+      {action.kind !== 'detail' && !(action.kind === 'tool' && productEntryHref(product) === action.href) && (
+        <Link href={productEntryHref(product)} className="on-entry-more">
           {card.viewDetail}
           <span aria-hidden="true">→</span>
         </Link>

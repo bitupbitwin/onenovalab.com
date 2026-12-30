@@ -85,7 +85,7 @@ function Sources({ ids = sources.map((_, i) => i) }: { ids?: number[] }) {
 const noteDefault = { title: '', id: '', body: '', group: '', date: '', status: '' };
 export default function Planner({ session }: { session: Session }) {
   const [snapshot, set] = useState<Backup>(session.data),
-    { plan, statement } = snapshot,
+    { plan, statement, handbook = session.handbook } = snapshot,
     [page, setPage] = useState(0),
     [modal, show] = useState<Modal>(null);
   const [busy, status] = useState('synced'),
@@ -103,7 +103,7 @@ export default function Planner({ session }: { session: Session }) {
   const ledger = classify(statement, plan.mealChoices);
   const date = today();
   function backup() {
-    const body = JSON.stringify(snapshot);
+    const body = JSON.stringify({ ...snapshot, handbook });
     const a = document.createElement('a');
     const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
     a.href = url;
@@ -166,12 +166,17 @@ export default function Planner({ session }: { session: Session }) {
       locked.current = false;
     }
   }
-  function save(changes: Partial<Plan>, message = '', nextStatement = statement) {
+  function save(
+    changes: Partial<Plan>,
+    message = '',
+    nextStatement = statement,
+    nextGuide = snapshot.handbook,
+  ) {
     if (busy === 'conflict') {
       msg('请先完成数据同步');
       return;
     }
-    const p = { ...snapshot, plan: { ...plan, ...changes }, statement: nextStatement };
+    const p = { ...snapshot, plan: { ...plan, ...changes }, statement: nextStatement, handbook: nextGuide };
     set(p);
     pending.current = p;
     sync();
@@ -512,7 +517,7 @@ export default function Planner({ session }: { session: Session }) {
               ? '改动尚未同步。请检查网络和站长登录状态，保留本页后重试。'
               : busy === 'oversize'
                 ? '超过同步容量，请先备份并精简内容。'
-                : '其他设备已更新规划。可先导出本次改动，再重新载入。'}
+                : '家庭资料已有更新。可先导出本次改动，再重新载入。'}
             <button onClick={backup}>导出明文备份</button>
             {busy === 'failed' && (
               <button className="outlined" onClick={sync}>
@@ -557,7 +562,7 @@ export default function Planner({ session }: { session: Session }) {
             <button className="guide-entry" onClick={() => go(6)}>
               <BookHeart />
               <strong>出院手册</strong>
-              <span>{session.handbook.pages.map((p) => p.label).join(' · ')}</span>
+              <span>{handbook.pages.map((p) => p.label).join(' · ') || '暂无章节'}</span>
               <ChevronRight />
             </button>
             {ledger && <LedgerSummary data={ledger} open={() => go(5)} />}
@@ -630,7 +635,17 @@ export default function Planner({ session }: { session: Session }) {
           </>
         ) : page === 6 ? (
           <DischargeGuide
-            handbook={session.handbook}
+            handbook={handbook}
+            change={(guide, checks) => {
+              try {
+                validateFamily({ ...snapshot, plan: { ...plan, checks }, handbook: guide });
+              } catch (error) {
+                return error instanceof RangeError
+                  ? '超出存储容量，请精简内容后再保存。'
+                  : '请检查输入的内容。';
+              }
+              save({ checks }, '', statement, guide);
+            }}
             checks={plan.checks}
             disabled={busy === 'conflict'}
             toggle={(id) => save({ checks: { ...plan.checks, [id]: !plan.checks[id] } })}
@@ -746,11 +761,7 @@ export default function Planner({ session }: { session: Session }) {
           </>
         )}
         <footer>
-          <button
-            className="link"
-            disabled={busy !== 'synced'}
-            onClick={() => window.location.assign('/')}
-          >
+          <button className="link" disabled={busy !== 'synced'} onClick={() => window.location.assign('/')}>
             返回主站
           </button>
           <span>
@@ -779,7 +790,7 @@ export default function Planner({ session }: { session: Session }) {
               <ChevronRight />
             </button>
             <button onClick={backup}>
-              下载规划与账本备份（明文）
+              下载含手册的小家计划备份（明文）
               <ChevronRight />
             </button>
             <button disabled={busy !== 'synced'} onClick={() => window.location.assign('/')}>
@@ -807,14 +818,7 @@ export default function Planner({ session }: { session: Session }) {
       )}
       {modal === 'entry' && (
         <Dialog title={(entry.id ? '编辑' : '新增') + names[kind]} close={close}>
-          <EntryForm
-            key={entry.id}
-            kind={kind}
-            entry={entry}
-            close={close}
-            save={put}
-            remove={() => put()}
-          />
+          <EntryForm key={entry.id} kind={kind} entry={entry} close={close} save={put} remove={() => put()} />
         </Dialog>
       )}
       {modal === 'summary' && (

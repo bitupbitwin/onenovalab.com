@@ -5,7 +5,7 @@ using OneNovaLab.Infrastructure.Owner;
 
 namespace OneNovaLab.Api.Endpoints.Owner;
 
-/// <summary>只在通过站长验证后读取。手册与可编辑数据分开，保存账本不会覆盖手册。</summary>
+/// <summary>只在通过站长验证后读取。首次修改手册后，其副本随家庭记录一起加密并比较版本。</summary>
 public sealed class FamilyDocuments
 {
     private readonly string root;
@@ -60,7 +60,52 @@ public sealed class FamilyDocuments
         plan.TryGetProperty("checks", out var checks) && checks.ValueKind == JsonValueKind.Object &&
         data.TryGetProperty("statement", out var ledger) && ledger.ValueKind == JsonValueKind.Object &&
         HasArray(ledger, "orders") && HasArray(ledger, "charges") &&
-        Encoding.UTF8.GetByteCount(data.GetRawText()) <= FamilyStore.MaxBytes;
+        Encoding.UTF8.GetByteCount(data.GetRawText()) <= FamilyStore.MaxBytes &&
+        (!data.TryGetProperty("handbook", out var guide) || ValidGuide(guide));
+
+    private static bool ValidGuide(JsonElement guide)
+    {
+        if (guide.ValueKind != JsonValueKind.Object || !HasArray(guide, "pages") ||
+            !guide.TryGetProperty("emergency", out var urgent)) return false;
+        var keys = new HashSet<string>();
+        if (!ValidSection(urgent, keys, true)) return false;
+        foreach (var page in guide.GetProperty("pages").EnumerateArray())
+        {
+            if (page.ValueKind != JsonValueKind.Object || !Text(page, "label") || !Text(page, "title") ||
+                !Text(page, "intro", true) || !HasArray(page, "sections")) return false;
+            foreach (var section in page.GetProperty("sections").EnumerateArray())
+                if (!ValidSection(section, keys, false)) return false;
+        }
+        return true;
+    }
+
+    private static bool ValidSection(JsonElement section, HashSet<string> keys, bool urgent)
+    {
+        if (section.ValueKind != JsonValueKind.Object || !Text(section, "title") ||
+            !Text(section, "meta", true) || !HasArray(section, "rows")) return false;
+        if (section.TryGetProperty("tone", out var tone) && (tone.ValueKind != JsonValueKind.String || !tone.ValueEquals("attention"u8))) return false;
+        var checklist = false;
+        if (section.TryGetProperty("checklist", out var flag))
+        {
+            if (flag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return false;
+            checklist = flag.GetBoolean();
+            if (urgent && checklist) return false;
+        }
+        foreach (var row in section.GetProperty("rows").EnumerateArray())
+        {
+            if (row.ValueKind != JsonValueKind.Array || row.GetArrayLength() != (checklist ? 3 : 2) ||
+                !IsText(row[0], 500) || !IsText(row[1], 5000)) return false;
+            if (checklist && (!IsText(row[2], 100) || !keys.Add(row[2].GetString()!))) return false;
+        }
+        return true;
+    }
+
+    private static bool Text(JsonElement obj, string field, bool allowBlank = false) =>
+        obj.TryGetProperty(field, out var value) && IsText(value, 500, allowBlank);
+
+    private static bool IsText(JsonElement value, int limit, bool allowBlank = false) =>
+        value.ValueKind == JsonValueKind.String && value.GetString() is string text &&
+        text.Length <= limit && (allowBlank || !string.IsNullOrWhiteSpace(text));
 
     private static bool HasArray(JsonElement value, string key) =>
         value.TryGetProperty(key, out var child) && child.ValueKind == JsonValueKind.Array;

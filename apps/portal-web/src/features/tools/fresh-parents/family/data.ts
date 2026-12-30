@@ -40,35 +40,55 @@ export const statementSchema = z
       new Set(s.orders.map((o) => o.id)).size === s.orders.length &&
       new Set(s.charges.map((c) => c.date + '#' + c.no)).size === s.charges.length,
   );
+const heading = text.refine((s) => !!s.trim());
+const body = z
+  .string()
+  .max(5000)
+  .refine((s) => !!s.trim());
+const checkKey = z
+  .string()
+  .max(100)
+  .refine((s) => !!s.trim());
+const section = z.object({
+  title: heading,
+  meta: text,
+  tone: z.literal('attention').optional(),
+  checklist: z.boolean().optional(),
+  rows: z.array(z.union([z.tuple([heading, body]), z.tuple([heading, body, checkKey])])),
+});
+export const handbookSchema = z
+  .object({
+    pages: z.array(
+      z.object({
+        title: heading,
+        label: heading,
+        intro: text,
+        sections: z.array(section),
+      }),
+    ),
+    emergency: section,
+  })
+  .refine(({ pages, emergency }) => {
+    if (emergency.checklist) return false;
+    const keys = new Set<string>();
+    for (const s of [emergency, ...pages.flatMap((p) => p.sections)]) {
+      for (const [, , key] of s.rows) {
+        if (!!key !== !!s.checklist || (key && keys.has(key))) return false;
+        if (key) keys.add(key);
+      }
+    }
+    return true;
+  });
+export type Handbook = z.infer<typeof handbookSchema>;
+
 const backup = z.object({
   format: z.literal(1),
   plan: schema.refine((p) => p.family.nick.trim() && date.safeParse(p.family.birth).success),
   statement: statementSchema,
+  handbook: handbookSchema.optional(),
 });
 
 export type Backup = z.infer<typeof backup>;
-
-const section = z.object({
-  title: text,
-  meta: text,
-  tone: z.literal('attention').optional(),
-  checklist: z.boolean().optional(),
-  rows: z.array(z.union([z.tuple([text, text]), z.tuple([text, text, text])])).nonempty(),
-});
-export const handbookSchema = z.object({
-  pages: z
-    .array(
-      z.object({
-        title: text,
-        label: text,
-        intro: text,
-        sections: z.array(section).nonempty(),
-      }),
-    )
-    .nonempty(),
-  emergency: section,
-});
-export type Handbook = z.infer<typeof handbookSchema>;
 
 export function validateFamily(data: unknown): Backup {
   const value = backup.parse(data);

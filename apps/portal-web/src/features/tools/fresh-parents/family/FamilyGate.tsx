@@ -17,7 +17,8 @@ export default function FamilyGate() {
       .then(({ data, version, handbook }) => {
         if (!alive) return;
         if (!Number.isSafeInteger(version) || version < 0) throw Error();
-        open({ data: validateFamily(data), version, handbook: handbookSchema.parse(handbook) });
+        const record = validateFamily(data);
+        open({ data: record, version, handbook: record.handbook ?? handbookSchema.parse(handbook) });
       })
       .catch((err) => {
         if (!alive) return;

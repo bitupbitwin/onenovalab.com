@@ -82,7 +82,7 @@ export function putProgress(
 }
 
 export function readFamily() {
-  return call<{ version: number; data: unknown; handbook: unknown }>('/family');
+  return call<{ version: number; data: unknown; handbook?: unknown }>('/family');
 }
 
 export function saveFamily(data: unknown, version: number) {

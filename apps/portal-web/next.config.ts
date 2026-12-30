@@ -33,7 +33,9 @@ const nextConfig: NextConfig = {
   // Next 先处理重定向、后查 public/ 文件，所以这里能把整个目录挡住。
   // 临时重定向（不是 308），恢复模块后浏览器不会还记着旧跳转。
   async redirects() {
-    return [{ source: '/tools-static/squoosh/editor', destination: '/tools-static/squoosh/index.html', permanent: false }, ...HIDDEN_LEARN_MODULES.map((slug) => ({
+    return [
+      { source: '/products/fresh-parents', destination: '/tools/fresh-parents', permanent: false },
+      { source: '/tools-static/squoosh/editor', destination: '/tools-static/squoosh/index.html', permanent: false }, ...HIDDEN_LEARN_MODULES.map((slug) => ({
       source: `/learn-modules/${slug}/:path*`,
       destination: '/learn',
       permanent: false,

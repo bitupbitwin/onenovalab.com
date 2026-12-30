@@ -112,6 +112,7 @@ public static class OwnerEndpoints
             {
                 var (box, version) = await store.Read(ct);
                 var data = await documents.Open(box, ct);
+                if (data.TryGetProperty("handbook", out _)) return Results.Ok(new { data, version });
                 var handbook = await documents.ReadFile("handbook.json", ct);
                 return Results.Ok(new { data, version, handbook });
             }
@@ -125,6 +126,13 @@ public static class OwnerEndpoints
         {
             if (input.Version < 0 || !FamilyDocuments.Valid(input.Data))
                 return Error("invalid_family", 400);
+            // 旧页面只提交规划和账本，不允许用缺少手册的快照覆盖已有编辑。
+            if (input.Version > 0 && !input.Data.TryGetProperty("handbook", out _))
+            {
+                var (box, version) = await store.Read(ct);
+                if (version != input.Version || box is null ||
+                    (await documents.Open(box, ct)).TryGetProperty("handbook", out _)) return Error("stale", 409);
+            }
             if (!await store.TrySave(documents.Protect(input.Data), input.Version, ct)) return Error("stale", 409);
             return Results.Ok(new { version = input.Version + 1 });
         });

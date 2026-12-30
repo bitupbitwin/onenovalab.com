@@ -2524,7 +2524,7 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
-.family-planner .guide-heading, .family-planner .guide-section > div,
+.family-planner .guide-heading, .family-planner .guide-section > div:not(.guide-row),
 .family-planner .guide-results, .family-planner .guide-sources {
   display: flex;
   align-items: center;
@@ -2583,9 +2583,43 @@
   border-radius: 16px;
   background: white;
 }
-.family-planner .guide-section > div { padding: 14px 0; color: var(--dark); }
+.family-planner .guide-section > div:not(.guide-row) { padding: 14px 0; color: var(--dark); }
 .family-planner .guide-section small { color: #546c62; font-size: .84rem; }
-.family-planner .guide-section p, .family-planner .guide-section label { padding: 13px 0; border-top: 1px solid #e2eae4; }
+.family-planner .guide-section > p, .family-planner .guide-row { padding: 13px 0; border-top: 1px solid #e2eae4; }
+.family-planner .guide-row, .family-planner .guide-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+}
+.family-planner .guide-row { justify-content: space-between; align-items: flex-start; }
+.family-planner .guide-tools { flex-wrap: wrap; }
+.family-planner .guide-text { white-space: pre-wrap; }
+.family-planner .guide-heading h1 { margin-right: auto; }
+.family-planner .guide-action {
+  color: var(--pine);
+  font-size: .9rem;
+  min-height: 36px;
+  padding: 3px 8px;
+  gap: 5px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+.family-planner .guide-action:hover { background: #e0f0e6; }
+.family-planner .guide-action svg { width: 16px; height: 16px; }
+.family-planner .guide-index .guide-action { border: 1px dashed #83a297; }
+.family-planner .guide .guide-option { display: flex; align-items: center; gap: 10px; }
+.family-planner .guide-option input { width: 20px; min-height: 20px; margin: 0; accent-color: var(--pine); }
+.family-planner .guide .guide-remove { background: #a13621; }
+.family-planner .guide [hidden] { display: none; }
+.family-planner .guide-index button { min-width: 0; }
+.family-planner .guide-urgent p .guide-action { margin-left: 8px; }
+@media (max-width: 640px) {
+  .family-planner .guide-row { flex-direction: column; }
+  .family-planner .guide-row .guide-action { align-self: flex-end; }
+  .family-planner .guide-index .guide-action { grid-column: 1/-1; }
+  .family-planner .guide-heading h1 { font-size: 1.4rem; }
+  .family-planner .guide .actions { padding-inline: 12px; gap: 8px; }
+}
 .family-planner .guide-section strong, .family-planner .guide-urgent strong { margin-right: .85em; color: var(--pine); }
 .family-planner .guide-section.attention { background: #fffbf4; border-color: #edd8bf; }
 .family-planner .guide-urgent strong, .family-planner .guide-section.attention strong { color: #9a421d; }
@@ -2610,7 +2644,7 @@
   .family-planner .guide-search { width: 100%; }
   .family-planner .guide-entry { grid-template-columns: auto 1fr auto; padding: 14px; }
   .family-planner .guide-entry span { grid-row: 2; grid-column: 1/-1; line-height: 1.6; }
-  .family-planner .guide-section > div { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .family-planner .guide-section > div:not(.guide-row) { align-items: flex-start; flex-direction: column; gap: 2px; }
 }
 @media (max-width: 390px) {
   .family-planner .navbar nav button { font-size: .78rem; }

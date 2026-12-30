@@ -176,9 +176,14 @@ export function entryOrigin(entry: CatalogEntry): EntryOrigin | undefined {
   return origin === 'curated' || origin === 'adapted' ? origin : undefined;
 }
 
-/** 介绍入口：产品去详情页，模块直接打开 */
+// 新手父母的使用说明已在工具内，首页和目录不再经过介绍页。
+export function productEntryHref(product: CatalogProduct): string {
+  if (product.slug === 'fresh-parents') return toolHrefOf(product) ?? '/tools/fresh-parents';
+  return '/products/' + product.slug;
+}
+
 export function entryDetailHref(entry: CatalogEntry): string {
-  return entry.kind === 'product' ? '/products/' + entry.item.slug : '/learn/' + entry.item.slug;
+  return entry.kind === 'product' ? productEntryHref(entry.item) : '/learn/' + entry.item.slug;
 }
 
 export function findScene(code: string | undefined): Scene | undefined {

@@ -8,6 +8,7 @@ import {
   entriesWithPrimaryScene,
   entryFormCodes,
   entryKey,
+  entryDetailHref,
   entryOrigin,
   entryScenes,
   findProduct,
@@ -21,6 +22,11 @@ const sceneCodes = messages.scenes.map((scene) => scene.code as string);
 const slugsOf = (entries: ReturnType<typeof allEntries>) => entries.map((e) => e.item.slug);
 
 describe('人生场景（ADR-0017）', () => {
+  it('新手父母直达工具，保留其他产品的详情入口', () => {
+    const href = (slug: string) => entryDetailHref({ kind: 'product', item: findProduct(slug)! });
+    expect(href('fresh-parents')).toBe('/tools/fresh-parents');
+    expect(href('mortgage-planner')).toBe('/products/mortgage-planner');
+  });
   it('场景名统一为 4 个字（不计中英文之间的空格，「跟上 AI」算 4 个）', () => {
     for (const scene of messages.scenes) {
       expect(scene.name.replace(/\s/g, ''), scene.code).toHaveLength(4);
