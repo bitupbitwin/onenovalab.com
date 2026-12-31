@@ -1,6 +1,6 @@
 # 文档导航
 
-新接手先读[规则](../AGENTS.md)、[开发总纲](DEVELOPMENT.md)、[进度](PROGRESS.md)、[交接](HANDOFF.md)。下面按问题划分资料，避免多个文档同时维护同一结论。
+先按[交接手册](HANDOFF.md)确认 GitHub main 的实时提交。以该提交为准读[规则](../AGENTS.md)、[开发总纲](DEVELOPMENT.md)、[进度](PROGRESS.md)、[交接](HANDOFF.md)。下面按问题划分资料，避免多个文档同时维护同一结论。
 
 | 问题 | 维护位置 | 什么时候更新 |
 | --- | --- | --- |

@@ -1,23 +1,52 @@
 # OneNova Lab 交接手册
 
-接手者先读[根规则](../AGENTS.md)，再用[进度](PROGRESS.md)确认已落地范围。遇到链接或环境口径冲突时看[文档索引](README.md)。目标是接手者离开原聊天也能验证、修改和交付。
+## 先确定共同基准
 
-## 前十五分钟
+开发与交接以 [GitHub main](https://github.com/bitupbitwin/onenovalab.com/tree/main) 为准。每次接手、跨会话继续、合并前和交付时都重新核实。记录本次核对时间和完整提交号，不要把某个 SHA 永久写成最新版。
 
-1. 在 [bitupbitwin/onenovalab.com](https://github.com/bitupbitwin/onenovalab.com) 核实默认分支、未合并 PR 和最近的 [Actions](https://github.com/bitupbitwin/onenovalab.com/actions)。本机检查下列命令。保留未提交修改，遇到分叉先看双方提交。
-2. 从[开发总纲](DEVELOPMENT.md)找到相应页面、API、数据归属与测试。把需求翻译成一个用户操作、一条预期结果和一条不能破坏的旧行为。
-3. 访问公开入口核对最新部署。家庭相关任务先读[功能规格](prd/family.md)。确认改动仅涉及文档、应用代码还是运行配置，再选择验证范围。
+**旧副本没有脚本或根规则时**，先确认 origin 指向 `bitupbitwin/onenovalab.com`，再运行 `git ls-remote --exit-code origin refs/heads/main`。也可在 GitHub 查看 [main 最近提交](https://github.com/bitupbitwin/onenovalab.com/commits/main/)，打开对应提交的文件树，按同一 SHA 读取 AGENTS.md、开发总纲、进度、产品方向及交接手册。只有本地缺文件不能判定主仓库缺文件。
+
+在工作副本根目录使用 [.node-version](../.node-version) 指定的 Node，执行[只读检查](check-baseline.mjs)。不安装依赖，不自动 fetch、切换分支、合并或清理。
 
 ```bash
 git status -sb
 git branch -vv
 git log -3 --oneline
+node docs/check-baseline.mjs
+```
+
+| 结果 | 下一步 |
+| --- | --- |
+| 0，提交相同且工作区干净 | 可从已核实的提交建任务分支。若处于 detached HEAD，编辑前先建分支 |
+| 0，任务分支已包含 main 且干净 | 可以继续该任务，独有提交仍需审阅。不能称为已合并 |
+| 1，有本地改动或本地 main 领先 | 保留暂存、未暂存、未跟踪文件和独有提交。核对来源，分开处理。新任务可用独立 worktree |
+| 1，落后或分叉 | 先核对双方差异。分叉时保留双方提交，在任务分支整合并复测 |
+| 2，未核实或历史不足 | 核对仓库、证书、权限及历史。通过 GitHub 接口或网页核实实时 SHA，必要时用 GitHub Compare。无法核实时记录限制，不用缓存替代 |
+
+### 需要更新工作副本时
+
+仅在允许同步时执行以下命令。先在本机用 `git remote get-url origin` 确认仓库，勿把含凭据的地址贴入日志。推送前也检查 `git remote get-url --push origin`。严格只读任务跳过本节。
+
+```bash
 git fetch origin
 git rev-parse HEAD origin/main
 git rev-list --left-right --count HEAD...origin/main
+node docs/check-baseline.mjs
 ```
 
-最后一行左为本地独有提交，右为远端独有提交。只有工作区干净、本地在 main、无独有提交且仅落后时才考虑 `git merge --ff-only origin/main`。若证书校验失败，保留校验并通过已授权的 GitHub 接口核对远端 SHA 和文件树，修复信任链后再正常拉取。不要用强推、硬重置或全仓清理解决分叉。
+fetch 失败时停止这组操作。左侧为本地独有提交数，右侧为远端独有提交数。先确认 origin/main 与刚核实的实时 main SHA 一致。浅克隆历史不足时补齐历史或用 GitHub 比较。按场景单选操作。
+
+- 当前分支为 main，工作区干净、无本地独有提交且仅落后时，执行 `git merge --ff-only origin/main`，随后重跑检查。
+- 需要保留旧现场时，可从已核实的提交另开目录。示例为 `git worktree add -b feat/new-task ../onenova-new-task origin/main`。使用未占用的分支名和新目录，在新目录复查后再工作。旧副本中的材料逐项比对，不自动搬运或删除。
+- 已有任务分支时，用 `git log --oneline --left-right HEAD...origin/main` 核对双方变化。按任务范围整合，复测受影响部分。不要自动 pull、stash、强推、硬重置或清理。
+
+合并前复查主分支，期间若有变化先审查新增差异。合并后以 GitHub 返回的实际提交重新核对工作副本，压缩合并可能生成新的 SHA。按[任务模板](templates/handoff.md)交接。单个工作区通过不代表其他机器同步或正式站已部署。
+
+## 前十五分钟
+
+1. 读[根规则](../AGENTS.md)、[进度](PROGRESS.md)和[产品方向](product-direction-and-commercialization.md)，核实未合并 PR 和最近的 [Actions](https://github.com/bitupbitwin/onenovalab.com/actions)。
+2. 从[开发总纲](DEVELOPMENT.md)找到相应页面、API、数据归属与测试。把需求翻译成一个用户操作、一条预期结果和一条不能破坏的旧行为。
+3. 涉及线上行为时访问公开入口核对最新部署。家庭相关任务先读[功能规格](prd/family.md)。确认改动仅涉及文档、应用代码还是运行配置，再选择验证范围。
 
 ## 去哪里复现
 
