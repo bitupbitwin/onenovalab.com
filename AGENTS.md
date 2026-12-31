@@ -2,10 +2,18 @@
 
 适用于本仓库所有目录。进入子目录前也检查更具体的指引。用户只要求分析时先讨论，授权开发、同步或发布时按相应范围执行。不要把产品愿景当作本次变更清单。
 
+## 接手先核对 GitHub main
+
+所有 Agent 和开发者以 [bitupbitwin/onenovalab.com 的 main](https://github.com/bitupbitwin/onenovalab.com/tree/main) 作为共享开发基准。每台电脑、云端工作区和 worktree 都是独立工作副本。缓存的 `origin/main`、旧交接消息和某台机器的 HEAD 都不能证明当前基准。
+
+1. 接手、继续跨会话任务或合并前，从仓库根运行 `node docs/check-baseline.mjs`。先确认实时 main SHA、当前分支、HEAD 和工作区状态，再解释项目。仅要求只读时不执行 fetch 或写操作。
+2. 脚本缺失、工作区有改动、落后、分叉或远端不可达时，按[交接手册](docs/HANDOFF.md)处理。可直接查 [GitHub 根规则](https://github.com/bitupbitwin/onenovalab.com/blob/main/AGENTS.md)并按同一 SHA 阅读文档。无法核实时标记“基准未核实”，只做不依赖最新版本的工作，不宣称缺档、已同步或可合并。
+3. 新任务从已核实的 main 建独立分支。延续任务保留原分支与本地工作，核对新增提交后再整合。交付时复查实时 main，分开报告本工作副本、PR 和部署状态。不要为追求一致覆盖其他人的修改。
+
 ## 先找准任务
 
 1. 读 [开发总纲](docs/DEVELOPMENT.md)、[当前进度](docs/PROGRESS.md)、[交接手册](docs/HANDOFF.md)。涉及产品取舍时读[产品方向](docs/product-direction-and-commercialization.md)。历史方案只能用于追溯。
-2. 运行 `git status -sb`、`git branch -vv`、`git log -3 --oneline`。确认目标仓库、远端分支和未提交工作。远程无法获取时标明证据范围，不能凭本地跟踪分支宣称已同步。
+2. 运行 `git status -sb`、`git branch -vv`、`git log -3 --oneline`。核对已有分支、未提交工作与近期提交。
 3. 先看相关 ADR、当前路由、代码和测试。说明会影响哪些用户、数据和发布流程。发现文档与线上不一致时记录证据，分开写现状与建议。
 
 ## 产品边界

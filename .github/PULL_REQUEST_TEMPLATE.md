@@ -10,6 +10,9 @@
 
 ## 验证与交接
 
+- [ ] 接手时已按[交接手册](https://github.com/bitupbitwin/onenovalab.com/blob/main/docs/HANDOFF.md)核验 GitHub main，记录基准 SHA、当前分支和工作区状态
+- [ ] 合并前已复核实时 main，若期间有更新，已检查差异并补充相关验证
+
 - [ ] 已审阅变更，未带入个人资料、凭据、生成缓存或无关文件
 - [ ] 已执行适用的检查，列出结果和未覆盖部分
 - [ ] 已同步受影响的文档，注明剩余决定及负责人

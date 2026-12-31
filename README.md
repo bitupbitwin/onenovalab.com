@@ -8,6 +8,8 @@ OneNova Lab 从真实生活中的问题出发，把个人经历、可复用的�
 
 ## 接手项目
 
+所有人和 Agent 共用 [GitHub main](https://github.com/bitupbitwin/onenovalab.com/tree/main) 作为开发基准。在仓库根运行 `node docs/check-baseline.mjs`，无需安装项目依赖。脚本只读。旧副本没有脚本时先看 [GitHub 最新交接手册](https://github.com/bitupbitwin/onenovalab.com/blob/main/docs/HANDOFF.md)。
+
 | 你要做什么 | 从这里开始 |
 | --- | --- |
 | 第一次接手或更换 Agent | [协作规则](AGENTS.md) → [开发总纲](docs/DEVELOPMENT.md) → [交接手册](docs/HANDOFF.md) |

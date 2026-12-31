@@ -2,6 +2,8 @@
 
 本文件负责全站结构、工程边界和验证方法。开始任务时配合 [AGENTS](../AGENTS.md)、[进度](PROGRESS.md)和[交接](HANDOFF.md)使用。新需求先核对[产品方向](product-direction-and-commercialization.md)，再选择最小可验证的改动。
 
+开始开发前按[交接手册](HANDOFF.md)核对 GitHub main。当前提交决定本次实际修改范围，已合并的 main 决定团队共用的代码和文档版本，生产状态按部署记录另查。
+
 ## 1. 一条完整用户路径
 
 一个想跑半马的人可以从站外进入[运动健身](https://www.onenovalab.com/topics/sport)，搜索「徐马」，只加「徐州半马」，在「我的」写多条备赛手记。取消常用入口后，手记仍在。在当前版本，这些个人手记留在浏览器。未来才会由作者选择其中一部分对外分享。
@@ -108,6 +110,7 @@ local_stack stop
 
 | 改动 | 至少覆盖 | 容易漏掉的验证 |
 | --- | --- | --- |
+| 接手检查脚本 | `node --test docs/check-baseline.test.mjs` | 模拟远端变化与故障，验证本地改动保留 |
 | 文档 | `node docs/check.mjs`、暂存差异检查、两项脚本检查 | 相对路径、历史文件边界、发布过滤 |
 | 前端 | lint、静态资产、类型、Vitest、构建 | 手机窄屏、桌面、直达刷新、后退、空态、登录前后、加载失败 |
 | API / 存储 | Release 编译、单元测试、隔离 PostgreSQL 集成测试 | 401、冲突、不合法输入、旧版本、迁移和恢复 |
