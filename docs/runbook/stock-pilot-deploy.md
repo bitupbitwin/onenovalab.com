@@ -132,4 +132,4 @@ docker stop stock-worker
 
 已验证：Linux 容器受限运行、两个纯规则方法的真实联网任务与报告、私有鉴权、队列幂等、单并发、租约凭据、报告大小限制和手机/桌面页面。
 
-未完成：ECS 上首次工作器启动与实测、大模型供应商配置及真实调用、六个安装包 OSS 验证。具体见 ../reviews/remaining-work.md。
+当时的未完成项见[历史清单](../archive/reviews/remaining-work-2026-09-27.md)，当前服务状态另行核实。

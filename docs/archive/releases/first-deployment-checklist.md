@@ -1,3 +1,5 @@
+> 历史归档 · 仅供追溯。现行指引见[文档索引](../../README.md)。
+
 # 首次服务器部署流程（15 阶段）
 
 > **前提**：`https://onenovalab.com` **已在正常服务**（Nginx + HTTPS + 静态首页）。
@@ -143,7 +145,7 @@ cd /opt/onenovalab && ls -R && cat docker-compose.yml && free -m && df -h / && d
 
 ## 阶段 1 · 可选 Swap 配置 🔒 👤
 
-**决策见** [server-memory-and-swap.md](./server-memory-and-swap.md)。**建议创建 2 GiB。**
+**决策见** [server-memory-and-swap.md](../../runbook/server-memory-and-swap.md)。**建议创建 2 GiB。**
 
 **命令**
 
@@ -390,7 +392,7 @@ ls -la /opt/onenovalab/ && ls -la /opt/onenovalab/nginx/conf.d/ && curl -sI http
 
 ## 阶段 6 · 生成生产 env 文件 🔒 👤
 
-完整变量清单见 [production-env-vars.md](./production-env-vars.md)。**只设置代码确实读取的变量**（该文 §5.1 有 grep 核对过的完整列表）。
+完整变量清单见 [production-env-vars.md](../../runbook/production-env-vars.md)。**只设置代码确实读取的变量**（该文 §5.1 有 grep 核对过的完整列表）。
 
 **1) 生成密钥**（`POSTGRES_PASSWORD` **必须用 hex**，原因见 env 文档 §2）
 
@@ -499,7 +501,7 @@ cd /opt/onenovalab && echo "带 digest 数量（应为 4）: $(docker compose co
 > 根因：服务器 Docker 的阿里云 Docker Hub 加速器**无法解析 digest 引用**。
 > 这不是配置错误，是加速器的固有限制（它是拉取代理，对按 digest 寻址的 manifest 支持不完整）。
 
-**完整步骤见 [mirror-base-images-to-acr.md](./mirror-base-images-to-acr.md)。** 概要：
+**完整步骤见 [mirror-base-images-to-acr.md](../../runbook/mirror-base-images-to-acr.md)。** 概要：
 
 1. ACR 控制台创建两个私有仓库：`onenovalab/postgres`、`onenovalab/nginx`
 2. 开发机 `docker tag` + `docker push`（**只搬运既有层，不重建**）

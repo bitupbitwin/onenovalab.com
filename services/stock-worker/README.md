@@ -28,4 +28,4 @@ docker build --platform linux/amd64 --provenance=false -f services/stock-worker/
 - STEM / 本地大模型 / GPU 推理均未引入。STOCK_LLM_ENABLED=true 且显式填写供应商和模型后才开放大模型方法；相应密钥仅填写服务器 env/stock-worker.env。
 - 工作器 API 密钥与网页登录密码分开，用户密码是 PBKDF2-HMAC-SHA256 / 600000 次；Cookie 为 HttpOnly、SameSite=Strict，生产 Secure。API 容器重建后可能需要重新登录。
 
-生产初始化和启动步骤见 docs/runbook/stock-pilot-deploy.md；问题清单见 docs/reviews/remaining-work.md。
+生产初始化和启动步骤见[部署手册](../../docs/runbook/stock-pilot-deploy.md)。历史问题见[9 月快照](../../docs/archive/reviews/remaining-work-2026-09-27.md)，当前状态见[项目进度](../../docs/PROGRESS.md)。

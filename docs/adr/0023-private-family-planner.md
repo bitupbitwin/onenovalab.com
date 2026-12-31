@@ -1,5 +1,7 @@
 # ADR-0023 将小家计划纳入新手父母的站长专区
 
+> 入口层级已由 [ADR-0024](0024-life-spaces-and-family-journey.md) 更新。当前从学做爸妈进入，迎接宝宝与小家计划并列。下面的存储、鉴权与恢复约束继续适用。
+
 沿用 [ADR-0019](./0019-owner-login-and-learn-progress-sync.md) 的站长会话、[ADR-0021](./0021-product-entry-and-back-navigation.md) 的工具导航和主站的单域名部署。小家计划属于已有产品「新手父母」，不单独注册公开产品。
 
 ## 页面与数据

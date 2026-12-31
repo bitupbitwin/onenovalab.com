@@ -1,41 +1,27 @@
 # Release Workflow 运行手册
 
-> 文件：`.github/workflows/release.yml`
-> 作用：构建两个镜像并推送到阿里云 ACR。**不部署服务器、不改 DNS、不动证书、不碰 OSS。**
+[release.yml](../../.github/workflows/release.yml) 构建两个镜像并推送到 ACR，满足条件时部署到生产。本文前六节解释运行边界。第 7.1 节起保留初次发布的历史记录，旧验收步骤不要直接重放。
 
----
+## 1. 部署条件与实际结果
 
-## 1. 结构：verify → build → publish
+| 事件 | 行为 |
+| --- | --- |
+| 提交 PR 到 main | 运行 [CI](../../.github/workflows/ci.yml)。不会由该 PR 事件部署 |
+| 推送或合并到 main | 仅改 `docs/**` 和 `**/*.md` 时跳过 Release。其他变更进入构建、发布和生产部署链路 |
+| 推送 v* 标签 | 发布镜像，不自动部署 |
+| 手动触发 | 默认只发布镜像。选择 deploy 才进入部署 |
 
-```
-verify    质量门禁 + 版本校验 + 标签解析
-   │        任一失败即终止，绝不登录 ACR
-   ▼
-build     矩阵并行构建 portal-web 与 api，push: false
-   │        只证明「两个都能构建」，本阶段不接触凭据
-   ▼
-publish   单 Job：登录 → 防覆盖检查 → 载入两个镜像 → 推送全部标签
-```
+流程依次执行 verify、build、publish、deploy。先校验版本、仓库护栏、Python 测试、冻结依赖、静态资源、lint、类型、前端测试与构建、后端构建与隔离库测试。然后分别构建门户与 API，启动门户镜像进行冒烟测试。发布前检查标签冲突，发布后记录摘要。
 
-### verify 阶段的门禁
+生产环境缺少部署配置时可能只推送镜像、跳过服务器步骤。请查看 [自动部署](auto-deploy.md)，核实服务器脚本与公网验证均成功执行。公网检查要求 www 首页和 `/api/health` 直接返回 200。另需验证本次改动的实际页面。
 
-按顺序执行，任一失败即终止：
-
-1. 版本输入白名单校验、标签解析
-2. 仓库护栏检查（`scripts/ci/guardrails.sh`）
-3. `pnpm install --frozen-lockfile` + lockfile 未变更断言
-4. portal-web `lint` / `typecheck` / `build`
-5. `dotnet build -c Release`
-6. `dotnet test --no-build -c Release`
-
-> 加固前 `release.yml` 与 `ci.yml` 相互独立，**测试红着也能推 ACR**。现在门禁内置在发布链路里。
-
----
+迁移和回退边界见[交接手册](../HANDOFF.md)。发布镜像不会复制私有资料或自动同步服务器端脚本、Compose 与网关配置。
 
 ## 2. 触发方式与标签矩阵
 
 | 触发 | `version` | 产出标签 | `is_semver` |
 |---|---|---|---|
+| main 非纯文档推送 | — | `git-<short-sha>` | false |
 | 手动 dispatch | 留空 | `git-<short-sha>`（**仅 1 个，不重复**） | false |
 | 手动 dispatch | `0.1.0-ci-test` | `0.1.0-ci-test` + `git-<short-sha>` | false |
 | 手动 dispatch | `0.2.0` | `0.2.0` + `git-<short-sha>` | **true** |
@@ -95,7 +81,7 @@ Docker registry 的 tag 是**可变引用**，push 同名 tag 会静默重指，
 
 - **推送本身不是原子的。** 若 portal-web 全部标签推送成功后 api 推送失败（例如重试耗尽），远端会处于**部分更新**状态。
 - 此时脚本会报出「已成功推送」列表，需**人工决定**是否在 ACR 控制台清理。
-- 缓解：防覆盖检查已确保这些标签此前不存在，因此不会破坏任何既有版本；`deploy.sh` 拉取缺失标签会失败并回滚，不会半截上线。
+- 发布步骤失败时不会进入自动部署。先核对两个镜像及其摘要，再决定如何处理部分成功的推送。
 
 真正的原子发布需要 registry 侧事务或双阶段提交（先推临时标签、全部成功后再原子重指），当前规模不值得引入该复杂度。
 
@@ -124,9 +110,9 @@ Docker registry 的 tag 是**可变引用**，push 同名 tag 会静默重指，
 | `ACR_USERNAME` | Secret | — |
 | `ACR_PASSWORD` | Secret | — |
 
-**Secret 不出现在**：build-args（只有三个 `NEXT_PUBLIC_*`）、镜像 ENV、artifact（不上传）、GHA 缓存（密码不参与构建）、日志（GitHub 自动掩码）。
+**Secret 不出现在**：build-args（仅允许公开构建参数）、镜像 ENV、artifact（不上传）、GHA 缓存（密码不参与构建）、日志（GitHub 自动掩码）。
 
-凭据只在 `publish` Job 出现；`verify` 与 `build` 完全不接触 ACR。
+ACR 凭据用于 `publish`。生产部署另用 `DEPLOY_HOST`、`DEPLOY_SSH_KEY` 和 `DEPLOY_KNOWN_HOSTS`，由 production 环境管理。不得记录真实值。
 
 `permissions: contents: read` —— 最小权限，无法写仓库。
 
@@ -169,6 +155,8 @@ gh api repos/docker/login-action/tags --jq '.[] | "\(.name) \(.commit.sha)"' | h
 ---
 
 ## 7.1 首次自动发布验证记录（2026-07-26）
+
+> 以下为历史验收与当时的遗留项。当前发布以第 1 节和工作流为准。
 
 **GitHub Actions → ACR 自动发布链路已真实验证通过。**
 

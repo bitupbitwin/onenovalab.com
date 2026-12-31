@@ -157,4 +157,4 @@ docker stats --no-stream
 - [ ] 完成 `docs/runbook/auto-deploy.md` 的一次性配置，此后发布全部走流水线
 - [ ] 订阅 Next.js 安全公告；依赖升级不再手动拖延
 - [ ] 检查 root 的 SSH 登录方式：禁用密码登录、只用密钥（先确认 Workbench 仍可连接再改）
-- [ ] 证书 2026-10-23 到期，自动续期仍未完成
+- [x] 事故时的证书续期待办已于 2026-10-01 更新，见[续期手册](tls-certificates.md)

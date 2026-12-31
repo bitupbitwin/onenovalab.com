@@ -1,3 +1,5 @@
+> 历史归档 · 仅供追溯。现行指引见[文档索引](../README.md)。
+
 # OneNova Lab Platform
 ## Technical Implementation Plan V1.0-Final
 
@@ -25,18 +27,18 @@
 | 版本 | **V1.0-Final（已冻结，rev.2）** |
 | 冻结日期 | 2026-07-26 |
 | 上游文档 | 《OneNova_Lab_Product_Ecosystem_Blueprint_v1.0.docx》（下称"蓝图"） |
-| 前版 | [V1.0-Draft](./archive/OneNova_Lab_Platform_技术实施方案_V1.0-Draft.md)（待确认稿，仅作历史留档） |
-| 配套真源 | [命名词典](./naming-dictionary.md) · [产品注册表](./product-registry.md) · [ADR](./adr/README.md) |
+| 前版 | [V1.0-Draft](OneNova_Lab_Platform_技术实施方案_V1.0-Draft.md)（待确认稿，仅作历史留档） |
+| 配套真源 | [命名词典](../naming-dictionary.md) · [产品注册表](../product-registry.md) · [ADR](../adr/README.md) |
 | 状态 | 已冻结。变更需新增 ADR，并在 §13 变更记录登记 |
 
 ---
 
 ## 0. 强制约束
 
-1. **产品正式名称不可擅自修改。** 唯一真源是 [产品注册表](./product-registry.md)。数据库 `catalog.products.name` 原样存储 PascalCase 正式名；slug 是独立字段。开发方发现疑似错误只能提出，不得自行更正。
+1. **产品正式名称不可擅自修改。** 唯一真源是 [产品注册表](../product-registry.md)。数据库 `catalog.products.name` 原样存储 PascalCase 正式名；slug 是独立字段。开发方发现疑似错误只能提出，不得自行更正。
 2. **Labs 只做预留入口。** 数据库支持 Labs 状态机，MVP 不写入任何实验产品。临时文件夹（`七张罚单海报`、`testgrokvideo` 等）不是产品。
 3. **不一次开发全部产品。** MVP 交付平台底座，**零个在线产品**。在线化按蓝图 §17.1 顺序逐个进行。
-4. **命名一致性由 [命名词典](./naming-dictionary.md) 强制约束。** 新增任何实体前先查词典。
+4. **命名一致性由 [命名词典](../naming-dictionary.md) 强制约束。** 新增任何实体前先查词典。
 5. **不在生产服务器执行前端构建。**（ADR-0003）
 6. **开发进度不绑定 ICP 备案。**（ADR-0008）
 7. 任何偏离蓝图的决策标注 `⚠ 偏离蓝图`，并有对应 ADR。
@@ -125,7 +127,7 @@
 
 ### 2.3 待确认需求（不阻塞 MVP 骨架，产品内容录入前需定案）
 
-见 [产品注册表 §4](./product-registry.md#4-待确认关系)：N-01 RoadListen 边界、N-02 SubView 与字幕线关系、N-03 XComPlus 版本策略、N-04 OneNovaSubtitleStudio 归属、N-05 PetForgeWeb 与 CodeMatePet 关系、N-06 BatchVisionStudio/DailyPulse 定义、N-07 DatingWithMe 是否公开。
+见 [产品注册表 §4](../product-registry.md#4-待确认关系)：N-01 RoadListen 边界、N-02 SubView 与字幕线关系、N-03 XComPlus 版本策略、N-04 OneNovaSubtitleStudio 归属、N-05 PetForgeWeb 与 CodeMatePet 关系、N-06 BatchVisionStudio/DailyPulse 定义、N-07 DatingWithMe 是否公开。
 
 ### 2.4 未来需求（预留扩展点，不实现）
 
@@ -477,7 +479,7 @@ Modules/
 - 核心业务表软删除 `deleted_at` + partial index
 - 审计列 `created_at` / `updated_at`（触发器维护）/ `created_by` / `updated_by`
 - 金额（V1.5）`numeric(18,4)` + 独立 `currency char(3)`，**绝不用 float**
-- 枚举存 `smallint`，取值对照见 [命名词典 §7](./naming-dictionary.md)
+- 枚举存 `smallint`，取值对照见 [命名词典 §7](../naming-dictionary.md)
 - 扩展：`citext`（邮箱大小写不敏感）、`pg_trgm`（V1 模糊搜索）
 - EF Core 全局 snake_case 命名转换，不手写 `[Column]`
 
@@ -566,7 +568,7 @@ CHECK  ((provider =  'password' AND credential_hash IS NOT NULL)
 ### 6.4 `catalog`
 
 **`product_lines`**：`id smallserial` PK、`code varchar(24)` UNIQUE、`name_zh`、`name_en`、`description`、`icon`、`sort_order`、`is_active`
-初始数据见 [产品注册表 §7](./product-registry.md#7-产品线定义)。
+初始数据见 [产品注册表 §7](../product-registry.md#7-产品线定义)。
 
 **`products`**
 
@@ -798,7 +800,7 @@ limit_conn_zone $binary_remote_addr zone=conn:10m;
 
 备案信息：个人备案 · 备案号 `沪ICP备2026037572号-1` · 域名 `onenovalab.com` · 网站名称 **一新实验室** · 内容分类 博客/个人空间 · 语言 中文简体 + 英语。
 
-**页脚**：全站页脚显示备案号并链接 `https://beian.miit.gov.cn/`；备案信息变更、经营性功能与公安备案的约束见 [ADR-0008](./adr/0008-icp-filing-phased-rollout.md) §一。过期的备案状态表述由 CI `guardrails` job 禁止。
+**页脚**：全站页脚显示备案号并链接 `https://beian.miit.gov.cn/`；备案信息变更、经营性功能与公安备案的约束见 [ADR-0008](../adr/0008-icp-filing-phased-rollout.md) §一。过期的备案状态表述由 CI `guardrails` job 禁止。
 
 **合规事实**（保留为长期认知，不因当前状态改变）：更换端口不改变备案义务；通过公网 IP 提供网站访问同样不免除备案义务。
 
@@ -1017,13 +1019,13 @@ limit_conn_zone $binary_remote_addr zone=conn:10m;
 | # | 任务 | 依赖 | 状态 |
 |---|---|---|---|
 | T0.1 | 仓库骨架：目录树、`.gitattributes`(LF)、`.gitignore`、`.editorconfig`、pnpm workspace、README | — | ✅ 完成 |
-| T0.2 | [命名词典](./naming-dictionary.md) + [产品注册表](./product-registry.md) | — | ✅ 完成 |
+| T0.2 | [命名词典](../naming-dictionary.md) + [产品注册表](../product-registry.md) | — | ✅ 完成 |
 | T0.3 | ADR-0001 ~ 0008 | — | ✅ 完成 |
 | T0.4 | `.env.example` 环境变量登记 | T0.1 | ✅ 完成 |
 | T0.5 | 后端骨架：Api/Application/Domain/Infrastructure + 测试 + `/api/health` + EF 迁移 | T0.1 | ✅ 完成 |
 | T0.6 | 前端骨架：App Router + Tailwind 4 + 设计令牌 + `middleware.ts` + 环境变量校验 | T0.1 | ✅ 完成 |
-| T0.7 | 两个多阶段 Dockerfile + 本地四容器完整验证 | T0.5/T0.6 | ✅ **完成** —— 见 [验证报告](./audit/2026-07-26-t07-docker-verification.md) |
-| T0.7b | 镜像推送阿里云 ACR | T0.7 | ✅ **完成** —— 4 个标签，digest 已核对（[ACR runbook](./runbook/acr-image-registry.md)） |
+| T0.7 | 两个多阶段 Dockerfile + 本地四容器完整验证 | T0.5/T0.6 | ✅ **完成** —— 见 [验证报告](../audit/2026-07-26-t07-docker-verification.md) |
+| T0.7b | 镜像推送阿里云 ACR | T0.7 | ✅ **完成** —— 4 个标签，digest 已核对（[ACR runbook](../runbook/acr-image-registry.md)） |
 | T0.8 | GitHub Actions：lint → test → build → push ACR | T0.7b ✅ | ⏭ **下一步**。前置已就绪：Registry Host 确认、推送链路实测通过、`release.yml` 草案已写。**仅缺 GitHub Secrets 配置**（需产品负责人操作） |
 | T0.9 | `bootstrap-server.sh`（幂等，兼容现有 /opt/onenovalab，不破坏 nginx/证书/静态页） | — | 待办 |
 | T0.10 | 生产 Compose 扩展为 nginx + portal-web + api + postgres；Nginx 增量加入 `/api/` 与 `/` 反代 | T0.9 | 待办 |
@@ -1113,7 +1115,7 @@ limit_conn_zone $binary_remote_addr zone=conn:10m;
 | V1.0-Draft | 2026-07-26 | 初稿，含 20 个待确认问题 |
 | **V1.0-Final** | 2026-07-26 | 产品负责人确认 D-01 ~ D-12；据此推导 D-13 ~ D-16；新增 ADR-0001 ~ 0008；架构改为单域名路径路由 + API 挂主域名；身份模型改为 users/identities 分表；移除公众注册与邮件依赖；镜像仓库改为阿里云 ACR；slug 规则最终确定。**本版冻结。** |
 | **V1.0-Final rev.3** | 2026-09-25 | 产品负责人确认 **ICP 备案已通过**（`沪ICP备2026037572号-1`）。更新环境速查、D-02 与 §7.6；备案号上线全站页脚；M5 的「备案号占位」改为已完成，新增公安备案待办。同步修订 ADR-0008（修订 3）。 |
-| **V1.0-Final rev.2** | 2026-07-26 | **全仓库校准**（[审计报告](./audit/2026-07-26-calibration-audit.md)）。产品负责人提供真实生产状态：域名解析/Nginx/HTTPS/证书/静态首页**均已上线**，ICP 备案**审核中（阿里云初审阶段）**。<br>据此修订：§7.5 证书改为「已签发 + 自动续期未配置（P0）」；§7.6 从「备案前受控验证」改为「备案状态」，`127.0.0.1:8080` 降级为本地调试；§7.4 Nginx 改为「现有 80/443 基础上增量扩展」；里程碑 C（备案切换）取消；T0.9–T0.11 目标改为扩展现有生产部署。<br>硬件校准：内存 1.6 GB → **2 GiB**，新增磁盘可用量与**带宽 3 Mbps** —— 后者使「安装包走对象存储」从后续优化升级为下载中心**上线前置条件**。<br>服务名统一为 `nginx` / `portal-web` / `api` / `postgres`。新增 **ADR-0009 Forwarded Headers**（修复限流与审计 IP 失效的 P0 缺陷）。新增品牌中文名「一新实验室」与官网自身产品记录 `onenova-lab`。 |
+| **V1.0-Final rev.2** | 2026-07-26 | **全仓库校准**（[审计报告](../audit/2026-07-26-calibration-audit.md)）。产品负责人提供真实生产状态：域名解析/Nginx/HTTPS/证书/静态首页**均已上线**，ICP 备案**审核中（阿里云初审阶段）**。<br>据此修订：§7.5 证书改为「已签发 + 自动续期未配置（P0）」；§7.6 从「备案前受控验证」改为「备案状态」，`127.0.0.1:8080` 降级为本地调试；§7.4 Nginx 改为「现有 80/443 基础上增量扩展」；里程碑 C（备案切换）取消；T0.9–T0.11 目标改为扩展现有生产部署。<br>硬件校准：内存 1.6 GB → **2 GiB**，新增磁盘可用量与**带宽 3 Mbps** —— 后者使「安装包走对象存储」从后续优化升级为下载中心**上线前置条件**。<br>服务名统一为 `nginx` / `portal-web` / `api` / `postgres`。新增 **ADR-0009 Forwarded Headers**（修复限流与审计 IP 失效的 P0 缺陷）。新增品牌中文名「一新实验室」与官网自身产品记录 `onenova-lab`。 |
 | **V1.0-Final rev.1** | 2026-07-26 | 产品负责人纠正备案表述。**§7.6 全面重写**：删除"非标准端口/公网 IP 规避备案"的错误表述，明确端口与 IP 均不改变备案义务；改为五级受控验证阶梯（本地 Compose → 服务器内部 curl → SSH 端口转发 → 临时受控测试 → 备案后公网）；Nginx 改为仅监听 `127.0.0.1:8080`。同步修订 ADR-0008。<br>另据反馈调整：后端项目改为 Api/Application/Domain/Infrastructure 四层；API 改用 `UsePathBase` 原生承载 `/api`，Nginx 不再剥前缀，健康检查统一为 `GET /api/health`；明确禁止 Next.js Route Handlers 承载业务 API，保留前缀收敛为 `/internal/`；`identities.provider` 改 varchar 且不预留第三方专属字段，`provider_key` 更名 `provider_subject`；前端新增 `src/features/*` 领域边界；BatchVisionStudio / CodeMatePet 标记为 `pending-confirmation` 且不计入公开产品。 |
 
 > 后续变更必须新增 ADR 并在此表登记；不得直接修改已冻结章节而不留痕。

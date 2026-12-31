@@ -1,6 +1,6 @@
 # OneNova Lab Platform 命名词典
 
-> **状态**：生效中（随 技术实施方案 V1.0-Final 一同冻结）
+> **状态**：生效中。2026-12-31 按 [ADR-0025](adr/0025-documentation-and-routing-baseline.md) 校正路由事实。数据库与通用注册模型的规划字段不代表已部署。
 > **权威性**：本文件是命名的**唯一真源**。代码、数据库、文档、部署配置与本文件冲突时，以本文件为准。
 > **修改方式**：任何命名规则变更必须先修改本文件并新增一条 ADR，再改代码。
 > **上游**：蓝图 §13.3；本文件是其完整展开。
@@ -23,7 +23,7 @@
 | 品牌名（中文） | `一新实验室` | ICP 备案网站名称、中文语境对外介绍 | ~~一新实验室Lab~~、~~壹新实验室~~ |
 | 平台名 | `OneNova Lab Platform` | 技术架构文档、仓库描述、内部沟通 | ~~OneNova Platform~~ |
 | 主域名 | `onenovalab.com` | 全小写，任何场景不大写 | ~~OneNovaLab.com~~、~~onenovala.com~~ |
-| 正式地址 | `https://onenovalab.com` | 已上线；`www` 301 跳转 | ~~http://~~、~~公网 IP~~ |
+| 正式地址 | `https://onenovalab.com` | 发布核验使用 `https://www.onenovalab.com`，保留同源访问 | ~~http://~~、~~公网 IP~~ |
 | 学习产品线 | `OneNova Learn` | 页面标题与对外称呼 | ~~Onenova Learn~~ |
 | 实验产品线 | `OneNova Labs` | 注意是复数 `Labs` | ~~OneNova Lab~~（与品牌名冲突） |
 | 账号体系 | `OneNova Account` | 用户中心、登录页 | — |
@@ -138,22 +138,29 @@
 | 复数集合 + 单数标识 | `/products/[slug]` |
 | 查询参数 camelCase | `?pageSize=20&sortBy=releasedAt` |
 
-### 4.2 MVP 路由地图（单域名路径路由）
+### 4.2 主站路由地图（节选）
 
 ```
 onenovalab.com/                       首页
+onenovalab.com/topics                 主题广场
+onenovalab.com/topics/<topic>         主题页
+onenovalab.com/my                     个人入口与本机手记
+onenovalab.com/community              公开经历及示例
+onenovalab.com/questions              按问题查找
+onenovalab.com/life                   站长人生记录
+onenovalab.com/tools/<slug>           工具与专用子路径
 onenovalab.com/products               产品中心
 onenovalab.com/products/<slug>        产品详情
 onenovalab.com/downloads              下载中心
 onenovalab.com/downloads/<slug>       单产品下载
-onenovalab.com/learn                  OneNova Learn 入口（MVP 为预留页）
+onenovalab.com/learn                  学习目录，部分课程仅站长可见
 onenovalab.com/labs                   OneNova Labs 入口（MVP 为预留页，无产品）
 onenovalab.com/about                  关于
 onenovalab.com/contact                联系与反馈
 onenovalab.com/legal/privacy          隐私政策
 onenovalab.com/legal/terms            用户协议
-onenovalab.com/account/login          登录（MVP 仅管理员可用）
-onenovalab.com/admin/**               管理后台
+onenovalab.com/account/login          站长登录，无公众注册
+onenovalab.com/admin/**               管理后台（仪表盘含占位内容）
 onenovalab.com/api/**                 后端 API（Nginx 反代至 api 容器，PathBase=/api）
 onenovalab.com/internal/**            前端基础设施端点（Nginx deny，仅容器网络）
 ```
@@ -163,26 +170,32 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | 前缀 | 归属 | 约束 |
 |---|---|---|
 | `/api/**` | ASP.NET Core | **Next.js 禁止创建 `app/api/` 目录**，否则会被 Nginx 抢先路由到后端而静默失效 |
-| `/internal/**` | Next.js Route Handlers | **唯一允许存放 Route Handler 的前缀**；当前仅 `/internal/health`、`/internal/revalidate` |
-| 其余 | Next.js 页面 | — |
+| `/internal/**` | Next.js Route Handlers | 健康与重验证端点，外网禁止访问 |
+| `/learn-modules/**` | 学习资源 | 公开资源与受保护的文件路由分开 |
+| `/tools/**` | Next.js 页面及集成适配 | 现有 service-status、launch 和转换 process 路由例外见 ADR-0022、0025 |
+| 其余 | Next.js 页面及静态资源 | — |
 
 > **Next.js Route Handlers 不得承载任何业务 API。** 业务 API 一律归 ASP.NET Core。
 > 不用 `_internal` 作前缀：App Router 中下划线开头的目录是私有目录，不参与路由。
 
-### 4.3 未来子域名（拆分后启用，MVP 不创建）
+主题 ID、模块 ID 与产品 slug 互相独立。模块 ID 按 `decodeIds` 使用 1–100 位小写字母、数字或短横线。不要复用下架 ID。家庭深链见[家庭规格](prd/family.md)。
 
-> **生产环境不使用 `api.onenovalab.com`。** 下表全部为未来可选迁移路径，当前均未启用。
+### 4.3 域名与保留方案
+
+> **生产环境不使用 `api.onenovalab.com`。** 主站链接使用相对路径，绝对地址读 `NEXT_PUBLIC_SITE_URL`。浏览器的本机数据按来源隔离。
 
 | 子域名 | 用途 | 状态 |
 |---|---|---|
-| `www.onenovalab.com` | 301 → 裸域名 | ✅ **已上线** |
+| `www.onenovalab.com` | 主站 | Release 验收要求首页和 /api/health 直接返回 200 |
+| `models.onenovalab.com` | AI 模型世界 | 独立子站入口 |
+| `dl.onenovalab.com` | 安装包 | OSS 签名下载域名，实际取决于配置 |
 | `mortgage.onenovalab.com` | MortgagePlanner Web | V1 拆分 |
 | `learn.onenovalab.com` | OneNova Learn | V1 拆分 |
 | `api.onenovalab.com` | 独立 API 域名 | 拆分或开放 API 时 |
 | `admin.onenovalab.com` | 独立后台域名 | 需要 IP 白名单隔离时 |
 | `labs.onenovalab.com` | OneNova Labs | 有真实实验产品时 |
 
-**slug 变更规程**：确需变更时 →（1）新增 `catalog.slug_redirects` 记录（`old_slug` → `product_id`）；（2）Next.js 中间件对旧 slug 返回 301；（3）保留至少 12 个月；（4）记录 ADR。
+**slug 变更规程**：确需变更时 →（1）如有重定向表则新增 `catalog.slug_redirects` 记录，否则明确实现兼容路由（`old_slug` → `product_id`）；（2）Next.js 中间件对旧 slug 返回 301；（3）保留至少 12 个月；（4）记录 ADR。
 
 ---
 
@@ -199,7 +212,7 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | 容器名 | 与服务名同名 | `nginx`、`portal-web`、`api`、`postgres` |
 | Docker 网络 | `onenova-net` | — |
 | Docker 卷 | `onenova-<用途>` | `onenova-next-cache` |
-| 镜像仓库 | 阿里云 ACR，地域 `cn-shanghai`，命名空间 `onenovalab` | Registry Host **TBD**，以控制台"访问凭证"显示为准 |
+| 镜像仓库 | 阿里云 ACR，地域 `cn-shanghai`，命名空间 `onenovalab` | Registry Host 取 `ACR_REGISTRY` |
 | 镜像仓库名 | `<namespace>/<repository>` | `onenovalab/portal-web`、`onenovalab/api` |
 | 镜像标签 | semver + `git-<short-sha>`；`latest` **仅测试环境** | `0.1.0`、`git-a1b2c3d`。**生产必须固定到明确版本或 Git SHA** |
 | Compose 项目名 | `onenova-<层>` | `onenova-infra`、`onenova-gateway` |
@@ -219,6 +232,8 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 |---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | .NET 环境 | `Production` |
 | `ASPNETCORE_URLS` | 监听地址 | `http://+:8080` |
+| `FAMILY_PRIVATE_ROOT` / `FAMILY_KEY_ROOT` | 家庭私有文件与独立密钥目录 | 只供 API 服务使用，见 ADR-0023 |
+| `DEV_API_ORIGIN` | Next 开发代理 | 不带 /api |
 | `API_PATH_BASE` | 后端 PathBase | `/api`；迁至独立子域名时置空（ADR-0006） |
 | `DATABASE_URL` | PostgreSQL 连接串 | `postgres://user:pass@postgres:5432/onenovalab` |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | 数据库初始化 | — |

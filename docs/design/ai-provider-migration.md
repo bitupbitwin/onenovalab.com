@@ -149,7 +149,7 @@
 
 ### 生产
 
-`ARK_PLAN_API_KEY` 写入服务器上的 `/opt/onenovalab/env/portal-web.env`；`AI_QUOTA_INTERNAL_TOKEN` 在 Workbench 中生成后以同一个值写入 `env/api.env` 和 `env/portal-web.env`（compose 通过 `env_file` 注入）。具体命令与迁移前备份顺序见根目录《OneNovaLab_P1缺陷修复记录_2026-09-29.md》。
+`ARK_PLAN_API_KEY` 写入服务器上的 `/opt/onenovalab/env/portal-web.env`；`AI_QUOTA_INTERNAL_TOKEN` 在 Workbench 中生成后以同一个值写入 `env/api.env` 和 `env/portal-web.env`（compose 通过 `env_file` 注入）。具体命令与迁移前备份顺序见[历史修复记录](../archive/reviews/OneNovaLab_P1缺陷修复记录_2026-09-29.md)。
 **不要**写进仓库、compose、镜像或日志。
 
 ---

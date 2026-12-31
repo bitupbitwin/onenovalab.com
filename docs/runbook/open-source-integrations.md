@@ -1,6 +1,6 @@
-# 十项开源项目接入与启用
+# 开源项目接入与启用
 
-适用代码：2026-10-26 / [ADR-0022](../adr/0022-selected-open-source-integrations.md)。实际验证与剩余事项以 [PROGRESS](../PROGRESS.md) 为准。这份手册不表示已经部署。
+基于 2026-10-26 首批十项，补充后续本机工具。参考 [ADR-0022](../adr/0022-selected-open-source-integrations.md)。实际验证与剩余事项以 [PROGRESS](../PROGRESS.md) 为准。这份手册不表示已经部署。
 
 ## 页面和功能
 
@@ -15,7 +15,11 @@
 | `/tools/spliit`             | 人民币均分/份数分摊，余额、结算建议、JSON 备份                      | 本浏览器；不创建在线分享账本                               |
 | `/tools/actual-budget`      | 介绍、服务状态和白名单跳转                                          | 完整独立 Actual Budget，独立账号/数据卷                    |
 | `/tools/mealie`             | 免登录的中文本地版，食谱、一周三餐、购物清单与 JSON 备份 | 当前浏览器保存，独立 Mealie 账号与服务可选 |
+| `/tools/it-tools` | 进制、编码、时间与文本转换 | 本机处理，输入不持久化 |
+| `/tools/anki` | 制卡、自测、复习及 TSV 导入导出 | 本机保存，不接入 AnkiWeb |
 | `/learn/evolution-of-trust` | 中文博弈论互动                                                      | 原作引擎 + 中文译文；不透明源沙箱，不同步进度              |
+
+实际入口和开关以[集成目录](../../apps/portal-web/src/features/integrations/catalog.ts)为准。Mealie 本机版不依赖外部服务就绪标志。
 
 清除浏览器数据、更换浏览器或使用隐私模式会影响本机记录。宝宝/分账请定期导出 JSON；画图请导出 `.excalidraw` 文件。备份导入会替换当前本机文档，页面明确提示；不兼容或损坏的备份会拒绝。工具没有自动云备份。
 

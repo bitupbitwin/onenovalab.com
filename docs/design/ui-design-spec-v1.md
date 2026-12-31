@@ -1,10 +1,12 @@
+> 历史视觉评审稿。现行主站参照 [ADR-0016](../adr/0016-public-site-pastel-playground.md)、[ADR-0018](../adr/0018-compact-home-sidebar-catalog-and-life-records.md)、[ADR-0024](../adr/0024-life-spaces-and-family-journey.md) 及实际页面。
+
 > 2026-10-04 更新：公开主站外壳与首页采用 [ADR-0016](../adr/0016-public-site-pastel-playground.md) 的淡彩工具游乐场，覆盖本文相关的轨道、深色首屏和公开导航主题切换要求。其他业务模块仍遵循原有规范。
 
 # OneNova Lab UI 设计规范 V1 — Precision in Motion
 
 > **状态**：待产品负责人确认。**确认前不实施。**
 > **上游**：《商业逻辑、网站最终形态与 UI 设计总纲 V1.0》§9–§11；本文件是其收敛与可执行化。
-> **约束来源**：[命名词典 §2.3](../naming-dictionary.md)、[产品注册表](../product-registry.md)、ADR-0001/0003/0010、[HANDOFF](../HANDOFF.md) §2 生产环境实测数据
+> **约束来源**：[命名词典 §2.3](../naming-dictionary.md)、[产品注册表](../product-registry.md)、ADR-0001/0003/0010、[旧版 HANDOFF](../archive/HANDOFF-2026-09-25.md) §2 生产环境实测数据
 > **本文件不改动**：产品正式名、slug、路由、数据契约、备案表述。
 
 ---
