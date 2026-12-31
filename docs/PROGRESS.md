@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 生产发布 | 主题与家庭入口改造已合入主分支，发布成功。北京时间 12 月 31 日 13:26 完成公网核验 | [PR #45](https://github.com/bitupbitwin/onenovalab.com/pull/45) · [CI](https://github.com/bitupbitwin/onenovalab.com/actions/runs/52907537615) · [Release](https://github.com/bitupbitwin/onenovalab.com/actions/runs/52907537614) |
 | 实际页面 | 从首页经主题广场进入学做爸妈，再进入迎接宝宝。登录视图见小家计划、账本、手册的私有标识及三个阶段 | 正式站入口核对，路径见[交接](HANDOFF.md)。没有据此宣称完成真机、生产写入或全部角色验收 |
+| 正式站补查 | 主题广场十项名称及副标题与配置一致。运动健身可单独添加徐州半马。社区显示示例标志，试写仅预览 | 浏览器只读核对[主题广场](https://www.onenovalab.com/topics)、[运动健身](https://www.onenovalab.com/topics/sport)、[大家的生活](https://www.onenovalab.com/community)，未更改个人常用或发布内容 |
 | 主题与模块 | 7 个产品场景，10 个生活主题。用户可只加徐州半马，取消常用不删除手记 | [目录及回归](../apps/portal-web/src/features/space/catalog.test.ts) |
 | 内容与身份 | 有公开站内记录、示例、试写预览、本机手记和站长登录。站长常用同步，访客常用保存在浏览器 | [开发总纲](DEVELOPMENT.md) · [ADR-0019](adr/0019-owner-login-and-learn-progress-sync.md) |
 | 家庭资料 | 无第二套口令。规划、账本、手册仅站长读写，有版本冲突保护。自行消费的三餐、退货、医院付款单列 | [家庭规格](prd/family.md) · [ADR-0023](adr/0023-private-family-planner.md) |

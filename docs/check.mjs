@@ -74,10 +74,40 @@ const entries = [
 for (const [label, version] of entries) {
   check(version && matrix.includes('| ' + label + ' | **' + version + '** |'), 'Version matrix: ' + label);
 }
+// Compare literal directory entries without running or importing application code.
+const registry = read('docs/product-registry.md').split('## 8. 人生场景')[1] ?? '';
+const rows = new Map();
+for (const row of registry.split('\n')) {
+  if (!/^\| `[a-z0-9-]+` \|/.test(row)) continue;
+  const [id, name, subtitle] = row.split('|').slice(1, 4).map(s => s.trim());
+  const code = id.slice(1, -1);
+  check(!rows.has(code), 'Repeated topic in registry: ' + code);
+  rows.set(code, { name, subtitle });
+}
+const topics = new Set();
+for (const [path, start] of [
+  ['messages/zh-CN.ts', 'scenes: ['],
+  ['features/space/catalog.ts', 'export const topics = ['],
+]) {
+  const source = read('apps/portal-web/src/' + path);
+  const block = source.split(start, 2)[1]?.split(/^\s*\]/m, 1)[0] ?? '';
+  const fields = /\bcode:\s*['"]([a-z0-9-]+)['"],\s*name:\s*['"]([^'"]+)['"],\s*subtitle:\s*['"]([^'"]+)['"]/g;
+  const definitions = [...block.matchAll(fields)];
+  check(definitions.length > 0 && definitions.length === (block.match(/\bcode:/g) ?? []).length,
+    'Check topic declaration format in ' + path);
+  for (const [, code, name, subtitle] of definitions) {
+    check(!topics.has(code), 'Repeated topic in source: ' + code);
+    topics.add(code);
+    const row = rows.get(code);
+    check(row?.name === name && row?.subtitle === subtitle, 'Topic registry mismatch: ' + code);
+  }
+}
+for (const code of rows.keys()) check(topics.has(code), 'Topic missing from code: ' + code);
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else {
   console.log('OK: ' + docs.length + ' documents, ' + links + ' local links, ' +
-    records.length + ' ADRs, ' + entries.length + ' version rows.');
+    records.length + ' ADRs, ' + topics.size + ' topics, ' + entries.length + ' version rows.');
 }
