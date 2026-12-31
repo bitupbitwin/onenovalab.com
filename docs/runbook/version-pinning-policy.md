@@ -12,7 +12,7 @@
 | Node.js | **22.22.3** | `.node-version` / `.nvmrc` | 开发机 `node -v` 实测 |
 | Node 镜像 | **`node:22.22.3-alpine`** | `apps/portal-web/Dockerfile` | Docker Hub Registry API 确认标签存在 |
 | pnpm | **9.15.0** | `package.json` → `packageManager` + `engines` | 开发机 `pnpm -v` 实测 |
-| .NET SDK | **10.0.301** | `global.json` | 开发机 `dotnet --version` 实测；该 SDK 下 41/41 测试通过 |
+| .NET SDK | **10.0.301** | `global.json` | 开发机 `dotnet --version` 实测 |
 | 前端全部依赖 | 精确版本，无 caret | `apps/portal-web/package.json` | `pnpm list --depth 0` 实测解析结果 |
 | 后端全部 NuGet | 精确版本 | `apps/api/Directory.Packages.props` | 中央包版本管理 |
 
@@ -43,39 +43,17 @@
 
 ---
 
-## 2. 待固定（需 Docker Engine 可用后完成）
+## 2. 基础镜像与升级检查
 
-以下**不得凭经验猜版本号**，必须先拉取并记录真实解析结果。
+[生产 Compose](../../deployment/compose/docker-compose.prod.yml) 为 Nginx 和 PostgreSQL 分别读取版本与 digest，通过 ACR 分发。不要拿本地 Compose 的标签推断生产版本。核对现有 digest 和目标 digest，先在隔离环境验证。API 的基础镜像与迁移工具仍有浮动补丁，见[版本矩阵](../technology-version-matrix.md)。
 
-### 2.1 Nginx（当前生产为 `nginx:latest`）
+### 2.1 Nginx
 
-线上正在服务，**本轮未替换**。固定流程：
+先在本地或 CI 验证新镜像和架构。运行配置语法与代理路由检查，覆盖证书续期、接口、静态资源和维护页。记录原镜像摘要和配置恢复方案，确认切换窗口后操作。
 
-1. Docker 可用后拉取并记录真实版本与 digest：
-   ```bash
-   docker pull nginx:latest && docker image inspect nginx:latest --format '{{index .RepoDigests 0}}{{"\n"}}{{.Config.Labels}}'
-   ```
-2. 本地用同一镜像跑 `nginx -t` 校验 `deployment/nginx/conf.d/`
-3. 本地完整 Compose 启动验证路由
-4. 通过后把生产 compose 固定为 `nginx:<版本>@sha256:<digest>`
-5. **该切换必须纳入首次部署的备份与回滚流程**（不单独裸切）
+### 2.2 PostgreSQL
 
-### 2.2 PostgreSQL（当前写 `postgres:17-alpine`）
-
-生产部署前必须固定到经本地验证的明确小版本或 digest。固定前需逐项验证：
-
-- [ ] 数据目录兼容（`PGDATA` 版本标记）
-- [ ] healthcheck（`pg_isready`）
-- [ ] EF Core migration 可正常应用
-- [ ] 初始化脚本
-- [ ] `pg_dump`
-- [ ] `pg_restore`
-- [ ] 时区与编码（UTC / UTF8 / locale=C）
-- [ ] **容器重启后数据持久化**
-
-> PostgreSQL 大版本升级需要 `pg_upgrade` 或 dump/restore，**不能靠改标签完成**。因此 17 这个大版本一旦定下，中途不得随意变更。
-
----
+升级前检查数据目录兼容性、健康检查、迁移、初始化、时区、备份恢复和重启后的持久化。跨大版本另做专门迁移计划，不要只替换标签。
 
 ## 3. 升级流程（任何组件）
 

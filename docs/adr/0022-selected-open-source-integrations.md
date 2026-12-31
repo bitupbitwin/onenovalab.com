@@ -4,6 +4,8 @@
 - 状态：已接受（用户明确要求移植截图中的候选项目）；生产启用另行验证
 - 依据：[候选评估](../reviews/github-product-candidates-2026-10-26.md)、用户选定的十项清单
 
+> 这是首批集成的决策记录。Mealie 后续已提供免登录本机版，另增 IT-Tools 与 Anki。当前形态见[运行手册](../runbook/open-source-integrations.md)，当前场景名见[注册表](../product-registry.md)。
+
 ## 决定
 
 沿用七个人生场景、现有导航和中文展示名。新增九项产品与一项 Learn 模块，保留上游正式名、源码链接、固定版本及许可。不将这些作品标为本站原创。版本/commit 统一登记在 `integrations/upstreams.lock.json`。

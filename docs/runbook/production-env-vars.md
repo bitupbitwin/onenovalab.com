@@ -3,6 +3,18 @@
 > **本文不含任何真实值。** 全部密钥由产品负责人生成并直接注入服务器，开发方（AI）不接触。
 > 模板：[`deployment/env/.env.example`](../../deployment/env/.env.example)
 
+## 当前配置核对
+
+下表补充后续引入的关键项。以 [生产 Compose](../../deployment/compose/docker-compose.prod.yml)、API、Next 和 [Release](../../.github/workflows/release.yml) 的读取点为准。历史变量和模板不保证全部功能启用。
+
+| 所属 | 配置 | 用途 |
+| --- | --- | --- |
+| Compose | `WEB_DIGEST`、`API_DIGEST`、`NGINX_DIGEST`、`POSTGRES_DIGEST` | 配合对应版本和仓库名固定镜像 |
+| API | `STOCK_OWNER_PASSWORD_HASH` | 站长登录及股票工作台复用校验来源，分开会话，不在仓库写值 |
+| API | `FAMILY_PRIVATE_ROOT`、`FAMILY_KEY_ROOT` | 只读私有目录及独立密钥卷，参阅 [ADR-0023](../adr/0023-private-family-planner.md) |
+| 前端构建 | `NEXT_PUBLIC_CONVERSION_TOOLS_READY`、`NEXT_PUBLIC_ACTUAL_BUDGET_READY` | 公开目录可用性标记。先验收服务，再变更构建开关 |
+| 发布 | `DEPLOY_HOST`、`DEPLOY_SSH_KEY`、`DEPLOY_KNOWN_HOSTS` | GitHub 部署设置，与容器运行环境分开维护 |
+
 **存放位置与权限**
 
 ```

@@ -13,7 +13,7 @@
 3. `BatchVisionStudio` 停在 `pending-confirmation`，无法进入公开目录；
 4. 多个产品的交付形态（在线 / 桌面 / 移动）没有定论，产品中心无法分类展示。
 
-配合[产品接入计划](../product-integration-plan.md)的实测盘点，产品负责人对以上各项做出定案。
+配合[产品接入计划](../archive/product-integration-plan-v1.md)的实测盘点，产品负责人对以上各项做出定案。
 
 ## 决策
 

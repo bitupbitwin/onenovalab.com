@@ -1,6 +1,6 @@
 # OneNova Lab 产品注册表
 
-> **状态**：V1.0-Final 冻结版
+> **状态**：按产品负责人决策维护。2026-12-31 核对目录和模块，未更改正式名称。
 > **权威性**：本文件是**产品正式名称的唯一真源**。任何代码、数据库、页面、文档中的产品名必须与本表"正式名称"列**逐字符一致**。
 > **上游**：蓝图《OneNova Lab 产品生态规划书 V1.0》附录 A
 > **slug 规则**：全小写 kebab-case，已于 2026-07-26 由产品负责人确认（见 [naming-dictionary.md §4](./naming-dictionary.md)）
@@ -47,7 +47,7 @@
 
 | 英文名 | 中文名 | slug | 类型 | 状态 | 分类 |
 |---|---|---|---|---|---|
-| `OneNova Lab` | `一新实验室` | `onenova-lab` | 品牌 / 官网 | **开发中** | `confirmed` |
+| `OneNova Lab` | `一新实验室` | `onenova-lab` | 品牌 / 官网 | 已上线 | `confirmed` |
 
 > 这是平台自身的品牌官网记录，也是 ICP 备案的网站名称来源。它不是一个"可下载的产品"，在产品中心中不作为普通产品卡片展示。
 
@@ -56,7 +56,7 @@
 | # | 产品线 | **正式名称（不可改）** | URL slug | 中文定位 | 当前形态 | **分类** | 规划阶段 | MVP |
 |---|---|---|---|---|---|---|---|---|
 | 01 | Mobile | `BumpGuide` | `bump-guide` | 孕期阶段指导与家庭任务助手 | Android App | `confirmed` | V2 网站化 | ○ |
-| 02 | Mobile | `FreshParents` | `fresh-parents` | 新手父母知识、题库与考试平台 | Android App | `confirmed` | V2 网站化 | ○ |
+| 02 | Mobile | `FreshParents` | `fresh-parents` | 新手父母工具与知识自测 | Web 已上线，保留原移动端归属 | `confirmed` | 迎接宝宝、小家计划等为内部模块 | ○ |
 | 03 | Mobile | `HotPotTimer` | `hot-pot-timer` | 火锅食材分类计时与提醒工具 | Android App | `confirmed` | V2 / PWA | ○ |
 | 04 | Mobile | `MortgagePlanner` | `mortgage-planner` | 房贷、提前还款与购房成本规划 | **Web（已上线）+ Android App** | `confirmed` | **V1 首个在线产品 —— Web 版已上线** | ◎ |
 | 05 | Mobile | `RoadListen` | `road-listen` | 驾车或通勤场景的听学/内容播放工具 | Android App | `confirmed` | **不做 Web 版**（后台音频受限，ADR-0013） | ○ |
@@ -96,15 +96,18 @@
 |---|---|---|---|---|
 | `CodeMatePet` | `code-mate-pet` | `pending-confirmation` | `false` | 同上 |
 
-**产品数量口径**：
+**产品数量口径**（2026-12-31 按本表与站点配置分别统计）
 
 | 口径 | 数量 |
 |---|---|
-| 注册表登记总数 | 32 |
+| 软件登记总数（不含品牌） | 32 |
 | 待确认（`pending-confirmation`） | 1（CodeMatePet，**暂不开发**） |
 | 需合规评估后决定是否公开（DatingWithMe） | 1 |
-| 暂不开发（`confirmed` 但不进目录）| 2（SubView、RoadListen 的 Web 形态） |
-| **正式公开产品（`confirmed` 且允许公开，含准备中）** | **30** |
+| 暂不开发且未出现在目录 | 1（SubView）。RoadListen 保留产品条目，不做 Web 播放器 |
+| 注册表与代码目录重合 | 29 个软件 slug |
+| 前端产品目录 | 30 项，含准备中与子站入口 |
+
+**待核对** [站点配置](../apps/portal-web/src/messages/zh-CN.ts) 含已存在的 `AIModelWorld`（`ai-model-world`）子站入口，尚无对应正式登记行。与 `AIModelHub` 分开。由负责人确认是否单独登记，暂不改变名称、公开状态或入口。
 
 > 2026-07-29（ADR-0013）：`BatchVisionStudio` 由 `pending-confirmation` 转 `confirmed`，公开产品数 17 → 18。
 >
@@ -127,14 +130,16 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 
 | # | 模块名 | slug | 路由（MVP） | 路由（拆分后） | 内容现状 | 阶段 |
 |---|---|---|---|---|---|---|
-| L1 | `PID` | `pid` | `/learn/pid` | `learn.onenovalab.com/pid` | 已有本地互动 HTML | V1 移植 |
-| L2 | `FRA` | `fra` | `/learn/fra` | `learn.onenovalab.com/fra` | 已有本地互动 HTML | V1 移植 |
+| L1 | `PID` | `pid` | `/learn/pid` | `learn.onenovalab.com/pid` | 站长专属，资源受保护 | 已实现 |
+| L2 | `FRA` | `fra` | `/learn/fra` | `learn.onenovalab.com/fra` | 站长专属，资源受保护 | 已实现 |
 | L9 | `多帕速算` | `dopa-drill` | `/learn/dopa-drill` | — | **第三方作品原样收录**（非官方中文版，原作 gear_machine，中文化 yuanyang749；代码 MIT，角色与名称仅限非商用），见 ADR-0017 | 已上线 |
 | L10 | `信任的进化` | `evolution-of-trust` | `/learn/evolution-of-trust` | — | Nicky Case 原作 + 吴桐、唐鳳中文翻译（CC0）；字体与音效调整，见 ADR-0022 | 已上线（2026-10-26 首批） |
 
-> L3–L8（名著故事馆、百花谱、全国地名速记、车牌字母速记、全国名牌速记、省份名牌连连看）已上线，清单以 `messages.learnModules` 为准。
+> L3–L8（名著故事馆、百花谱、全国地名速记、全国车牌字母速记、全国名牌速记、省份名牌连连看）已上线，清单以 `messages.learnModules` 为准。
 
-**V1 移植路线**（已确认，不重写）：
+公开 Learn 以 `messages.learnModules` 筛选结果为准，站长额外可见的模块见 [private-modules.ts](../apps/portal-web/src/features/learn/private-modules.ts)。
+
+**V1 历史移植路线**
 1. **阶段一**：原样移植现有 HTML/JS/CSS，接入 OneNova Learn 导航壳。
 2. **阶段二**：统一样式、导航、字体与配色令牌。
 3. **阶段三**：逐步组件化，接入学习进度与测验。
@@ -193,7 +198,7 @@ Learn 模块不是独立产品，是 `OneNova Learn` 下的知识模块。
 
 ```
 SubtitleStudio           正式名（原 GPTSubtitleStudio），slug: subtitle-studio
-                         交付形态：Web + Windows，一条记录用 platforms 表达
+                         交付形态按 ADR-0014 修订为 Windows 桌面版
 OneNovaSubtitleStudio    历史别名，不建独立记录
 SubView                  订阅会员统计工具，不属于字幕产品线
 ```
@@ -253,7 +258,7 @@ SubView                  订阅会员统计工具，不属于字幕产品线
 
 ## 8. 人生场景（展示主分类）
 
-2026-10-24 起，产品中心与首页按**人生场景**分类，交付形态（§7）降为卡片标签与次级筛选（[ADR-0017](./adr/0017-life-scene-classification-and-dopa-drill.md)）。
+2026-10-24 起，产品中心按**人生场景**分类，交付形态（§7）降为卡片标签与次级筛选（[ADR-0017](./adr/0017-life-scene-classification-and-dopa-drill.md)）。
 
 | code | 场景名 | 副标题 |
 |---|---|---|
@@ -269,3 +274,15 @@ SubView                  订阅会员统计工具，不属于字幕产品线
 - 每个产品与 Learn 模块必须有 1–3 个场景，第一个为主场景。
 - 不是本站原创的条目必须标 `origin`：`curated`（收录 / 站外推荐）或 `adapted`（开源改编）。
 
+
+## 9. 生活主题和个人模块
+
+[ADR-0024](adr/0024-life-spaces-and-family-journey.md) 在产品场景之外增加以下主题。主题广场共用上面的七个场景 ID，另加三项。主题、具体模块、产品、学习条目分别统计。
+
+| 主题 ID | 名称 | 现有入口示例 |
+| --- | --- | --- |
+| `home` | 新房安家 | 家电预算、房贷计算器 |
+| `car` | 买车用车 | Model Y 用车记 |
+| `sport` | 运动健身 | 徐州半马 |
+
+「学做爸妈」使用 `family`。迎接宝宝、小家计划、新生儿问答和知识自测共用新手父母产品，不增加产品数量。具体权限和入口见[家庭规格](prd/family.md)。主题和 ID 由平台统一维护，见[模块目录](../apps/portal-web/src/features/space/catalog.ts)。

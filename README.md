@@ -1,159 +1,46 @@
-# OneNova Lab Platform
+# OneNova Lab · 一新实验室
 
-> 把想法，做成真正有用的工具。 · *Turn ideas into useful tools.*
+> 记录自己的生活，借鉴别人的人生，让每一个人少走一些弯路。
 
-**OneNova Lab**（中文名：**一新实验室**）的统一 Web 平台：品牌主站、产品中心、下载中心、OneNova Learn、OneNova Labs 与统一后端 API。
+OneNova Lab 从真实生活中的问题出发，把个人经历、可复用的清单和工具放在同一个主题下。现阶段以公开访问和传播为主，已有站长账号和访客本机空间。面向大众的注册、公开投稿与付费会员仍在规划中。
 
-正式地址：<https://onenovalab.com> · <https://www.onenovalab.com>
+[正式站](https://www.onenovalab.com/) · [主题广场](https://www.onenovalab.com/topics) · [学做爸妈](https://www.onenovalab.com/topics/family) · [迎接宝宝](https://www.onenovalab.com/tools/fresh-parents) · [我的](https://www.onenovalab.com/my)
 
-## 当前状态
+## 接手项目
 
-| 项 | 状态 |
-|---|---|
-| 域名解析 | ✅ 已完成 |
-| Nginx | ✅ 已运行 |
-| HTTPS | ✅ 已完成 |
-| Let's Encrypt 证书 | ✅ 已签发（到期 2026-10-23） |
-| 证书自动续期 | ❌ **未完成 —— P0 运维任务** |
-| 静态首页 | ✅ 已完成（后续降级为维护页） |
-| **ICP 备案** | ✅ 已通过（沪ICP备2026037572号-1），已显示在页脚 |
-| 公安联网备案 | ✅ 已完成（沪公网安备31011002008105号），已显示在页脚 |
-| 正式应用部署 | 🚧 开发中（M0） |
+| 你要做什么 | 从这里开始 |
+| --- | --- |
+| 第一次接手或更换 Agent | [协作规则](AGENTS.md) → [开发总纲](docs/DEVELOPMENT.md) → [交接手册](docs/HANDOFF.md) |
+| 决定产品方向 | [用户、增长和商业化边界](docs/product-direction-and-commercialization.md) · [当前进度及待定项](docs/PROGRESS.md) |
+| 增加主题、模块或产品 | [接入步骤](docs/product-integration-plan.md) · [产品注册表](docs/product-registry.md) · [命名词典](docs/naming-dictionary.md) |
+| 修改育儿和家庭功能 | [学做爸妈规格与验收](docs/prd/family.md) · [家庭存储与恢复](docs/adr/0023-private-family-planner.md) |
+| 查运行手册与历史决策 | [文档索引](docs/README.md) · [ADR](docs/adr/README.md) · [归档](docs/archive/README.md) |
 
----
+## 开始开发
 
-## 文档地图
-
-先读这三份，它们是所有开发工作的前提：
-
-| 文档 | 作用 |
-|---|---|
-| [技术实施方案 V1.0-Final](./docs/OneNova_Lab_Platform_技术实施方案_V1.0-Final.md) | **总纲**。范围、架构、数据库、API 契约、部署、阶段与任务 |
-| [命名词典](./docs/naming-dictionary.md) | **命名唯一真源**。写任何代码前先查 |
-| [产品注册表](./docs/product-registry.md) | **产品正式名唯一真源**。名称不可擅自修改 |
-
-其他：
-
-- [架构决策记录 ADR](./docs/adr/README.md) —— 为什么这么选，以及什么条件下该推翻
-- [`docs/prd/`](./docs/prd/) —— 每产品一页简版 PRD
-- [`docs/runbook/`](./docs/runbook/) —— 部署、备份、故障恢复手册
-- [`docs/archive/`](./docs/archive/) —— 历史版本文档
-- 上游蓝图：`OneNova_Lab_Product_Ecosystem_Blueprint_v1.0.docx`
-
----
-
-## 技术栈
-
-| 层 | 选型 |
-|---|---|
-| 前端 | Next.js 15（App Router）+ TypeScript + Tailwind CSS |
-| 后端 | ASP.NET Core 10（Minimal API，模块化单体） |
-| 数据库 | PostgreSQL 17 |
-| 网关 | Nginx |
-| 容器 | Docker + Docker Compose |
-| 镜像仓库 | 阿里云 ACR |
-
-**不在 MVP 中**：Redis、对象存储、支付、会员、授权、邮件、Kubernetes、微服务、多语言。
-
----
-
-## 目录结构
-
-```
-onenovalab-platform/
-├─ apps/
-│  ├─ portal-web/      Next.js 应用（官网 + 后台 + Learn/Labs 预留）
-│  └─ api/             ASP.NET Core 解决方案
-├─ packages/
-│  ├─ ui/              设计系统组件
-│  ├─ shared-types/    由 OpenAPI 生成的 TS 类型
-│  ├─ config/          eslint / tsconfig / tailwind 预设
-│  └─ utils/
-├─ deployment/
-│  ├─ compose/         Docker Compose 文件
-│  ├─ nginx/           网关配置
-│  ├─ scripts/         部署、备份、恢复、健康检查
-│  └─ env/             环境变量模板
-└─ docs/
-```
-
----
-
-## 环境要求
-
-| 工具 | 版本 |
-|---|---|
-| Node.js | ≥ 22.11 |
-| pnpm | ≥ 9.15 |
-| .NET SDK | 10.0 |
-| Docker Desktop | 最新版（WSL2 后端） |
-| Git | 配置 `core.autocrlf=input` |
-
-> **Windows 开发者注意**：仓库通过 `.gitattributes` 强制 shell 脚本与配置文件使用 LF。CRLF 会让容器 entrypoint 直接失败，且报错信息极具误导性。克隆后请确认 `git config core.autocrlf` 为 `input`。
-
----
-
-## 快速开始
+从仓库根目录执行。Node 版本见 [.node-version](.node-version)，pnpm 版本见 [packageManager](package.json)。先切换到项目指定的 Node 版本。
 
 ```bash
-pnpm install
-```
-
-```bash
+corepack enable
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-```bash
-pnpm api:run
-```
+打开 <http://localhost:3000/topics> 浏览公开模块。需要登录、服务端同步或完整验收时，按[开发总纲](docs/DEVELOPMENT.md)启动 API 和独立的 PostgreSQL。不要用生产资料做开发样本。
 
-```bash
-pnpm check
-```
+## 项目分区
 
-> 功能代码尚未创建（M0 进行中），上述命令在 T0.4 / T0.5 完成后可用。
+新增文件和清理前先查[仓库目录与清理指南](docs/REPOSITORY.md)。
 
----
+| 路径 | 职责 |
+| --- | --- |
+| [apps/portal-web](apps/portal-web/) | Next.js 页面、主题目录、本机记录、工具、学习、PWA |
+| [apps/api](apps/api/) | ASP.NET Core、站长会话、数据读写、迁移和测试 |
+| [services](services/) · [integrations](integrations/) | 独立工作器、第三方来源与许可 |
+| [scripts](scripts/) | CI 护栏、资产校验、维护脚本 |
+| [deployment](deployment/) · [工作流](.github/workflows/) | 容器、网关、发布和回退 |
+| [docs](docs/) | 当前规范、进度、操作手册与历史资料 |
 
-## 部署
+**合并前先看发布影响。** 主分支的应用变更通常会自动部署。仅改 `docs/**` 或 Markdown 时，通常只跑 CI。以 [Release 触发条件](.github/workflows/release.yml)和实际运行记录为准。
 
-镜像在开发机或 CI 构建，推送至阿里云 ACR（地域 `cn-shanghai`，命名空间 `onenovalab`），服务器只负责拉取运行（[ADR-0003](./docs/adr/0003-build-off-server-with-aliyun-acr.md)）。
-
-**不要在生产服务器执行前端构建** —— 2 GiB 内存会 OOM。
-
-### 生产环境
-
-阿里云 ECS · Ubuntu 22.04 · 2 核 / 2 GiB / 40 GB / **3 Mbps** · 项目目录 `/opt/onenovalab`
-
-Nginx 运行在 Docker 容器中，配置目录为 `/opt/onenovalab/nginx`，**宿主机不使用 `/etc/nginx`**。
-
-应用上线后的路由（在现有 80/443 配置上**增量扩展**，不替换）：
-
-```
-https://onenovalab.com/        -> portal-web:3000
-https://onenovalab.com/api/    -> api:8080
-https://onenovalab.com/admin/  -> portal-web:3000
-```
-
-生产环境**不使用** `api.onenovalab.com`。
-
-> **带宽 3 Mbps 约等于 375 KB/s。** 安装包由本机直接提供下载会占满全站带宽（50 MB 约需 2.3 分钟）。因此**安装包走对象存储 / CDN 是下载中心上线的前置条件**，详见技术实施方案 §5.5。
-
-### 本地开发验证
-
-Windows 本地 `docker compose up` 后经 `http://127.0.0.1:8080` 访问 —— 这是**本地调试方案**，与生产无关（[ADR-0008](./docs/adr/0008-icp-filing-phased-rollout.md)）。
----
-
-## 开发约定
-
-- **提交信息**：Conventional Commits，如 `feat(catalog): add product version endpoint`
-- **分支**：`main` / `feat/*` / `fix/*` / `chore/*` / `docs/*`
-- **命名**：一律以 [命名词典](./docs/naming-dictionary.md) 为准
-- **产品名**：以 [产品注册表](./docs/product-registry.md) 为准，**开发方无权修改正式名称**
-- **偏离蓝图或变更命名规则**：必须先写 ADR
-
----
-
-## 许可
-
-私有项目，保留所有权利。 © OneNova Lab
+私有项目，保留所有权利。第三方作品遵循各自的许可与署名要求。

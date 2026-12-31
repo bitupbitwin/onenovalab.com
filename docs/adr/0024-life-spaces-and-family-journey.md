@@ -1,6 +1,6 @@
 # ADR-0024 · 生活主题、个人模块与「迎接宝宝」
 
-2026-12-31 · 本次实现覆盖目录、入口与个人选择。多人账号、公开投稿和交易属于后续设计。
+2026-12-31 · [PR #45](https://github.com/bitupbitwin/onenovalab.com/pull/45) 已合并发布。本次实现覆盖目录、入口与个人选择。多人账号、公开投稿和交易属于后续设计。
 
 延续 [人生场景](./0017-life-scene-classification-and-dopa-drill.md)、[人生记录](./0018-compact-home-sidebar-catalog-and-life-records.md)、[站长会话](./0019-owner-login-and-learn-progress-sync.md) 和 [家庭资料](./0023-private-family-planner.md)。本次调整新手父母工具入口和导航，保留原有登录与家庭存储规则。
 
