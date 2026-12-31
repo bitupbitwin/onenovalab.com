@@ -28,7 +28,7 @@ export function MobileDock() {
   }, []);
   const active = path === '/' || path === '/my' ? path :
     /^\/(products|tools)(\/|$)/.test(path) ? '/products' :
-    /^\/(community|questions|life)(\/|$)/.test(path) ? '/community' : '';
+    /^\/(community|questions|life|topics)(\/|$)/.test(path) ? '/community' : '';
   return (
     <>
       {offline && <div className="pwa-offline" role="status">当前离线 · <a href="/my">查看本机记录和清单</a></div>}

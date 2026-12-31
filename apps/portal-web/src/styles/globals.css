@@ -5,6 +5,7 @@
 @import './journal.css';
 @import './pwa.css';
 @import './density.css';
+@import './spaces.css';
 
 @layer base {
   html {

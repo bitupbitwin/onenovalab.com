@@ -5,7 +5,7 @@ const pages = ['/', '/my', '/life/new-home', '/life/model-y', '/tools/fresh-pare
 const paths = new Set([
   ...pages, '/manifest.webmanifest', '/pwa/offline.html', '/favicon.svg', '/images/beian-psb.png',
   '/pwa/icon-192.png', '/pwa/icon-512.png', '/pwa/maskable.png', '/pwa/apple.png',
-  ...['sunday', 'welcome', 'nest', 'drive'].map(name => '/images/home/' + name + '.svg'),
+  ...['sunday', 'welcome', 'nest', 'drive', 'parents'].map(name => '/images/home/' + name + '.svg'),
   '/tools-static/local-tools.css',
   ...['index.html', 'app.js', 'model.js', 'recipes.js', 'menu.css'].map(name => '/tools-static/mealie/' + name),
 ]);

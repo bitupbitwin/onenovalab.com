@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
@@ -38,7 +39,7 @@ import {
 import { Dialog, FamilyForm, EntryForm, names, type Kind } from './forms';
 import Compare from './compare';
 import BriefPanel from './brief-panel';
-import { Ledger, LedgerSummary } from './ledger-view';
+import { Ledger } from './ledger-view';
 import { classify } from './ledger';
 import { validateFamily, type Backup } from './data';
 import { DischargeGuide } from './DischargeGuide';
@@ -474,17 +475,23 @@ export default function Planner({ session }: { session: Session }) {
       政策参考
     </button>
   );
+  const admission = page === 5 || page === 6;
   const syncState = busy === 'synced' ? '已同步' : busy === 'saving' ? '保存中' : '未同步';
   return (
     <>
       <header>
         <div className="wrap navbar">
-          <button className="brand" onClick={() => go(0)}>
-            <Image width={84} height={84} unoptimized src="/family-assets/icon6.webp" alt="" />
-            小家计划
-          </button>
-          <nav aria-label="小家计划">
+          {admission ? (
+            <Link className="brand" href="/tools/fresh-parents">迎接宝宝</Link>
+          ) : (
+            <button className="brand" onClick={() => go(0)}>
+              <Image width={84} height={84} unoptimized src="/family-assets/icon6.webp" alt="" />
+              小家计划
+            </button>
+          )}
+          <nav aria-label={admission ? '迎接宝宝' : '小家计划'}>
             {pages.map((s, i) => {
+              if ((i >= 5) !== admission) return null;
               const Icon = icons[i]!;
               return (
                 <button
@@ -500,6 +507,7 @@ export default function Planner({ session }: { session: Session }) {
                 </button>
               );
             })}
+            {admission && <button onClick={() => go(0)}><House />小家计划</button>}
           </nav>
           <button className="family" onClick={() => show('menu')}>
             <span>
@@ -537,6 +545,13 @@ export default function Planner({ session }: { session: Session }) {
             )}
           </div>
         )}
+        {admission && (
+          <div className="arrival-links">
+            <a href="/my#module/ward">住院记录</a>
+            <a href="/my#module/discharge">出院总结</a>
+            <span>两项手记仅存本机</span>
+          </div>
+        )}
         {page === 0 ? (
           <>
             <section className="hero">
@@ -559,13 +574,6 @@ export default function Planner({ session }: { session: Session }) {
               </div>
             </section>
             {warnings}
-            <button className="guide-entry" onClick={() => go(6)}>
-              <BookHeart />
-              <strong>出院手册</strong>
-              <span>{handbook.pages.map((p) => p.label).join(' · ') || '暂无章节'}</span>
-              <ChevronRight />
-            </button>
-            {ledger && <LedgerSummary data={ledger} open={() => go(5)} />}
             <div className="grid">
               <section className="panel">
                 {header(1, '规划时间线')}

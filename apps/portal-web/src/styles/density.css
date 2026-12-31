@@ -234,16 +234,3 @@
 @media(pointer:coarse), (max-width:767px) {
   .prep-check,.prep-skip,.prep-actions button { min-height:44px; }
 }
-
-/* 站长在新手父母和我的手记中看到同一个入口。 */
-.on-site-playground .on-family-entry {
-  display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap;
-  padding:var(--card-pad); border:1px solid var(--on-color-line);
-  border-radius:var(--card-radius); background:var(--on-color-surface);
-  color:var(--on-color-text); font-size:14px;
-}
-.on-site-playground .on-family-entry strong { font-size:var(--section-title); }
-.on-site-playground .on-family-entry span:last-child {
-  margin-left:auto; font-size:13px; color:var(--on-color-brand);
-}
-.on-site-playground .on-family-entry:hover { border-color:var(--on-color-brand); }

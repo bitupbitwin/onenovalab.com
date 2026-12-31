@@ -19,8 +19,9 @@ export default async function FamilyPage() {
   return (
     <div className="site-page family-planner">
       <div className="family-path">
-        <Link href="/products">← {messages.products.backToProducts}</Link>
-        <Link href="/tools/fresh-parents">新手父母</Link>
+        <Link href="/topics/family">← 学做爸妈</Link>
+        <Link href="/tools/fresh-parents">迎接宝宝</Link>
+        <Link href="/my">我的常用</Link>
       </div>
       <FamilyGate />
     </div>

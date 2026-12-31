@@ -3,7 +3,6 @@ import { messages } from '@/messages/zh-CN';
 
 export const metadata = { title: messages.nav.community, robots: { index: false } };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
-  return <CommunityPage query={typeof q === 'string' ? q.slice(0, 100).trim() : ''} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, unknown>> }) {
+  return <CommunityPage params={await searchParams} />;
 }

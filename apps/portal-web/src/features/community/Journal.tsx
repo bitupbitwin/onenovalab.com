@@ -3,7 +3,8 @@ import { messages } from '@/messages/zh-CN';
 import { PlaygroundIcon as Icon } from '@/features/home/PlaygroundArt';
 import { allProducts, findScene } from '@/features/product/catalog';
 import { sceneStyle } from '@/features/product/SceneMark';
-import { highlights, shortcuts } from './stories';
+import { highlights, shortcuts, topics } from './stories';
+import { topicHref, topicById } from '@/features/space/catalog';
 import { StoryBoard } from './StoryBoard';
 
 const { playground: text, nav } = messages;
@@ -23,6 +24,11 @@ export function JournalHero() {
           <button type="submit">{text.searchSubmit}</button>
         </form>
       </div>
+      <nav className="space-trail" aria-label="生活主题">
+        {(['family', 'home', 'car', 'sport'] as const).map(code =>
+          <Link key={code} href={topicHref(code)}>{topicById(code)?.name}</Link>)}
+        <Link href="/topics">全部主题 →</Link>
+      </nav>
     </section>
   );
 }
@@ -88,7 +94,7 @@ export function ToolShelf() {
       </ul>
       <nav className="on-home-chips" aria-label={text.chipsLabel}>
         {messages.scenes.map((scene) => (
-          <Link key={scene.code} href={'/products?scene=' + scene.code} style={sceneStyle(scene)}>
+          <Link key={scene.code} href={topicHref(scene.code)} style={sceneStyle(scene)}>
             <Icon name={scene.icon} />{scene.name}
           </Link>
         ))}
@@ -97,7 +103,10 @@ export function ToolShelf() {
   );
 }
 
-export function CommunityPage({ questions = false, query = '' }: { questions?: boolean; query?: string }) {
+export function CommunityPage({ questions = false, params }: { questions?: boolean; params: Record<string, unknown> }) {
+  const query = typeof params.q === 'string' ? params.q.slice(0, 100).trim() : '';
+  const topic = topics.find(id => id === params.topic) ?? '';
+  const story = typeof params.story === 'string' ? params.story.slice(0, 70) : '';
   return (
     <div className="site-page journal-hub">
       <header>
@@ -105,7 +114,7 @@ export function CommunityPage({ questions = false, query = '' }: { questions?: b
         <p>{questions ? '看看别人试过什么办法，后来怎样了。' : '按城市和生活阶段找经历，也看看不同的选择。'}</p>
       </header>
       <div className="journal-layout">
-        <StoryBoard key={query} questions={questions} query={query} />
+        <StoryBoard key={JSON.stringify([query, topic, story])} questions={questions} query={query} topic={topic} story={story} />
         <aside className="journal-stack">
           <section className="journal-panel journal-notice">
             <h2>社区预览</h2>
