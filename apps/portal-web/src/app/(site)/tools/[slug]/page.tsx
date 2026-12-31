@@ -57,6 +57,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const tool = TOOLS[slug as keyof typeof TOOLS];
   if (!tool) return { title: messages.common.notFoundTitle };
+  if (slug === 'fresh-parents') return {
+    title: '迎接宝宝 · 新手父母', description: '按待产准备、住院期间和出院回家整理清单与生活记录。',
+    alternates: { canonical: '/tools/fresh-parents' },
+  };
   return { title: tool.title, description: tool.subtitle };
 }
 

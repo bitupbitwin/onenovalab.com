@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { messages } from '@/messages/zh-CN';
 import { PlaygroundIcon as Icon } from '@/features/home/PlaygroundArt';
-import { allEntries, entryDetailHref, entryKey, entryTitle, searchEntries } from '@/features/product/catalog';
+import { matchModules, topicById, topicHref } from '@/features/space/catalog';
 import { cities, filterStories, initialFilter, provinces, stories, topics, type Story } from './stories';
 
 const savedKey = 'onenova-stories-saved-v1';
@@ -75,8 +75,8 @@ function StoryPreview({ questions }: { questions: boolean }) {
   );
 }
 
-function StoryRow({ item, saved, toggle }: { item: Story; saved: boolean; toggle: () => void }) {
-  const [open, setOpen] = useState(false);
+function StoryRow({ item, saved, toggle, expanded }: { item: Story; saved: boolean; toggle: () => void; expanded: boolean }) {
+  const [open, setOpen] = useState(expanded);
   return (
     <article className={'journal-row tone-' + topics.indexOf(item.topic)}>
       <div className="journal-avatar" aria-hidden="true">{item.author.slice(0, 1)}</div>
@@ -85,6 +85,7 @@ function StoryRow({ item, saved, toggle }: { item: Story; saved: boolean; toggle
           <strong>{item.author}</strong>
           {item.kind !== '站内' && <span className="journal-sample">示例</span>}
           {item.city && <span>{item.city}</span>}
+          <Link href={topicHref(item.topic)}>{topicById(item.topic)?.name}</Link>
           <span>{item.stage}</span>
           <span className="journal-status">{({ 经历: '有后续', 问题: '待解决', 生活: '生活片段', 站内: '本站记录' })[item.kind]}</span>
         </div>
@@ -107,11 +108,11 @@ function StoryRow({ item, saved, toggle }: { item: Story; saved: boolean; toggle
   );
 }
 
-export function StoryBoard({ compact = false, questions = false, query = '' }: {
-  compact?: boolean; questions?: boolean; query?: string;
+export function StoryBoard({ compact = false, questions = false, query = '', topic = '', story = '' }: {
+  compact?: boolean; questions?: boolean; query?: string; topic?: string; story?: string;
 }) {
   const [mode, setMode] = useState(questions);
-  const [filters, setFilters] = useState({ ...initialFilter, query });
+  const [filters, setFilters] = useState({ ...initialFilter, query, topic });
   const [saved, setSaved] = useState<string[]>([]);
   const [savedOnly, setSavedOnly] = useState(false);
   const [error, setError] = useState(false);
@@ -133,7 +134,14 @@ export function StoryBoard({ compact = false, questions = false, query = '' }: {
 
   const results = filterStories(filters, mode).filter((s) => !savedOnly || saved.includes(s.id));
   const term = filters.query.trim();
-  const tools = term ? searchEntries(allEntries(), term) : [];
+  const tools = term || filters.topic ? matchModules(term, filters.topic) : [];
+  const queryParams = new URLSearchParams();
+  if (filters.topic) queryParams.set('topic', filters.topic);
+  if (term) queryParams.set('q', term);
+  const suffix = queryParams.size ? '?' + queryParams.toString() : '';
+  const selected = topicById(filters.topic);
+  const focused = results.find(item => item.id === story);
+  const rows = focused ? [focused, ...results.filter(item => item !== focused)] : results;
   const href = mode ? '/questions' : '/community';
   return (
     <section className="journal-panel journal-board" aria-label="生活经验浏览">
@@ -143,11 +151,11 @@ export function StoryBoard({ compact = false, questions = false, query = '' }: {
             <button key={String(q)} aria-pressed={mode === q} onClick={() => setMode(q)}>
               {q ? nav.questions : nav.community}
             </button>
-            : <Link key={String(q)} href={q ? '/questions' : '/community'} aria-current={mode === q ? 'page' : undefined}>
+            : <Link key={String(q)} href={(q ? '/questions' : '/community') + suffix} aria-current={mode === q ? 'page' : undefined}>
               {q ? nav.questions : nav.community}
             </Link>)}
         </div>
-        {compact ? <Link href={href}>全部 →</Link> : <StoryPreview questions={mode} />}
+        {compact ? <Link href={href + suffix}>全部 →</Link> : <StoryPreview questions={mode} />}
       </div>
       {!compact && <div className="journal-filters">
         <label className="journal-query"><Icon name="search" />
@@ -171,15 +179,17 @@ export function StoryBoard({ compact = false, questions = false, query = '' }: {
       <div className="journal-topics">
         {['', ...topics].map((topic) => (
           <button key={topic} aria-pressed={filters.topic === topic}
-            onClick={() => setFilters({ ...filters, topic })}>{topic || '全部'}</button>
+            onClick={() => setFilters({ ...filters, topic })}>{topicById(topic)?.name ?? '全部'}</button>
         ))}
         {!compact && <button aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>
           <Icon name="bookmark" />我的收藏
         </button>}
       </div>
-      {term && !savedOnly && <div className="journal-matches">
-        <Link href={'/products?q=' + encodeURIComponent(term)}>相关工具与学习 · {tools.length} →</Link>
-        {tools.slice(0, 4).map((entry) => <Link key={entryKey(entry)} href={entryDetailHref(entry)}>{entryTitle(entry)}</Link>)}
+      {!!tools.length && !savedOnly && <div className="journal-matches">
+        <Link href={selected ? topicHref(selected.code) : '/topics?q=' + encodeURIComponent(term)}>
+          {selected ? selected.name : '相关模块'} · {tools.length} →
+        </Link>
+        {tools.slice(0, 4).map(m => <a key={m.id} href={m.href}>{m.title}</a>)}
       </div>}
       {error && <p role="status">无法保存到浏览器，收藏仅本次有效。</p>}
       {!compact && <div className="journal-count" role="status">
@@ -187,10 +197,10 @@ export function StoryBoard({ compact = false, questions = false, query = '' }: {
         <button onClick={() => { setSavedOnly(false); setFilters(initialFilter); }}>清除筛选</button>
       </div>}
       {!results.length && <p className="journal-empty">{savedOnly ? '当前筛选下还没有收藏，点书签可在本机收藏。' : '没有符合条件的经历，试试其他城市或关键词。'}</p>}
-      {(compact ? results.slice(0, 3) : results).map((s) => (
-        <StoryRow key={s.id} item={s} toggle={() => toggle(s.id)} saved={saved.includes(s.id)} />
+      {(compact ? rows.slice(0, 3) : rows).map((s) => (
+        <StoryRow key={s.id} item={s} expanded={s.id === story} toggle={() => toggle(s.id)} saved={saved.includes(s.id)} />
       ))}
-      {compact && <div className="journal-count">示例为虚构内容，收藏仅存本机。<Link href={href}>按城市查看 →</Link></div>}
+      {compact && <div className="journal-count">示例为虚构内容，收藏仅存本机。<Link href={href + suffix}>按城市查看 →</Link></div>}
     </section>
   );
 }

@@ -48,7 +48,8 @@ export default function LifePage() {
             {timeline.map((node) => {
               const scene = 'scene' in node ? findScene(node.scene) : undefined;
               const records = articlesInStage(node.id);
-              const hasTools = resolveEntries(node.tools).length > 0;
+              const nodeTools = node.tools.filter(slug => slug !== 'fresh-parents' || node.id !== 'expecting');
+              const hasTools = resolveEntries(nodeTools).length > 0;
               const state =
                 'current' in node && node.current
                   ? ' is-current'
@@ -73,10 +74,10 @@ export default function LifePage() {
                     {hasTools && (
                       <div className="on-life-row">
                         <span>{text.did}</span>
-                        <LifeTools slugs={node.tools} />
+                        <LifeTools slugs={nodeTools} />
                       </div>
                     )}
-                    {node.id === 'expecting' && <FamilyEntry timeline />}
+                    {node.id === 'expecting' && <FamilyEntry />}
                     {records.length > 0 && (
                       <div className="on-life-row">
                         <span>{text.wrote}</span>
@@ -157,7 +158,7 @@ export default function LifePage() {
             <ul className="on-life-scenes">
               {messages.scenes.map((scene) => (
                 <li key={scene.code} style={sceneStyle(scene)}>
-                  <Link href={'/products?scene=' + scene.code}>
+                  <Link href={'/topics/' + scene.code}>
                     <span aria-hidden="true" />
                     {scene.name}
                     <small>{entriesInScene(scene.code).length}</small>

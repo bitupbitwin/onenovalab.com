@@ -2650,3 +2650,11 @@
   .family-planner .navbar nav button { font-size: .78rem; }
   .family-planner .navbar nav svg { width: 18px; height: 18px; }
 }
+.family-planner .navbar nav[aria-label="迎接宝宝"] { justify-content:space-evenly; }
+.family-planner .navbar nav[aria-label="迎接宝宝"] button { width:auto; min-width:68px; }
+.family-planner .navbar a.brand { display:flex; align-items:center; }
+.family-planner .arrival-links {
+  display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin-bottom:12px; font-size:14px;
+}
+.family-planner .arrival-links a { color:var(--pine); text-decoration:underline; text-underline-offset:4px; }
+.family-planner .arrival-links span { color:#606960; font-size:12px; }

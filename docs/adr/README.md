@@ -54,3 +54,5 @@
 | [0020](./0020-learn-and-downloads-sidebar-and-slogans.md) | 学习页与下载中心改为左侧分类栏，换首页与人生记录标语 | 已接受 |
 | [0021](./0021-product-entry-and-back-navigation.md) | 产品入口：在线的直接用、要下载的先看介绍；工具页返回产品中心 | 已接受 |
 | [0022](./0022-selected-open-source-integrations.md) | 接入用户选定的十个开源项目，区分本地工具、转换 worker 与独立服务 | 已接受 |
+| [0023](./0023-private-family-planner.md) | 小家计划与家庭资料 | 已接受 |
+| [0024](./0024-life-spaces-and-family-journey.md) | 生活主题、个人模块与迎接宝宝 | 提议 |

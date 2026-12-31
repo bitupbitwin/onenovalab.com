@@ -1,6 +1,7 @@
 'use client';
 
-import { FamilyEntry } from '@/features/tools/fresh-parents/FamilyEntry';
+import { Arrival } from '@/features/space/Arrival';
+import { parentTabs, type ParentTab } from '@/features/space/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { messages } from '@/messages/zh-CN';
@@ -11,13 +12,8 @@ import { PrepChecklist } from './PrepChecklist';
 
 const t = messages.tools.freshParents;
 
-type Tab = 'quiz' | 'bag' | 'faq' | 'prep';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'quiz', label: t.tabQuiz },
-  { id: 'bag', label: t.tabBag },
-  { id: 'faq', label: t.tabFaq },
-  { id: 'prep', label: t.tabPrep },
-];
+type Tab = ParentTab | 'welcome';
+const TABS = [{ id: 'welcome', title: '迎接宝宝' }, ...parentTabs] as const;
 
 /**
  * 新手父母：题库练习 + 模拟考试，另有待产包与婴幼儿前期准备两份可勾选清单。
@@ -50,17 +46,23 @@ export function FreshParentsTool({
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  // 清单和问答可以通过地址片段直接分享
-  const [tab, setTab] = useState<Tab>('quiz');
+  // 无片段时展示“迎接宝宝”，旧链接继续直达对应功能。
+  const [tab, setTab] = useState<Tab>('welcome');
   useEffect(() => {
-    const sync = () => setTab(TABS.find((item) => '#' + item.id === window.location.hash)?.id ?? 'quiz');
+    const sync = () => {
+      const next = TABS.find(item => '#' + item.id === window.location.hash)?.id ?? 'welcome';
+      setTab(next);
+    };
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
   function openTab(next: Tab) {
     setTab(next);
-    window.history.replaceState(null, '', next === 'quiz' ? window.location.pathname : `#${next}`);
+    if (next !== tab) {
+      window.history.pushState(null, '', next === 'welcome' ? window.location.pathname : '#' + next);
+      window.scrollTo(0, 0);
+    }
   }
 
   // 每次取题加一；切分类/模式后，晚回来的旧题组不能盖掉新题组、也不能清掉正在答的进度
@@ -93,7 +95,6 @@ export function FreshParentsTool({
   const requested = useRef<typeof begin | null>(null);
   useEffect(() => {
     if (tab !== 'quiz' || requested.current === begin) return;
-    if (TABS.some(item => item.id !== 'quiz' && '#' + item.id === window.location.hash)) return;
     requested.current = begin;
     void begin();
   }, [begin, tab]);
@@ -139,10 +140,12 @@ export function FreshParentsTool({
     return { right, total: questions.length };
   }, [finished, questions, answers]);
 
+  if (tab === 'welcome') return <Arrival open={openTab} />;
+
   return (
     <div className="parents-tool flex flex-col gap-3">
       <header className="parents-heading">
-        <h1>{t.title}</h1>
+        <h1>{parentTabs.find(p => p.id === tab)?.title}</h1>
         <div role="tablist" aria-label={t.tabsLabel} className="parents-tabs border-line border-b">
           {TABS.map((item) => (
             <button
@@ -158,11 +161,11 @@ export function FreshParentsTool({
                   : 'text-muted hover:text-fg border-transparent',
               ].join(' ')}
             >
-              {item.label}
+              {item.title}
             </button>
           ))}
         </div>
-        <Link href="/products"><span aria-hidden="true">← </span>{messages.products.backToProducts}</Link>
+        <Link href="/topics/family">学做爸妈 →</Link>
       </header>
       {/* 始终在功能内容之前展示完整的医疗说明。 */}
       <aside className="parents-notice">
@@ -170,7 +173,6 @@ export function FreshParentsTool({
         <p>{t.privacy}</p>
       </aside>
 
-      <FamilyEntry />
       {tab === 'faq' && <NewbornFAQ openBag={() => openTab('bag')} />}
       {tab === 'bag' && <PrepChecklist list={HOSPITAL_BAG} />}
       {tab === 'prep' && <PrepChecklist list={BABY_PREP} />}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { topicHref } from '@/features/space/catalog';
 import { EntryCard } from '@/features/product/EntryCard';
 import { SceneSymbol, sceneStyle } from '@/features/product/SceneMark';
 import {
@@ -169,7 +170,7 @@ export default async function ProductsPage({
           <header className="on-scene-banner" style={sceneStyle(scene)}>
             <SceneSymbol scene={scene} />
             <div>
-              <h2>{scene.name}</h2>
+              <h2>{scene.name} <Link className="space-browse" href={topicHref(scene.code)}>进入主题 →</Link></h2>
               <p>
                 {scene.subtitle} · {scene.note}
               </p>

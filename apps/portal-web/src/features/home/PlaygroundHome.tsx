@@ -1,3 +1,4 @@
+import { topicHref } from '@/features/space/catalog';
 import Link from 'next/link';
 import {
   allProducts,
@@ -72,7 +73,7 @@ export function PlaygroundHome() {
             const rest = entries.length - SCENE_PREVIEW;
             return (
               <li key={scene.code} className="on-home-scene" style={sceneStyle(scene)}>
-                <Link href={'/products?scene=' + scene.code} className="on-home-scene-head">
+                <Link href={topicHref(scene.code)} className="on-home-scene-head">
                   <SceneSymbol scene={scene} />
                   <h3>{scene.name}</h3>
                   <small className="on-numeric">
@@ -88,7 +89,7 @@ export function PlaygroundHome() {
                   ))}
                   {rest > 0 && (
                     <li>
-                      <Link href={'/products?scene=' + scene.code} className="on-home-scene-rest">
+                      <Link href={topicHref(scene.code)} className="on-home-scene-rest">
                         {fill(text.sceneMore, { n: rest })}
                       </Link>
                     </li>
