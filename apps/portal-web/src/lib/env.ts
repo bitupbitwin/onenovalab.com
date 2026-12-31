@@ -34,6 +34,9 @@ const clientSchema = z.object({
   NEXT_PUBLIC_SITE_ENV: z
     .enum(['development', 'staging', 'production'])
     .default('development'),
+
+  /** 虚拟社区仅在显式开启且非 production 站点环境出现。 */
+  NEXT_PUBLIC_COMMUNITY_DEMO: z.enum(['true', 'false']).default('false'),
 });
 
 function parse<T extends z.ZodTypeAny>(schema: T, source: unknown, label: string): z.infer<T> {
@@ -57,6 +60,7 @@ export const clientEnv = parse(
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_SITE_ENV: process.env.NEXT_PUBLIC_SITE_ENV,
+    NEXT_PUBLIC_COMMUNITY_DEMO: process.env.NEXT_PUBLIC_COMMUNITY_DEMO,
   },
   '客户端',
 );

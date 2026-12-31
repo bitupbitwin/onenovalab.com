@@ -6,8 +6,8 @@ import { PlaygroundIcon as Icon } from '@/features/home/PlaygroundArt';
 import { captureInstall, isStandalone, prepareOffline } from './install';
 
 const links = [
-  ['/', '首页', 'home'], ['/community', '发现', 'compass'], ['/my#write', '记录', 'plus'],
-  ['/products', '工具', 'toolbox'], ['/my', '我的', 'person'],
+  ['/', '首页', 'home'], ['/community', '分享', 'compass'], ['/questions', '问答', 'learn'],
+  ['/topics', '主题', 'cards'], ['/my', '我的', 'person'],
 ] as const;
 
 export function MobileDock() {
@@ -27,8 +27,9 @@ export function MobileDock() {
     };
   }, []);
   const active = path === '/' || path === '/my' ? path :
-    /^\/(products|tools)(\/|$)/.test(path) ? '/products' :
-    /^\/(community|questions|life|topics)(\/|$)/.test(path) ? '/community' : '';
+    /^\/(community|life|people)(\/|$)/.test(path) ? '/community' :
+    /^\/questions(\/|$)/.test(path) ? '/questions' :
+    /^\/(topics|products|tools)(\/|$)/.test(path) ? '/topics' : '';
   return (
     <>
       {offline && <div className="pwa-offline" role="status">当前离线 · <a href="/my">查看本机记录和清单</a></div>}

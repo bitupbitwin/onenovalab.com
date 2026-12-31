@@ -57,3 +57,4 @@
 | [0023](./0023-private-family-planner.md) | 小家计划与家庭资料 | 已接受 |
 | [0024](./0024-life-spaces-and-family-journey.md) | 生活主题、个人模块与迎接宝宝 | 目录与家庭入口已实施。多人和付费仍为规划 |
 | [0025](./0025-documentation-and-routing-baseline.md) | 文档分工与实际路由范围 | 已实施，未变更运行时行为 |
+| [0026](./0026-community-models-and-browser-rehearsal.md) | 生活分享与问答分模、虚拟用户浏览器彩排 | 提议中；本地实施，生产默认关闭 |

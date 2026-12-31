@@ -7,7 +7,7 @@
 | 区域 | 放什么 | 依赖与边界 |
 | --- | --- | --- |
 | [apps/portal-web/src/app](../apps/portal-web/src/app/) | App Router 页面、路由、元数据 | URL、深链、静态生成、访问控制。括号分组不进入 URL |
-| [features](../apps/portal-web/src/features/) | 按业务组织组件、模型、存储与就近测试 | `space` 管主题和常用，`community` 管公开经历，`pwa` 管本机手记，`tools` 管工具 |
+| [features](../apps/portal-web/src/features/) | 按业务组织组件、模型、存储与就近测试 | `space` 管主题和常用，`community` 管分享与问答，`demo` 管隔离虚拟彩排，`pwa` 管真实本机手记，`tools` 管工具 |
 | [messages](../apps/portal-web/src/messages/) · [lib](../apps/portal-web/src/lib/) · [styles](../apps/portal-web/src/styles/) | 公共文案、客户端与服务端基础能力、样式 | 配置按运行环境隔离，敏感变量仅服务端读取 |
 | [public](../apps/portal-web/public/) · [private](../apps/portal-web/private/) · [pwa](../apps/portal-web/pwa/) | 公开资源、受保护课程资源、离线白名单与构建 | `private` 下是仓库内受控课程，家庭资料永远不能放这里。公开文件可直接访问 |
 | [apps/api/src](../apps/api/src/) · [tests](../apps/api/tests/) | API、Application、Domain、Infrastructure，单元与集成测试 | 注意 Docker 构建上下文、EF 迁移与旧数据 |

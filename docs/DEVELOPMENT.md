@@ -15,7 +15,7 @@
 | 产品 / Learn | 产品注册表与目录 | `slug`。同一产品可有不同形态。产品也可派生出多个模块 |
 | 常用 | 使用者 | 有序 ID 列表。顺序、入口可见性和数据权限分开处理 |
 | 手记 | 作者 | 独立 ID，可关联主题、模块。同一模块可有多条记录 |
-| 公开经历 | 当前由站点维护 | 站内记录与示例标明来源。社区与问题页复用公开数据 |
+| 公开经历与问答 | 分享、问题、回答分别建模 | 生活分享与问答只用稳定 ID 关联；虚拟内容受 ADR-0026 双重开关约束 |
 
 **导航不用复制数据。** 例如房贷计算器同时出现在管好钱包和新房安家，用同一个模块 ID。学做爸妈中「迎接宝宝」和「小家计划」并列，账本与手册仍共用家庭文档。更多见[家庭规格](prd/family.md)。
 
@@ -25,10 +25,10 @@
 
 | 公共路径或场景 | 先看哪里 | 修改时联查 |
 | --- | --- | --- |
-| `/`、站点导航 | `app/(site)`、`features/home`、`features/community/Journal.tsx`、`messages/zh-CN.ts` | 搜索词、移动导航、入口名称、分享落地 |
+| `/`、站点导航 | `app/(site)`、`features/home/PlaygroundHome.tsx`、`features/shared/SiteShell.tsx` | 搜索复用 `community/search.ts`，检查移动导航与分享落地 |
 | `/topics`、`/topics/[topic]` | [主题与模块](../apps/portal-web/src/features/space/catalog.ts)、`space/Modules.tsx`、`space/TopicPage.tsx` | 主题页静态参数、别名、`app/sitemap.ts`、会话和隐藏入口 |
 | `/my` | `features/pwa/Notebook.tsx`、`features/space/usePins.ts`、[偏好存储](../apps/portal-web/src/features/space/preferences.ts)、[手记格式](../apps/portal-web/src/features/pwa/notes.ts) | 旧分类、导出导入、并发冲突、空列表 |
-| `/community`、`/questions`、`/life` | `features/community/stories.ts`、`StoryBoard.tsx`、`features/life` | 试写仅预览。区分站长时间线、示例、收藏与私人手记 |
+| `/community`、`/questions`、`/people`、`/life` | `features/community/content.ts`、`demo-stories.ts`、`demo-questions.ts`、`features/demo`、`features/life` | 分享与问答分模；虚拟详情受双重开关保护，站长时间线与私人手记独立 |
 | `/products`、`/tools/[slug]`、`/downloads` | `features/product/catalog.ts`、`messages/zh-CN.ts`、`features/integrations/catalog.ts`、`features/download` | 可用状态、详情、直达、下载与许可 |
 | `/learn`、`/learn/[module]` | `features/learn`、`app/(module)`、`app/learn-modules` | 公开资源和受保护资源分离，检查直接访问和学习进度 |
 | `/tools/fresh-parents` 与 `/family` 子页 | `features/space/Arrival.tsx`、[新手父母](../apps/portal-web/src/features/tools/fresh-parents/)、`features/owner` | 公开工具、站长门禁、本机记录、家庭 API |
@@ -48,7 +48,8 @@
 | 访客常用 | 本机 `onenova-pins-v1`，首次为空 | 不自动导入站长空间。未知 ID 保留，显示时重新过滤 |
 | 站长常用 | `/api/v1/me/progress/life-pins-v1` | 仅同步入口 ID。写前读版本，跨设备同时写仍可能后写覆盖 |
 | 手记 | 本机 `onenova-private-notes-v1`，备份按 ID 合并 | 同 ID 本机优先，保存前校验冲突。清浏览器、换设备或换域名都可能看不到 |
-| 社区试写、收藏 | 试写随弹窗关闭清空，收藏存本机 | 试写没有发布接口。共用浏览器需提醒本机可见性 |
+| 社区旧试写、收藏 | 旧试写随弹窗关闭清空，旧收藏存本机 | 只为兼容已有本机记录；不得混入新问答模型 |
+| 虚拟社区彩排 | `onenova.community.demo.v2`，仅本机、按人物隔离 | 读取失败停止写入；不改真实手记、收藏、常用或家庭数据。开关见[社区规格](prd/community.md) |
 | 学习 | 各模块按自身配置保存或同步 | PID、FRA 仅站长可见，文件也要鉴权；不要移入 public |
 | 家庭规划、账本、手册 | `GET/PUT /api/v1/me/family`，一份带版本的加密文档 | 站长登录，无家庭口令。冲突先导出，保留密钥，详见[家庭规格](prd/family.md) |
 
@@ -69,6 +70,18 @@ pnpm dev
 ```
 
 访问 <http://localhost:3000/topics>。仅运行前端时，依赖 API 的功能无法完整验证。不要同时在同一工作树运行 `next dev` 与 `next build`。
+
+虚拟用户彩排使用虚构数据，不需要 API 或数据库：
+
+```bash
+NEXT_PUBLIC_SITE_ENV=development NEXT_PUBLIC_COMMUNITY_DEMO=true pnpm --filter portal-web dev
+```
+
+生产配置保持 `NEXT_PUBLIC_COMMUNITY_DEMO=false`。不要在同一工作树一边运行开发服务器一边构建；完整彩排任务见[社区规格](prd/community.md)。
+
+彩排数据包括 24 篇虚拟分享、12 个问题、24 条回答、20 条评论或追问、8 条后续，另有 2 篇官方站长分享。`DemoProvider` 提供本机发布、提问、回答、追问、后续、解决、收藏、表态、模块管理与恢复；公开查询在 `features/community/content.ts`，统一搜索在 `features/community/search.ts`。搜索关键词与分类恢复只使用 `sessionStorage`，不是内容存储。二次复核见[独立小结](reviews/community-recheck-summary-2026-12-31.md)。
+
+Windows 本机若出现 standalone 整理阶段的 `ENOENT ... symlink`，先区分编译/静态生成成功与完整构建失败，检查 pnpm 依赖链接及 Next standalone 复制，不要据此修改生产配置。阶段 0 已在隔离 Linux 使用冻结锁文件完成生产和演示完整构建，分别为 107/107、147/147 页，并通过生产 standalone 冒烟；Windows 本机问题仍单独保留。GitHub Actions、Docker 和后端集成测试不能由该结果替代，详见[社区彩排验收报告](reviews/community-rehearsal-2026-12-31.md)。
 
 ### 联调 API
 
@@ -138,4 +151,4 @@ python3 -m unittest discover -s services/tool-worker -p 'test_*.py'
 
 ## 6. 以后扩展
 
-先保持现有单站和模块化后端。引入多人时优先替换身份与数据归属，再迁移偏好与手记。公开版本与私人原稿分开。搜索、推荐和主题页只读取可公开版本。收费独立建权益和交易记录。具体顺序、取舍及必须先讨论的事项见[产品方向](product-direction-and-commercialization.md)和 [ADR-0024](adr/0024-life-spaces-and-family-journey.md)。
+先保持现有单站和模块化后端。引入多人时优先替换身份与数据归属，再迁移偏好与手记。公开版本与私人原稿分开。搜索、推荐和主题页只读取可公开版本。收费独立建权益和交易记录。具体顺序、取舍及必须先讨论的事项见[产品方向](product-direction-and-commercialization.md)、[ADR-0024](adr/0024-life-spaces-and-family-journey.md)和[社区彩排边界](adr/0026-community-models-and-browser-rehearsal.md)。

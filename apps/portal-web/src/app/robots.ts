@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/account', '/internal', '/api'] }],
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/account', '/internal', '/api', '/questions', '/people'] }],
     sitemap: `${clientEnv.NEXT_PUBLIC_SITE_URL}/sitemap.xml`,
   };
 }

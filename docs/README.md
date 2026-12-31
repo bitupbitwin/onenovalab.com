@@ -11,6 +11,7 @@
 | 新人如何复现、排错和交接 | [交接手册](HANDOFF.md) · [任务模板](templates/handoff.md) | 交付方式或故障处理改变 |
 | 产品叫什么，如何接入 | [注册表](product-registry.md) · [词典](naming-dictionary.md) · [接入步骤](product-integration-plan.md) | 名称、slug、主题、入口或交付方式变更 |
 | 学做爸妈怎么验收 | [家庭功能规格](prd/family.md) | 计算口径、数据、交互、权限调整 |
+| 分享与问答如何分模、彩排 | [社区规格](prd/community.md) · [ADR-0026](adr/0026-community-models-and-browser-rehearsal.md) · [二次复核](reviews/community-recheck-summary-2026-12-31.md) | 内容模型、演示开关、人物或浏览器存储变化 |
 | 为什么这样选 | [架构决策](adr/README.md) | 重大取舍写新 ADR，旧记录标明替代范围 |
 | 版本和发布怎么核对 | [技术版本](technology-version-matrix.md) · [运行手册](runbook/README.md) | 依赖、环境、CI、回滚方式变更 |
 | 旧方案、审查和历史证据在哪里 | [归档索引](archive/README.md) · [审计](audit/) · [评审](reviews/) · [设计稿](design/) | 历史资料标日期，避免当成当前计划 |

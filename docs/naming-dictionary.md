@@ -145,8 +145,11 @@ onenovalab.com/                       首页
 onenovalab.com/topics                 主题广场
 onenovalab.com/topics/<topic>         主题页
 onenovalab.com/my                     个人入口与本机手记
-onenovalab.com/community              公开经历及示例
-onenovalab.com/questions              按问题查找
+onenovalab.com/community              生活分享列表（经历 / 解决办法 / 用后反馈）
+onenovalab.com/community/<story>      生活分享详情
+onenovalab.com/questions              互助问答列表
+onenovalab.com/questions/<question>   问题及其回答
+onenovalab.com/people/<persona>       虚拟人物主页（仅演示环境，不索引）
 onenovalab.com/life                   站长人生记录
 onenovalab.com/tools/<slug>           工具与专用子路径
 onenovalab.com/products               产品中心
@@ -251,6 +254,7 @@ onenovalab.com/internal/**            前端基础设施端点（Nginx deny，�
 | `NEXT_PUBLIC_API_BASE_URL` | 浏览器调用（同源） | `/api` |
 | `NEXT_PUBLIC_SITE_URL` | 站点绝对地址（SEO/OG） | `https://onenovalab.com` |
 | `NEXT_PUBLIC_SITE_ENV` | 环境标识 | `production` \| `staging` \| `development` |
+| `NEXT_PUBLIC_COMMUNITY_DEMO` | 虚拟社区彩排开关 | 仅 `true` 且站点环境非 `production` 时生效；默认 `false`，见 ADR-0026 |
 | `TZ` | 时区 | 后端 `UTC`，前端 `Asia/Shanghai` |
 | `ARK_PLAN_API_KEY` | **[SECRET]** 火山方舟 Agent Plan 密钥 | 只放服务端；留空则 AI 功能安全降级 |
 | `AI_QUOTA_INTERNAL_TOKEN` | **[SECRET]** 宠物工坊配额内部 API 令牌 | `api.env` 与 `portal-web.env` 同值；至少 32 字符，留空则图像生成关闭 |

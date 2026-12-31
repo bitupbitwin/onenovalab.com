@@ -7,17 +7,12 @@ import { OwnerMenu } from '@/features/owner/OwnerMenu';
 import { MobileDock } from '@/features/pwa/MobileDock';
 import { MobileMenu } from './MobileMenu';
 
-// ADR-0018：实验室还是空的，先从主导航撤下（页面与页脚入口保留）；新增人生记录
+// 社区主导航保持四个清晰任务；产品、学习与下载仍从主题、页脚和既有 URL 进入。
 const NAV_ITEMS = [
-  { href: '/', label: messages.nav.home },
+  { href: '/community', label: '生活分享' },
+  { href: '/questions', label: '互助问答' },
   { href: '/topics', label: '主题广场' },
-  { href: '/life', label: messages.nav.life },
-  { href: '/community', label: messages.nav.community },
-  { href: '/questions', label: messages.nav.questions },
-  { href: '/products', label: messages.nav.products },
-  { href: '/learn', label: messages.nav.learn },
-  { href: '/downloads', label: messages.nav.downloads },
-  { href: '/about', label: messages.nav.about },
+  { href: '/my', label: '我的空间' },
 ] as const;
 
 const FOOTER_GROUPS = [
@@ -78,7 +73,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             ))}
           </ul>
           <div className="on-site-nav-actions">
-            <Link className="my-desktop" href="/my">我的</Link>
             <OwnerMenu loginLabel={messages.nav.login} />
             <MobileMenu label={messages.nav.openMenu} items={NAV_ITEMS} />
           </div>

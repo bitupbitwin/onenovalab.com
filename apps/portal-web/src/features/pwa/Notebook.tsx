@@ -212,7 +212,7 @@ export function Notebook() {
         </article>)}
       </section>
       <section className="my-panel my-bookmarks">
-        <div className="my-line"><h2>我的收藏 · {saved.length}</h2><a href="/community">去发现 →</a></div>
+        <div className="my-line"><h2>我的收藏 · {saved.length}</h2><Link href="/community">去发现 →</Link></div>
         {!saved.length && <p className="my-tip">点生活故事旁的收藏图标，就能在这里找到它。</p>}
         {saved.map(s => <details key={s.id}>
           <summary>{s.title}</summary><p>{s.result}</p>{s.later && <p>{s.later}</p>}<a href={s.href}>{s.related} →</a>
