@@ -1,3 +1,4 @@
+import { checkCommunity } from './check-community.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 
 // Build from static public pages only. Never include the whole Next output or RSC payloads.
@@ -15,6 +16,7 @@ for (const path of pages) {
   if (!assets.length) throw Error('Missing Next assets for ' + path);
   for (const [, url] of assets) paths.add(url);
 }
+if (process.env.NEXT_PUBLIC_SITE_ENV === 'production') await checkCommunity(paths);
 const version = (await readFile('.next/BUILD_ID', 'utf8')).trim();
 const template = await readFile('pwa/worker.js', 'utf8');
 await writeFile('public/sw.js', template.replace('/* BUILD */null', JSON.stringify({ version, paths: [...paths] })));

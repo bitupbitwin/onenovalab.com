@@ -35,7 +35,7 @@
 - `Story` 只表示经历、解决办法、用后反馈及其后续；`Question` 独立拥有多个 `Answer`、补充追问、解决状态和最终结果。
 - 问题状态为等待回答、已有回答、已解决。回答属于问题，不得改写成分享；关联分享与关联问题只用稳定 ID。
 - 分享详情包括正文、作者、主题、后续、讨论、关联问题与相关模块；问题详情包括多个回答、追问、有帮助回答和解决结果。
-- 站长公开内容与虚拟人物内容采用不同作者标识；旧 `stories.ts` 只保留已有本机记录兼容，不再作为两套列表的共同数据源。
+- 站长公开内容与虚拟人物内容采用不同作者标识；旧 `stories.ts` 仅供历史兼容测试，不再作为两套列表的共同数据源。
 
 ## 4. 统一搜索
 
@@ -51,7 +51,7 @@ NEXT_PUBLIC_SITE_ENV=development NEXT_PUBLIC_COMMUNITY_DEMO=true pnpm --filter p
 
 Windows PowerShell 可先为当前进程设置 `$env:NEXT_PUBLIC_SITE_ENV='development'` 和 `$env:NEXT_PUBLIC_COMMUNITY_DEMO='true'`，再启动开发服务器。也可以在非生产站点环境构建后 `start`。
 
-- 默认关闭。只有 `NEXT_PUBLIC_COMMUNITY_DEMO=true` 且 `NEXT_PUBLIC_SITE_ENV` 不是 `production` 才生效；不能通过 URL 参数开启。
+- 默认关闭。只有 `NEXT_PUBLIC_COMMUNITY_DEMO=true` 且 `NEXT_PUBLIC_SITE_ENV` 明确为 `development` 或 `staging` 才生效；不能通过 URL 参数开启。
 - 关闭时生活分享仅保留官方站长内容，问答为空并说明尚未开放，虚拟分享、问题详情和人物主页返回 404，搜索不返回虚拟条目。
 - 关闭方法：停止开发服务器，移除 `NEXT_PUBLIC_COMMUNITY_DEMO` 或设为 `false`，然后重新启动。生产模板必须保持 `false`。
 - 演示业务状态只写入 `localStorage` 的 `onenova.community.demo.v2`，默认身份为 `visitor`。普通访客只读，不收藏、表态或发布。
@@ -59,6 +59,12 @@ Windows PowerShell 可先为当前进程设置 `$env:NEXT_PUBLIC_SITE_ENV='devel
 - 只有作者可以添加后续、选择有帮助回答、标记解决或删除本人创建的内容；只有当前人物的演示空间显示其收藏。移除演示模块不删除分享、问题或回答。
 - 读取或写入失败必须提示并停止写入，不得静默用空状态覆盖。重置前需确认，只将演示键恢复为初始状态，不触碰真实手记、真实收藏、真实常用模块或家庭资料。
 - 真实手记 `onenova-private-notes-v1`、真实常用 `onenova-pins-v1`、站长会话和家庭 API 均不复用演示键，演示身份不是服务端身份。
+
+### 旧入口和收藏兼容
+
+- 正式版从首页、分享卡片及详情可收藏到本机，在「我的空间」可取消。读写沿用 v1 键和旧 ID，按别名去重，未知记录保留，读取失败不回写。演示人物的收藏保持独立。
+- `?story=budget` 与 `?story=model-y` 定位官方分享，`?story=newborn` 转到新生儿问答。已下线的旧示例仅为已有收藏保留关联工具，不还原虚拟原文。
+- 切换人物、退回访客或恢复初始演示时清空未提交的发布、解答、追问、解决结果、评论、后续和模块选择。已保存的其他人物数据仅在明确恢复初始演示时重置。
 
 ## 6. 验收
 

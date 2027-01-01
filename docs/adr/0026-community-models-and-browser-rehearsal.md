@@ -32,9 +32,11 @@
 
 ### 3. 构建与运行双重门槛
 
-只有 `NEXT_PUBLIC_COMMUNITY_DEMO=true` 且 `NEXT_PUBLIC_SITE_ENV` 不是 `production` 时才展示虚拟内容。即使生产误设开关为 `true`，代码仍拒绝输出虚拟人物、问答和互动。
+只有 `NEXT_PUBLIC_COMMUNITY_DEMO=true` 且 `NEXT_PUBLIC_SITE_ENV` 明确为 `development` 或 `staging` 时才展示虚拟内容。即使生产误设开关为 `true`，代码仍拒绝输出虚拟人物、问答和互动。
 
 关闭时：站长公开分享保留；问题列表显示未正式开放；虚拟详情和人物主页不生成；搜索不返回虚拟条目。生产环境全站可索引配置中继续排除 `/questions`、`/people`，各演示详情另设 `noindex`。
+
+构建时所有虚构资料统一经过 `@/features/community/rehearsal`。关闭演示时替换为空数据模块，避免在客户端或离线包里包含正文。界面隐藏和详情页 404 仍须保留。生产构建在生成离线包前检查静态文件、页面和路径。表单按当前人物及内容 ID 隔离，切换时清理未提交状态。
 
 ### 4. 信息架构
 

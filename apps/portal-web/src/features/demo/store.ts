@@ -1,5 +1,5 @@
 import type { Answer, DemoComment, Question, Story, StoryUpdate } from '@/features/community/types';
-import { personas } from '@/features/community/personas';
+import { personas } from '@/features/community/rehearsal';
 import { spaceModules, topicById } from '@/features/space/catalog';
 
 export type PersonaId = (typeof personas)[number]['id'];

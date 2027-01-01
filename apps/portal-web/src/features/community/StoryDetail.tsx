@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { LocalBookmark } from './LocalBookmark';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Avatar } from './Avatar';
@@ -8,7 +9,13 @@ import { authorOf, storyKindNames } from './content';
 import { useDemo } from '@/features/demo/DemoProvider';
 import type { Story } from './types';
 
-export function StoryDetail({ story: input, storyId }: { story?: Story; storyId?: string }) {
+export function StoryDetail(props: { story?: Story; storyId?: string }) {
+  const { state } = useDemo();
+  // Remount only the editor on identity/content changes, including reset to visitor.
+  return <StoryDetailView key={state.activePersonaId + ':' + (props.story?.id ?? props.storyId)} {...props} />;
+}
+
+function StoryDetailView({ story: input, storyId }: { story?: Story; storyId?: string }) {
   const demo = useDemo();
   const router = useRouter();
   const [draft, setDraft] = useState('');
@@ -46,6 +53,7 @@ export function StoryDetail({ story: input, storyId }: { story?: Story; storyId?
           <button type="button" aria-pressed={demo.actor.bookmarks.includes(key)} onClick={() => demo.toggleBookmark(key)}>{demo.actor.bookmarks.includes(key) ? '已收藏' : '收藏'}</button>
         </> : <p>普通访客可查看完整内容。选择虚拟人物后才能收藏、表态或讨论。</p>}
       </div>}
+      {story.official && !demo.enabled && <div className="community-reactions"><LocalBookmark id={story.id} /></div>}
       {story.official && <p className="community-official-note">这是站长公开记录，不使用虚拟点赞或讨论。<Link href={story.sourceHref!}>阅读完整原文 →</Link></p>}
       {owner && !story.official && <section className="community-owner-tools"><h2>作者后续</h2><p>只有当前演示作者可以给自己的分享添加后续；移除模块不会删除这段经历。</p><label htmlFor="story-update">补充一段时间后的结果</label><textarea id="story-update" rows={4} maxLength={3000} value={updateDraft} onChange={event => setUpdateDraft(event.target.value)} /><button type="button" disabled={!updateDraft.trim() || !demo.canInteract} onClick={submitUpdate}>保存后续结果</button>
         {deletable && <button className="community-danger" type="button" onClick={() => { if (confirm('只删除这条由当前人物创建的本机演示分享？')) { if (demo.deleteStory(story.id)) router.push('/community'); } }}>删除本机演示分享</button>}

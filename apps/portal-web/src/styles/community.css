@@ -57,7 +57,7 @@
 .story-card h3 { margin:5px 0 5px; font-size:18px; line-height:1.45; }
 .story-card h3 a:hover { color:var(--on-color-brand); text-decoration:underline; }
 .story-card-copy p { color:var(--community-muted); font-size:13px; line-height:1.7; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.community-card-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid #eee9e2; color:var(--community-muted); font-size:11.5px; }
+.community-card-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid #eee9e2; color:var(--community-muted); font-size:11.5px; }
 .community-card-actions>div { display:flex; gap:4px; }
 .community-card-actions button,.community-reactions button { min-height:32px; padding:4px 9px; border-radius:9px; cursor:pointer; }
 .community-card-actions button:hover,.community-reactions button:hover { background:#f5eee5; }

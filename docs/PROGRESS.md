@@ -2,6 +2,10 @@
 
 核查日期为 2026-12-31；2027-01-01 复核待办。功能基线为 [ce15f46](https://github.com/bitupbitwin/onenovalab.com/commit/ce15f4645ee49c17e40cfe86e6b4c4429f8cb1f8)。以下记录功能与证据，最新 main 和生产部署分别以 GitHub 提交及实际部署步骤为准。文档提交无需更新生产镜像版本。
 
+## PR #48 社区彩排修订
+
+2027-01-01 在彩排分支修复跨身份草稿、首页家电入口、生产包包含演示样本、正式收藏和历史分享链接。验证方法见[交接手册](HANDOFF.md)。生产状态另核实，本次没有合并或部署。主题广场综合搜索与正文编辑器仍为后续工作。
+
 ## 已核实
 
 | 范围 | 结论 | 依据 |
@@ -13,7 +17,7 @@
 | 内容与身份 | 有公开站内记录、示例、试写预览、本机手记和站长登录。站长常用同步，访客常用保存在浏览器 | [开发总纲](DEVELOPMENT.md) · [ADR-0019](adr/0019-owner-login-and-learn-progress-sync.md) |
 | 家庭资料 | 无第二套口令。规划、账本、手册仅站长读写，有版本冲突保护。自行消费的三餐、退货、医院付款单列 | [家庭规格](prd/family.md) · [ADR-0023](adr/0023-private-family-planner.md) |
 | 产品与学习 | 产品配置有 30 个目录条目，公开 Learn 有 8 项，另有 2 项站长专属。数量不代表逐项可用或已验收 | [注册表与对账差异](product-registry.md) · [私有学习配置](../apps/portal-web/src/features/learn/private-modules.ts) |
-| 本地社区彩排 | `feat/community-rehearsal` 已完成分享/问答分模、四人物完整数据集、本机演示流程、首页/搜索/人物页/关于页改造及浏览器彩排；二次复核补齐搜索分类恢复并校正一处内容口径。干净 Linux 的生产与演示完整构建、生产 standalone 冒烟均通过；Windows 本机 standalone 仍失败。提交、PR 与 CI 结果以对应 PR 为准，后端/PostgreSQL 集成测试待 PR 验证。尚未合并或部署 | [社区规格](prd/community.md) · [ADR-0026](adr/0026-community-models-and-browser-rehearsal.md) · [验收与截图](reviews/community-rehearsal-2026-12-31.md) · [二次复核](reviews/community-recheck-summary-2026-12-31.md) |
+| 本地社区彩排 | `feat/community-rehearsal` 已完成分享/问答分模、四人物完整数据集、本机演示流程、首页/搜索/人物页/关于页改造及浏览器彩排；二次复核补齐搜索分类恢复并校正一处内容口径。干净 Linux 的生产与演示完整构建、生产 standalone 冒烟均通过；Windows 本机 standalone 仍失败。首版 CI 含后端和 PostgreSQL 集成测试通过，后续以 PR 最新提交的检查为准。尚未合并或部署 | [社区规格](prd/community.md) · [ADR-0026](adr/0026-community-models-and-browser-rehearsal.md) · [验收与截图](reviews/community-rehearsal-2026-12-31.md) · [二次复核](reviews/community-recheck-summary-2026-12-31.md) |
 
 ## 待办与决策
 

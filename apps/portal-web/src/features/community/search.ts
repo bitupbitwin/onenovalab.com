@@ -3,7 +3,7 @@ import { spaceModules, topicTerms, topics } from '@/features/space/catalog';
 import type { SpaceModule } from '@/features/space/catalog';
 import { publicQuestions, publicStories } from './content';
 import { isCommunityDemoEnabled } from '@/features/demo/config';
-import { personas, personaById } from './personas';
+import { personas, personaById } from '@/features/community/rehearsal';
 import type { Question, Story } from './types';
 
 export type SearchResult = {

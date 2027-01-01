@@ -1,7 +1,24 @@
+import path from 'node:path';
+import { demoAllowed } from './src/features/demo/policy';
 import type { NextConfig } from 'next';
 import { HIDDEN_LEARN_MODULES } from './src/features/learn/hidden-modules';
 
+const includeDemo = demoAllowed(process.env.NEXT_PUBLIC_COMMUNITY_DEMO, process.env.NEXT_PUBLIC_SITE_ENV);
+const fixtures = '@/features/community/rehearsal';
+const emptyFixtures = './src/features/community/empty-rehearsal.ts';
+
 const nextConfig: NextConfig = {
+  // Exclude seed data from both client and server graphs, including PWA chunks.
+  webpack(config, { webpack }) {
+    // Replace before tsconfig's @/* resolver can load the real module.
+    if (!includeDemo) {
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        /^@\/features\/community\/rehearsal$/, path.resolve(__dirname, emptyFixtures),
+      ));
+    }
+    return config;
+  },
+  turbopack: { resolveAlias: includeDemo ? {} : { [fixtures]: emptyFixtures } },
   // standalone 产出只含运行时所需文件，运行镜像不含 node_modules 全量与构建工具。
   // 这是 300 MB 容器限额下能跑起来的前提（技术实施方案 §5.5、ADR-0003）。
   output: 'standalone',

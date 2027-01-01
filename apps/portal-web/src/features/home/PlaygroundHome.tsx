@@ -11,7 +11,7 @@ const entries = [
   { title: '买房装修', detail: '预算、设计与入住', href: '/topics/home' },
   { title: '徐州半马', detail: '报名、训练与恢复', href: '/topics/sport' },
   { title: '电动车', detail: '选车、充电与长期用车', href: '/topics/car' },
-  { title: '家电清单', detail: '尺寸、顺序与真实反馈', href: '/tools/appliances' },
+  { title: '家电清单', detail: '尺寸、顺序与真实反馈', href: '/life/new-home' },
   { title: 'AI 工具', detail: '工作流与订阅取舍', href: '/topics/ai' },
   { title: '工具广场', detail: '按生活问题找工具', href: '/products' },
   { title: '下载中心', detail: '可带走的实用文件', href: '/downloads' },

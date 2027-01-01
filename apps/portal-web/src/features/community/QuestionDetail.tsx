@@ -13,7 +13,13 @@ function AnswerStage({ authorId }: { authorId: string }) {
   return <>{'stage' in author ? author.stage : '虚拟人物'}</>;
 }
 
-export function QuestionDetail({ question: input, questionId }: { question?: Question; questionId?: string }) {
+export function QuestionDetail(props: { question?: Question; questionId?: string }) {
+  const { state } = useDemo();
+  // Remount only the editor on identity/content changes, including reset to visitor.
+  return <QuestionDetailView key={state.activePersonaId + ':' + (props.question?.id ?? props.questionId)} {...props} />;
+}
+
+function QuestionDetailView({ question: input, questionId }: { question?: Question; questionId?: string }) {
   const demo = useDemo();
   const router = useRouter();
   const [draft, setDraft] = useState('');

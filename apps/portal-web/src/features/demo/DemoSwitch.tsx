@@ -1,6 +1,6 @@
 'use client';
 
-import { personas } from '@/features/community/personas';
+import { personas } from '@/features/community/rehearsal';
 import { useDemo } from './DemoProvider';
 import { Avatar } from '@/features/community/Avatar';
 

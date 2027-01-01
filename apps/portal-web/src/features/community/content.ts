@@ -1,8 +1,6 @@
 import { isCommunityDemoEnabled } from '@/features/demo/config';
-import { demoQuestions } from './demo-questions';
-import { demoStories } from './demo-stories';
+import { demoQuestions, demoStories, personaById } from '@/features/community/rehearsal';
 import { officialStories } from './official';
-import { personaById } from './personas';
 import type { Question, Story } from './types';
 
 export function publicStories(includeDemo = isCommunityDemoEnabled): readonly Story[] {

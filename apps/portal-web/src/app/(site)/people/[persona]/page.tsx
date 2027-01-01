@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { personas, personaById } from '@/features/community/personas';
+import { personas, personaById } from '@/features/community/rehearsal';
 import { PersonaProfile } from '@/features/community/PersonaProfile';
 import { DemoSwitch } from '@/features/demo/DemoSwitch';
 import { CommunityTabs } from '@/features/community/Journal';

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { LocalBookmark } from './LocalBookmark';
 import { authorOf, storyKindNames } from './content';
 import { useDemo } from '@/features/demo/DemoProvider';
 import { Avatar } from './Avatar';
@@ -34,6 +35,7 @@ export function StoryCard({ story: input }: { story: Story }) {
         <button type="button" aria-pressed={bookmarked} onClick={() => demo.toggleBookmark(key)}>{bookmarked ? '已收藏' : '收藏'}</button>
       </div>}
       {!story.official && demo.enabled && !demo.canInteract && <small>访客只读 · 选择人物可互动</small>}
+      {story.official && !demo.enabled && <LocalBookmark id={story.id} />}
       {story.official && <Link href={href}>阅读站长原文 →</Link>}
     </footer>
   </article>;

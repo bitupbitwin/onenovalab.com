@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { personas } from '@/features/community/personas';
+import { personas } from '@/features/community/rehearsal';
 import { publicQuestions, publicStories } from '@/features/community/content';
 import type { Answer, DemoComment, Question, Story, StoryKind, StoryUpdate } from '@/features/community/types';
 import { spaceModules, topicById, type TopicId } from '@/features/space/catalog';
@@ -56,8 +56,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setError('演示数据读取失败，已暂停写入。可刷新重试，或明确选择恢复初始演示数据。');
     }
     const sync = (event: StorageEvent) => {
-      if (event.key !== demoStorageKey || !event.newValue) return;
-      try { setState(decodeDemoState(event.newValue)); setError(''); } catch { setError('其他页面的演示数据格式无法读取。'); }
+      if (event.key !== demoStorageKey && event.key !== null) return;
+      if (event.newValue === null) { setState(emptyDemoState()); setError(''); setReady(true); return; }
+      try { setState(decodeDemoState(event.newValue)); setReady(true); setError(''); } catch { setError('其他页面的演示数据格式无法读取。'); }
     };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
@@ -104,6 +105,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     if (!activePersona) return;
     commit({ ...state, actors: { ...state.actors, [activePersona.id]: update(actor) } });
   }
+  function canLink(id: string | undefined) {
+    return id === undefined || (actor.modules.includes(id) && publicModule(id));
+  }
   function owns(authorId: string) { return !!activePersona && activePersona.id === authorId; }
 
   const value: DemoContextValue = {
@@ -129,7 +133,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     addStory(input) {
       const body = paragraphs(input.body);
       if (!canInteract || !input.title.trim() || input.title.length > 160 || !body.length || body.some(part => part.length > 3000) ||
-          !topicById(input.topic) || (input.moduleId && !publicModule(input.moduleId))) return undefined;
+          !topicById(input.topic) || !canLink(input.moduleId)) return undefined;
       const id = 'local-story-' + crypto.randomUUID();
       const row: Story = {
         id, title: input.title.trim(), summary: input.summary.trim() || body[0]!.slice(0, 140), body,
@@ -141,7 +145,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     addQuestion(input) {
       const details = paragraphs(input.details);
       if (!canInteract || !input.title.trim() || input.title.length > 180 || !details.length || !topicById(input.topic) ||
-          (input.moduleId && !publicModule(input.moduleId))) return undefined;
+          !canLink(input.moduleId)) return undefined;
       const id = 'local-question-' + crypto.randomUUID();
       const row: Question = {
         id, title: input.title.trim(), details, topic: input.topic, stage: activePersona!.stage,

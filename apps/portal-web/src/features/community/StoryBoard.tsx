@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { personas } from './personas';
+import { personas } from '@/features/community/rehearsal';
 import { StoryCard } from './StoryCard';
 import { Avatar } from './Avatar';
 import { DemoComposer } from './DemoComposer';

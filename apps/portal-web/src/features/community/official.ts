@@ -10,7 +10,7 @@ export const officialStories: readonly Story[] = [
     body: ['两次表显只差 1 公里，但记录里没有两次的电量百分比、气温和测量条件。单凭这两个数字，无法判断电池容量变化。', '下一次记录会一起保留日期、总里程、电量百分比和表显续航，并把固定观察与单次实测分开。'],
   },
   {
-    id: 'official-new-home', aliases: ['new-home'], kind: 'solution', topic: 'home', stage: '新房安家',
+    id: 'official-new-home', aliases: ['new-home', 'budget'], kind: 'solution', topic: 'home', stage: '新房安家',
     authorId: 'owner', publishedAt: '2026-12-12', likeCount: 0, comments: [], official: true,
     title: '新房安家，先算一遍全屋家电', sourceHref: '/life/new-home',
     summary: '把家电清单当作采购方案：先看钱花在哪里，再按装修进度确认尺寸、搬运和安装条件。',

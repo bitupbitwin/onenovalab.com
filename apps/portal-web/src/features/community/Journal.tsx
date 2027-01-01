@@ -17,6 +17,7 @@ export function CommunityPage({ params }: { params: Record<string, unknown> }) {
   const storyParam = typeof params.story === 'string' ? params.story : '';
   const story = storyParam ? storyById(storyParam) : undefined;
   if (story) return <div className="site-page community-page"><DemoSwitch /><CommunityTabs current="stories" /><StoryDetail story={story} /></div>;
+  if (storyParam) return <div className="site-page community-empty"><h1>这篇分享已不可用</h1><Link href="/community">查看生活分享</Link></div>;
   return <div className="site-page community-page">
     <DemoSwitch />
     <header className="community-masthead"><div><span className="on-eyebrow on-eyebrow-cjk">生活分享</span><h1>把走过的弯路，讲成别人能参考的经历</h1><p>看一段真实过程、一种解决办法，或一次使用后的修正。提问请到独立的互助问答。</p></div><CommunitySearch compact /></header>

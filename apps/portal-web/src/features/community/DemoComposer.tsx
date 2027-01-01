@@ -6,7 +6,13 @@ import { useDemo } from '@/features/demo/DemoProvider';
 import { spaceModules, topics, type TopicId } from '@/features/space/catalog';
 import type { StoryKind } from './types';
 
-export function DemoComposer({ mode }: { mode: 'story' | 'question' }) {
+export function DemoComposer(props: { mode: 'story' | 'question' }) {
+  const { state } = useDemo();
+  // Remount only the editor on identity/content changes, including reset to visitor.
+  return <DemoComposerView key={state.activePersonaId + ':' + (props.mode)} {...props} />;
+}
+
+function DemoComposerView({ mode }: { mode: 'story' | 'question' }) {
   const demo = useDemo();
   const router = useRouter();
   const [open, setOpen] = useState(false);

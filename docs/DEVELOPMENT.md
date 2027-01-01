@@ -48,7 +48,7 @@
 | 访客常用 | 本机 `onenova-pins-v1`，首次为空 | 不自动导入站长空间。未知 ID 保留，显示时重新过滤 |
 | 站长常用 | `/api/v1/me/progress/life-pins-v1` | 仅同步入口 ID。写前读版本，跨设备同时写仍可能后写覆盖 |
 | 手记 | 本机 `onenova-private-notes-v1`，备份按 ID 合并 | 同 ID 本机优先，保存前校验冲突。清浏览器、换设备或换域名都可能看不到 |
-| 社区旧试写、收藏 | 旧试写随弹窗关闭清空，旧收藏存本机 | 只为兼容已有本机记录；不得混入新问答模型 |
+| 正式版分享收藏 | 浏览器本机 `onenova-stories-saved-v1` | 支持收藏和取消，兼容旧 ID。读取出错不覆盖，与彩排分开 |
 | 虚拟社区彩排 | `onenova.community.demo.v2`，仅本机、按人物隔离 | 读取失败停止写入；不改真实手记、收藏、常用或家庭数据。开关见[社区规格](prd/community.md) |
 | 学习 | 各模块按自身配置保存或同步 | PID、FRA 仅站长可见，文件也要鉴权；不要移入 public |
 | 家庭规划、账本、手册 | `GET/PUT /api/v1/me/family`，一份带版本的加密文档 | 站长登录，无家庭口令。冲突先导出，保留密钥，详见[家庭规格](prd/family.md) |
@@ -120,6 +120,8 @@ local_stack stop
 主站构建上下文是仓库根，API 是 `apps/api`。生产镜像与本地调试的变量和挂载有差异，勿将本地 Compose 用于生产。可选工作器见[运行手册](runbook/README.md)。
 
 ## 5. 变更和验收
+
+社区彩排的数据入口只用 `@/features/community/rehearsal`，业务组件禁止直接引用种子文件。开关判断共用 [policy.ts](../apps/portal-web/src/features/demo/policy.ts)。[构建检查](../apps/portal-web/pwa/check-community.mjs) 在生产构建时校验虚拟样本标识、离线入口和家电链接。改动社区时分别构建生产版、演示版并按[交接手册](HANDOFF.md)运行两组浏览器检查。
 
 | 改动 | 至少覆盖 | 容易漏掉的验证 |
 | --- | --- | --- |

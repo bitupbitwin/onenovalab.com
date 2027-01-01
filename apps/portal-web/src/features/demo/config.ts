@@ -1,10 +1,9 @@
 import { clientEnv } from '@/lib/env';
+import { demoAllowed } from './policy';
 
-export function demoAllowed(flag: string | undefined, siteEnvironment: string): boolean {
-  return flag === 'true' && siteEnvironment !== 'production';
-}
+export { demoAllowed };
 
 export const isCommunityDemoEnabled = demoAllowed(
   clientEnv.NEXT_PUBLIC_COMMUNITY_DEMO,
-  clientEnv.NEXT_PUBLIC_SITE_ENV,
+  process.env.NEXT_PUBLIC_SITE_ENV,
 );

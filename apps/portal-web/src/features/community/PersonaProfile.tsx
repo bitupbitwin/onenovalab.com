@@ -9,7 +9,13 @@ import { useDemo } from '@/features/demo/DemoProvider';
 import { spaceModules } from '@/features/space/catalog';
 import type { Persona } from './personas';
 
-export function PersonaProfile({ persona }: { persona: Persona }) {
+export function PersonaProfile(props: { persona: Persona }) {
+  const { state } = useDemo();
+  // Remount only the editor on identity/content changes, including reset to visitor.
+  return <PersonaProfileView key={state.activePersonaId + ':' + (props.persona.id)} {...props} />;
+}
+
+function PersonaProfileView({ persona }: { persona: Persona }) {
   const demo = useDemo();
   const [moduleId, setModuleId] = useState('');
   const [message, setMessage] = useState('');
