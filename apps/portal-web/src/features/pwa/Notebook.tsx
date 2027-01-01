@@ -6,7 +6,8 @@ import { byId, matchModules, topics, topicById, type TopicId } from '@/features/
 import { usePins } from '@/features/space/usePins';
 import { useEffect, useRef, useState } from 'react';
 import { PlaygroundIcon as Icon } from '@/features/home/PlaygroundArt';
-import { stories } from '@/features/community/stories';
+import { savedLinks } from '@/features/community/bookmarks';
+import { LocalBookmark, useLocalBookmarks } from '@/features/community/LocalBookmark';
 import { install, isStandalone, prepareOffline } from './install';
 import { noteTopic, decode, encode, localDay, merge, noteKey, save, type Note } from './notes';
 
@@ -62,7 +63,7 @@ export function Notebook() {
   const [activeTopic, setActiveTopic] = useState('');
   const moduleItem = byId(moduleId);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const favorites = useLocalBookmarks();
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<Note>(blank);
   const [notice, setNotice] = useState('');
@@ -84,10 +85,6 @@ export function Notebook() {
       setNotice('手记读取失败，已停止写入。请检查浏览器存储设置。');
       return;
     }
-    try {
-      const ids = JSON.parse(localStorage.getItem('onenova-stories-saved-v1') ?? '[]');
-      if (Array.isArray(ids)) setFavorites(ids);
-    } catch { /* A broken bookmark must not prevent opening the diary. */ }
     function write() {
       const [action, id = ''] = location.hash.slice(1).split('/');
       if (action === 'write') {
@@ -155,7 +152,7 @@ export function Notebook() {
     }
   }
 
-  const saved = stories.filter(s => favorites.includes(s.id));
+  const saved = savedLinks(favorites.ids);
   const sorted = notes.filter(item => moduleItem ? item.module === moduleId :
     !activeTopic || noteTopic(item) === activeTopic).sort((a, b) => b.day.localeCompare(a.day));
   const create = () => edit(blank(moduleItem?.topic ?? topicById(activeTopic)?.code, moduleItem?.id));
@@ -212,10 +209,12 @@ export function Notebook() {
         </article>)}
       </section>
       <section className="my-panel my-bookmarks">
-        <div className="my-line"><h2>我的收藏 · {saved.length}</h2><a href="/community">去发现 →</a></div>
-        {!saved.length && <p className="my-tip">点生活故事旁的收藏图标，就能在这里找到它。</p>}
+        <div className="my-line"><h2>我的收藏 · {saved.length}</h2><Link href="/community">去发现 →</Link></div>
+        {favorites.failed && <p role="alert">无法读取本机收藏，原记录已保留。</p>}
+        {favorites.ready && !saved.length && <p className="my-tip">在生活分享中点「收藏到本机」，就能在这里找到它。</p>}
         {saved.map(s => <details key={s.id}>
-          <summary>{s.title}</summary><p>{s.result}</p>{s.later && <p>{s.later}</p>}<a href={s.href}>{s.related} →</a>
+          <summary>{s.title}</summary><p>{s.summary}</p>
+          <div className="my-line"><a href={s.href}>打开资料 →</a><LocalBookmark id={s.id} /></div>
         </details>)}
       </section>
       <dialog ref={dialog} aria-labelledby="note-title" onCancel={event => {

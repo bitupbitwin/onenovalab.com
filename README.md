@@ -16,6 +16,7 @@ OneNova Lab 从真实生活中的问题出发，把个人经历、可复用的�
 | 决定产品方向 | [用户、增长和商业化边界](docs/product-direction-and-commercialization.md) · [当前进度及待定项](docs/PROGRESS.md) |
 | 增加主题、模块或产品 | [接入步骤](docs/product-integration-plan.md) · [产品注册表](docs/product-registry.md) · [命名词典](docs/naming-dictionary.md) |
 | 修改育儿和家庭功能 | [学做爸妈规格与验收](docs/prd/family.md) · [家庭存储与恢复](docs/adr/0023-private-family-planner.md) |
+| 修改生活分享、问答或虚拟彩排 | [社区规格](docs/prd/community.md) · [ADR-0026](docs/adr/0026-community-models-and-browser-rehearsal.md) |
 | 查运行手册与历史决策 | [文档索引](docs/README.md) · [ADR](docs/adr/README.md) · [归档](docs/archive/README.md) |
 
 ## 开始开发

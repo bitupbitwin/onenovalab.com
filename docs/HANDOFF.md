@@ -48,11 +48,28 @@ fetch 失败时停止这组操作。左侧为本地独有提交数，右侧为�
 2. 从[开发总纲](DEVELOPMENT.md)找到相应页面、API、数据归属与测试。把需求翻译成一个用户操作、一条预期结果和一条不能破坏的旧行为。
 3. 涉及线上行为时访问公开入口核对最新部署。家庭相关任务先读[功能规格](prd/family.md)。确认改动仅涉及文档、应用代码还是运行配置，再选择验证范围。
 
+### 当前本地社区彩排交接
+
+- 分支 `feat/community-rehearsal` 建自核实的 `b7bccf4db78cfbb67b0c0c5b1b28a4fa4d3c58bd`；交付前仍须重新检查实时 main。提交和 CI 结果见 [PR #48](https://github.com/bitupbitwin/onenovalab.com/pull/48)。尚未合并或部署。
+- 阅读[社区规格](prd/community.md)、[ADR-0026](adr/0026-community-models-and-browser-rehearsal.md)、[验收报告](reviews/community-rehearsal-2026-12-31.md)和[二次复核小结](reviews/community-recheck-summary-2026-12-31.md)。报告含 15 个场景、18 张截图、数据边界、搜索证据和推荐体验顺序；小结单独记录二次复核修正与保留差异。
+- 演示预览使用 `NEXT_PUBLIC_SITE_ENV=development NEXT_PUBLIC_COMMUNITY_DEMO=true`；只读默认访客，四人物及动态数据存于 `onenova.community.demo.v2`。恢复演示不得触碰真实手记、收藏或常用模块。
+- 阶段 0 已在隔离 Linux 使用 Node 22.22.3、pnpm 9.15.0 和冻结锁文件完成生产及演示完整构建：生产 107/107 页、演示 147/147 页，含 standalone 与 PWA。生产 standalone 冒烟确认官方内容正常、虚拟详情和人物页 404。Windows 本机 standalone 复制依赖链接仍失败。
+- PR #48 已创建。负责人已批准主题广场统一搜索和本机正文编辑器后续完善，不阻碍本次 PR，验收标准记录在[进度待办](PROGRESS.md)。首版 `fb19460` 的三项 CI 通过。修订后按最新提交复查 CI，Docker 镜像和正式发布另行验证。
+
+### PR #48 回归
+
+在隔离的本机服务运行[浏览器检查](../scripts/reviews/community-smoke.py)。使用安装了 Playwright 和 Chromium 的 Python 环境，也可用 `CHROMIUM_PATH` 指定本机 Chromium。只连接本机端口，使用新的浏览器上下文和虚构文字。
+
+1. 使用 `NEXT_PUBLIC_SITE_ENV=production` 构建并启动。执行 `python scripts/reviews/community-smoke.py production --port 3000`，核对首页入口、旧分享、收藏与虚拟路由 404。可在隔离构建额外将演示开关设为 true 检查误配置，勿修改生产模板。
+2. 在另一工作副本或停服后切换为显式开发环境并开启演示，重新构建并启动。执行 `python scripts/reviews/community-smoke.py demo --port 3000`，核对换人和重置后的表单。不要复用另一配置的构建目录。
+3. 真实收藏仍在 `onenova-stories-saved-v1`。读取失败不覆盖。彩排只写自己的 v2 状态，切换人物会放弃当前未提交的彩排表单。
+
 ## 去哪里复现
 
 | 现象 | 第一处检查 | 继续定位 |
 | --- | --- | --- |
-| 搜不到主题或模块 | `features/space/catalog.ts` 的 ID、别名与 `matchModules` | 产品场景、专用分组、用户身份、旧 ID |
+| 搜不到主题或模块 | `features/space/catalog.ts` 的 ID、别名与 `matchModules`；社区搜索另查 `community/search.ts` | 产品场景、专用分组、用户身份、旧 ID |
+| 虚拟人物或问答没有出现 | 核对 `NEXT_PUBLIC_COMMUNITY_DEMO=true` 且 `NEXT_PUBLIC_SITE_ENV` 明确为 `development` 或 `staging` | 虚拟详情不生成是关闭时的预期。不要写入生产数据库或改动站长权限来“修复” |
 | 常用入口消失 | 浏览器域名、会话、`usePins.ts` 的读错误 | 本机与站长常用分开存储。不要回写空数组 |
 | 手机换设备后手记不见 | 是否同源、同一浏览器配置，是否有手记备份 | 本机手记不随站长登录迁移，禁止先清缓存 |
 | 私有页跳登录 | 站长会话、SSR 的内部 API 地址、反代 | 区分未授权、超时、API 配置与家庭数据问题 |

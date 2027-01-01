@@ -1,75 +1,32 @@
 import type { Metadata } from 'next';
-import { ButtonLink } from '@/features/shared/Button';
-import { messages } from '@/messages/zh-CN';
+import Link from 'next/link';
+import { DemoSwitch } from '@/features/demo/DemoSwitch';
+import { isCommunityDemoEnabled } from '@/features/demo/config';
 
 export const metadata: Metadata = {
-  title: messages.about.title,
-  description: messages.about.lead,
+  title: '关于 OneNova Lab',
+  description: '记录自己的生活，借鉴别人的人生，让每一个人少走一些弯路。',
 };
 
-/**
- * 关于页。
- *
- * 承载设计规范 §7 的个人化模块 —— 中英并列的四行短句。
- * 这一段刻意保持简短：一个人做的产品，介绍不该写成公司简介。
- */
+const faqs = [
+  ['为什么创建 OneNova Lab？', '因为很多生活问题没有适合所有人的标准答案，却可以从别人的过程里少踩一个坑。站长从新房、用车和迎接宝宝等自己的事情做起，希望把清单、工具和经历放在能持续补充的地方。'],
+  ['网站上有哪些内容？', '有生活分享、互助问答、主题与模块、公开工具和可下载内容。分享负责说完整过程，问答负责讨论一个具体问题，两者可以关联但不混成同一类内容。'],
+  ['虚拟用户是真实用户吗？', '演示环境中的人物、资料和互动内容均为虚构，仅用于体验分享和问答流程。网站尚未开放公众注册。'],
+  ['站长发布的内容是什么？', '目前站长的公开记录来自网站已有的人生记录，会明确标为“官方站长内容”。虚拟内容、站长公开内容和站长私有资料分别处理，不相互导入。'],
+  ['如何记录、分享和帮助他人？', '演示环境中，可以切换人物，写分享、提问、回答、追问、收藏并补充后续结果，操作只存当前浏览器。正式网站尚未开放公众投稿；将来若开放，需要单独设计预览、公开范围、审核和撤回。'],
+  ['如何保护个人隐私？', '本机手记、真实常用模块和家庭资料不会因为演示操作而公开。儿童、医疗、账本及其他敏感资料不应被复制进虚拟人物内容。未来社区仍需明确公开字段、访问校验和删除恢复规则。'],
+  ['平台目前处于什么发展阶段？', '仍处于产品与内容结构的早期验证阶段，重点是传播、复用、回访和内容积累。会员、真实多用户权限、付费和商业合作都不是本次已经上线的能力。'],
+  ['如何提出建议和反馈？', '可以先记下具体页面、遇到的问题和希望改进的地方，再通过网站联系页发送。不要为了方便反馈而提交儿童资料、病历、账号凭据或其他敏感信息。'],
+  ['为什么要同时保留工具和人生记录？', '工具解决一个明确动作，经历说明当时为什么这样选、后来是否有效。把两者放在一起，是希望读完别人的故事以后，可以按自己的条件行动，也能回来补充新的结果。'],
+] as const;
+
 export default function AboutPage() {
-  return (
-    <div className="site-page">
-      <header className="flex flex-col gap-1">
-        <p className="on-eyebrow on-eyebrow-cjk">{messages.about.eyebrow}</p>
-        <h1 className="on-heading-cjk text-3xl font-semibold sm:text-4xl">{messages.about.title}</h1>
-        <p className="text-muted max-w-2xl text-sm leading-relaxed">{messages.about.lead}</p>
-      </header>
-
-      {/* 个人化模块 */}
-      <section className="border-line mt-6 grid grid-cols-1 gap-4 border-t pt-5 sm:grid-cols-2">
-        <ul className="flex flex-col gap-1.5">
-          {messages.about.identityEn.map((line) => (
-            <li key={line} className="on-numeric text-xl font-semibold tracking-tight">
-              {line}
-            </li>
-          ))}
-        </ul>
-        <ul className="flex flex-col gap-1.5">
-          {messages.about.identityZh.map((line) => (
-            <li key={line} className="on-heading-cjk text-muted text-xl">
-              {line}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 三条原则 */}
-      <section className="mt-7">
-        <h2 className="on-heading-cjk text-2xl font-semibold">{messages.about.principlesTitle}</h2>
-        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {messages.about.principles.map((p) => (
-            <li
-              key={p.name}
-              className="border-line bg-surface on-corner flex flex-col gap-2.5 rounded-[var(--radius-lg)] border p-4"
-            >
-              <span className="text-brand on-numeric text-xs font-semibold tracking-[0.08em]">
-                {p.name}
-              </span>
-              <p className="text-muted text-sm leading-relaxed">{p.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 做事方式 */}
-      <section className="border-line mt-7 border-t pt-5">
-        <h2 className="on-heading-cjk text-2xl font-semibold">{messages.about.buildTitle}</h2>
-        <p className="text-muted mt-4 max-w-2xl text-lg leading-relaxed">
-          {messages.about.buildBody}
-        </p>
-        <div className="mt-8">
-          <ButtonLink href="/contact" variant="secondary">
-            {messages.about.contactCta}
-          </ButtonLink>
-        </div>
-      </section>
-    </div>
-  );
+  return <div className="site-page about-community">
+    <DemoSwitch />
+    <header><span className="on-eyebrow on-eyebrow-cjk">关于这座生活经验社区</span><h1>让一个人的经历，成为另一个人的参考</h1><p>记录自己的生活，借鉴别人的人生，让每一个人少走一些弯路。这里围绕真实生活问题组织内容，而不是围绕热度制造信息。</p></header>
+    <section><h2>你在这里可以怎么走</h2><ol className="about-path"><li><span>01</span><strong>记录经历</strong><p>把当时的环境、做过的尝试和后续结果说清楚。</p></li><li><span>02</span><strong>提出问题</strong><p>围绕一个具体问题收集不同人的做法，不把问题伪装成文章。</p></li><li><span>03</span><strong>找到办法</strong><p>从回答、清单和工具中选择适合自己条件的部分。</p></li><li><span>04</span><strong>回来补充</strong><p>过了一段时间再写反馈，让经验包含变化和不适用的地方。</p></li></ol></section>
+    {isCommunityDemoEnabled && <section className="about-demo-note"><h2>当前环境正在彩排</h2><p>四位虚拟人物及其发布内容均为原创虚构；发布、互动和模块选择只保存在当前浏览器。恢复初始演示只清理这套彩排数据，不改变真实手记、真实收藏或家庭资料。</p><Link href="/community">进入生活分享 →</Link></section>}
+    <section className="about-faq"><h2>常见问题</h2>{faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}</section>
+    <section className="about-maker"><h2>网站制作与联系</h2><p>OneNova Lab 目前由站长持续设计和开发。这个页面说明网站正在做什么，不代表存在未披露的团队、用户规模、融资或商业合作。</p><Link href="/contact">前往联系页 →</Link></section>
+  </div>;
 }

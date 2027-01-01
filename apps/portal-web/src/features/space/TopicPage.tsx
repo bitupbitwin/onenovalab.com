@@ -1,18 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { stories } from '@/features/community/stories';
+import { storyKindNames } from '@/features/community/content';
+import { useDemo } from '@/features/demo/DemoProvider';
 import { topicById, familyModules, matchModules, type TopicId } from './catalog';
 import { ModuleGrid, PinError, ShareLink } from './Modules';
 import { usePins } from './usePins';
 
 export function TopicPage({ code }: { code: TopicId }) {
   const pins = usePins();
+  const demo = useDemo();
   const topic = topicById(code)!;
   const parents = code === 'family';
   const modules = matchModules('', code, pins.owner);
   const others = parents ? modules.filter(m => m.source === 'catalog') : [];
-  const posts = stories.filter(s => s.topic === code);
+  const posts = demo.allStories.filter(s => s.topic === code);
   return <div className="space-page">
     <div className="space-crumb">
       <Link href="/topics">← 全部主题</Link>
@@ -37,8 +39,8 @@ export function TopicPage({ code }: { code: TopicId }) {
         <Link href={'/my#write/' + code}>写一条本机手记 →</Link>
       </div>
       {posts.length ? posts.map(post => (
-        <Link className="space-story" key={post.id} href={'/community?topic=' + code + '&story=' + post.id}>
-          <span>{post.kind === '站内' ? '站长记录' : '示例'} · {post.stage}</span>
+        <Link className="space-story" key={post.id} href={post.official ? post.sourceHref! : '/community/' + post.id}>
+          <span>{post.official ? '站长记录' : '虚拟人物 · 演示'} · {storyKindNames[post.kind]} · {post.stage}</span>
           <strong>{post.title}</strong><span aria-hidden>→</span>
         </Link>
       )) : <p>这个主题暂时还没有公开经历。</p>}

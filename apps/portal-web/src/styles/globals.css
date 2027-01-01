@@ -6,6 +6,7 @@
 @import './pwa.css';
 @import './density.css';
 @import './spaces.css';
+@import './community.css';
 
 @layer base {
   html {
