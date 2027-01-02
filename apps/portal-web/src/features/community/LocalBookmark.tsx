@@ -1,5 +1,6 @@
 'use client';
 
+import { Bookmark } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { bookmarkId, bookmarkKey, decodeBookmarks, setBookmark } from './bookmarks';
 
@@ -29,7 +30,7 @@ export function useLocalBookmarks() {
   return { ids: [], ready: false, failed: true };
 }
 
-export function LocalBookmark({ id }: { id: string }) {
+export function LocalBookmark({ id, iconLabel }: { id: string; iconLabel?: string }) {
   const { ids, ready, failed } = useLocalBookmarks();
   const [error, setError] = useState(false);
   const saved = ids.some(item => bookmarkId(item) === bookmarkId(id));
@@ -40,9 +41,11 @@ export function LocalBookmark({ id }: { id: string }) {
       setError(false);
     } catch { setError(true); }
   }
+  const action = saved ? '取消收藏' : '收藏到本机';
   return <>
-    <button type="button" disabled={!ready} aria-pressed={saved} onClick={toggle}>
-      {saved ? '取消收藏' : '收藏到本机'}
+    <button type="button" disabled={!ready} aria-pressed={saved} onClick={toggle}
+      aria-label={iconLabel ? action + ' · ' + iconLabel : undefined} title={iconLabel ? action : undefined}>
+      {iconLabel ? <Bookmark size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden /> : action}
     </button>
     {(error || failed) && <small role="alert">无法读写本机收藏，原记录已保留。</small>}
   </>;

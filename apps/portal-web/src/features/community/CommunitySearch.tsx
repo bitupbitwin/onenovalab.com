@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { searchCommunity } from './search';
 import { useDemo } from '@/features/demo/DemoProvider';
@@ -17,6 +17,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 export function CommunitySearch({ compact = false }: { compact?: boolean }) {
   const demo = useDemo();
+  const input = useRef<HTMLInputElement>(null);
   const id = compact ? 'community-search-compact' : 'community-search-home';
   const storageKey = `onenova.community.search.${compact ? 'compact' : 'home'}`;
   const typeStorageKey = `${storageKey}.type`;
@@ -43,8 +44,10 @@ export function CommunitySearch({ compact = false }: { compact?: boolean }) {
   function clear() { setQuery(''); setType(''); }
   return <div className={'community-search' + (compact ? ' community-search-compact' : '')} role="search">
     <label htmlFor={id}>搜索经历、问答、工具、主题或人物</label>
-    <div><Icon name="search" /><input id={id} value={query} onChange={event => setQuery(event.target.value)} placeholder="例如：徐马、待产包、家电" autoComplete="off" />
-      {query && <button className="community-search-clear" type="button" onClick={clear} aria-label="清空社区搜索">清空</button>}</div>
+    <div>{compact && <Icon name="search" />}<input ref={input} id={id} value={query} onChange={event => setQuery(event.target.value)} placeholder={compact ? "例如：徐马、待产包、家电" : "搜索经验、问答和工具"} autoComplete="off" />
+      {query && <button className="community-search-clear" type="button" onClick={clear} aria-label="清空社区搜索">清空</button>}
+      {!compact && <button type="button" className="lake-search" aria-label="搜索" onClick={() => input.current?.focus()}><Icon name="search" /></button>}
+    </div>
     {query.trim() && <div className="community-search-results" aria-live="polite">
       <div className="community-search-types" role="group" aria-label="搜索结果分类">
         {filters.map(([value, label]) => <button key={value || 'all'} type="button" aria-pressed={type === value} onClick={() => setType(value)}>{label}</button>)}

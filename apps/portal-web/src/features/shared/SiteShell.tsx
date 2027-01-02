@@ -66,6 +66,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             {messages.brand.name}
           </Link>
           <ul className="on-site-nav-links">
+            <li className="lake-current"><Link href="/" aria-current="page">首页</Link></li>
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link href={item.href}>{item.label}</Link>

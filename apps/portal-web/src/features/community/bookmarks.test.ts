@@ -34,3 +34,10 @@ it('收藏按别名去重，取消保留未知记录、其他收藏和演示数�
 it('环境未明确、配置非法或生产误开均不输出彩排', () => {
   for (const env of [undefined, '', 'prod', 'production']) expect(demoAllowed('true', env)).toBe(false);
 });
+
+it('首页主题、清单、工具和文章收藏可从我的空间重新打开', () => {
+  const links = savedLinks(['topic:sport', 'parents:bag', 'directory:products', 'life:why-life-scenes', 'topic:sport']);
+  expect(links.map(link => link.href)).toEqual([
+    '/topics/sport', '/tools/fresh-parents#bag', '/products', '/life/why-life-scenes',
+  ]);
+});

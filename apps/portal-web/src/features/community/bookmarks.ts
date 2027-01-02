@@ -1,3 +1,4 @@
+import { homeResources } from '@/features/home/resources';
 import { officialStories } from './official';
 
 export const bookmarkKey = 'onenova-stories-saved-v1';
@@ -27,6 +28,8 @@ export function savedLinks(ids: string[]) {
   return [...new Set(ids.map(bookmarkId))].flatMap(id => {
     const story = officialStories.find(item => item.id === id);
     if (story) return [{ id, title: story.title, href: story.sourceHref!, summary: story.summary }];
+    const resource = homeResources.find(item => item.id === id);
+    if (resource) return [{ id, title: resource.title, href: resource.href, summary: resource.label }];
     const link = legacyLinks.find(item => item.id === id);
     return link ? [{ ...link, summary: '这条旧收藏可继续打开关联资料。' }] : [];
   });

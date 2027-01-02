@@ -2,12 +2,12 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { PlaygroundIcon as Icon } from '@/features/home/PlaygroundArt';
+import { House, Compass, MessageCircleMore, BriefcaseBusiness, UserRound } from 'lucide-react';
 import { captureInstall, isStandalone, prepareOffline } from './install';
 
 const links = [
-  ['/', '首页', 'home'], ['/community', '分享', 'compass'], ['/questions', '问答', 'learn'],
-  ['/topics', '主题', 'cards'], ['/my', '我的', 'person'],
+  ['/', '首页', House], ['/community', '发现', Compass], ['/questions', '问答', MessageCircleMore],
+  ['/products', '工具', BriefcaseBusiness], ['/my', '我的', UserRound],
 ] as const;
 
 export function MobileDock() {
@@ -29,15 +29,15 @@ export function MobileDock() {
   const active = path === '/' || path === '/my' ? path :
     /^\/(community|life|people)(\/|$)/.test(path) ? '/community' :
     /^\/questions(\/|$)/.test(path) ? '/questions' :
-    /^\/(topics|products|tools)(\/|$)/.test(path) ? '/topics' : '';
+    /^\/(products|tools|downloads)(\/|$)/.test(path) ? '/products' : '';
   return (
     <>
       {offline && <div className="pwa-offline" role="status">当前离线 · <a href="/my">查看本机记录和清单</a></div>}
       <nav className="pwa-dock" aria-label="手机导航">
-        {links.map(([href, label, icon]) =>
+        {links.map(([href, label, Icon]) =>
           // Document navigation lets the worker serve the complete page without a Next flight request.
           <a key={href} href={href} aria-current={active === href ? 'page' : undefined}>
-            <Icon name={icon} />{label}
+            <Icon aria-hidden />{label}
           </a>
         )}
       </nav>

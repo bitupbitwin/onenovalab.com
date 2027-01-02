@@ -7,6 +7,8 @@ const paths = new Set([
   ...pages, '/manifest.webmanifest', '/pwa/offline.html', '/favicon.svg', '/images/beian-psb.png',
   '/pwa/icon-192.png', '/pwa/icon-512.png', '/pwa/maskable.png', '/pwa/apple.png',
   ...['sunday', 'welcome', 'nest', 'drive', 'parents'].map(name => '/images/home/' + name + '.svg'),
+  ...['lake', 'hills', 'baby', 'house', 'run', 'car', 'washer', 'laptop', 'tools', 'downloads',
+    'model-y', 'kitchen', 'runner', 'desk', 'chat', 'diary'].map(name => '/images/home/' + name + '.webp'),
   '/tools-static/local-tools.css',
   ...['index.html', 'app.js', 'model.js', 'recipes.js', 'menu.css'].map(name => '/tools-static/mealie/' + name),
 ]);

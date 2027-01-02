@@ -7,8 +7,25 @@ from playwright.sync_api import expect, sync_playwright
 
 def production(page):
     page.goto("/")
-    links = page.locator(".community-home-discovery nav a")
+    links = page.get_by_role("navigation", name="首页生活场景").locator("a")
     expect(links.filter(has_text="家电清单")).to_have_attribute("href", "/life/new-home")
+    expect(links).to_have_count(8)
+    dock = page.get_by_role("navigation", name="手机导航")
+    expect(dock.locator("a")).to_have_text(["首页", "发现", "问答", "工具", "我的"])
+    expect(dock.locator("a[aria-current]")).to_have_text("首页")
+    for width in [320, 375, 390, 430, 768, 921, 1440]:
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.evaluate("document.body.scrollWidth <= innerWidth"), width
+        assert page.locator(".pwa-dock").is_visible() == (width <= 920)
+    page.set_viewport_size({"width": 390, "height": 844})
+    top = dock.bounding_box()["y"]
+    page.locator(".on-site-footer-bottom").scroll_into_view_if_needed()
+    assert dock.bounding_box()["y"] == top
+    filters = page.get_by_role("group", name="筛选发现内容")
+    filters.get_by_text("工具", exact=True).click()
+    expect(page.locator(".lake-cards a[href='/products']")).to_be_visible()
+    filters.get_by_text("推荐", exact=True).click()
+    expect(page.locator(".lake-cards a[href='/life/new-home']")).to_be_visible()
     for link in links.all():
         href = link.get_attribute("href")
         assert href.startswith("/") and not href.startswith("//")
