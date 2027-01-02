@@ -7,6 +7,20 @@ import { isHiddenLearnModule } from '@/features/learn/hidden-modules';
  * 这样将来接入 next-intl 时是机械替换，而不是全仓库翻找中文字符串（F-01）。
  */
 export const messages = {
+  resume: {
+    title: '个人简历', private: '站长', home: '返回网站', print: '打印 / 存为 PDF',
+    pin: '六位访问码', enter: '查看简历', leave: '退出查看', waiting: '正在验证…',
+    hint: '请输入对方提供的六位数字，查看简历与证书。', invalid: '访问码不正确，请重新输入。',
+    locked: '尝试次数过多，请稍后再试。', retry: '重新加载', original: '查看原图', unavailable: '简历暂时无法读取，请稍后重试。',
+    login: '站长登录', restricted: '仅供招聘沟通，请勿转发个人材料。', access: '受邀查看',
+    contact: '发送邮件', copy: '复制邮箱', copied: '已复制', manual: '请手动复制邮箱',
+    jobs: '工作经历', projects: '代表项目', education: '教育与研究', archive: '证书与荣誉',
+    paper: '研究论文', all: '全部', search: '搜索证书、赛事或作品', reset: '清空筛选',
+    empty: '没有符合条件的记录', more: '查看更多', count: '项', total: '张图',
+    zoom: '放大查看', fit: '适应窗口', close: '关闭', previous: '上一张', next: '下一张',
+    failed: '图片加载失败，请刷新页面或重新登录。',
+    note: '按证书和荣誉归类，附页与合照可在大图中翻阅。打印版仅包含简历正文。',
+  },
   brand: {
     name: 'OneNova Lab',
     tagline: '记录自己的生活，借鉴别人的人生，让每一个人少走一些弯路。',

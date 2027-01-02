@@ -32,6 +32,7 @@
 | `/products`、`/tools/[slug]`、`/downloads` | `features/product/catalog.ts`、`messages/zh-CN.ts`、`features/integrations/catalog.ts`、`features/download` | 可用状态、详情、直达、下载与许可 |
 | `/learn`、`/learn/[module]` | `features/learn`、`app/(module)`、`app/learn-modules` | 公开资源和受保护资源分离，检查直接访问和学习进度 |
 | `/tools/fresh-parents` 与 `/family` 子页 | `features/space/Arrival.tsx`、[新手父母](../apps/portal-web/src/features/tools/fresh-parents/)、`features/owner` | 公开工具、站长门禁、本机记录、家庭 API |
+| `/resume` | `app/resume`、`features/resume`、API 的 `Endpoints/Owner/ResumeEndpoints.cs` | [简历与证书](runbook/resume.md)只允许站长或持独立访问码的访客查看，不进公开目录与离线缓存 |
 | `/account/login`、`/admin` | `app/(auth)`、`features/owner`、`app/admin` | 站长登录已实现。管理仪表盘仍有占位内容 |
 | PWA、离线、索引 | `app/manifest.ts`、`app/robots.ts`、`app/sitemap.ts`、[PWA 构建](../apps/portal-web/pwa/) | 用匿名资源白名单。禁止缓存私密页面、接口及带身份响应 |
 

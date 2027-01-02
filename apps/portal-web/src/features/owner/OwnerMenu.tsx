@@ -106,6 +106,10 @@ export function OwnerMenu({ loginLabel }: { loginLabel: string }) {
             {text.life}
             <PlaygroundIcon name="home" />
           </Link>
+          <Link role="menuitem" href="/resume" prefetch={false}>
+            {messages.resume.title}
+            <PlaygroundIcon name="learn" />
+          </Link>
           <Link role="menuitem" href={text.familyHref} prefetch={false}>
             {text.family}
             <PlaygroundIcon name="home" />

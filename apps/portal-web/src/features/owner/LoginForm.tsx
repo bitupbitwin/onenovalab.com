@@ -15,7 +15,9 @@ function describe(error: unknown): string {
 
 // 只允许固定的站内目的地，避免使用未经校验的跳转地址。
 function afterLogin() {
-  const family = new URLSearchParams(window.location.search).get('returnTo') === text.menu.familyHref;
+  const target = new URLSearchParams(window.location.search).get('returnTo');
+  if (target === '/resume') return window.location.replace('/resume');
+  const family = target === text.menu.familyHref;
   window.location.replace(
     family
       ? text.menu.familyHref +

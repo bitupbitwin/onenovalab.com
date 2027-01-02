@@ -45,6 +45,7 @@ builder.Services.AddScoped<OneNovaLab.Infrastructure.Persistence.AiQuotaStore>()
 builder.Services.AddStock(builder.Environment);
 // 站长登录与学习进度同步（ADR-0019），必须在 AddStock 之后：默认认证方案仍是股票工作台
 builder.Services.AddOwner(builder.Environment);
+builder.Services.AddResume(builder.Environment);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
@@ -62,6 +63,8 @@ builder.Services.AddOpenApi("v1");
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("resume-login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit=5, Window=TimeSpan.FromMinutes(10), QueueLimit=0 }));
     options.AddPolicy(StockEndpoints.LoginLimit, context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit=5, Window=TimeSpan.FromMinutes(10), QueueLimit=0 }));
     options.AddPolicy(StockEndpoints.RequestLimit, context => RateLimitPartition.GetFixedWindowLimiter(
@@ -104,6 +107,7 @@ app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 app.Use(StockEndpoints.StockHeaders);
 app.Use(OwnerEndpoints.OwnerHeaders);
+app.Use(ResumeEndpoints.Headers);
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
@@ -112,6 +116,7 @@ app.MapHealthEndpoints();
 app.MapDownloadEndpoints();
 app.MapStockEndpoints();
 app.MapOwnerEndpoints();
+app.MapResume();
 app.MapAiQuotaEndpoints();
 
 // API 文档仅在非生产环境暴露
