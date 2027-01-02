@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.Features;
 using OneNovaLab.Api.Endpoints.Stock;
 using OneNovaLab.Infrastructure.Security;
+using OneNovaLab.Infrastructure.Owner;
 
 namespace OneNovaLab.Api.Endpoints.Owner;
 
@@ -19,6 +20,7 @@ public static class ResumeEndpoints
 
     public static void AddResume(this IServiceCollection services, IWebHostEnvironment env)
     {
+        services.AddSingleton<IResumeBlobs, ResumeBlobs>();
         services.AddSingleton<ResumeStorage>();
         services.AddAuthentication().AddCookie(Scheme, o =>
         {

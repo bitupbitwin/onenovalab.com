@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using OneNovaLab.Infrastructure.Owner;
+using OneNovaLab.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OneNovaLab.Api.Endpoints.Owner;
@@ -14,19 +18,50 @@ public class ResumeLoginCollection { }
 [Collection("Resume login")]
 public class ResumeTests
 {
+    private sealed class InMemoryBlobs : IResumeBlobs
+    {
+        private readonly Dictionary<string, byte[]> data = [];
+        public Task<byte[]?> Read(string key, CancellationToken ct) => Task.FromResult(data.GetValueOrDefault(key));
+        public Task<bool> Insert(string key, byte[] value, CancellationToken ct) => Task.FromResult(data.TryAdd(key, value));
+        public Task<bool> Publish(byte[]? previous, byte[] next, string[] required, CancellationToken ct)
+        {
+            if (data.GetValueOrDefault("current") != previous || required.Any(key => !data.ContainsKey(key)))
+                return Task.FromResult(false);
+            data["current"] = next;
+            return Task.FromResult(true);
+        }
+    }
+
     [Fact]
     public async Task ResumeAccessIsScopedToAnEditionAndSeparateFromOwner()
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
+            var connection = Environment.GetEnvironmentVariable("AI_QUOTA_TEST_DATABASE_URL");
+            var realDb = !string.IsNullOrWhiteSpace(connection);
+            if (!realDb) Assert.NotEqual("true", Environment.GetEnvironmentVariable("CI"));
             using var factory = new StockAuthFactory(true);
             using var app = factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, c) =>
                 c.AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    ["STORAGE_LOCAL_UPLOADS_ROOT"] = dir.FullName,
+                    ["DATABASE_URL"] = connection ?? "Host=127.0.0.1;Database=unused",
                     ["RESUME_KEY_ROOT"] = Path.Combine(dir.FullName, "keys"),
-                })));
+                })).ConfigureServices(services =>
+                {
+                    if (!realDb) services.AddSingleton<IResumeBlobs, InMemoryBlobs>();
+                    else services.AddSingleton(new DbContextOptionsBuilder<AppDbContext>()
+                        .UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__ef_migrations_history", AppDbContext.SchemaOps))
+                        .UseSnakeCaseNamingConvention().Options);
+                }));
+            if (realDb)
+            {
+                await using var scope = app.Services.CreateAsyncScope();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                if (connection != db.Database.GetConnectionString()) throw new InvalidOperationException("Test database mismatch");
+                await db.Database.MigrateAsync();
+                Assert.False(await db.Set<ResumeBlob>().AnyAsync());
+            }
             var options = new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") };
             using var owner = app.CreateClient(options);
             using var hr = app.CreateClient(options);

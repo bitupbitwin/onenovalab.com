@@ -224,6 +224,24 @@ namespace OneNovaLab.Infrastructure.Persistence.Migrations
 
                     b.ToTable("stock_worker_state", "ops");
                 });
+
+            modelBuilder.Entity("OneNovaLab.Infrastructure.Persistence.ResumeBlob", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Ciphertext")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("ciphertext");
+
+                    b.HasKey("Id")
+                        .HasName("pk_resume_blobs");
+
+                    b.ToTable("resume_blobs", "content");
+                });
 #pragma warning restore 612, 618
         }
     }
